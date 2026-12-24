@@ -1,3 +1,4 @@
+import { Clock3 } from 'lucide-react'
 import { useState } from 'react'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
@@ -8,7 +9,7 @@ import { dictations } from '../content/texts'
 import { vocabThemes } from '../content/vocab'
 import { locale, t, type Text } from '../i18n'
 import { groupIds, groups } from '../lib/atelier'
-import { payFor, topPay, perMinute, type Pay as Worth } from '../lib/pay'
+import { minutesFor, payFor, topPay, perMinute, type Pay as Worth } from '../lib/pay'
 import { useStore } from '../lib/store'
 import { Cherries } from '../scenes/Friends'
 
@@ -21,37 +22,64 @@ const amount = ({ cherries, fixed, every }: Worth) =>
         ? t('{n} Kirsche | {n} Kirschen', { n: cherries })
         : t('bis {n} Kirsche | bis {n} Kirschen', { n: cherries })
 
-/** Verdienst einer Übung in einer Liste */
-export function Pay({ href }: { href: string }) {
-  const pay = payFor(href, useStore())
-  if (!pay) return null
+const length = (minutes: number) =>
+  minutes < 120 ? t('{minutes} Min.', { minutes }) : t('{hours} Std. {minutes} Min.', { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+
+const Time = ({ from, to = from }: { from: number; to?: number }) => (
+  <span className="time">
+    <Clock3 aria-hidden="true" />
+    {from === to ? length(to) : t('{from} bis {to} Min.', { from, to })}
+  </span>
+)
+
+/** Dauer und Verdienst einer Übung in einer Liste. `time={false}`, wo die Dauer schon steht. */
+export function Pay({ href, time = true }: { href: string; time?: boolean }) {
+  const state = useStore()
+  const pay = payFor(href, state)
+  const minutes = time && minutesFor(href, state)
+  if (!pay && !minutes) return null
   return (
     <span className="pay">
-      <Cherries />
-      {amount(pay)}
-      {pay.speech && ' ' + t('+ Sprechzeit')}
+      {minutes && <Time from={minutes} />}
+      {pay && (
+        <span>
+          <Cherries />
+          {amount(pay)}
+          {pay.speech && ' ' + t('+ Sprechzeit')}
+        </span>
+      )}
     </span>
   )
 }
 
-/** Höchster Verdienst je Übung einer Gruppe */
+/** Dauer und höchster Verdienst je Übung einer Gruppe */
 export function GroupPay({ hrefs }: { hrefs: string[] }) {
-  const pay = topPay(hrefs, useStore())
+  const state = useStore()
+  const pay = topPay(hrefs, state)
   if (!pay) return null
+  const minutes = hrefs.flatMap((href) => minutesFor(href, state) ?? [])
   return (
     <span className="pay">
-      <Cherries />
-      {pay.fixed ? t('je {n} Kirsche | je {n} Kirschen', { n: pay.cherries }) : t('je bis {n} Kirsche | je bis {n} Kirschen', { n: pay.cherries })}
-      {pay.speech && ' ' + t('+ Sprechzeit')}
+      {minutes.length > 0 && <Time from={Math.min(...minutes)} to={Math.max(...minutes)} />}
+      <span>
+        <Cherries />
+        {pay.fixed ? t('je {n} Kirsche | je {n} Kirschen', { n: pay.cherries }) : t('je bis {n} Kirsche | je bis {n} Kirschen', { n: pay.cherries })}
+        {pay.speech && ' ' + t('+ Sprechzeit')}
+      </span>
     </span>
   )
 }
 
-/** Verdienst am Anfang einer Übung, mit allem, was dazukommt. Er bleibt stehen, auch wenn sich der Vorrat an Karten leert. */
+/** Dauer und Verdienst am Anfang einer Übung, mit allem, was dazukommt. Er bleibt stehen, auch wenn sich der Vorrat an Karten leert. */
 export function PayLine({ href }: { href: string }) {
   const state = useStore()
-  const [pay] = useState(() => payFor(href, state))
-  if (!pay) return null
+  const [{ pay, minutes }] = useState(() => ({ pay: payFor(href, state), minutes: minutesFor(href, state) }))
+  if (!pay)
+    return minutes ? (
+      <p className="pay pay-line">
+        <Time from={minutes} />
+      </p>
+    ) : null
   const extras = [
     pay.speech && t('{n} je Minute, die du sprichst', { n: perMinute.toLocaleString(locale()) }),
     pay.words && t('5 für jedes Wort, das neu sitzt'),
@@ -59,6 +87,7 @@ export function PayLine({ href }: { href: string }) {
   ].filter(Boolean)
   return (
     <p className="pay pay-line">
+      {minutes && <Time from={minutes} />}
       <Cherries />
       <span>
         <strong>{pay.cherries === 0 ? t('Kirschen schon abgeholt') : amount(pay)}</strong>
@@ -98,7 +127,7 @@ const offers: { title: Text; hrefs: string[] }[] = [
 /** Alle Arten von Übungen auf einen Blick */
 export const PayTable = () => (
   <details>
-    <summary>{t('Verdienst je Übung')}</summary>
+    <summary>{t('Dauer und Verdienst je Übung')}</summary>
     <ul className="pay-table">
       {offers.map(({ title, hrefs }) => (
         <li key={title}>

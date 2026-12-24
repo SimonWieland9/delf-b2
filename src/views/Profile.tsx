@@ -19,17 +19,18 @@ export function ProfileLink({ current }: { current: boolean }) {
   const status = useSync()
   const signedIn = status === 'syncing' || status === 'synced' || status === 'failed'
   const name = avatar?.name || getOwner()?.email.split('@')[0]
+  const state = signedIn ? t('Angemeldet') : t('Anmelden')
   return (
     <a
       className="profile-link"
       href="#/profil"
-      aria-label={signedIn ? t('Profil, angemeldet') : t('Profil, nicht angemeldet')}
+      aria-label={name ? `${name} ${state}, ${t('Profil')}` : `${t('Profil')} ${state}`}
       aria-current={current ? 'page' : undefined}
     >
       <span className={`face ${status}`}>{avatar ? <Avatar view="face" className="still" /> : <UserRound aria-hidden="true" />}</span>
       <span className="profile-name">
         <strong>{name || t('Profil')}</strong>
-        <small>{signedIn ? t('Angemeldet') : t('Anmelden')}</small>
+        <small>{state}</small>
       </span>
     </a>
   )

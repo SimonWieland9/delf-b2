@@ -360,7 +360,7 @@ export function Placement() {
               <Tile {...(section.id === 'self' ? { icon: Smile, tone: 'sun' } : skillLook[section.id])} />
               <strong>{t(section.title)}</strong>
               <span>{t('{minutes} Minuten', { minutes: section.minutes })}</span>
-              {section.id === 'writing' && <Pay href="ueben/schreiben/w-placement" />}
+              {section.id === 'writing' && <Pay href="ueben/schreiben/w-placement" time={false} />}
               {placement[section.id] && <em>{t('Erledigt')}</em>}
             </button>
           </li>

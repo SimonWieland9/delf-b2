@@ -198,6 +198,9 @@ export function closeStore() {
 }
 
 export const isEmptyState = (state: State) =>
+  !state.avatar &&
+  !state.dog &&
+  !state.settings &&
   [state.log, state.errors, state.writings, state.own, state.purse].every((list) => list.length === 0) &&
   [state.cards, state.placement, state.drafts].every((entries) => Object.keys(entries).length === 0)
 

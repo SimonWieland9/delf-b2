@@ -16,11 +16,11 @@ const speech = (when: string, seconds: number): LogEntry => ({ at: when, skill: 
 
 describe('Tagesplan', () => {
   it('mischt Neues, Prüfungsteile und Sprechen', () => {
-    expect(buildPlan(state([]), 20, now).map((step) => step.kind)).toEqual(['new', 'life'])
+    expect(buildPlan(state([]), 20, now).map((step) => step.kind)).toEqual(['new', 'listening', 'life'])
     const long = buildPlan(state([]), 90, now)
     expect(long[0].kind).toBe('new')
     expect(long.at(-1)!.kind).toBe('mission')
-    expect(long).toHaveLength(6)
+    expect(long).toHaveLength(7)
     expect(long.filter((step) => step.kind === 'atelier')).toHaveLength(1)
   })
   it('plant bei wenig Zeit die Schreibwerkstatt nur jeden zweiten Tag ein', () => {
@@ -41,13 +41,52 @@ describe('Tagesplan', () => {
   })
   it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
     const cards = Object.fromEntries(allVocab.slice(0, 40).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
-    expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'life'])
+    expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'listening', 'life'])
   })
-  it('hat jeden Tag eine Situation aus dem Alltag und bei wenig Zeit trotzdem jeden zweiten Tag Sprechen', () => {
+  it('hat jeden Tag eine Situation aus dem Alltag, an vollen Tagen als Zugabe', () => {
     for (const budget of [20, 45, 90] as const) expect(buildPlan(state([]), budget, now).filter((step) => step.kind === 'life')).toHaveLength(1)
-    const lived = { skill: 'speaking', correct: 3, total: 4, kind: 'life', ref: 'a-1' } as const
-    expect(buildPlan(state([{ at: at(5), ...lived }]), 20, now).at(-1)!.kind).not.toBe('life')
-    expect(buildPlan(state([{ at: at(5), ...lived }, { at: at(5), skill: 'speaking', correct: 1, total: 1, kind: 'mission', ref: 'm-1' }]), 20, now).at(-1)!.kind).toBe('life')
+    expect(buildPlan(state([]), 45, now).find((step) => step.kind === 'life')!.extra).toBeUndefined()
+    expect(buildPlan(state([]), 20, now).at(-1)).toMatchObject({ kind: 'life', extra: true })
+  })
+  it('wechselt bei wenig Zeit zwischen Prüfungsteil und Situation ab', () => {
+    const heard = state([{ at: at(5), skill: 'listening', correct: 5, total: 6, kind: 'exercise', ref: 'lo-1' }])
+    const steps = buildPlan(heard, 20, now).filter((step) => !step.extra)
+    expect(steps.map((step) => step.kind)).toEqual(['new', 'atelier', 'life'])
+  })
+  it('bleibt bis zur Prüfung in der gewählten Zeit und macht das Prüfungstraining zum Schwerpunkt', () => {
+    const parts = ['listening', 'reading', 'writing', 'talk', 'dictation']
+    const kinds: Partial<Record<Step['kind'], LogEntry['kind']>> = { listening: 'exercise', reading: 'exercise', writing: 'text' }
+    for (const budget of [20, 45, 90] as const) {
+      const lived = state([])
+      const minutes = { exam: 0, life: 0, all: 0 }
+      for (let day = new Date(2026, 11, 26, 18); day < new Date(2027, 2, 20); day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 18)) {
+        const steps = buildPlan(lived, budget, day).filter((step) => !step.extra)
+        const sum = steps.reduce((total, step) => total + step.minutes, 0)
+        expect(sum).toBeLessThanOrEqual(budget * 1.2)
+        minutes.all += sum
+        for (const step of steps) {
+          if (parts.includes(step.kind)) minutes.exam += step.minutes
+          if (step.kind === 'life') minutes.life += step.minutes
+          for (const id of step.cardIds ?? []) lived.cards[id] = review(lived.cards[id] ?? newCard(id, day), Rating.Good, day)
+          if (!step.cardIds)
+            lived.log.push({
+              at: day.toISOString(),
+              skill: step.kind === 'reading' ? 'reading' : step.kind === 'writing' ? 'writing' : step.kind === 'talk' ? 'speaking' : 'listening',
+              correct: 3,
+              total: 5,
+              kind: kinds[step.kind] ?? (step.kind as LogEntry['kind']),
+              ref: step.ref,
+            })
+        }
+      }
+      expect(minutes.exam).toBeGreaterThan(minutes.life * 1.3)
+      if (budget !== 20) expect(minutes.exam / minutes.all).toBeGreaterThan(0.4)
+    }
+  })
+  it('lässt vor der Prüfung nach', () => {
+    const last = (day: number) => buildPlan(state([]), 90, new Date(2027, 2, day, 18)).map((step) => step.kind)
+    for (const day of [14, 15, 16, 17, 18]) expect(last(day)).not.toContain('writing')
+    expect(last(19)).toEqual(['life', 'mission'])
   })
   it('schlägt auf Wunsch eine andere Situation vor', () => {
     const { ref } = lifeStep(state([]), now)
@@ -179,7 +218,7 @@ describe('todaysPlan', () => {
   it('lädt nach dem Wechsel der Dauer nichts nach, was schon erledigt ist', () => {
     const log = doneLog(todaysPlan(state([]), 45, now))
     expect(log.map((entry) => entry.kind)).toEqual(['exercise', 'atelier', 'life', 'mission'])
-    expect(todaysPlan(state(log), 90, now)).toHaveLength(6)
+    expect(todaysPlan(state(log), 90, now)).toHaveLength(7)
     expect(todaysPlan(state(log), 45, now)).toHaveLength(5)
   })
 })

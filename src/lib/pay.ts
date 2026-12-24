@@ -18,6 +18,7 @@ import { theory } from '../content/theory'
 import { vocabThemes } from '../content/vocab'
 import { criteria } from './correction'
 import { mistakeCards, weakCards } from './mastery'
+import { minutesOf, newMinutes, reviewMinutes } from './duration'
 import { walkLength } from './life'
 import { remaining, storedPlan } from './plan'
 import { cherriesFor } from './purse'
@@ -57,7 +58,13 @@ type Rule = (id: string, state: State) => Pay | undefined | false | 0
 const practice: Record<string, Rule> = {
   hoeren: (id) => {
     const found = find(allListening, id)
-    return found && upTo('exercise', found.docs.reduce((sum, doc) => sum + doc.questions.length, 0))
+    return (
+      found &&
+      upTo(
+        'exercise',
+        found.docs.reduce((sum, doc) => sum + doc.questions.length, 0),
+      )
+    )
   },
   lesen: (id) => {
     const found = find(allReading, id)
@@ -80,7 +87,15 @@ const practice: Record<string, Rule> = {
   },
   wortschatz: (id, { cards }) => {
     const theme = find(vocabThemes, id)
-    return theme && cardPay(pickCards(theme.items.map((item) => `v:${item.id}`), cards))
+    return (
+      theme &&
+      cardPay(
+        pickCards(
+          theme.items.map((item) => `v:${item.id}`),
+          cards,
+        ),
+      )
+    )
   },
   diktat: (id) => find(dictations, id) && upTo('dictation', 100),
   schwach: (_, state) => nonEmpty(weakCards(state, perWeak)),
@@ -91,8 +106,7 @@ const practice: Record<string, Rule> = {
   formen: () => ({ cherries: 1, every: 1 / worth('verbs') }),
   wuerfel: () => upTo('verbs', perDice),
   zeitreise: () => upTo('verbs', travelStops.length),
-  lektion: (id, { log }) =>
-    find(lessons, id) && (log.some(({ kind, ref }) => kind === 'lesson' && ref === id) ? { cherries: 0 } : exactly('lesson')),
+  lektion: (id, { log }) => find(lessons, id) && (log.some(({ kind, ref }) => kind === 'lesson' && ref === id) ? { cherries: 0 } : exactly('lesson')),
   // Werkstatt
   theorie: (id) => {
     const block = find(theoryBlocks, id)
@@ -129,7 +143,8 @@ const practice: Record<string, Rule> = {
   },
   vorbild: (id) => {
     const parts =
-      find(modelTalks, id)?.parts.length ?? find(modelDebates, id)?.turns.filter((turn, index, turns) => turn.who === 'jury' && turns[index + 1]?.who === 'candidate').length
+      find(modelTalks, id)?.parts.length ??
+      find(modelDebates, id)?.turns.filter((turn, index, turns) => turn.who === 'jury' && turns[index + 1]?.who === 'candidate').length
     return parts && upTo('oral', parts, { speech: true })
   },
 }
@@ -160,6 +175,15 @@ export function payFor(href: string, state: State): Pay | undefined {
     const step = storedPlan()?.steps.find(({ kind }) => kind === (first === 'neu' ? 'new' : 'review'))
     return (step && nonEmpty(remaining(step, state))) || undefined
   }
+}
+
+/** Dauer einer Übung in Minuten. Bei den Karten des Tages zählen nur die, die noch offen sind. */
+export function minutesFor(href: string, state: State): number | undefined {
+  if (href !== 'heute/wiederholen' && href !== 'heute/neu') return minutesOf(href, state)
+  const step = storedPlan()?.steps.find((entry) => entry.href === href)
+  if (!step) return
+  const left = remaining(step, state).length
+  return left ? (step.kind === 'new' ? newMinutes(left) : reviewMinutes(left)) : undefined
 }
 
 /** Höchster Verdienst je Übung in einer Gruppe, für Übersichten */

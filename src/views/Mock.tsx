@@ -134,7 +134,7 @@ function Overview({ exam }: { exam: MockExam }) {
                 <span>
                   {points[part] !== undefined ? t('{points} von 25', { points: format(points[part]) }) : open ? t('Abgegeben, noch bewerten') : t(partInfo[part])}
                 </span>
-                {points[part] === undefined && !open && <Pay href={`pruefung/${exam.number}/${slugs[part]}`} />}
+                {points[part] === undefined && !open && <Pay href={`pruefung/${exam.number}/${slugs[part]}`} time={false} />}
               </a>
             </li>
           )

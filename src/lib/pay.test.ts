@@ -8,7 +8,8 @@ import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { vocabThemes } from '../content/vocab'
 import { allUnits } from './atelier'
-import { payFor, topPay, perMinute } from './pay'
+import { minutesFor, payFor, topPay, perMinute } from './pay'
+import { buildPlan } from './plan'
 import { earnedCherries, incomeOf } from './purse'
 import { emptyState, getState, logCard, logResult, replaceState } from './store'
 
@@ -35,10 +36,29 @@ describe('Verdienst je Übung', () => {
       ...['rad', 'jagd', 'ordnen', 'blitz', 'formen', 'wuerfel', 'zeitreise'].map((id) => `ueben/${id}`),
     ]
     expect(hrefs.filter((href) => !((payFor(href, state)?.cherries ?? 0) > 0))).toEqual([])
+    expect(hrefs.filter((href) => !((minutesFor(href, state) ?? 0) > 0))).toEqual([])
+  })
+
+  it('nennt dieselbe Dauer wie der Tagesplan', () => {
+    for (let day = 0; day < 14; day++)
+      for (const step of buildPlan(state, 90, new Date(2027, 0, 4 + day))) if (!step.cardIds) expect(minutesFor(step.href, state), step.href).toBe(step.minutes)
   })
 
   it('schweigt bei Übersichten und Unbekanntem', () => {
-    for (const href of ['heute', 'ueben', 'ueben/lesen', 'ueben/grammatik', 'ueben/lesen/gibt-es-nicht', 'ueben/constructor', 'reise', 'pruefung', 'pruefung/9', 'zimmer/laden', 'leben', 'leben/gibt-es-nicht'])
+    for (const href of [
+      'heute',
+      'ueben',
+      'ueben/lesen',
+      'ueben/grammatik',
+      'ueben/lesen/gibt-es-nicht',
+      'ueben/constructor',
+      'reise',
+      'pruefung',
+      'pruefung/9',
+      'zimmer/laden',
+      'leben',
+      'leben/gibt-es-nicht',
+    ])
       expect(payFor(href, state), href).toBeUndefined()
   })
 
@@ -67,9 +87,17 @@ describe('Verdienst je Übung', () => {
   })
 
   it('fasst Gruppen zusammen', () => {
-    const listening = topPay(trainingListening.map(({ id }) => `ueben/hoeren/${id}`), state)
+    const listening = topPay(
+      trainingListening.map(({ id }) => `ueben/hoeren/${id}`),
+      state,
+    )
     expect(listening).toMatchObject({ fixed: false, speech: false })
-    expect(topPay(trainingSpeaking.map(({ id }) => `ueben/thema/${id}`), state)).toMatchObject({ cherries: 15, fixed: true, speech: true })
+    expect(
+      topPay(
+        trainingSpeaking.map(({ id }) => `ueben/thema/${id}`),
+        state,
+      ),
+    ).toMatchObject({ cherries: 15, fixed: true, speech: true })
     expect(topPay(['heute'], state)).toBeUndefined()
   })
 })

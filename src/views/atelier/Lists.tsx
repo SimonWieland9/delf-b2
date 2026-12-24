@@ -65,7 +65,6 @@ export function WorkshopList({ id }: { id: GroupId }) {
           <li key={unit.id}>
             <a href={`#/${unit.href}`}>
               <strong>{tc(unit.title)}</strong>
-              <span>{t('etwa {minutes} Minuten', { minutes: unit.minutes })}</span>
               <Pay href={unit.href} />
               <Times count={timesDone(log, unit.id)} />
             </a>
@@ -128,6 +127,7 @@ export function SpeakingHome() {
             <a href={`#/ueben/wendungen/${group.id}`}>
               <strong>{tc(group.title)}</strong>
               <span>{t('{total} Wendungen', { total: group.phrases.length })}</span>
+              <Pay href={`ueben/wendungen/${group.id}`} />
             </a>
           </li>
         ))}
@@ -192,6 +192,7 @@ export function WritingHome() {
             <a href={`#/ueben/muster/${model.id}`}>
               <strong lang="fr">{model.title}</strong>
               <span>{t('Mustertext, {type}', { type: t(typeLabels[model.type]) })}</span>
+              <Pay href={`ueben/muster/${model.id}`} />
             </a>
           </li>
         ))}

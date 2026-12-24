@@ -341,7 +341,7 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   const treat = picked > 0 ? affordable(state).toSorted((a, b) => b.price - a.price)[0] : undefined
   const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
   const route = useRoute().join('/')
-  const next = storedPlan()?.steps.find((step) => !isDone(step, state) && step.href !== route)
+  const next = storedPlan()?.steps.find((step) => !step.extra && !isDone(step, state) && step.href !== route)
   const upcoming = stations.find((station) => station.km > now.km)
   return (
     <section className="done">
