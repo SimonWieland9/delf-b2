@@ -52,6 +52,7 @@ export function mergeStates(local: State, remote: State): State {
   for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
   const avatar = newer(local.avatar?.at, remote.avatar?.at) ? local.avatar : remote.avatar
+  const dog = newer(local.dog?.at, remote.dog?.at) ? local.dog : remote.dog
   const settings = newer(local.settings?.at, remote.settings?.at) ? local.settings : remote.settings
 
   return {
@@ -70,6 +71,7 @@ export function mergeStates(local: State, remote: State): State {
     ...(settings && { settings }),
     purse: mergePurse(local.purse, remote.purse),
     ...(avatar && { avatar }),
+    ...(dog && { dog }),
   }
 }
 

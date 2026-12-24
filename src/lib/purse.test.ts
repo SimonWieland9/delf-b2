@@ -4,6 +4,7 @@ import { foods, garments, toys } from '../content/boutique'
 import { stations } from '../content/route'
 import { clothes } from '../scenes/clothes'
 import { lookOf, putOn, startLook } from './avatar'
+import { breeds, choose, dogOf, startDog } from './dog'
 import { mergeStates, sameState } from './merge'
 import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, happiness, isOpen, learnedWords, owns, play, stock } from './purse'
 import { newCard, review } from './schedule'
@@ -93,6 +94,24 @@ describe('Figur', () => {
   it('übersteht unbekannte Werte', () => {
     const odd = { ...base, hair: 'neu', skin: 'x', figure: 'y', at: '' } as unknown as State['avatar']
     expect(lookOf({ ...emptyState(), avatar: odd }).hair).toBe('lang')
+  })
+})
+
+describe('Aussehen von Cerise', () => {
+  it('übersteht unbekannte Werte und behält beim Abgleich die neuere Wahl', () => {
+    const husky = choose(startDog, 'husky', 1)
+    expect(dogOf(emptyState())).toEqual(startDog)
+    expect(dogOf({ ...emptyState(), dog: { ...husky, coat: 9, scarf: 'x', at: '1' } })).toEqual({ ...husky, coat: 0, scarf: startDog.scarf })
+    expect(dogOf({ ...emptyState(), dog: { ...startDog, breed: 'neu', at: '1' } as unknown as State['dog'] }).breed).toBe('croise')
+    const old = { ...emptyState(), dog: { ...startDog, at: '1' } }
+    const recent = { ...emptyState(), dog: { ...husky, at: '2' } }
+    expect(dogOf(mergeStates(old, recent)).breed).toBe('husky')
+    expect(dogOf(mergeStates(recent, old)).breed).toBe('husky')
+    expect(mergeStates(emptyState(), recent).dog).toEqual(recent.dog)
+  })
+
+  it('macht die Augen in dunklem Fell sichtbar', () => {
+    for (const breed of breeds) breed.coats.forEach((coat, index) => coat.deep && expect(choose(startDog, breed.id, index).eyes).not.toBe(startDog.eyes))
   })
 })
 

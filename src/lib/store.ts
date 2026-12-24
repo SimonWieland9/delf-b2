@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Avatar } from './avatar'
 import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
+import type { DogLook } from './dog'
 import type { Purchase } from './purse'
 import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
@@ -115,6 +116,8 @@ export interface State {
   purse: Purchase[]
   /** eigene Figur, solange sie eine gemacht hat */
   avatar?: Avatar
+  /** Rasse und Aussehen von Cerise */
+  dog?: DogLook & { at: string }
 }
 
 export const emptyState = (): State => ({
@@ -221,6 +224,10 @@ export function setSettings(change: Partial<Omit<Settings, 'at'>>, now = new Dat
 /** Ändert die Figur. Beim ersten Mal entsteht sie aus `base`. */
 export function setAvatar(change: Partial<Omit<Avatar, 'at'>>, base: Omit<Avatar, 'at'>, now = new Date()) {
   update((current) => ({ ...current, avatar: { ...base, ...current.avatar, ...change, at: now.toISOString() } }))
+}
+
+export function setDog(look: DogLook, now = new Date()) {
+  update((current) => ({ ...current, dog: { ...look, at: now.toISOString() } }))
 }
 
 export const getState = () => state

@@ -10,6 +10,7 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - `verbs.ts` listet die Verben, `src/lib/conjugation.ts` bildet daraus alle Formen. Falsche Formen werden Karten `k:Verb|Zeit|Person`.
 - `src/lib` enthält die Lernlogik ohne Oberfläche. Reise, Abzeichen und Prognose werden aus dem Protokoll (`log`) berechnet und nirgends gespeichert.
 - `src/content/boutique.ts` listet Kleider, Futter und Spielzeug, `src/scenes/clothes.tsx` zeichnet die Kleider unter derselben Kennung, `src/scenes/Avatar.tsx` die Figur. Kennungen nie ändern oder löschen, daran hängen die Einkäufe.
+- `src/lib/dog.ts` listet die Hunderassen und Fellfarben, `src/scenes/breeds.tsx` zeichnet Ohren, Schwänze und Muster. Neue Fellfarben nur anhängen, gespeichert ist ihre Nummer.
 - `src/lib/purse.ts` rechnet die Kirschen: verdient aus Protokoll und Karten, abzüglich `purse` (Einkäufe, Futter, Spiele). Das Guthaben selbst wird nie gespeichert. Wer `kilometres` senkt, senkt auch Verdientes.
 - `src/i18n` schaltet die Bedienung zwischen Deutsch und Französisch um. Der deutsche Text im Code ist der Schlüssel: Jeder neue braucht einen Eintrag in einer der Dateien `fr-ui*.ts` (Bedienung, geprüft von TypeScript) oder `fr-content.ts` (Regeln, Erklärungen, Tipps, geprüft von einem Test). Aufgaben, Texte, Situationen und Titel sind immer französisch.
 - `src/scenes` zeichnet Reiseorte, den Hund Cerise, Kirschen und Daumen als SVG. `src/styles` enthält Farben und Grundregeln (`base`), Bausteine (`parts`), Seiten (`pages`) und Bewegung (`motion`).
