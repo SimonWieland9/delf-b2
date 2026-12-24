@@ -10,7 +10,15 @@ async function prepare() {
   const html = await response.clone().text()
   await (await caches.open(pages)).put(self.registration.scope, response)
   const assets = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((match) => match[1])
-  await (await caches.open(files)).addAll([...assets, './data/fr-1.txt'])
+  const cache = await caches.open(files)
+  await cache.addAll([...assets, './data/fr-1.txt'])
+  // Die Schriften stehen nur im Stylesheet, ihre Pfade gelten von dort aus.
+  const fonts = []
+  for (const asset of assets.filter((path) => path.endsWith('.css'))) {
+    const css = await (await cache.match(asset)).text()
+    for (const match of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) fonts.push(new URL(match[1], new URL(asset, self.registration.scope)).href)
+  }
+  await cache.addAll(fonts)
 }
 
 self.addEventListener('install', (event) => {

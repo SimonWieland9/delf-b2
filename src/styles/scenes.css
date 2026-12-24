@@ -1,0 +1,61 @@
+/* Gezeichnete Orte. Jede Stimmung setzt den Himmel und die Landschaft, die Bauten teilen sich ihre Farben. */
+.scene {
+  --stone: light-dark(#f3d79a, #a58a62);
+  --stone-shade: light-dark(#d9b26c, #7d6647);
+  --white: light-dark(#fffaf0, #cfcbe0);
+  --roof: light-dark(#d4573a, #8f3f3a);
+  --slate: light-dark(#5d6b93, #3e4670);
+  --warm: light-dark(#f2a65f, #a2684a);
+  --pop: light-dark(#ff5b3e, #e2604a);
+  --window: light-dark(#3b3a68, #ffd76a);
+  --night: light-dark(#262447, #121026);
+  --glow: light-dark(#fff3c4, #f4f0ff);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--sky-low) 85%);
+}
+.scene.aube { --sky: light-dark(#ffc93d, #1b1a45); --sky-low: light-dark(#ffe9ad, #4a3a78); --far: light-dark(#f7b267, #37316b); --mid: light-dark(#3f9c7b, #234f57); --near: light-dark(#23765f, #183b46); --water: light-dark(#2f7fd0, #20306e); }
+.scene.lac { --sky: light-dark(#8fd3f7, #14204a); --sky-low: light-dark(#dff3fb, #2f4b80); --far: light-dark(#7ea6d8, #2b3d74); --mid: light-dark(#4aa58a, #1f5058); --near: light-dark(#2b7c6c, #173c47); --water: light-dark(#2767c5, #1a2c69); }
+.scene.rose { --sky: light-dark(#ffb3a7, #2a1a48); --sky-low: light-dark(#ffe3d3, #6a3a6c); --far: light-dark(#ef8f94, #4b2f63); --mid: light-dark(#4c9d86, #24505a); --near: light-dark(#2c7768, #193c48); --water: light-dark(#3b76c9, #21316c); }
+.scene.mer { --sky: light-dark(#6fd6dc, #0f2647); --sky-low: light-dark(#d8f5ee, #265a7c); --far: light-dark(#74b7c9, #235072); --mid: light-dark(#5aa57a, #22535a); --near: light-dark(#34806a, #173f49); --water: light-dark(#1f73c9, #17306c); }
+.scene.brique { --stone: light-dark(#e98c78, #9a564f); --stone-shade: light-dark(#cf6a5b, #75403f); --sky: light-dark(#ffd1d8, #251b4a); --sky-low: light-dark(#fff0e4, #6b4176); --far: light-dark(#e9a9c1, #493468); --mid: light-dark(#4c9d86, #24505a); --near: light-dark(#2c7768, #193c48); --water: light-dark(#3f7fd0, #22336f); }
+.scene.sable { --sky: light-dark(#ffa94d, #2a1a44); --sky-low: light-dark(#ffe0a3, #7a4260); --far: light-dark(#f08a5b, #56325c); --mid: light-dark(#3d9a72, #2a5f56); --near: light-dark(#f4c877, #6d5240); --water: light-dark(#1d8fb8, #1c3f70); }
+.scene > svg:first-child { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.scene .sun { fill: var(--glow); }
+.scene .far { fill: var(--far); }
+.scene .mid { fill: var(--mid); }
+.scene .near { fill: var(--near); }
+.scene .water { fill: var(--water); }
+.scene .stone { fill: var(--stone); }
+.scene .shade { fill: var(--stone-shade); }
+.scene .white { fill: var(--white); }
+.scene .roof { fill: var(--roof); }
+.scene .slate { fill: var(--slate); }
+.scene .warm { fill: var(--warm); }
+.scene .pop { fill: var(--pop); }
+.scene .gold { fill: light-dark(#ffc21f, #e8b84a); }
+.scene .copper { fill: light-dark(#4aa89a, #3a7677); }
+.scene .iron { fill: light-dark(#8a4b3c, #b98a6c); }
+.scene .dark { fill: var(--night); }
+.scene .window { fill: var(--window); }
+.scene .stripe { fill: var(--stone-shade); }
+.scene .steel { fill: light-dark(#dfe6f2, #9aa3c8); }
+.scene .steel-shade { fill: light-dark(#a9b6d1, #6b74a0); }
+.scene .glass { fill: light-dark(rgb(255 255 255 / 0.55), rgb(190 210 255 / 0.25)); }
+.scene .spray { fill: light-dark(rgb(255 255 255 / 0.4), rgb(230 235 255 / 0.18)); }
+.scene :is(.tube, .lattice, .seam, .beam, .ripple) { fill: none; }
+.scene .tube { stroke: light-dark(#8291b4, #7c86b4); stroke-width: 5; }
+.scene .lattice { stroke: light-dark(#4a5d92, #b9c3ea); stroke-width: 1.6; stroke-linejoin: round; }
+.scene .seam { stroke: light-dark(rgb(90 50 20 / 0.35), rgb(20 10 30 / 0.4)); stroke-width: 1.5; }
+.scene .beam { stroke: light-dark(#8a4b3c, #4c2f3c); stroke-width: 2.2; }
+.scene .ripple { stroke: rgb(255 255 255 / 0.35); stroke-width: 2; stroke-linecap: round; }
+.scene .mirror { opacity: 0.35; }
+.scene .cloud { fill: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12)); }
+
+.scene .bob { animation: bob 4.5s ease-in-out infinite alternate; }
+.scene .drift { animation: drift 26s ease-in-out infinite alternate; }
+.scene .late { animation-duration: 38s; animation-direction: alternate-reverse; }
+.scene .sun { animation: rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(2px) rotate(2deg); } }
+@keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+@keyframes rise { from { transform: translateY(60px); } }

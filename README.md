@@ -5,6 +5,7 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - `npm run dev` startet lokal, `npm test` prüft Inhalte und Lernlogik, `npm run build` erstellt `dist/`.
 - `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben. Karten hängen an der Position in der Liste: Zeilen nur ändern oder anfügen, nie löschen oder umsortieren.
 - `src/lib` enthält die Lernlogik ohne Oberfläche. Reise, Abzeichen und Prognose werden aus dem Protokoll (`log`) berechnet und nirgends gespeichert.
+- `src/scenes` zeichnet Reiseorte, den Hund Cerise, Kirschen und Daumen als SVG. `src/styles` enthält Farben und Grundregeln (`base`), Bausteine (`parts`), Seiten (`pages`) und Bewegung (`motion`).
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
 - KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.
 
@@ -24,3 +25,4 @@ Fehlt eine Datei, liest die Stimme des Geräts.
 - Stimmen «julie», «marc» und «paul»: Piper-Modell fr_FR-upmc-medium, Sprachdaten der Université Pierre et Marie Curie, CC BY-SA 4.0. Die Tondateien dieser Stimmen stehen unter derselben Lizenz.
 - Stimme «claire»: Kokoro-82M, Apache 2.0.
 - Wortliste `public/data/fr-1.txt`: aus dem Wörterbuch von Grammalecte (dictionary-fr), MPL 2.0, siehe `public/data/fr-LICENSE.txt`.
+- Schriften Gabarito, Figtree und Literata: SIL Open Font License 1.1. Symbole: Lucide, ISC.

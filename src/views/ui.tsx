@@ -1,20 +1,38 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, Check, Mic, Play, Plus, Square } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { missions } from '../content/missions'
 import { stations } from '../content/route'
 import { stopAudio } from '../lib/audio'
 import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
 import { isDone, storedPlan } from '../lib/plan'
+import { areas, Confetti, Count, type AreaId } from './look'
 import { useRoute } from '../lib/route'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
 import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
+import { Cherries, Dog, Thumb } from '../scenes/Friends'
 import { clock, useSeconds, type usePlayer } from '../lib/use'
 
 export function Back({ to, children }: { to: string; children: ReactNode }) {
   return (
     <a className="back" href={`#/${to}`}>
-      ← {children}
+      <ArrowLeft aria-hidden="true" /> {children}
     </a>
+  )
+}
+
+/** Kopf einer Übersicht im Übungsbereich */
+export function PageHead({ area, children }: { area: AreaId; children?: ReactNode }) {
+  const { title, icon: Icon, tone } = areas[area]
+  return (
+    <>
+      <Back to="ueben">Üben</Back>
+      <header className={`page-head tone-${tone}`}>
+        <Icon aria-hidden="true" />
+        <h1>{title}</h1>
+        {children && <p>{children}</p>}
+      </header>
+    </>
   )
 }
 
@@ -24,10 +42,19 @@ export function PlayButton({ player, id, lines, rate = 1, children }: { player: 
   const playing = player.active === id
   return (
     <button type="button" className={playing ? 'play playing' : 'play'} onClick={() => (playing ? player.stop() : void player.play(id, lines, rate))}>
-      <span aria-hidden="true">{playing ? '■' : '▶'}</span> {playing ? 'Stopp' : children}
+      {playing ? <Equalizer /> : <Play aria-hidden="true" />} {playing ? 'Stopp' : children}
     </button>
   )
 }
+
+/** Tanzende Balken, solange Ton läuft */
+export const Equalizer = () => (
+  <span className="equalizer" aria-hidden="true">
+    <i />
+    <i />
+    <i />
+  </span>
+)
 
 export function PlayerError({ player }: { player: Player }) {
   return player.error ? (
@@ -142,12 +169,17 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
   return (
     <div className="recorder">
       {mode === 'idle' ? (
-        <button className={recording ? 'record' : 'record primary'} type="button" onClick={() => void start()}>
-          <span aria-hidden="true">●</span> {recording ? 'Nochmals sprechen' : label}
+        <button className={recording ? 'record again' : 'record'} type="button" onClick={() => void start()}>
+          <span className="mic" aria-hidden="true">
+            <Mic />
+          </span>
+          {recording ? 'Nochmals sprechen' : label}
         </button>
       ) : (
         <button className="record live" type="button" onClick={() => void stop()}>
-          <span className="level" style={{ scale: `${0.4 + (mode === 'mic' ? level : 0.5) * 0.6}` }} aria-hidden="true" />
+          <span className="mic" style={{ '--level': mode === 'mic' ? level : 0.5 } as CSSProperties} aria-hidden="true">
+            <Square />
+          </span>
           Fertig <time>{limit ? clock(Math.max(0, limit - seconds)) : clock(seconds)}</time>
         </button>
       )}
@@ -185,13 +217,20 @@ export interface Snapshot {
 
 const snapshot = (): Snapshot => {
   const state = getState()
-  return { km: totalKilometres(state.log), open: openStations(state.log), badges: badges(state).filter(earned).map((badge) => badge.id) }
+  return {
+    km: totalKilometres(state.log),
+    open: openStations(state.log),
+    badges: badges(state)
+      .filter(earned)
+      .map((badge) => badge.id),
+  }
 }
 
 /** Merkt sich den Stand zu Beginn, damit am Schluss sichtbar ist, was dazukam. */
 export const useStart = () => useState(snapshot)[0]
 
-export function Done({ start, title, back, children }: { start: Snapshot; title: string; back?: string; children?: ReactNode }) {
+/** `cheer` ist aus, wenn das Ergebnis schwach war: Konfetti wäre dann unpassend. */
+export function Done({ start, title, back, cheer = true, children }: { start: Snapshot; title: string; back?: string; cheer?: boolean; children?: ReactNode }) {
   const state = useStore()
   const now = snapshot()
   const gained = now.km - start.km
@@ -201,22 +240,32 @@ export function Done({ start, title, back, children }: { start: Snapshot; title:
   const upcoming = stations.find((station) => station.km > now.km)
   return (
     <section className="done">
+      {((cheer && gained > 0) || fresh.length > 0) && <Confetti />}
+      <Dog mood={cheer ? 'happy' : 'sit'} />
       <h1 tabIndex={-1}>{title}</h1>
       {children}
       {gained > 0 && (
         <p className="gain">
-          <strong>+{gained} km</strong>
+          <strong>
+            +<Count value={gained} /> km
+          </strong>
           {upcoming && now.open < stations.length && ` Noch ${upcoming.km - now.km} km bis ${upcoming.mission.city}.`}
         </p>
       )}
       {now.open > start.open && (
         <p className="unlock">
-          Neue Station offen: <a href={`#/reise/${missions[now.open - 1].id}`}>{missions[now.open - 1].city}</a>
+          <Thumb />
+          <span>
+            Neue Station offen: <a href={`#/reise/${missions[now.open - 1].id}`}>{missions[now.open - 1].city}</a>
+          </span>
         </p>
       )}
       {fresh.map((badge) => (
         <p className="unlock" key={badge.id}>
-          Neues Abzeichen: <strong lang="fr">{badge.title}</strong>. {badge.text}.
+          <Cherries />
+          <span>
+            Neues Abzeichen: <strong lang="fr">{badge.title}</strong>. {badge.text}.
+          </span>
         </p>
       ))}
       <div className="row">
@@ -245,6 +294,7 @@ export function Glosses({ words }: { words: Gloss[] }) {
             <span lang="fr">{word.fr}</span>
             <span>{word.de}</span>
             <button type="button" disabled={!fresh.includes(word)} onClick={() => addOwn([word])} aria-label={`${word.fr} merken`}>
+              {fresh.includes(word) ? <Plus aria-hidden="true" /> : <Check aria-hidden="true" />}
               {fresh.includes(word) ? 'Merken' : 'Gemerkt'}
             </button>
           </li>

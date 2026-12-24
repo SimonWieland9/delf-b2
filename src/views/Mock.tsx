@@ -1,3 +1,4 @@
+import { ExternalLink, FileDown } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { exercisePoints, mockExams, type MockExam } from '../content'
 import { forecast, goalPoints, mockResult, parts, type Part } from '../lib/forecast'
@@ -8,7 +9,9 @@ import { logResult, useStore } from '../lib/store'
 import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { useSaved } from '../lib/use'
+import { Thumb } from '../scenes/Friends'
 import { ListeningReview, ListeningSheet } from './Listening'
+import { skillLook, Tile } from './look'
 import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
 import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
@@ -32,7 +35,7 @@ export function MockList() {
     <>
       <h1>Probeprüfungen</h1>
       <p className="lead">Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.</p>
-      <ul className="list">
+      <ul className="exams">
         {mockExams.map((exam) => {
           const result = mockResult(state, exam.id)
           const plan = mockDates.find((entry) => entry.id === exam.id)!
@@ -40,6 +43,9 @@ export function MockList() {
           return (
             <li key={exam.id}>
               <a href={`#/pruefung/${exam.number}`}>
+                <span className="exam-number" aria-hidden="true">
+                  {exam.number}
+                </span>
                 <strong>Probeprüfung {exam.number}</strong>
                 <span>
                   {result.total !== undefined
@@ -48,21 +54,34 @@ export function MockList() {
                       ? `${done} von 4 Teilen`
                       : `Vorschlag: ${plan.date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}, ${plan.target ? `Richtwert ${plan.target} Punkte` : 'zum Einschätzen, ohne Richtwert'}`}
                 </span>
+                <span className="exam-dots" aria-hidden="true">
+                  {parts.map((part) => {
+                    const { icon: Icon, tone } = skillLook[part]
+                    return (
+                      <span key={part} className={`tone-${tone} ${result.points[part] !== undefined ? 'on' : ''}`}>
+                        <Icon />
+                      </span>
+                    )
+                  })}
+                </span>
               </a>
             </li>
           )
         })}
-        <li>
-          <a
-            href="https://www.fondation-esprit-francophonie.ch/de/zusatzmaterialien/zusatzmaterialien-delf-dalf/translate-to-deutsch-les-exemples-dexamens-delf-niveau-b2"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <strong>Offizielle Beispielprüfungen</strong>
-            <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte</span>
-          </a>
-        </li>
       </ul>
+      <a
+        className="panel callout"
+        href="https://www.fondation-esprit-francophonie.ch/de/zusatzmaterialien/zusatzmaterialien-delf-dalf/translate-to-deutsch-les-exemples-dexamens-delf-niveau-b2"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Tile icon={FileDown} tone="sun" />
+        <span>
+          <strong>Offizielle Beispielprüfungen</strong>
+          <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte</span>
+        </span>
+        <ExternalLink aria-hidden="true" />
+      </a>
       {total && (
         <p>
           Nach deinen letzten Ergebnissen lägst du heute bei etwa {Math.round(total[1])} Punkten. Mehr dazu unter <a href="#/stand">Stand</a>.
@@ -82,6 +101,7 @@ function Overview({ exam }: { exam: MockExam }) {
       <h1>Probeprüfung {exam.number}</h1>
       {total !== undefined && (
         <section className={passed ? 'panel result ok' : 'panel result'}>
+          {passed && <Thumb />}
           <p className="big">{format(total)} von 100</p>
           <p>
             {passed ? 'Bestanden.' : total < 50 ? 'Noch nicht bestanden: Es braucht 50 Punkte.' : 'Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.'}{' '}
@@ -95,6 +115,7 @@ function Overview({ exam }: { exam: MockExam }) {
           return (
             <li key={part}>
               <a href={part === 'writing' && text ? `#/ueben/text/${text.id}` : `#/pruefung/${exam.number}/${slugs[part]}`}>
+                <Tile icon={skillLook[part].icon} tone={skillLook[part].tone} />
                 <strong>{skillLabels[part]}</strong>
                 <span>{points[part] !== undefined ? `${format(points[part])} von 25` : open ? 'Abgegeben, noch bewerten' : partInfo[part]}</span>
               </a>
@@ -113,7 +134,7 @@ function ListeningPart({ exam }: { exam: MockExam }) {
   if (result) {
     return (
       <>
-        <Done start={start} title={`Hören: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} />
+        <Done start={start} title={`Hören: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
         {exam.listening.map((exercise) => (
           <ListeningReview key={exercise.id} exercise={exercise} answers={result.answers} />
         ))}
@@ -179,7 +200,7 @@ function ReadingPart({ exam }: { exam: MockExam }) {
   if (result) {
     return (
       <>
-        <Done start={start} title={`Lesen: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} />
+        <Done start={start} title={`Lesen: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
         {tabs}
         <ReadingSheet exercise={exercise} answers={result.answers} />
       </>
@@ -260,7 +281,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
     setSaved((current) => ({ ...current, stage: value }))
     scrollTo(0, 0)
   }
-  if (points !== null) return <Done start={start} title={`Sprechen: ${format(points)} von 25`} back={`pruefung/${exam.number}`} />
+  if (points !== null) return <Done start={start} title={`Sprechen: ${format(points)} von 25`} back={`pruefung/${exam.number}`} cheer={points >= 12.5} />
   if (!prompt) {
     const choose = (entry: SpeakingPrompt) => setSaved({ topic: entry.id, since: Date.now(), stage: 0 })
     return (

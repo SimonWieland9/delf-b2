@@ -1,7 +1,10 @@
+import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, X } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { stopAudio } from './lib/audio'
+import { totalKilometres } from './lib/journey'
 import { useRoute } from './lib/route'
 import { hasSaveFailed, useStore } from './lib/store'
+import { Cherries } from './scenes/Friends'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
 import { Journey, MissionRun } from './views/Journey'
 import { ListeningRun } from './views/Listening'
@@ -25,18 +28,18 @@ import {
   VocabRun,
   WritingList,
 } from './views/Practice'
-import { Progress } from './views/Progress'
+import { daysToExam, Progress } from './views/Progress'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
 const pages = [
-  { id: 'heute', label: 'Heute' },
-  { id: 'ueben', label: 'Üben' },
-  { id: 'reise', label: 'Reise' },
-  { id: 'pruefung', label: 'Prüfung' },
-  { id: 'stand', label: 'Stand' },
+  { id: 'heute', label: 'Heute', icon: House },
+  { id: 'ueben', label: 'Üben', icon: Dumbbell },
+  { id: 'reise', label: 'Reise', icon: Compass },
+  { id: 'pruefung', label: 'Prüfung', icon: GraduationCap },
+  { id: 'stand', label: 'Stand', icon: ChartNoAxesColumn },
 ]
 
 const practice: Record<string, (id: string) => ReactNode> = {
@@ -82,35 +85,80 @@ function view([page, first = '', second = '']: string[]): ReactNode {
   }
 }
 
+/** Übungen, in die ein Unterpunkt des Bereichs Üben gehört */
+const parents: Record<string, string> = {
+  thema: 'sprechen',
+  rad: 'sprechen',
+  aussprache: 'sprechen',
+  wendungen: 'sprechen',
+  text: 'schreiben',
+  muster: 'schreiben',
+  ordnen: 'schreiben',
+  diktat: 'rechtschreibung',
+  lektion: 'lektionen',
+}
+
+/** Während einer Übung tritt die Navigation zurück. Liefert, wohin das Schliessen führt, sonst null. */
+function exitOf([page, first, second]: string[]): string | null {
+  if (page === 'einstufung') return 'heute'
+  if (page === 'heute' || page === 'reise') return first ? page : null
+  if (page === 'pruefung') return second ? `pruefung/${first}` : null
+  if (page !== 'ueben' || !first) return null
+  if (parents[first]) return `ueben/${parents[first]}`
+  if (first === 'jagd' || first === 'blitz') return 'ueben'
+  return second ? `ueben/${first}` : null
+}
+
 export function App() {
   const route = useRoute()
   const path = route.join('/')
-  useStore()
+  const { log } = useStore()
+  const exit = exitOf(route)
+  const overview = !route[1] && pages.some(({ id }) => id === route[0])
+  const days = daysToExam()
   useEffect(() => {
     scrollTo(0, 0)
     return stopAudio
   }, [path])
 
   return (
-    <div className="shell">
-      <header className="top">
+    <div className={`app ${exit ? 'focus' : ''} ${overview ? 'overview' : ''}`}>
+      <header className="side">
         <a className="brand" href="#/heute">
-          DELF <b>B2</b>
+          <Cherries />
+          <span>
+            DELF <b>B2</b>
+          </span>
         </a>
+        {exit && (
+          <a className="close" href={`#/${exit}`} aria-label="Übung verlassen">
+            <X aria-hidden="true" />
+          </a>
+        )}
         <nav aria-label="Bereiche">
-          {pages.map(({ id, label }) => (
+          {pages.map(({ id, label, icon: Icon }) => (
             <a key={id} href={`#/${id}`} aria-current={route[0] === id ? 'page' : undefined}>
+              <span className="pill">
+                <Icon aria-hidden="true" />
+              </span>
               {label}
             </a>
           ))}
         </nav>
-      </header>
-      {hasSaveFailed() && (
-        <p className="notice" role="alert">
-          Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.
+        <p className="side-note">
+          <strong>{days}</strong> {days === 1 ? 'Tag' : 'Tage'} bis zur Prüfung
+          <br />
+          <strong>{totalKilometres(log).toLocaleString('de-CH')}</strong> km gereist
         </p>
-      )}
-      <main key={path}>{view(route)}</main>
+      </header>
+      <div className="content">
+        {hasSaveFailed() && (
+          <p className="notice" role="alert">
+            Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.
+          </p>
+        )}
+        <main key={path}>{view(route)}</main>
+      </div>
     </div>
   )
 }

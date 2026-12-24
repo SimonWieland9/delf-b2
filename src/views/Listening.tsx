@@ -1,10 +1,12 @@
+import { Headphones, LifeBuoy, Play, Square, Timer } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { allListening } from '../content'
 import { logResult } from '../lib/store'
 import type { ListeningDoc, ListeningExercise } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
+import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
-import { Back, Done, Glosses, PlayButton, PlayerError, Restart, useStart } from './ui'
+import { Back, Done, Equalizer, Glosses, PlayButton, PlayerError, Restart, useStart } from './ui'
 
 export const speakers: Record<string, string> = { claire: 'Frau 1', julie: 'Frau 2', marc: 'Mann 1', paul: 'Mann 2' }
 
@@ -52,10 +54,12 @@ export function ListeningSheet({ exercise, strict, name, onCancel, onSubmit }: S
             <div className="player">
               {strict ? (
                 <button className="primary" type="button" disabled={player.active !== null || left <= 0} onClick={() => void play(doc)}>
+                  {playing ? <Equalizer /> : <Headphones aria-hidden="true" />}
                   {playing ? 'Läuft …' : left <= 0 ? 'Gehört' : allowed === 1 ? 'Abspielen (einmal)' : plays === 0 ? 'Erster Durchgang' : 'Zweiter Durchgang'}
                 </button>
               ) : (
                 <button className="primary" type="button" onClick={() => (playing ? player.stop() : void play(doc))}>
+                  {playing ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
                   {playing ? 'Stopp' : plays ? 'Nochmals abspielen' : 'Abspielen'}
                 </button>
               )}
@@ -142,7 +146,11 @@ export function ListeningReview({ exercise, answers }: { exercise: ListeningExer
             <div className="transcript">
               {doc.lines.map((line, index) => (
                 <Fragment key={index}>
-                  <button type="button" className={player.active === `${doc.id}-${index}` ? 'on' : ''} onClick={() => void player.play(`${doc.id}-${index}`, [line], rate)}>
+                  <button
+                    type="button"
+                    className={player.active === `${doc.id}-${index}` ? 'on' : ''}
+                    onClick={() => void player.play(`${doc.id}-${index}`, [line], rate)}
+                  >
                     {doc.lines.length > 1 && <small>{speakers[line.voice]}</small>}
                     <span lang="fr">{line.text}</span>
                   </button>
@@ -170,7 +178,7 @@ export function ListeningRun({ id }: { id: string }) {
     const correct = countCorrect(exercise.docs, answers)
     return (
       <>
-        <Done start={start} title={`${correct} von ${total} richtig`} back="ueben/hoeren">
+        <Done start={start} title={`${correct} von ${total} richtig`} back="ueben/hoeren" cheer={correct * 2 >= total}>
           <p className="lead">Schau dir jetzt an, wo die Antworten im Text stecken. Dabei lernst du am meisten.</p>
         </Done>
         <ListeningReview exercise={exercise} answers={answers} />
@@ -198,14 +206,18 @@ export function ListeningRun({ id }: { id: string }) {
         <>
           <p className="lead">
             {exercise.theme}.{' '}
-            {exercise.format === 'long' ? 'Ein längeres Dokument, in der Prüfung zweimal zu hören, sechs Fragen.' : 'Drei kurze Dokumente, in der Prüfung je einmal zu hören, zusammen sieben Fragen.'}
+            {exercise.format === 'long'
+              ? 'Ein längeres Dokument, in der Prüfung zweimal zu hören, sechs Fragen.'
+              : 'Drei kurze Dokumente, in der Prüfung je einmal zu hören, zusammen sieben Fragen.'}
           </p>
           <div className="choices">
             <button type="button" onClick={() => setMode('exam')}>
+              <Tile icon={Timer} tone="listening" />
               <strong>Wie in der Prüfung</strong>
               <span>Normales Tempo, begrenzte Durchgänge. Zählt für deine Prognose.</span>
             </button>
             <button type="button" onClick={() => setMode('help')}>
+              <Tile icon={LifeBuoy} tone="sun" />
               <strong>Mit Unterstützung</strong>
               <span>Etwas langsamer und so oft du willst.</span>
             </button>

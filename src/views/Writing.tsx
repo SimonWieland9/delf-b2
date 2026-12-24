@@ -116,7 +116,9 @@ export function QuickCheck({ text }: { text: string }) {
       current = false
     }
   }, [text])
-  const findings = [...result.findings, ...(spelling ?? [])].sort((a, b) => a.start - b.start).filter((finding, index, all) => index === 0 || finding.start >= all[index - 1].end)
+  const findings = [...result.findings, ...(spelling ?? [])]
+    .sort((a, b) => a.start - b.start)
+    .filter((finding, index, all) => index === 0 || finding.start >= all[index - 1].end)
   return (
     <section>
       <h2>Sofort-Check</h2>
@@ -178,7 +180,12 @@ function SelfRating({ writing }: { writing: Writing }) {
           <legend>{criterion.title}</legend>
           {writingRubric[criterion.id].map((description, index) => (
             <label key={description}>
-              <input type="radio" name={criterion.id} checked={points[criterion.id] === values[index]} onChange={() => setPoints({ ...points, [criterion.id]: values[index] })} />
+              <input
+                type="radio"
+                name={criterion.id}
+                checked={points[criterion.id] === values[index]}
+                onChange={() => setPoints({ ...points, [criterion.id]: values[index] })}
+              />
               {description}
             </label>
           ))}
@@ -226,7 +233,17 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
         <section>
           <h2>Verbessere deinen Text selbst</h2>
           <p>Hier lernst du am meisten. Korrigiere die markierten Stellen{correction ? ', danach siehst du die Lösungen' : ' und ergänze, was fehlt'}.</p>
-          <textarea ref={field} className="essay" rows={16} lang="fr" aria-label="Verbesserter Text" autoCorrect="off" spellCheck={false} value={revision} onChange={(event) => setRevision(event.target.value)} />
+          <textarea
+            ref={field}
+            className="essay"
+            rows={16}
+            lang="fr"
+            aria-label="Verbesserter Text"
+            autoCorrect="off"
+            spellCheck={false}
+            value={revision}
+            onChange={(event) => setRevision(event.target.value)}
+          />
           <AccentKeys onInsert={(letter) => insertAt(field.current, revision, letter, setRevision)} />
           <button
             className="primary"

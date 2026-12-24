@@ -1,3 +1,4 @@
+import { Mic, Repeat2, Search, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { allWriting, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
@@ -12,7 +13,8 @@ import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '.
 import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
 import { ExerciseRun } from './Exercises'
-import { Back, Done, useStart } from './ui'
+import { areas, Empty, Meter, Tile } from './look'
+import { Back, Done, PageHead, useStart } from './ui'
 import { typeLabels, writingStatus } from './Writing'
 
 // Übersicht ------------------------------------------------------------------
@@ -24,44 +26,106 @@ const doneCount = (log: LogEntry[], ids: string[], kinds: LogEntry['kind'][]) =>
 
 export function PracticeHub() {
   const state = useStore()
-  const { log, cards, writings, errors, own } = state
+  const { log, cards, errors, own } = state
   const started = (prefix: string) => Object.keys(cards).filter((id) => id.startsWith(prefix)).length
-  const areas = [
-    { href: 'hoeren', title: 'Hören', text: `${doneCount(log, trainingListening.map((entry) => entry.id), ['exercise', 'assisted'])} von ${trainingListening.length} Übungen` },
-    { href: 'lesen', title: 'Lesen', text: `${doneCount(log, trainingReading.map((entry) => entry.id), ['exercise', 'assisted'])} von ${trainingReading.length} Übungen` },
-    { href: 'sprechen', title: 'Sprechen', text: 'Vorträge, Sprechrad, Aussprache, Wendungen' },
-    { href: 'schreiben', title: 'Schreiben', text: `${writings.length} ${writings.length === 1 ? 'Text' : 'Texte'} geschrieben` },
-    { href: 'grammatik', title: 'Grammatik', text: `${started('g:')} Aufgaben begonnen` },
-    { href: 'wortschatz', title: 'Wortschatz', text: `${started('v:')} von 360 Wörtern begonnen` },
-    { href: 'rechtschreibung', title: 'Rechtschreibung', text: `Regeln und ${dictations.length} Diktate` },
-    { href: 'karten', title: 'Eigene Karten', text: `${own.filter((word) => !word.hidden).length} gesammelt` },
-    { href: 'fehler', title: 'Fehlerheft', text: `${errors.length} ${errors.length === 1 ? 'Eintrag' : 'Einträge'}` },
-    { href: 'lektionen', title: 'Prüfungswissen', text: `${doneCount(log, lessons.map((entry) => entry.id), ['lesson'])} von ${lessons.length} Lektionen gelesen` },
+  const exams = [
+    {
+      id: 'hoeren',
+      done: doneCount(
+        log,
+        trainingListening.map((entry) => entry.id),
+        ['exercise', 'assisted'],
+      ),
+      total: trainingListening.length,
+      unit: 'Übungen',
+    },
+    {
+      id: 'lesen',
+      done: doneCount(
+        log,
+        trainingReading.map((entry) => entry.id),
+        ['exercise', 'assisted'],
+      ),
+      total: trainingReading.length,
+      unit: 'Übungen',
+    },
+    {
+      id: 'schreiben',
+      done: doneCount(
+        log,
+        trainingWriting.map((entry) => entry.id),
+        ['text'],
+      ),
+      total: trainingWriting.length,
+      unit: 'Themen',
+    },
+    {
+      id: 'sprechen',
+      done: doneCount(
+        log,
+        trainingSpeaking.map((entry) => entry.id),
+        ['talk'],
+      ),
+      total: trainingSpeaking.length,
+      unit: 'Themen',
+    },
+  ] as const
+  const basics = [
+    { id: 'grammatik', text: `${started('g:')} Aufgaben begonnen` },
+    { id: 'wortschatz', text: `${started('v:')} von 360 Wörtern begonnen` },
+    { id: 'rechtschreibung', text: `Regeln und ${dictations.length} Diktate` },
+    {
+      id: 'lektionen',
+      text: `${doneCount(
+        log,
+        lessons.map((entry) => entry.id),
+        ['lesson'],
+      )} von ${lessons.length} Lektionen gelesen`,
+    },
+    { id: 'karten', text: `${own.filter((word) => !word.hidden).length} gesammelt` },
+    { id: 'fehler', text: `${errors.length} ${errors.length === 1 ? 'Eintrag' : 'Einträge'}` },
+  ] as const
+  const games = [
+    { href: 'blitz', icon: Zap, title: 'Blitzrunde', text: 'Wörter erkennen, 60 Sekunden' },
+    { href: 'jagd', icon: Search, title: 'Fehlerjagd', text: 'Finde das falsche Wort' },
+    { href: 'rad', icon: Repeat2, title: 'Sprechrad', text: 'Dreimal erzählen, immer schneller' },
   ]
   return (
     <>
       <h1>Üben</h1>
-      <h2>Zwischendurch spielen</h2>
-      <div className="tiles games">
-        <a href="#/ueben/blitz">
-          <strong>Blitzrunde</strong>
-          <span>Wörter erkennen, 60 Sekunden</span>
-        </a>
-        <a href="#/ueben/jagd">
-          <strong>Fehlerjagd</strong>
-          <span>Finde das falsche Wort</span>
-        </a>
-        <a href="#/ueben/rad">
-          <strong>Sprechrad</strong>
-          <span>Dreimal erzählen, immer schneller</span>
-        </a>
+      <h2>Die vier Prüfungsteile</h2>
+      <div className="exam-parts">
+        {exams.map(({ id, done, total, unit }) => {
+          const { title, icon: Icon, tone } = areas[id]
+          return (
+            <a key={id} className={`tone-${tone}`} href={`#/ueben/${id}`}>
+              <Icon aria-hidden="true" />
+              <strong>{title}</strong>
+              <span>
+                {done} von {total} {unit}
+              </span>
+              <Meter share={done / total} />
+            </a>
+          )
+        })}
       </div>
-      <h2>Gezielt trainieren</h2>
+      <h2>Zwischendurch spielen</h2>
+      <div className="games">
+        {games.map(({ href, icon: Icon, title, text }) => (
+          <a key={href} href={`#/ueben/${href}`}>
+            <Icon aria-hidden="true" />
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </a>
+        ))}
+      </div>
+      <h2>Grundlagen und Sammlungen</h2>
       <div className="tiles">
-        {areas.map((area) => (
-          <a key={area.href} href={`#/ueben/${area.href}`}>
-            <strong>{area.title}</strong>
-            <span>{area.text}</span>
+        {basics.map(({ id, text }) => (
+          <a key={id} href={`#/ueben/${id}`}>
+            <Tile icon={areas[id].icon} tone="plain" />
+            <strong>{areas[id].title}</strong>
+            <span>{text}</span>
           </a>
         ))}
       </div>
@@ -109,8 +173,7 @@ const External = ({ href, title, text }: { href: string; title: string; text: st
 export function ListeningList() {
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Hören</h1>
+      <PageHead area="hoeren" />
       <h2>Lange Dokumente</h2>
       <ExerciseList path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'long')} />
       <h2>Drei kurze Dokumente</h2>
@@ -128,8 +191,7 @@ export function ListeningList() {
 export function ReadingList() {
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Lesen</h1>
+      <PageHead area="lesen" />
       <h2>Artikel mit Fragen</h2>
       <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'text')} />
       <h2>Meinungen zuordnen</h2>
@@ -146,10 +208,9 @@ export function SpeakingList() {
   const next = speakingStep(state)
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Sprechen</h1>
-      <p className="lead">Jeden Tag fünf Minuten laut, das bringt mehr als eine Stunde am Sonntag.</p>
+      <PageHead area="sprechen">Jeden Tag fünf Minuten laut, das bringt mehr als eine Stunde am Sonntag.</PageHead>
       <a className="button primary" href={`#/${next.href}`}>
+        <Mic aria-hidden="true" />
         Jetzt fünf Minuten sprechen
       </a>
       <h2>Vortrag und Debatte</h2>
@@ -193,8 +254,7 @@ export function WritingList() {
   const state = useStore()
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Schreiben</h1>
+      <PageHead area="schreiben" />
       {state.writings.length > 0 && (
         <>
           <h2>Deine Texte</h2>
@@ -266,6 +326,7 @@ function TopicList({ group }: { group?: 'spelling' }) {
                 <span>
                   {items.filter((item) => cards[`g:${item.id}`]).length} von {items.length} begonnen
                 </span>
+                <Meter share={items.filter((item) => cards[`g:${item.id}`]).length / items.length} />
               </a>
             </li>
           )
@@ -277,8 +338,7 @@ function TopicList({ group }: { group?: 'spelling' }) {
 export function GrammarList() {
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Grammatik</h1>
+      <PageHead area="grammatik" />
       <TopicList />
     </>
   )
@@ -288,8 +348,7 @@ export function SpellingList() {
   const { log } = useStore()
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Rechtschreibung</h1>
+      <PageHead area="rechtschreibung" />
       <h2>Regeln</h2>
       <TopicList group="spelling" />
       <h2>Diktate</h2>
@@ -315,8 +374,7 @@ export function VocabList() {
   const { cards } = useStore()
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Wortschatz</h1>
+      <PageHead area="wortschatz" />
       <ul className="list">
         {vocabThemes.map((theme) => (
           <li key={theme.id}>
@@ -325,6 +383,7 @@ export function VocabList() {
               <span>
                 {theme.items.filter((item) => cards[`v:${item.id}`]).length} von {theme.items.length} begonnen
               </span>
+              <Meter share={theme.items.filter((item) => cards[`v:${item.id}`]).length / theme.items.length} />
             </a>
           </li>
         ))}
@@ -340,7 +399,12 @@ function CardSession({ ids, back }: { ids: string[]; back?: string }) {
   const [summary, setSummary] = useState<{ correct: number; total: number } | null>(null)
   if (summary || cardIds.length === 0) {
     return (
-      <Done start={start} title={summary ? `${summary.correct} von ${summary.total} richtig` : 'Schon erledigt'} back={back}>
+      <Done
+        start={start}
+        title={summary ? `${summary.correct} von ${summary.total} richtig` : 'Schon erledigt'}
+        back={back}
+        cheer={!summary || summary.correct * 2 >= summary.total}
+      >
         <p className="lead">Jede Karte kommt wieder, kurz bevor du sie vergisst.</p>
       </Done>
     )
@@ -390,7 +454,13 @@ export function GrammarRun({ id }: { id: string }) {
     <>
       <Back to={back}>{topic.group ? 'Rechtschreibung' : 'Grammatik'}</Back>
       {started ? (
-        <CardSession back={back} ids={pickCards(topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`), cards)} />
+        <CardSession
+          back={back}
+          ids={pickCards(
+            topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`),
+            cards,
+          )}
+        />
       ) : (
         <Rule id={id} onStart={() => setStarted(true)} />
       )}
@@ -405,7 +475,13 @@ export function VocabRun({ id }: { id: string }) {
   return (
     <>
       <Back to="ueben/wortschatz">Wortschatz</Back>
-      <CardSession back="ueben/wortschatz" ids={pickCards(theme.items.map((item) => `v:${item.id}`), cards)} />
+      <CardSession
+        back="ueben/wortschatz"
+        ids={pickCards(
+          theme.items.map((item) => `v:${item.id}`),
+          cards,
+        )}
+      />
     </>
   )
 }
@@ -415,7 +491,12 @@ export function PlanCards({ kind }: { kind: 'review' | 'new' }) {
   const state = useStore()
   const step = storedPlan()?.steps.find((entry) => entry.kind === kind)
   const [started, setStarted] = useState(kind === 'review' || !step?.topic || !step.cardIds!.some((id) => id.startsWith('g:') && !state.cards[id]))
-  if (!step) return <p>Für heute ist nichts geplant. Zurück zur <a href="#/heute">Übersicht</a>.</p>
+  if (!step)
+    return (
+      <p>
+        Für heute ist nichts geplant. Zurück zur <a href="#/heute">Übersicht</a>.
+      </p>
+    )
   return (
     <>
       <Back to="heute">Heute</Back>
@@ -438,7 +519,14 @@ export function dictationErrors(tokens: DictationToken[]) {
     if (!token.error || !token.given || !token.expected) return []
     const before = tokens.slice(Math.max(0, index - 2), index).map((entry) => entry.expected)
     const after = tokens.slice(index + 1, index + 3).map((entry) => entry.expected)
-    return [{ source: 'spelling' as const, wrong: join([...before, token.given, ...after]), right: join([...before, token.expected, ...after]), rule: `Diktat, Fehlerart: ${spellingErrorLabels[token.error]}.` }]
+    return [
+      {
+        source: 'spelling' as const,
+        wrong: join([...before, token.given, ...after]),
+        right: join([...before, token.expected, ...after]),
+        rule: `Diktat, Fehlerart: ${spellingErrorLabels[token.error]}.`,
+      },
+    ]
   })
 }
 
@@ -481,9 +569,7 @@ export function OwnCards() {
   const words = own.filter((word) => !word.hidden)
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Eigene Karten</h1>
-      <p className="lead">Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.</p>
+      <PageHead area="karten">Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.</PageHead>
       <form
         className="panel"
         onSubmit={(event) => {
@@ -507,6 +593,7 @@ export function OwnCards() {
           </button>
         </div>
       </form>
+      {words.length === 0 && <Empty>Noch keine Karten. In jeder Hör- und Leseübung kannst du Wörter mit einem Tippen mitnehmen.</Empty>}
       <ul className="glosses">
         {words.map((word) => (
           <li key={word.id}>
@@ -532,9 +619,7 @@ export function LessonList() {
   const { log } = useStore()
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Prüfungswissen</h1>
-      <p className="lead">Kurze Lektionen dazu, wie die Prüfung funktioniert und wofür es Punkte gibt.</p>
+      <PageHead area="lektionen">Kurze Lektionen dazu, wie die Prüfung funktioniert und wofür es Punkte gibt.</PageHead>
       <ul className="list">
         {lessons.map((lesson) => (
           <li key={lesson.id}>
@@ -587,7 +672,8 @@ export function LessonPage({ id }: { id: string }) {
         className="primary"
         type="button"
         onClick={() => {
-          if (!state.log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id)) logResult(lesson.skill === 'exam' ? 'reading' : lesson.skill, 1, 1, { kind: 'lesson', ref: lesson.id })
+          if (!state.log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id))
+            logResult(lesson.skill === 'exam' ? 'reading' : lesson.skill, 1, 1, { kind: 'lesson', ref: lesson.id })
           setDone(true)
           scrollTo(0, 0)
         }}

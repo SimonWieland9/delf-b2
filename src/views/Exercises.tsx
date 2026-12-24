@@ -7,7 +7,8 @@ import { Rating } from '../lib/schedule'
 import { addErrors, gradeCard, getState, logCard } from '../lib/store'
 import type { Skill } from '../lib/types'
 import { usePlayer } from '../lib/use'
-import { PlayerError } from './ui'
+import { Thumb } from '../scenes/Friends'
+import { PlayButton, PlayerError } from './ui'
 
 export interface Exercise {
   cardId: string
@@ -33,7 +34,15 @@ export function toExercise(cardId: string): Exercise | null {
     const item = allGrammarItems.find((candidate) => candidate.id === id)
     if (!item) return null
     const topic = grammarTopics.find((candidate) => candidate.id === item.topic)!
-    return { cardId, skill: topic.group ?? 'grammar', label: topic.title, prompt: item.prompt, answers: item.answers, options: item.options, explanation: item.explanation }
+    return {
+      cardId,
+      skill: topic.group ?? 'grammar',
+      label: topic.title,
+      prompt: item.prompt,
+      answers: item.answers,
+      options: item.options,
+      explanation: item.explanation,
+    }
   }
   if (cardId.startsWith('o:')) {
     const word = getState().own.find((entry) => entry.id === id && !entry.hidden)
@@ -41,7 +50,17 @@ export function toExercise(cardId: string): Exercise | null {
   }
   if (cardId.startsWith('e:')) {
     const error = getState().errors.find((entry) => entry.id === id)
-    return error ? { cardId, skill: error.source, label: 'Aus deinem Fehlerheft', prompt: '___', hint: `So hast du es geschrieben: «${error.wrong}». Schreib es richtig.`, answers: [error.right], explanation: error.rule } : null
+    return error
+      ? {
+          cardId,
+          skill: error.source,
+          label: 'Aus deinem Fehlerheft',
+          prompt: '___',
+          hint: `So hast du es geschrieben: «${error.wrong}». Schreib es richtig.`,
+          answers: [error.right],
+          explanation: error.rule,
+        }
+      : null
   }
   const item = allVocab.find((candidate) => candidate.id === id)
   if (!item) return null
@@ -59,7 +78,12 @@ export function grade(exercise: Exercise, given: string): AnswerResult {
   const answers = exercise.answers.map(loose)
   const result = checkAnswer(loose(given), answers)
   if (result !== 'wrong') return result
-  return checkAnswer(loose(given), answers.map((answer) => answer.replace(article, ''))) === 'wrong' ? 'wrong' : 'accent'
+  return checkAnswer(
+    loose(given),
+    answers.map((answer) => answer.replace(article, '')),
+  ) === 'wrong'
+    ? 'wrong'
+    : 'accent'
 }
 
 const accents = ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'ù', 'û', 'œ']
@@ -136,7 +160,14 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
     if (outcome === 'wrong' && !isRepeat) {
       setQueue((current) => [...current, exercise])
       if (/^[gv]:/.test(exercise.cardId)) {
-        addErrors([{ source: exercise.skill === 'vocab' ? 'vocab' : 'grammar', wrong: complete(exercise.prompt, given.trim()), right: complete(exercise.prompt, exercise.answers[0]), rule: exercise.explanation }])
+        addErrors([
+          {
+            source: exercise.skill === 'vocab' ? 'vocab' : 'grammar',
+            wrong: complete(exercise.prompt, given.trim()),
+            right: complete(exercise.prompt, exercise.answers[0]),
+            rule: exercise.explanation,
+          },
+        ])
       }
     }
   }
@@ -160,92 +191,103 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
       <div className="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={position}>
         <span style={{ inlineSize: `${(position / queue.length) * 100}%` }} />
       </div>
-      <p className="meta">{isRepeat ? `${exercise.label}, zweiter Versuch` : exercise.label}</p>
-      <Prompt text={exercise.prompt} filled={value} state={result ?? undefined} />
-      {exercise.hint && <p className="hint">{exercise.hint}</p>}
+      <div className="card" key={position}>
+        <p className="meta">{isRepeat ? `${exercise.label}, zweiter Versuch` : exercise.label}</p>
+        <Prompt text={exercise.prompt} filled={value} state={result ?? undefined} />
+        {exercise.hint && <p className="hint">{exercise.hint}</p>}
 
-      {exercise.options ? (
-        <div className="options">
-          {exercise.options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              lang="fr"
-              disabled={result !== null}
-              className={result ? (exercise.answers.includes(option) ? 'right' : option === value ? 'wrong' : '') : ''}
-              onClick={() => submit(option)}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            submit(value)
-          }}
-        >
-          <input
-            ref={input}
-            aria-label="Antwort"
-            lang="fr"
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={value}
-            readOnly={result !== null}
-            onChange={(event) => setValue(event.target.value)}
-          />
-          {!result && <AccentKeys onInsert={(letter) => insertAt(input.current, value, letter, setValue)} />}
-          {!result && (
-            <div className="row">
-              <button className="primary" disabled={!value.trim()}>
-                Prüfen
+        {exercise.options ? (
+          <div className="options">
+            {exercise.options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                lang="fr"
+                disabled={result !== null}
+                className={result ? (exercise.answers.includes(option) ? 'right' : option === value ? 'wrong' : '') : ''}
+                onClick={() => submit(option)}
+              >
+                {option}
               </button>
-              {!helped && !exercise.cardId.startsWith('e:') && (
-                <button
-                  type="button"
-                  className="quiet"
-                  onClick={() => {
-                    setHelped(true)
-                    input.current?.focus()
-                  }}
-                >
-                  Tipp
+            ))}
+          </div>
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              submit(value)
+            }}
+          >
+            <input
+              ref={input}
+              aria-label="Antwort"
+              lang="fr"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={value}
+              readOnly={result !== null}
+              onChange={(event) => setValue(event.target.value)}
+            />
+            {!result && <AccentKeys onInsert={(letter) => insertAt(input.current, value, letter, setValue)} />}
+            {!result && (
+              <div className="row">
+                <button className="primary" disabled={!value.trim()}>
+                  Prüfen
                 </button>
-              )}
-              {helped && (
-                <span className="hint">
-                  Beginnt mit «<span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
-                </span>
+                {!helped && !exercise.cardId.startsWith('e:') && (
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => {
+                      setHelped(true)
+                      input.current?.focus()
+                    }}
+                  >
+                    Tipp
+                  </button>
+                )}
+                {helped && (
+                  <span className="hint">
+                    Beginnt mit «<span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
+                  </span>
+                )}
+              </div>
+            )}
+          </form>
+        )}
+
+        {result && (
+          <div className={`feedback ${result}`}>
+            {result === 'correct' && <Thumb />}
+            <p>
+              <strong>
+                {result === 'correct'
+                  ? 'Richtig.'
+                  : result === 'accent'
+                    ? exercise.cardId.startsWith('o:')
+                      ? 'Fast: Achte auf Akzente und Artikel.'
+                      : 'Fast: Achte auf die Akzente.'
+                    : 'Noch nicht.'}
+              </strong>{' '}
+              {result !== 'correct' && <span lang="fr">{solution}</span>}
+            </p>
+            <p>{exercise.explanation}</p>
+            <div className="row">
+              <button ref={next} className="primary" type="button" onClick={advance}>
+                Weiter
+              </button>
+              {!/[…/]/.test(solution) && (
+                <PlayButton player={player} id="solution" lines={[{ voice: voiceFor(solution), text: solution }]}>
+                  Anhören
+                </PlayButton>
               )}
             </div>
-          )}
-        </form>
-      )}
-
-      {result && (
-        <div className={`feedback ${result}`}>
-          <p>
-            <strong>{result === 'correct' ? 'Richtig.' : result === 'accent' ? exercise.cardId.startsWith('o:') ? 'Fast: Achte auf Akzente und Artikel.' : 'Fast: Achte auf die Akzente.' : 'Noch nicht.'}</strong>{' '}
-            {result !== 'correct' && <span lang="fr">{solution}</span>}
-          </p>
-          <p>{exercise.explanation}</p>
-          <div className="row">
-            <button ref={next} className="primary" type="button" onClick={advance}>
-              Weiter
-            </button>
-            {!/[…/]/.test(solution) && (
-              <button type="button" onClick={() => void player.play('solution', [{ voice: voiceFor(solution), text: solution }])}>
-                Anhören
-              </button>
-            )}
+            <PlayerError player={player} />
           </div>
-          <PlayerError player={player} />
-        </div>
-      )}
+        )}
+      </div>
     </section>
   )
 }

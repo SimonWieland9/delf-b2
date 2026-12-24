@@ -1,3 +1,4 @@
+import { Smile } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { grammarTopics } from '../content/grammar'
 import { placementDictation, placementTexts, speakingPrompts, writingPrompts } from '../content/texts'
@@ -12,6 +13,7 @@ import type { Level, Skill, TextExercise } from '../lib/types'
 import { usePlayer } from '../lib/use'
 import { DictationRun } from './DictationRun'
 import { AccentKeys, Prompt } from './Exercises'
+import { skillLook, Tile } from './look'
 import { Checklist, Debate, sumPoints } from './Speaking'
 import { PlayerError, Recorder } from './ui'
 import { Editor, saveWriting, WritingDetail } from './Writing'
@@ -72,7 +74,10 @@ function SelfRating({ onDone }: { onDone: () => void }) {
 function WordCheck({ onDone }: { onDone: () => void }) {
   const words = useMemo(
     // Alphabetisch gemischt, damit Niveau und erfundene Wörter nicht erkennbar sind.
-    () => (Object.entries(wordCheck) as [Level | 'fake', string[]][]).flatMap(([level, list]) => list.map((word) => ({ level, word }))).sort((a, b) => a.word.localeCompare(b.word, 'fr')),
+    () =>
+      (Object.entries(wordCheck) as [Level | 'fake', string[]][])
+        .flatMap(([level, list]) => list.map((word) => ({ level, word })))
+        .sort((a, b) => a.word.localeCompare(b.word, 'fr')),
     [],
   )
   const [known, setKnown] = useState<Set<string>>(new Set())
@@ -156,7 +161,18 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
             if (value.trim()) answer(value)
           }}
         >
-          <input key={item.id} autoFocus aria-label="Antwort" lang="fr" autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} value={value} onChange={(event) => setValue(event.target.value)} />
+          <input
+            key={item.id}
+            autoFocus
+            aria-label="Antwort"
+            lang="fr"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
           <AccentKeys onInsert={(letter) => setValue(value + letter)} />
           <button className="primary" disabled={!value.trim()}>
             Weiter
@@ -334,13 +350,12 @@ export function Placement() {
   return (
     <>
       <h1>Einstufung</h1>
-      <p className="lead">
-        Acht Teile, zusammen gut zwei Stunden. Du kannst sie auf mehrere Tage verteilen. Einen angefangenen Teil solltest du am Stück fertig machen.
-      </p>
+      <p className="lead">Acht Teile, zusammen gut zwei Stunden. Du kannst sie auf mehrere Tage verteilen. Einen angefangenen Teil solltest du am Stück fertig machen.</p>
       <ol className="list">
         {sections.map((section) => (
           <li key={section.id}>
             <button type="button" onClick={() => setOpen(section.id)}>
+              <Tile {...(section.id === 'self' ? { icon: Smile, tone: 'sun' } : skillLook[section.id])} />
               <strong>{section.title}</strong>
               <span>{section.minutes} Minuten</span>
               {placement[section.id] && <em>Erledigt</em>}

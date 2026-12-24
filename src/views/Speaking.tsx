@@ -1,3 +1,4 @@
+import { GraduationCap, Play, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { allSpeaking } from '../content'
 import { pronunciation } from '../content/pronunciation'
@@ -9,6 +10,7 @@ import { addOwn, logResult, setDraft, useStore } from '../lib/store'
 import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
+import { Tile } from './look'
 import { Back, Countdown, Done, PlayButton, Playback, PlayerError, Recorder, Restart, useStart } from './ui'
 
 // Bausteine ------------------------------------------------------------------
@@ -18,8 +20,8 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
   return (
     <>
       <p>
-        Am genauesten ist es, wenn jemand mit gutem Französisch zuhört und bei jedem Punkt wählt, was am besten passt. Allein geht es auch: Hör dir die
-        Aufnahme zuerst ganz an.
+        Am genauesten ist es, wenn jemand mit gutem Französisch zuhört und bei jedem Punkt wählt, was am besten passt. Allein geht es auch: Hör dir die Aufnahme zuerst
+        ganz an.
       </p>
       {recording && (
         <div className="recorder">
@@ -31,7 +33,12 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
           <legend>{criterion.title}</legend>
           {criterion.levels.map((text, index) => (
             <label key={text}>
-              <input type="radio" name={criterion.id} checked={points[criterion.id] === checklistPoints[index]} onChange={() => setPoints({ ...points, [criterion.id]: checklistPoints[index] })} />
+              <input
+                type="radio"
+                name={criterion.id}
+                checked={points[criterion.id] === checklistPoints[index]}
+                onChange={() => setPoints({ ...points, [criterion.id]: checklistPoints[index] })}
+              />
               {text}
             </label>
           ))}
@@ -127,7 +134,9 @@ export function PhraseHelp({ use }: { use: 'writing' | 'speaking' }) {
 
 // Vortrag und Debatte --------------------------------------------------------
 
-const debatePrompt = (prompt: SpeakingPrompt) => `Du bist Prüferin in der mündlichen Prüfung DELF B2 und sprichst nur Französisch mit mir. Wir führen die Debatte zu diesem Thema:
+const debatePrompt = (
+  prompt: SpeakingPrompt,
+) => `Du bist Prüferin in der mündlichen Prüfung DELF B2 und sprichst nur Französisch mit mir. Wir führen die Debatte zu diesem Thema:
 
 « ${prompt.title} »
 ${prompt.text}
@@ -143,7 +152,10 @@ export function ClaudeDebate({ prompt }: { prompt: SpeakingPrompt }) {
   return (
     <section className="panel">
       <h3>Mit Claude weiterdebattieren</h3>
-      <p>In der Claude-App kannst du ein echtes Gespräch führen. Kopiere den Auftrag, füge ihn in einen neuen Chat ein und schalte dort das Mikrofon für den Sprachmodus ein.</p>
+      <p>
+        In der Claude-App kannst du ein echtes Gespräch führen. Kopiere den Auftrag, füge ihn in einen neuen Chat ein und schalte dort das Mikrofon für den Sprachmodus
+        ein.
+      </p>
       <div className="row">
         <button
           type="button"
@@ -250,16 +262,20 @@ export function TalkRun({ id }: { id: string }) {
           ) : (
             <div className="choices">
               <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 10 }))}>
+                <Tile icon={Timer} tone="sun" />
                 <strong>10 Minuten vorbereiten</strong>
                 <span>Für den Alltag. Du lernst, schnell einen Plan zu machen.</span>
               </button>
               <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 30 }))}>
+                <Tile icon={GraduationCap} tone="speaking" />
                 <strong>30 Minuten vorbereiten</strong>
                 <span>Wie in der Prüfung.</span>
               </button>
             </div>
           )}
-          <p>Welche Frage steckt im Text? Notiere deinen Standpunkt, zwei bis drei Argumente mit je einem Beispiel und einen Schluss. Nur Stichwörter, keine ganzen Sätze.</p>
+          <p>
+            Welche Frage steckt im Text? Notiere deinen Standpunkt, zwei bis drei Argumente mit je einem Beispiel und einen Schluss. Nur Stichwörter, keine ganzen Sätze.
+          </p>
           <Notes id={`n-${prompt.id}`} placeholder="Problématique, arguments, exemples, conclusion" />
           <PhraseHelp use="speaking" />
           <button className="primary" type="button" onClick={() => stage(1)}>
@@ -371,7 +387,10 @@ export function WheelRun() {
       <PlayerError player={player} />
       {round < 0 ? (
         <>
-          <p>Du erzählst dreimal dasselbe: zuerst zwei Minuten, dann eineinhalb, dann eine. Versuche jedes Mal, alles Wichtige unterzubringen. Notiere vorher höchstens fünf Wörter.</p>
+          <p>
+            Du erzählst dreimal dasselbe: zuerst zwei Minuten, dann eineinhalb, dann eine. Versuche jedes Mal, alles Wichtige unterzubringen. Notiere vorher höchstens
+            fünf Wörter.
+          </p>
           <div className="row">
             <button
               className="primary"
@@ -436,7 +455,8 @@ function PairQuiz({ pairs, onDone }: { pairs: [string, string][]; onDone: (corre
         Wort {index + 1} von {tasks.length}
       </p>
       <button className="primary" type="button" onClick={() => say(task.side)}>
-        ▶ Wort hören
+        <Play aria-hidden="true" />
+        Wort hören
       </button>
       <PlayerError player={player} />
       <div className="options">

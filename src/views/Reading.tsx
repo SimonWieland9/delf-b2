@@ -1,8 +1,10 @@
+import { LifeBuoy, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { allReading } from '../content'
 import { logResult } from '../lib/store'
 import type { ReadingExercise } from '../lib/types'
 import { useSaved } from '../lib/use'
+import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
 import { Back, Countdown, Done, Glosses, Restart, useStart } from './ui'
 
@@ -84,7 +86,12 @@ export function ReadingRun({ id }: { id: string }) {
   if (submitted) {
     return (
       <>
-        <Done start={start} title={`${countCorrect([exercise], submitted)} von ${total} richtig`} back="ueben/lesen">
+        <Done
+          start={start}
+          title={`${countCorrect([exercise], submitted)} von ${total} richtig`}
+          back="ueben/lesen"
+          cheer={countCorrect([exercise], submitted) * 2 >= total}
+        >
           <p className="lead">Die Belegstellen sind im Text markiert. Vergleiche sie mit den falschen Antworten: Welche Falle steckte darin?</p>
         </Done>
         <ReadingSheet exercise={exercise} answers={submitted} />
@@ -109,7 +116,11 @@ export function ReadingRun({ id }: { id: string }) {
               <Glosses words={exercise.words} />
             </details>
           )}
-          <ReadingSheet exercise={exercise} answers={saved.answers} onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))} />
+          <ReadingSheet
+            exercise={exercise}
+            answers={saved.answers}
+            onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))}
+          />
           <div className="submit">
             <span>
               {answered} von {total} beantwortet
@@ -137,10 +148,12 @@ export function ReadingRun({ id }: { id: string }) {
           </p>
           <div className="choices">
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'exam', since: Date.now() }))}>
+              <Tile icon={Timer} tone="reading" />
               <strong>Wie in der Prüfung</strong>
               <span>20 Minuten, ohne Hilfe. Zählt für deine Prognose.</span>
             </button>
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'help' }))}>
+              <Tile icon={LifeBuoy} tone="sun" />
               <strong>Mit Unterstützung</strong>
               <span>Schwierige Wörter erklärt, keine Uhr.</span>
             </button>

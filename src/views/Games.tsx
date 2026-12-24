@@ -5,6 +5,7 @@ import { modelTexts } from '../content/writing'
 import { checkAnswer } from '../lib/answer'
 import { countWords } from '../lib/correction'
 import { logResult, useStore } from '../lib/store'
+import { Thumb } from '../scenes/Friends'
 import { AccentKeys } from './Exercises'
 import { Back, Done, useStart } from './ui'
 
@@ -41,7 +42,7 @@ export function HuntRun() {
 
   if (!hunt) {
     return (
-      <Done start={start} title={`${points} von ${hunts.length * 2} Punkten`} back="ueben">
+      <Done start={start} title={`${points} von ${hunts.length * 2} Punkten`} back="ueben" cheer={points >= hunts.length}>
         <p className="lead">Genau so liest du in der Prüfung deinen eigenen Text durch: Wort für Wort, auf der Jagd nach Fehlern.</p>
       </Done>
     )
@@ -55,68 +56,87 @@ export function HuntRun() {
       <p className="meta">
         Satz {index + 1} von {hunts.length}, {points} {points === 1 ? 'Punkt' : 'Punkte'}
       </p>
-      <p>{tapped === null ? 'Ein Wort ist falsch. Tippe es an.' : found ? 'Gefunden. Wie heisst es richtig?' : 'Das war es nicht. Der Fehler ist markiert. Wie heisst es richtig?'}</p>
-      <p className="prompt hunt" lang="fr">
-        {parts.map((part, position) =>
-          part.tap ? (
-            <button
-              key={position}
-              type="button"
-              disabled={tapped !== null}
-              className={tapped !== null && part.hit ? 'wrong' : ''}
-              onClick={() => {
-                setTapped(position)
-                if (part.hit) setPoints(points + 1)
-              }}
-            >
-              {part.text}
-            </button>
-          ) : (
-            part.text
-          ),
-        )}
-      </p>
-      {tapped !== null && !checked && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!value.trim()) return
-            setChecked(true)
-            if (checkAnswer(value, [hunt.right]) === 'correct') setPoints(points + 1)
-          }}
-        >
-          <input autoFocus aria-label="Richtige Form" lang="fr" autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} value={value} onChange={(event) => setValue(event.target.value)} />
-          <AccentKeys onInsert={(letter) => setValue(value + letter)} />
-          <button className="primary" disabled={!value.trim()}>
-            Prüfen
-          </button>
-        </form>
-      )}
-      {checked && (
-        <div className={`feedback ${right ? 'correct' : ''}`} role="status">
-          <p>
-            <strong>{right ? 'Richtig.' : 'Noch nicht.'}</strong>{' '}
-            <span lang="fr">
-              <del>{hunt.wrong}</del> <ins>{hunt.right}</ins>
-            </span>
-          </p>
-          <p>{hunt.rule}</p>
-          <button
-            className="primary"
-            type="button"
-            autoFocus
-            onClick={() => {
-              if (index === hunts.length - 1) logResult('grammar', points, hunts.length * 2, { kind: 'hunt' })
-              setIndex(index + 1)
-              setTapped(null)
-              setValue('')
-              setChecked(false)
+      <section className="panel">
+        <p>
+          {tapped === null
+            ? 'Ein Wort ist falsch. Tippe es an.'
+            : found
+              ? 'Gefunden. Wie heisst es richtig?'
+              : 'Das war es nicht. Der Fehler ist markiert. Wie heisst es richtig?'}
+        </p>
+        <p className="prompt hunt" lang="fr">
+          {parts.map((part, position) =>
+            part.tap ? (
+              <button
+                key={position}
+                type="button"
+                disabled={tapped !== null}
+                className={tapped !== null && part.hit ? 'wrong' : ''}
+                onClick={() => {
+                  setTapped(position)
+                  if (part.hit) setPoints(points + 1)
+                }}
+              >
+                {part.text}
+              </button>
+            ) : (
+              part.text
+            ),
+          )}
+        </p>
+        {tapped !== null && !checked && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!value.trim()) return
+              setChecked(true)
+              if (checkAnswer(value, [hunt.right]) === 'correct') setPoints(points + 1)
             }}
           >
-            Weiter
-          </button>
-        </div>
-      )}
+            <input
+              autoFocus
+              aria-label="Richtige Form"
+              lang="fr"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+            />
+            <AccentKeys onInsert={(letter) => setValue(value + letter)} />
+            <button className="primary" disabled={!value.trim()}>
+              Prüfen
+            </button>
+          </form>
+        )}
+        {checked && (
+          <div className={`feedback ${right ? 'correct' : ''}`} role="status">
+            {right && <Thumb />}
+            <p>
+              <strong>{right ? 'Richtig.' : 'Noch nicht.'}</strong>{' '}
+              <span lang="fr">
+                <del>{hunt.wrong}</del> <ins>{hunt.right}</ins>
+              </span>
+            </p>
+            <p>{hunt.rule}</p>
+            <button
+              className="primary"
+              type="button"
+              autoFocus
+              onClick={() => {
+                if (index === hunts.length - 1) logResult('grammar', points, hunts.length * 2, { kind: 'hunt' })
+                setIndex(index + 1)
+                setTapped(null)
+                setValue('')
+                setChecked(false)
+              }}
+            >
+              Weiter
+            </button>
+          </div>
+        )}
+      </section>
     </>
   )
 }
@@ -181,7 +201,9 @@ export function BlitzRun() {
       <p className="meta" role="timer">
         {left} Sekunden, {score.correct} richtig
       </p>
-      <p className="prompt">{word.de}</p>
+      <p className="prompt" key={index}>
+        {word.de}
+      </p>
       <div className="options">
         {options.map((option) => (
           <button
@@ -254,7 +276,11 @@ export function OrderRun() {
           const position = chosen.indexOf(paragraph)
           return (
             <li key={paragraph.text}>
-              <button type="button" aria-pressed={position >= 0} onClick={() => setChosen(position >= 0 ? chosen.filter((entry) => entry !== paragraph) : [...chosen, paragraph])}>
+              <button
+                type="button"
+                aria-pressed={position >= 0}
+                onClick={() => setChosen(position >= 0 ? chosen.filter((entry) => entry !== paragraph) : [...chosen, paragraph])}
+              >
                 <span className="number">{position >= 0 ? position + 1 : ''}</span>
                 <span>{paragraph.text}</span>
               </button>

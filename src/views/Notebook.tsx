@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { skillLabels } from '../lib/profile'
 import { update, useStore, type ErrorEntry } from '../lib/store'
-import { Back } from './ui'
+import { Empty } from './look'
+import { PageHead } from './ui'
 
 function Entry({ entry }: { entry: ErrorEntry }) {
   const [example, setExample] = useState(entry.example ?? '')
@@ -33,10 +34,9 @@ export function Notebook() {
   const { errors } = useStore()
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Fehlerheft</h1>
+      <PageHead area="fehler" />
       {errors.length === 0 ? (
-        <p className="lead">Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.</p>
+        <Empty>Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.</Empty>
       ) : (
         <>
           <p className="lead">Schreib zu jedem Fehler einen eigenen Satz, der die Regel richtig anwendet.</p>

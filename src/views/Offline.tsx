@@ -7,7 +7,12 @@ import type { Line } from '../lib/types'
 /** Hörübungen und Reiseszenen, die ohne Netz am ehesten gebraucht werden */
 const lines = (): Line[] => [
   ...allListening.filter((exercise) => !exercise.mock).flatMap((exercise) => exercise.docs.flatMap((doc) => doc.lines)),
-  ...missions.flatMap((mission) => mission.turns.flatMap((turn): Line[] => [{ voice: mission.voice, text: turn.partner }, { voice: 'claire', text: turn.model }])),
+  ...missions.flatMap((mission) =>
+    mission.turns.flatMap((turn): Line[] => [
+      { voice: mission.voice, text: turn.partner },
+      { voice: 'claire', text: turn.model },
+    ]),
+  ),
 ]
 
 export function Offline() {
