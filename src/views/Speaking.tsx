@@ -12,6 +12,7 @@ import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
+import { SpeechReview, usePassages } from './Transcript'
 import { Back, Countdown, Done, PlayButton, Playback, PlayerError, Recorder, Restart, useStart } from './ui'
 
 // Bausteine ------------------------------------------------------------------
@@ -56,7 +57,7 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
 export const sumPoints = (points: Record<string, number>) => Object.values(points).reduce((sum, value) => sum + value, 0)
 
 /** Fragen der Prüferin, eine nach der anderen, zuerst nur zu hören */
-export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () => void }) {
+export function Debate({ prompt, heard, onDone }: { prompt: SpeakingPrompt; heard?: ReturnType<typeof usePassages>; onDone: () => void }) {
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(false)
   const player = usePlayer()
@@ -81,7 +82,7 @@ export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () 
         </p>
       )}
       <PlayerError player={player} />
-      <Recorder key={question} label={t('Antworten')} reference={prompt.id} limit={180} />
+      <Recorder key={question} label={t('Antworten')} reference={prompt.id} limit={180} speech={heard?.at(question, question)} />
       <div className="row end">
         <button
           type="button"
@@ -226,6 +227,7 @@ export function TalkRun({ id }: { id: string }) {
   const [finished, setFinished] = useState(false)
   const [points, setPoints] = useState<Record<string, number> | null>(null)
   const [talk, setTalk] = useState<Recording | null>(null)
+  const heard = usePassages(id)
   if (!prompt) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
@@ -252,7 +254,14 @@ export function TalkRun({ id }: { id: string }) {
           </li>
         ))}
       </ol>
-      {saved.since > 0 && saved.stage < 3 && <Restart onRestart={() => setSaved({ stage: 0, since: 0, minutes: 0 })} />}
+      {saved.since > 0 && saved.stage < 3 && (
+        <Restart
+          onRestart={() => {
+            heard.reset()
+            setSaved({ stage: 0, since: 0, minutes: 0 })
+          }}
+        />
+      )}
       {saved.stage < 2 && (
         <p className="task" lang="fr">
           {prompt.text}
@@ -292,7 +301,7 @@ export function TalkRun({ id }: { id: string }) {
         <>
           <p>{t('Sprich fünf bis sieben Minuten. Am Anfang sind auch drei Minuten gut. Benutze nur deine Stichwörter.')}</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep onDone={setTalk} />
+          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep speech={heard.at('vortrag', '')} onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
               {t('Zur Debatte')}
@@ -305,6 +314,7 @@ export function TalkRun({ id }: { id: string }) {
           <p>{t('Höre die Frage, antworte sofort und bleib nicht bei einem Satz: Meinung, Grund, Beispiel.')}</p>
           <Debate
             prompt={prompt}
+            heard={heard}
             onDone={() => {
               logResult('speaking', 1, 1, { kind: 'talk', ref: prompt.id })
               stage(3)
@@ -317,6 +327,7 @@ export function TalkRun({ id }: { id: string }) {
           <h2>{t('Ideen zum Vergleichen')}</h2>
           <p>{t('Welche Argumente hattest du auch? Nimm ein neues in deinen nächsten Vortrag auf.')}</p>
           <Ideas prompt={prompt} />
+          <SpeechReview task={`${prompt.title}\n${prompt.text}`} passages={heard.passages} />
           <h2>{t('Checkliste')}</h2>
           <Checklist
             recording={talk}
@@ -324,6 +335,7 @@ export function TalkRun({ id }: { id: string }) {
             onSave={(value) => {
               logResult('speaking', sumPoints(value), 25, { kind: 'checklist', ref: prompt.id })
               clear()
+              heard.clear()
               setPoints(value)
               setFinished(true)
               scrollTo(0, 0)
@@ -334,6 +346,7 @@ export function TalkRun({ id }: { id: string }) {
             type="button"
             onClick={() => {
               clear()
+              heard.clear()
               setFinished(true)
               scrollTo(0, 0)
             }}
@@ -360,11 +373,13 @@ export function WheelRun() {
   const [round, setRound] = useState(-1)
   const [spoken, setSpoken] = useState(false)
   const player = usePlayer()
+  const heard = usePassages('rad')
 
   if (round === rounds.length) {
     return (
       <Done start={start} title={t('Dreimal erzählt')}>
         <p className="lead">{t('Dieselbe Geschichte in immer kürzerer Zeit: So wird aus Suchen Sprechen.')}</p>
+        <SpeechReview task={topic.fr} passages={heard.passages} />
         <button
           type="button"
           onClick={() => {
@@ -402,6 +417,7 @@ export function WheelRun() {
               type="button"
               onClick={() => {
                 player.stop()
+                heard.reset()
                 setRound(0)
               }}
             >
@@ -415,7 +431,14 @@ export function WheelRun() {
       ) : (
         <section className="turn">
           <h2>{t('Runde {number}: {value} Sekunden', { number: round + 1, value: rounds[round] })}</h2>
-          <Recorder key={`${topic.id}-${round}`} label={t('Erzählen')} reference={topic.id} limit={rounds[round]} onDone={() => setSpoken(true)} />
+          <Recorder
+            key={`${topic.id}-${round}`}
+            label={t('Erzählen')}
+            reference={topic.id}
+            limit={rounds[round]}
+            speech={heard.at(String(round), t('Runde {number}', { number: round + 1 }))}
+            onDone={() => setSpoken(true)}
+          />
           {spoken && (
             <div className="row end">
               <button

@@ -119,6 +119,14 @@ mark { background: var(--sun-wash); color: inherit; border-block-end: 2px solid 
 .record time { font-variant-numeric: tabular-nums; font-family: var(--display); font-size: 1.3rem; }
 .recorder audio { inline-size: 100%; max-inline-size: 28rem; }
 .recorder .hint { margin: 0; }
+.write-along { inline-size: 100%; max-inline-size: 32rem; padding: 0.9rem 1.1rem; border-radius: 1.1rem; background: var(--card); }
+.write-along .switch { margin: 0 0 0.35rem; font-weight: 600; }
+.transcript-field { display: grid; gap: 0.5rem; inline-size: 100%; max-inline-size: 40rem; }
+.transcript-field textarea { font-family: var(--reading); }
+.heard { margin-block-end: 0.8rem; padding: 0.9rem 1.1rem; border-radius: 1.1rem; background: var(--card); box-shadow: var(--shadow); text-align: start; }
+.heard p { margin: 0; font-family: var(--reading); }
+.heard .meta { margin-block-end: 0.35rem; font-family: var(--body); }
+.done :is(.findings, .mistakes, .panel) { text-align: start; }
 .model { padding: 1.2rem 1.4rem; border-radius: var(--round); background: var(--sun-wash); margin-block: 1.5rem; }
 .model h3 { margin-block-start: 0; }
 .model [lang='fr'] { font-size: 1.12rem; }

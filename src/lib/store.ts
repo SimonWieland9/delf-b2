@@ -224,7 +224,9 @@ export function addErrors(entries: Omit<ErrorEntry, 'id' | 'at'>[], now = new Da
       .filter((entry) => !current.errors.some((known) => known.wrong === entry.wrong && known.right === entry.right))
       .map((entry) => ({ ...entry, id: crypto.randomUUID(), at: now.toISOString() }))
     // Fehler aus Karten kommen über die Karte selbst wieder. Fehler aus eigenen Texten brauchen eine eigene.
-    const cards = fresh.filter((entry) => entry.source === 'writing' || entry.source === 'spelling').map((entry) => newCard(`e:${entry.id}`, now))
+    const cards = fresh
+      .filter((entry) => entry.source === 'writing' || entry.source === 'speaking' || entry.source === 'spelling')
+      .map((entry) => newCard(`e:${entry.id}`, now))
     return {
       ...current,
       errors: [...fresh, ...current.errors],

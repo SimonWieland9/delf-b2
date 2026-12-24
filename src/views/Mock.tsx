@@ -16,6 +16,7 @@ import { skillLook, Tile } from './look'
 import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
 import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
+import { SpeechReview, usePassages } from './Transcript'
 import { Back, Countdown, Done, Recorder, Restart, useStart } from './ui'
 import { Editor, saveWriting } from './Writing'
 
@@ -287,6 +288,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
   const [saved, setSaved, clear] = useSaved<{ topic: string; since: number; stage: number }>(`${exam.id}-sprechen`, { topic: '', since: 0, stage: 0 })
   const [points, setPoints] = useState<number | null>(null)
   const [talk, setTalk] = useState<Recording | null>(null)
+  const heard = usePassages(exam.id)
   const prompt = exam.speaking.find((entry) => entry.id === saved.topic)
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
@@ -295,7 +297,10 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
   if (points !== null)
     return <Done start={start} title={t('Sprechen: {points} von 25', { points: format(points) })} back={`pruefung/${exam.number}`} cheer={points >= 12.5} />
   if (!prompt) {
-    const choose = (entry: SpeakingPrompt) => setSaved({ topic: entry.id, since: Date.now(), stage: 0 })
+    const choose = (entry: SpeakingPrompt) => {
+      heard.reset()
+      setSaved({ topic: entry.id, since: Date.now(), stage: 0 })
+    }
     return (
       <>
         <Back to={`pruefung/${exam.number}`}>{t('Probeprüfung {number}', { number: exam.number })}</Back>
@@ -335,7 +340,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
         <>
           <p>{t('Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.')}</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep onDone={setTalk} />
+          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep speech={heard.at('vortrag', '')} onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
               {t('Zur Debatte')}
@@ -343,9 +348,10 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
           </div>
         </>
       )}
-      {saved.stage === 2 && <Debate prompt={prompt} onDone={() => stage(3)} />}
+      {saved.stage === 2 && <Debate prompt={prompt} heard={heard} onDone={() => stage(3)} />}
       {saved.stage === 3 && (
         <>
+          <SpeechReview task={`${prompt.title}\n${prompt.text}`} passages={heard.passages} />
           <h2>{t('Checkliste')}</h2>
           <Checklist
             recording={talk}
@@ -353,6 +359,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
             onSave={(value) => {
               logResult('speaking', sumPoints(value), 25, { kind: 'mock', ref: exam.id })
               clear()
+              heard.clear()
               setPoints(sumPoints(value))
               scrollTo(0, 0)
             }}

@@ -8,10 +8,13 @@ import { badges, earned, kilometres, openStations, totalKilometres } from '../li
 import { isDone, stepTitle, storedPlan } from '../lib/plan'
 import { areas, Confetti, Count, type AreaId } from './look'
 import { useRoute } from '../lib/route'
+import { canRecognize, setWantsRecognition, sharesMicrophone, startRecognition, wantsRecognition, type ActiveRecognition } from '../lib/recognition'
+import { countWords } from '../lib/correction'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
 import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
+import { TranscriptField, type SpeechSlot } from './Transcript'
 import { clock, useSeconds, type usePlayer } from '../lib/use'
 
 export function Back({ to, children }: { to: string; children: ReactNode }) {
@@ -86,19 +89,23 @@ interface RecorderProps {
   limit?: number
   /** Die Aufnahme wird nach dem Verlassen noch gebraucht */
   keep?: boolean
+  /** Freies Sprechen: Auf Wunsch schreibt der Browser mit. */
+  speech?: SpeechSlot
   /** nur wenn wirklich gesprochen wurde */
   onDone?: (recording: Recording | null) => void
 }
 
 /** Nimmt auf, spielt ab und schreibt die gesprochene Zeit gut. Ohne Mikrofon zählt eine Uhr die halbe Zeit. */
-export function Recorder({ label, reference, limit, keep, onDone }: RecorderProps) {
-  const [mode, setMode] = useState<'idle' | 'mic' | 'clock'>('idle')
+export function Recorder({ label, reference, limit, keep, speech, onDone }: RecorderProps) {
+  const [mode, setMode] = useState<'idle' | 'mic' | 'text' | 'clock' | 'wait'>('idle')
+  const [write, setWrite] = useState(wantsRecognition)
   const [recording, setRecording] = useState<Recording | null>(null)
   const [message, setMessage] = useState('')
   const [denied, setDenied] = useState(false)
   const [level, setLevel] = useState(0)
   const active = useRef<ActiveRecording | null>(null)
-  const seconds = useSeconds(mode !== 'idle')
+  const listening = useRef<ActiveRecognition | null>(null)
+  const seconds = useSeconds(mode !== 'idle' && mode !== 'wait')
   const stopping = useRef(false)
   const pending = useRef(false)
   const gone = useRef(false)
@@ -108,6 +115,7 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
     return () => {
       gone.current = true
       active.current?.cancel()
+      listening.current?.cancel()
     }
   }, [])
   useEffect(() => () => void (recording && !keep && URL.revokeObjectURL(recording.url)), [recording, keep])
@@ -117,7 +125,7 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
     return () => clearInterval(timer)
   }, [mode])
   useEffect(() => {
-    if (limit && mode !== 'idle' && seconds >= limit) void stop()
+    if (limit && mode !== 'idle' && mode !== 'wait' && seconds >= limit) void stop()
   })
 
   async function start() {
@@ -127,11 +135,18 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
     stopping.current = false
     // Sonst nimmt das Mikrofon die Stimme aus dem Lautsprecher auf.
     stopAudio()
+    if (speech && write && !sharesMicrophone()) {
+      listening.current = startRecognition()
+      pending.current = false
+      setRecording(null)
+      return setMode('text')
+    }
     try {
       const started = await startRecording()
       // Die Erlaubnis kann erst kommen, wenn die Übung schon verlassen ist.
       if (gone.current) return started.cancel()
       active.current = started
+      if (speech && write) listening.current = startRecognition()
       setMode('mic')
     } catch {
       setDenied(true)
@@ -165,22 +180,36 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
       if (credit(Math.round(seconds / 2))) onDone?.(null)
       return
     }
-    const result = await active.current!.stop()
+    const length = seconds
+    setMode('wait')
+    const [result, heard] = await Promise.all([active.current?.stop(), listening.current?.stop()])
     active.current = null
+    listening.current = null
+    if (gone.current) return
     setMode('idle')
-    setRecording(result)
-    if (credit(result.spoken)) onDone?.(result)
+    setRecording(result ?? null)
+    // Ohne Aufnahme lässt sich die Sprechzeit nur aus den Wörtern schätzen, etwa zwei pro Sekunde.
+    const guessed = Math.min(length, Math.round(countWords(heard?.text ?? '') / 2))
+    if (heard?.text) speech?.onText(heard.text)
+    if (credit(Math.max(result?.spoken ?? 0, guessed))) onDone?.(result ?? null)
+    if (heard && !heard.text) {
+      setMessage((current) =>
+        `${current} ${heard.problem === 'blocked' ? t('Der Browser darf hier nicht mitschreiben. Öffne die Seite direkt in Chrome oder Safari und erlaube das Mikrofon, oder schalte das Mitschreiben aus.') : t('Mitgeschrieben wurde nichts. Dafür braucht es Internet und eine deutliche Stimme.')}`.trim(),
+      )
+    }
   }
 
   return (
     <div className="recorder">
       {mode === 'idle' ? (
-        <button className={recording ? 'record again' : 'record'} type="button" onClick={() => void start()}>
+        <button className={recording || speech?.text ? 'record again' : 'record'} type="button" onClick={() => void start()}>
           <span className="mic" aria-hidden="true">
             <Mic />
           </span>
-          {recording ? t('Nochmals sprechen') : label}
+          {recording || speech?.text ? t('Nochmals sprechen') : label}
         </button>
+      ) : mode === 'wait' ? (
+        <p role="status">{t('Einen Moment …')}</p>
       ) : (
         <button className="record live" type="button" onClick={() => void stop()}>
           <span className="mic" style={{ '--level': mode === 'mic' ? level : 0.5 } as CSSProperties} aria-hidden="true">
@@ -190,10 +219,30 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
         </button>
       )}
       {recording && mode === 'idle' && <Playback recording={recording} name={reference} />}
+      {speech?.text && mode === 'idle' && <TranscriptField slot={speech} />}
       {message && (
         <p className="hint" role="status">
           {message}
         </p>
+      )}
+      {speech && mode === 'idle' && canRecognize() && (
+        <div className="write-along">
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={write}
+              onChange={(event) => {
+                setWrite(event.target.checked)
+                setWantsRecognition(event.target.checked)
+              }}
+            />{' '}
+            {t('Beim Sprechen mitschreiben')}
+          </label>
+          <p className="hint">
+            {!write && t('Danach siehst du deinen Text und kannst ihn korrigieren lassen. Je nach Gerät geht deine Stimme dafür an Google, Apple oder Microsoft.')}{' '}
+            {!sharesMicrophone() && t('Auf diesem Gerät gibt es dann keine Aufnahme zum Anhören.')}
+          </p>
+        </div>
       )}
       {denied && mode === 'idle' && (
         <div className="notice" role="alert">

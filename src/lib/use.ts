@@ -63,6 +63,14 @@ export function writeLocal(key: string, value: string) {
   }
 }
 
+export function readLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
 /** Zwischenstand einer laufenden Übung auf diesem Gerät. Übersteht ein Neuladen. */
 export function useSaved<T>(name: string, initial: T): [T, (value: T | ((current: T) => T)) => void, () => void] {
   const key = `delf-b2-lauf:${name}`

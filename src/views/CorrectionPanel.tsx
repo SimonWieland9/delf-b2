@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { spaced, t } from '../i18n'
 import { getAsk } from '../lib/ai'
-import { correctionPrompt, criteria, mistakeTypes, parseCorrection, totalPoints, type Correction } from '../lib/correction'
+import { criteria, mistakeTypes, totalPoints, type Correction } from '../lib/correction'
 
 interface RequestProps {
-  task: string
-  text: string
-  onCorrected: (correction: Correction) => void
+  prompt: string
+  /** Übernimmt die Antwort. Wirft, wenn sie nicht zu lesen ist. */
+  onAnswer: (answer: string) => void
 }
 
 /** Holt die Korrektur direkt oder über Kopieren und Einfügen in der Claude-App. */
-export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
+export function CorrectionRequest({ prompt, onAnswer }: RequestProps) {
   const ask = getAsk()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -21,7 +21,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
 
   function accept(raw: string) {
     try {
-      onCorrected(parseCorrection(raw, text))
+      onAnswer(raw)
     } catch (cause) {
       setError(t('{message} Dein Text ist gespeichert, versuche es noch einmal.', { message: (cause as Error).message }))
     }
@@ -33,7 +33,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
     setBusy(true)
     setError('')
     try {
-      accept(await ask(correctionPrompt(task, text), controller.current.signal))
+      accept(await ask(prompt, controller.current.signal))
     } catch {
       if (!controller.current.signal.aborted) setError(t('Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.'))
     } finally {
@@ -43,7 +43,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(correctionPrompt(task, text))
+      await navigator.clipboard.writeText(prompt)
       setCopied(true)
     } catch {
       setError(t('Kopieren ist in diesem Browser nicht erlaubt.'))

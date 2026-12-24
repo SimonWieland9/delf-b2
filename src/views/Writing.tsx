@@ -3,7 +3,7 @@ import { spaced, t, tc, type Text } from '../i18n'
 import { allWriting } from '../content'
 import { writingRubric } from '../content/rubric'
 import { modelTexts } from '../content/writing'
-import { countWords, criteria, totalPoints, type Correction } from '../lib/correction'
+import { correctionPrompt, parseCorrection, countWords, criteria, totalPoints, type Correction } from '../lib/correction'
 import { addErrors, logResult, setDraft, update, useStore, type Writing } from '../lib/store'
 import { checkSpelling, checkText, type Finding } from '../lib/textcheck'
 import type { WritingPrompt } from '../lib/types'
@@ -215,9 +215,9 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
         <>
           <h2>{t('Genaue Korrektur')}</h2>
           <CorrectionRequest
-            task={prompt.task}
-            text={writing.text}
-            onCorrected={(result) => {
+            prompt={correctionPrompt(prompt.task, writing.text)}
+            onAnswer={(answer) => {
+              const result = parseCorrection(answer, writing.text)
               patch(writing.id, { correction: result })
               if (revised) addErrors(mistakesOf(result))
             }}

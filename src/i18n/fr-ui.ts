@@ -420,6 +420,25 @@ export const ui = {
   'Deine Aufnahme': 'Ton enregistrement',
   'Aufnahme sichern': 'Télécharger l’enregistrement',
   'Nochmals sprechen': 'Recommencer',
+  'Einen Moment …': 'Un instant…',
+  'Beim Sprechen mitschreiben': 'Transcrire pendant que je parle',
+  'Danach siehst du deinen Text und kannst ihn korrigieren lassen. Je nach Gerät geht deine Stimme dafür an Google, Apple oder Microsoft.':
+    'Tu verras ensuite ton texte et tu pourras le faire corriger. Selon l’appareil, ta voix est envoyée à Google, Apple ou Microsoft.',
+  'Auf diesem Gerät gibt es dann keine Aufnahme zum Anhören.': 'Sur cet appareil, il n’y aura alors pas d’enregistrement à réécouter.',
+  'Der Browser darf hier nicht mitschreiben. Öffne die Seite direkt in Chrome oder Safari und erlaube das Mikrofon, oder schalte das Mitschreiben aus.':
+    'Le navigateur ne peut pas transcrire ici. Ouvre la page directement dans Chrome ou Safari et autorise le micro, ou désactive la transcription.',
+  'Mitgeschrieben wurde nichts. Dafür braucht es Internet und eine deutliche Stimme.': 'Rien n’a été transcrit. Il faut une connexion internet et une voix claire.',
+  'Das hat der Browser verstanden': 'Ce que le navigateur a compris',
+  'Hat er sich verhört? Bessere nur das aus, deine eigenen Fehler lass stehen. Korrigiert wird am Schluss der Übung.':
+    'Il a mal entendu ? Rectifie seulement cela et laisse tes propres erreurs. La correction vient à la fin de l’exercice.',
+  'Was du gesagt hast': 'Ce que tu as dit',
+  'Eine Lernhilfe, keine Note: Der Browser verhört sich manchmal oder glättet Fehler. Über deine Aussprache sagt der Text nichts.':
+    'Une aide, pas une note : le navigateur entend parfois mal ou efface des erreurs. Le texte ne dit rien de ta prononciation.',
+  'Sofort aufgefallen': 'Repéré tout de suite',
+  'Keine Fehler gefunden.': 'Aucune erreur trouvée.',
+  'Die Fehler stehen jetzt in deinem Fehlerheft und kommen als Karten wieder.': 'Les erreurs sont maintenant dans ton carnet et reviendront sous forme de cartes.',
+  'Sag jeden Satz zuerst selbst laut und richtig, dann schau nach.': 'Dis d’abord chaque phrase correctement à voix haute, puis vérifie.',
+  'Runde {number}': 'Tour {number}',
   'Ich habe fast nichts gehört. Sprich näher am Mikrofon.': 'Je n’ai presque rien entendu. Parle plus près du micro.',
   '{time} gesprochen, +{points} km': '{time} de parole, +{points} km',
   'Kein Zugriff auf das Mikrofon. Erlaube ihn in den Einstellungen des Browsers, dann kannst du dich selbst hören.':

@@ -8,6 +8,7 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - `src/i18n` schaltet die Bedienung zwischen Deutsch und Französisch um. Der deutsche Text im Code ist der Schlüssel: Jeder neue braucht einen Eintrag in `fr-ui.ts` (Bedienung, geprüft von TypeScript) oder `fr-content.ts` (Regeln, Erklärungen, Tipps, geprüft von einem Test). Aufgaben, Texte, Situationen und Titel sind immer französisch.
 - `src/scenes` zeichnet Reiseorte, den Hund Cerise, Kirschen und Daumen als SVG. `src/styles` enthält Farben und Grundregeln (`base`), Bausteine (`parts`), Seiten (`pages`) und Bewegung (`motion`).
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
+- `src/lib/recognition.ts` lässt den Browser Gesprochenes mitschreiben (Web Speech API, freiwillig zuschaltbar). Auf Handys läuft die Erkennung anstelle der Aufnahme, weil sich beide das Mikrofon oft nicht teilen.
 - KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.
 
 ## Ton

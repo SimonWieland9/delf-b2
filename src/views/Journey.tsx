@@ -27,6 +27,7 @@ import { usePlayer, useSaved } from '../lib/use'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Count, Meter } from './look'
+import { SpeechReview, usePassages } from './Transcript'
 import { Back, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
 
 /** Passstempel: Form und Neigung wechseln je Station. */
@@ -239,6 +240,7 @@ export function MissionRun({ id }: { id: string }) {
   const start = useStart()
   const player = usePlayer()
   const [{ index, said }, setRun, clear] = useSaved(`reise-${id}`, { index: -1, said: 0 })
+  const heard = usePassages(`reise-${id}`)
   const [spoken, setSpoken] = useState(false)
   const [shown, setShown] = useState(false)
   const [hard, setHard] = useState(false)
@@ -275,12 +277,14 @@ export function MissionRun({ id }: { id: string }) {
         <p className="postcard" lang="fr">
           {mission.postcard}
         </p>
+        <SpeechReview task={mission.situation} passages={heard.passages} />
       </Done>
     )
   }
 
   const proceed = (next: number) => {
     const count = said + (spoken ? 1 : 0)
+    if (next === 0) heard.reset()
     setSpoken(false)
     setShown(false)
     scrollTo(0, 0)
@@ -365,7 +369,14 @@ export function MissionRun({ id }: { id: string }) {
             </ul>
           </details>
         )}
-        <Recorder key={`${mission.id}-${index}`} label={t('Antworten')} reference={mission.id} limit={120} onDone={() => setSpoken(true)} />
+        <Recorder
+          key={`${mission.id}-${index}`}
+          label={t('Antworten')}
+          reference={mission.id}
+          limit={120}
+          speech={heard.at(String(index), turn.partner)}
+          onDone={() => setSpoken(true)}
+        />
         {spoken && (
           <div className="model">
             <h3>{t('So könnte es klingen')}</h3>
