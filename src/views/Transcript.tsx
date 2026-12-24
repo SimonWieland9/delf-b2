@@ -48,8 +48,8 @@ export function TranscriptField({ slot }: { slot: SpeechSlot }) {
   )
 }
 
-/** Korrektur von allem, was in einer Übung erkannt wurde. Zeigt nichts, wenn nichts erkannt wurde. */
-export function SpeechReview({ task, passages }: { task: string; passages: Passage[] }) {
+/** Korrektur von allem, was in einer Übung erkannt wurde. `mixed`: Einige Antworten können getippt sein. Zeigt nichts, wenn nichts erkannt wurde. */
+export function SpeechReview({ task, passages, mixed }: { task: string; passages: Passage[]; mixed?: boolean }) {
   const [correction, setCorrection] = useState<SpeechCorrection | null>(null)
   const [solved, setSolved] = useState(false)
   const spoken = passages.filter((entry) => entry.text.trim())
@@ -61,8 +61,8 @@ export function SpeechReview({ task, passages }: { task: string; passages: Passa
     .filter((finding, index, all) => all.findIndex((other) => other.text.toLowerCase() === finding.text.toLowerCase()) === index)
   return (
     <section>
-      <h2>{t('Was du gesagt hast')}</h2>
-      <p>{t('Eine Lernhilfe, keine Note: Der Browser verhört sich manchmal oder glättet Fehler. Über deine Aussprache sagt der Text nichts.')}</p>
+      <h2>{mixed ? t('Deine Antworten') : t('Was du gesagt hast')}</h2>
+      <p>{mixed ? t('Eine Lernhilfe, keine Note. Hast du gesprochen, kann sich der Browser verhört haben.') : t('Eine Lernhilfe, keine Note: Der Browser verhört sich manchmal oder glättet Fehler. Über deine Aussprache sagt der Text nichts.')}</p>
       <details open={spoken.length < 3}>
         <summary>{t('Dein Text')}</summary>
         {spoken.map((entry) => (

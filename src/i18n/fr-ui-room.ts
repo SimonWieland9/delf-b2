@@ -6,8 +6,6 @@ export const room = {
   'Cerise streicheln': 'Caresser Cerise',
   'Cerise ist überglücklich': 'Cerise est aux anges',
   'Cerise ist zufrieden': 'Cerise est contente',
-  'Cerise hätte gern einen Snack': 'Cerise aimerait une friandise',
-  'Laune von Cerise': 'Humeur de Cerise',
 
   // Figur
   'Wer reist mit Cerise?': 'Qui voyage avec Cerise ?',
@@ -78,8 +76,6 @@ export const room = {
   '{item} kaufen': 'Acheter {item}',
   'Tagesportion geben, gratis': 'Donner la ration du jour, gratuite',
   'Tagesportion ist gegeben': 'La ration du jour est donnée',
-  'Futter, Spiele und jeder Lerntag heben ihre Laune. Streicheln darfst du sie immer, tippe sie einfach an.':
-    'La nourriture, les jeux et chaque jour d’étude améliorent son humeur. Pour la caresser, touche-la quand tu veux.',
 
   // Boutiquen
   Überall: 'Partout',

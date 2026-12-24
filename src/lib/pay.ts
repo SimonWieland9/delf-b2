@@ -10,6 +10,7 @@ import { sentenceUnits } from '../content/atelier/sentences'
 import { theoryBlocks } from '../content/atelier/theory'
 import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
+import { sceneById } from '../content/life'
 import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
@@ -17,6 +18,7 @@ import { theory } from '../content/theory'
 import { vocabThemes } from '../content/vocab'
 import { criteria } from './correction'
 import { mistakeCards, weakCards } from './mastery'
+import { walkLength } from './life'
 import { remaining, storedPlan } from './plan'
 import { cherriesFor } from './purse'
 import { nextOrder, perDeck, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, travelStops } from './rounds'
@@ -149,6 +151,7 @@ export function payFor(href: string, state: State): Pay | undefined {
   const [page, first = '', second = ''] = href.split('/')
   if (page === 'ueben') return (Object.hasOwn(practice, first) && practice[first](second, state)) || undefined
   if (page === 'reise') return find(missions, first) && exactly('mission', { speech: true })
+  if (page === 'leben') return first === 'balade' ? upTo('walk', walkLength) : sceneById.has(first) ? exactly('life', { speech: true }) : undefined
   if (page === 'pruefung' && mockExams.some(({ number }) => String(number) === first)) {
     if (second) return mockParts[second]
     return { cherries: Object.values(mockParts).reduce((sum, part) => sum + part.cherries, 0), fixed: true, speech: true }

@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { allListening } from '../content'
+import { lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
 import { prefetch } from '../lib/audio'
+import { linesOf, walkLines } from '../lib/life'
 import type { Line } from '../lib/types'
 
 /** Hörübungen und Reiseszenen, die ohne Netz am ehesten gebraucht werden */
@@ -14,6 +16,8 @@ const lines = (): Line[] => [
       { voice: 'claire', text: turn.model },
     ]),
   ),
+  ...lifeScenes.flatMap(linesOf),
+  ...walkLines(),
 ]
 
 export function Offline() {

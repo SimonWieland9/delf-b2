@@ -11,6 +11,7 @@ import { grammarTopics, allGrammarItems } from '../content/grammar'
 import { errorHunts } from '../content/hunt'
 import { lessonQuiz } from '../content/lesson-quiz'
 import { lessons } from '../content/lessons'
+import { encounters, lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { writingRubric } from '../content/rubric'
@@ -47,6 +48,10 @@ export const germanContent = {
     ...allReading.flatMap(({ theme, questions }) => [theme, ...questions.map(({ explain }) => explain)]),
     ...placementTexts.flatMap(({ questions }) => questions.map(({ explain }) => explain)),
     ...vocabThemes.map(({ title }) => title),
+  ],
+  life: [
+    ...lifeScenes.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'pick' ? [beat.why] : 'questions' in beat ? beat.questions.map(({ why }) => why) : []))),
+    ...encounters.map(({ why }) => why),
   ],
   missions: missions.map(({ country }) => country),
   guides: [

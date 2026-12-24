@@ -160,8 +160,8 @@ const wear: Partial<Record<OutfitId, ReactNode>> = {
   ),
 }
 
-/** Cerise reist mit. Ohne Angabe hat sie Rasse, Fell und Kleider, die im Zimmer gewählt sind. */
-export function Dog({ mood = 'sit', className = '', outfit, look }: { mood?: 'sit' | 'happy' | 'sleep' | 'eat'; className?: string; outfit?: OutfitId; look?: DogLook }) {
+/** Cerise reist mit. Nach einer Behandlung trägt sie einen Trichter (`cone`). Ohne Angabe hat sie Rasse, Fell und Kleider, die im Zimmer gewählt sind. */
+export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood?: 'sit' | 'happy' | 'sleep' | 'eat' | 'sad' | 'sick'; cone?: boolean; className?: string; outfit?: OutfitId; look?: DogLook }) {
   const state = useStore()
   const wearing = outfit ?? worn(state)
   const { breed: id, coat: index, eyes, scarf } = look ?? dogOf(state)
@@ -218,6 +218,7 @@ export function Dog({ mood = 'sit', className = '', outfit, look }: { mood?: 'si
           </>
         )}
         <g className="head">
+          {cone && <path className="cone" d="M60 88Q30 86 8 34Q30 2 60 2T112 34Q90 86 60 88z" />}
           {earsBehind[breed.ears]}
           <path className="fur" d="M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z" />
           {breed.mark && marks[breed.mark]}
@@ -226,6 +227,13 @@ export function Dog({ mood = 'sit', className = '', outfit, look }: { mood?: 'si
           <path className={breed.flat ? 'patch' : 'fur-light'} d={breed.flat ? 'M60 50Q84 50 85 68Q84 86 72 84Q64 82 60 78Q56 82 48 84Q36 86 35 68Q36 50 60 50z' : 'M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z'} />
           {mood === 'happy' || mood === 'eat' ? (
             <path className={breed.mark === 'maske' ? 'line' : 'line eyes'} d="M40 48q5.5-8 11 0M69 48q5.5-8 11 0" />
+          ) : mood === 'sad' || mood === 'sick' ? (
+            <>
+              <path className={breed.mark === 'maske' ? 'line' : 'line eyes'} d="M39 44q6 1 11-4M81 44q-6 1-11-4" />
+              <ellipse className="iris" cx="46" cy="51" rx="4.5" ry={mood === 'sick' ? 1.6 : 4.5} />
+              <ellipse className="iris" cx="74" cy="51" rx="4.5" ry={mood === 'sick' ? 1.6 : 4.5} />
+              {mood === 'sad' && <path className="spark" d="M46 48a1.5 1.5 0 1 0 .1 0zM74 48a1.5 1.5 0 1 0 .1 0z" />}
+            </>
           ) : (
             <g className="blink">
               <ellipse className="iris" cx="46" cy="47" rx="5" ry="6" />
@@ -239,7 +247,17 @@ export function Dog({ mood = 'sit', className = '', outfit, look }: { mood?: 'si
           {mood === 'happy' && <path className="tongue" d="M53 73h14v8q0 8-7 8t-7-8z" />}
           <path className={breed.flat || (coat.deep && breed.id !== 'shiba') ? 'line muzzle' : 'line'} d="M60 64v6M48 70q6 7 12 0q6 7 12 0" />
           <path className="nose" d="M52 59q8-5 16 0q0 7-8 8q-8-1-8-8z" />
-          {wearing && wear[wearing] && <g className="wear">{wear[wearing]}</g>}
+          {mood === 'sick' ? (
+            <g>
+              <path className="thermometer" d="M68 74L92 84" />
+              <path className="mercury" d="M68 74L82 80" />
+              <path className="ice" d="M38 20Q40 2 58 4L62-2L66 4Q84 4 84 20Q60 30 38 20z" />
+              <path className="ice-cubes" d="M48 14l5-3l3 5l-5 3zM64 12l6-1l0 6l-6 0z" />
+            </g>
+          ) : (
+            wearing && wear[wearing] && !cone && <g className="wear">{wear[wearing]}</g>
+          )}
+          {cone && <path className="cone front" d="M60 88Q30 86 8 34Q26 66 60 68T112 34Q90 86 60 88z" />}
         </g>
       </g>
     </svg>

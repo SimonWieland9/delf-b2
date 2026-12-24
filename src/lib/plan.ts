@@ -6,8 +6,10 @@ import { stations } from '../content/route'
 import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
 import { t, tc, type Text } from '../i18n'
+import { sceneById } from '../content/life'
 import { forecastPart, type Part } from './forecast'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
+import { sceneOfDay } from './life'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { recentAccuracy } from './mastery'
 import { dueCards, examDate } from './schedule'
@@ -20,7 +22,7 @@ export type Budget = 20 | 45 | 90
 export type ExamKind = 'listening' | 'reading' | 'writing' | 'talk' | 'dictation'
 
 export interface Step {
-  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel' | 'hunt' | 'atelier' | 'oral'
+  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel' | 'hunt' | 'atelier' | 'oral' | 'life'
   minutes: number
   href: string
   /** Kennung der Übung, bei Karten leer */
@@ -49,6 +51,8 @@ export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
       return t('Diktat: {title}', { title: titleIn(dictations) })
     case 'mission':
       return t('Reise nach {city}', { city: stations.find((station) => station.mission.id === ref)?.mission.city ?? '' })
+    case 'life':
+      return t('Alltag: {title}', { title: sceneById.get(ref ?? '')?.title ?? '' })
     case 'atelier':
       return t('Schreibwerkstatt: {title}', { title: titleIn(allUnits) })
     case 'oral':
@@ -294,6 +298,19 @@ function workshopDue({ log }: State, budget: Budget, now: Date): boolean {
   return budget === 90 || !last || new Date(last.at) < yesterday
 }
 
+/** Eine Situation aus dem Alltag gehört zu jedem Tag. Alles darin lässt sich auch schreiben statt sprechen. */
+export function lifeStep(state: State, now = new Date(), skip?: string): Step {
+  const { id, skill } = sceneOfDay(state, now, skip)
+  return { kind: 'life', ref: id, minutes: skill === 'writing' ? 12 : 8, href: `leben/${id}` }
+}
+
+/** Bei wenig Zeit ersetzt die Situation das übrige Sprechen, ausser es liegt zwei Tage zurück. */
+function speakingDue({ log }: State, budget: Budget, now: Date): boolean {
+  if (budget !== 20) return true
+  const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return log.some((entry) => entry.kind === 'life') && !log.some((entry) => spokenKinds.includes(entry.kind) && new Date(entry.at) >= since)
+}
+
 const huntStep: Step = { kind: 'hunt', minutes: 6, href: 'ueben/jagd' }
 
 /** `quiet`: Heute ist lautes Sprechen nicht möglich, etwa im Zug. */
@@ -328,7 +345,12 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
           .slice(0, budget === 90 ? 2 : 1)
           .map((kind) => examStep(state, kind))
   steps.push(...parts)
-  if (!parts.some((step) => step.kind === 'writing') && workshopDue(state, budget, now)) steps.push(workshopStep(state))
+  const life = lifeStep(state, now)
+  const wholeText = parts.some((step) => step.kind === 'writing')
+  const lifeWrites = budget !== 90 && sceneById.get(life.ref!)?.skill === 'writing'
+  if (!wholeText && !lifeWrites && workshopDue(state, budget, now)) steps.push(workshopStep(state))
+  steps.push(life)
+  if (!speakingDue(state, budget, now)) return steps
   if (quiet) steps.push(huntStep)
   else if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
   return steps
@@ -377,6 +399,7 @@ export function storedPlan(now = new Date()): DayPlan | null {
 }
 
 const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'oral' || step.kind === 'hunt'
+const isShort = (step: Step) => step.kind === 'atelier' || step.kind === 'life'
 const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
 
 function storePlan(plan: DayPlan) {
@@ -393,6 +416,7 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   const kinds = plan.steps.map((entry) => entry.kind)
   let next: Step | undefined
   if (step.kind === 'atelier') next = workshopStep(state, step.ref)
+  else if (step.kind === 'life') next = lifeStep(state, now, step.ref)
   else if (isSpoken(step)) {
     const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), { kind: 'wheel', minutes: 8, href: 'ueben/rad' }, oralStep(state), huntStep]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
@@ -413,11 +437,11 @@ export function todaysPlan(state: State, budget: Budget, now = new Date(), quiet
   // Solange nichts angefangen ist, darf der Plan noch dem Abgleich mit dem anderen Gerät folgen.
   if (stored && (started || stored.fixed) && stored.budget === budget && (stored.quiet ?? false) === quiet) return stored.steps
   const done = started ? stored!.steps.filter((step) => isDone(step, state, now)) : []
-  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step) && step.kind !== 'atelier').length
+  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step) && !isShort(step)).length
   const fresh = buildPlan(state, budget, now, quiet).filter((step) => {
     if (isCards(step)) return !done.some((entry) => entry.kind === step.kind)
     if (isSpoken(step)) return !done.some(isSpoken)
-    if (step.kind === 'atelier') return !done.some((entry) => entry.kind === 'atelier')
+    if (isShort(step)) return !done.some((entry) => entry.kind === step.kind)
     return !done.some((entry) => entry.kind === step.kind) && parts-- > 0
   })
   const steps = [...done, ...fresh]

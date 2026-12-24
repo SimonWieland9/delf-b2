@@ -1,6 +1,6 @@
 import { dailyMeal, foods, garmentById, garments, toys } from '../content/boutique'
 import { stations } from '../content/route'
-import { byDay, dayKey, dayStreaks, goalsOf, kilometres, learningDays, openStations, reached } from './journey'
+import { byDay, dayKey, dayStreaks, goalsOf, kilometres, openStations, reached } from './journey'
 import { getState, update, type LogEntry, type State } from './store'
 import { outfits } from './wardrobe'
 
@@ -90,44 +90,9 @@ export function buy(item: string, now = new Date()): boolean {
 }
 
 // Cerise ---------------------------------------------------------------------
+// Hier steht nur, was sie bekommt. Wie es ihr damit geht, rechnet cerise.ts.
 
-const hour = 3_600_000
-/** Unter diesen Wert fällt die Anzeige nie: Cerise wartet geduldig, sie leidet nicht. */
-const floor = 15
-const start = 50
-/** In zwei Tagen von voll auf fast leer */
-const perHour = 1.6
-const studied = 15
-export const playJoy = 10
-const playPause = 3 * hour
-
-const joyOf = (item: string) => (item === dailyMeal.id ? dailyMeal.joy : item.startsWith('spiel-') ? playJoy : (foods.find(({ id }) => id === item)?.joy ?? 0))
-
-const uses = (state: State) =>
-  state.purse
-    .filter((entry): entry is Purchase & { used: string } => !!entry.used)
-    .map((entry) => ({ item: entry.item, time: new Date(entry.used).getTime() }))
-    .sort((a, b) => a.time - b.time)
-
-/** Laune von 15 bis 100. Futter und Spiel heben sie, ein Lerntag auch, danach sinkt sie langsam. */
-export function happiness(state: State, now = new Date()): number {
-  const list = uses(state)
-  let level = start
-  let last = list[0]?.time ?? now.getTime()
-  const fade = (time: number) => {
-    level = Math.max(floor, level - (Math.max(0, time - last) / hour) * perHour)
-    last = Math.max(last, time)
-  }
-  for (const { item, time } of list) {
-    fade(time)
-    level = Math.min(100, level + joyOf(item))
-  }
-  fade(now.getTime())
-  return Math.round(Math.min(100, level + (learningDays(state.log).has(dayKey(now)) ? studied : 0)))
-}
-
-export type DogMood = 'super' | 'gut' | 'hunger'
-export const dogMood = (level: number): DogMood => (level >= 75 ? 'super' : level >= 40 ? 'gut' : 'hunger')
+const playPause = 3 * 3_600_000
 
 const dailyId = (now: Date) => `${dailyMeal.id}-${dayKey(now)}`
 export const dailyLeft = (state: State, now = new Date()) => !state.purse.some((entry) => entry.id === dailyId(now))
@@ -147,14 +112,19 @@ export function feed(item: string, now = new Date()): boolean {
   return true
 }
 
-/** Spielen geht immer, die Laune hebt es nur alle paar Stunden. Mehr muss auch nicht gespeichert werden. */
-export function play(toy: string, now = new Date()) {
-  const state = getState()
-  if (!owns(state, toy)) return
-  if (uses(state).some(({ item, time }) => item.startsWith('spiel-') && now.getTime() - time < playPause)) return
+/** Spielen und Streicheln geht immer, gespeichert wird es nur alle paar Stunden, denn öfter hebt es die Laune nicht. */
+function treat(item: string, now: Date) {
+  const recent = getState().purse.some((entry) => entry.item === item && now.getTime() - new Date(entry.at).getTime() < playPause)
+  if (recent) return
   const at = now.toISOString()
-  update((current) => ({ ...current, purse: [{ id: `spiel-${at}`, at, item: `spiel-${toy}`, price: 0, used: at }, ...current.purse] }))
+  update((current) => ({ ...current, purse: [{ id: `${item}-${at}`, at, item, price: 0, used: at }, ...current.purse] }))
 }
+
+export function play(toy: string, now = new Date()) {
+  if (owns(getState(), toy)) treat(`spiel-${toy}`, now)
+}
+
+export const cuddle = (now = new Date()) => treat('kuscheln', now)
 
 /** Das günstigste Stück, das sie sich leisten könnte und noch nicht hat */
 export const affordable = (state: State) => {

@@ -21,6 +21,7 @@ export function kilometres(entry: LogEntry): number {
     case 'dictation':
       return entry.correct / 4
     case 'mission':
+    case 'life':
       return 40
     case 'talk':
     case 'revision':
@@ -43,6 +44,7 @@ export function kilometres(entry: LogEntry): number {
     case 'oral':
       return entry.correct
     case 'atelier':
+    case 'walk':
       return entry.correct * 2
     // Eine Bewertung ist keine eigene Leistung, sie gehört zum Vortrag.
     case 'checklist':
@@ -167,6 +169,8 @@ export function badges(state: State, now = new Date()): Badge[] {
     { id: 'texts', title: 'Belle plume', text: 'Fünf Texte abgegeben', value: count('text'), target: 5 },
     { id: 'atelier', title: 'Main sûre', text: 'Zwölf Übungen der Schreibwerkstatt', value: count('atelier'), target: 12 },
     { id: 'oral', title: 'Du tac au tac', text: 'Zwölf Übungen der Sprechwerkstatt', value: count('oral'), target: 12 },
+    { id: 'life', title: 'La vie est belle', text: 'Zwölf Situationen aus dem Alltag gemeistert', value: new Set(log.filter((entry) => entry.kind === 'life').map((entry) => entry.ref)).size, target: 12 },
+    { id: 'walk', title: 'Au grand air', text: 'Zwanzigmal mit Cerise spazieren', value: count('walk'), target: 20 },
     { id: 'revision', title: 'Cent fois sur le métier', text: 'Drei Texte selbst überarbeitet', value: count('revision'), target: 3 },
     {
       id: 'ear',

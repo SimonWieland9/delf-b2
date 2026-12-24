@@ -104,7 +104,8 @@ describe('Tagesplan anpassen', () => {
   it('kommt an leisen Tagen ohne Sprechen aus', () => {
     for (const budget of [20, 45, 90] as const) {
       const kinds = buildPlan(emptyState(), budget, now, true).map((step) => step.kind)
-      expect(kinds).toContain('hunt')
+      // Bei wenig Zeit genügt die Situation aus dem Alltag, in der man auch schreiben kann.
+      expect(kinds).toContain(budget === 20 ? 'life' : 'hunt')
       expect(kinds.filter((kind) => ['talk', 'mission', 'sound', 'wheel'].includes(kind))).toEqual([])
     }
   })

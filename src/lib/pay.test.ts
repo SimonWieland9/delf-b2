@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mockExams, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
+import { lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
@@ -26,6 +27,8 @@ describe('Verdienst je Übung', () => {
       ...vocabThemes.map(({ id }) => `ueben/wortschatz/${id}`),
       ...dictations.map(({ id }) => `ueben/diktat/${id}`),
       ...lessons.map(({ id }) => `ueben/lektion/${id}`),
+      ...lifeScenes.map(({ id }) => `leben/${id}`),
+      'leben/balade',
       ...missions.map(({ id }) => `reise/${id}`),
       ...allUnits.map(({ href }) => href),
       ...mockExams.flatMap(({ number }) => ['', '/hoeren', '/lesen', '/schreiben', '/sprechen'].map((part) => `pruefung/${number}${part}`)),
@@ -35,7 +38,7 @@ describe('Verdienst je Übung', () => {
   })
 
   it('schweigt bei Übersichten und Unbekanntem', () => {
-    for (const href of ['heute', 'ueben', 'ueben/lesen', 'ueben/grammatik', 'ueben/lesen/gibt-es-nicht', 'ueben/constructor', 'reise', 'pruefung', 'pruefung/9', 'zimmer/laden'])
+    for (const href of ['heute', 'ueben', 'ueben/lesen', 'ueben/grammatik', 'ueben/lesen/gibt-es-nicht', 'ueben/constructor', 'reise', 'pruefung', 'pruefung/9', 'zimmer/laden', 'leben', 'leben/gibt-es-nicht'])
       expect(payFor(href, state), href).toBeUndefined()
   })
 
@@ -48,6 +51,8 @@ describe('Verdienst je Übung', () => {
     const reading = trainingReading[0]
     const total = reading.questions.length
     expect(gain(() => logResult('reading', total, total, { kind: 'exercise', ref: reading.id }))).toBe(payFor(`ueben/lesen/${reading.id}`, state)!.cherries)
+    expect(gain(() => logResult('speaking', 3, 5, { kind: 'life', ref: 'h-1' }))).toBe(payFor('leben/h-1', state)!.cherries)
+    expect(gain(() => logResult('grammar', 3, 3, { kind: 'walk' }))).toBe(payFor('leben/balade', state)!.cherries)
     expect(gain(() => logResult('writing', 1, 1, { kind: 'text' }))).toBe(payFor(`ueben/schreiben/${trainingWriting[0].id}`, state)!.cherries)
     expect(gain(() => Array.from({ length: 10 }, () => logCard('vocab', true)))).toBe(payFor(`ueben/wortschatz/${vocabThemes[0].id}`, state)!.cherries)
     expect(gain(() => logResult('speaking', 1, 1, { kind: 'speech', seconds: 120 }))).toBe(perMinute * 2)
