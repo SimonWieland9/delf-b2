@@ -21,13 +21,14 @@ import {
 import { useState } from 'react'
 import { locale, t, tc } from '../i18n'
 import { stations } from '../content/route'
-import { badges, earned, learningDays, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
-import { logResult, setSettings, useStore } from '../lib/store'
+import { badges, earned, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
+import { logResult, useStore } from '../lib/store'
 import { usePlayer, useSaved } from '../lib/use'
-import { outfits, unlocked, worn } from '../lib/wardrobe'
+import { Avatar } from '../scenes/Avatar'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Count, Meter } from './look'
+import { RoomCard } from './Room'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
 
@@ -117,38 +118,6 @@ function Line({ open, progress }: { open: number; progress: number }) {
   )
 }
 
-/** Mit jedem Lerntag wächst Cerises Garderobe. */
-function Wardrobe() {
-  const state = useStore()
-  const open = unlocked(state)
-  const wearing = worn(state)
-  const days = learningDays(state.log).size
-  const next = outfits.find((outfit) => outfit.days > days)
-  return (
-    <section>
-      <h2>{t('Cerises Garderobe')}</h2>
-      <p>
-        {next
-          ? t('Noch {n} Lerntag bis zum nächsten Stück. | Noch {n} Lerntage bis zum nächsten Stück.', { n: next.days - days })
-          : t('Cerise hat alles, was ein Hund braucht.')}
-      </p>
-      <div className="wardrobe" role="group" aria-label={t('Cerises Garderobe')}>
-        {outfits.map((outfit) => {
-          const available = open.includes(outfit)
-          const on = wearing === outfit.id
-          return (
-            <button key={outfit.id} type="button" disabled={!available} aria-pressed={on} onClick={() => setSettings({ outfit: on ? undefined : outfit.id })}>
-              <Dog outfit={outfit.id} />
-              <strong>{t(outfit.title)}</strong>
-              <span>{available ? (on ? t('Trägt sie gerade') : t('Anziehen')) : t('ab {n} Lerntagen', { n: outfit.days })}</span>
-            </button>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
 export function Journey() {
   const state = useStore()
   const { log } = state
@@ -235,7 +204,7 @@ export function Journey() {
           )
         })}
       </ol>
-      <Wardrobe />
+      <RoomCard />
       <h2>{t('Abzeichen')}</h2>
       <ul className="badges">
         {list.map((badge) => {
@@ -269,7 +238,7 @@ export function Journey() {
 const enough = 5
 
 export function MissionRun({ id }: { id: string }) {
-  const { log } = useStore()
+  const { log, avatar } = useStore()
   const position = stations.findIndex((station) => station.mission.id === id)
   const start = useStart()
   const player = usePlayer()
@@ -339,9 +308,10 @@ export function MissionRun({ id }: { id: string }) {
         <Back to="reise">{t('Reise')}</Back>
         <Scene id={mission.id} className="banner">
           <Dog />
+          {avatar && <Avatar />}
         </Scene>
         <p className="meta">
-          {mission.city}, {tc(mission.country)}
+          {mission.city}, {tc(mission.country)} · <a href={`#/zimmer/laden/${mission.id}`}>{t('Zur Boutique')}</a>
         </p>
         <h1 lang="fr">{mission.title}</h1>
         <p className="lead" lang="fr">

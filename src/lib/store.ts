@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
+import type { Avatar } from './avatar'
 import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
+import type { Purchase } from './purse'
 import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
 import type { Level, Skill } from './types'
@@ -109,6 +111,10 @@ export interface State {
   log: LogEntry[]
   own: OwnWord[]
   settings?: Settings
+  /** Einkäufe, Futter und Spiele, siehe purse.ts */
+  purse: Purchase[]
+  /** eigene Figur, solange sie eine gemacht hat */
+  avatar?: Avatar
 }
 
 export const emptyState = (): State => ({
@@ -121,6 +127,7 @@ export const emptyState = (): State => ({
   draftTimes: {},
   log: [],
   own: [],
+  purse: [],
 })
 
 /** Speicherort auf diesem Gerät. Den Abgleich mit dem Server macht sync.ts. */
@@ -209,6 +216,11 @@ export function setDraft(promptId: string, text: string, now = new Date()) {
 
 export function setSettings(change: Partial<Omit<Settings, 'at'>>, now = new Date()) {
   update((current) => ({ ...current, settings: { ...current.settings, ...change, at: now.toISOString() } }))
+}
+
+/** Ändert die Figur. Beim ersten Mal entsteht sie aus `base`. */
+export function setAvatar(change: Partial<Omit<Avatar, 'at'>>, base: Omit<Avatar, 'at'>, now = new Date()) {
+  update((current) => ({ ...current, avatar: { ...base, ...current.avatar, ...change, at: now.toISOString() } }))
 }
 
 export const getState = () => state

@@ -1,0 +1,108 @@
+import { Rating } from 'ts-fsrs'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { foods, garments, toys } from '../content/boutique'
+import { stations } from '../content/route'
+import { clothes } from '../scenes/clothes'
+import { lookOf, putOn, startLook } from './avatar'
+import { mergeStates, sameState } from './merge'
+import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, happiness, isOpen, learnedWords, owns, play, stock } from './purse'
+import { newCard, review } from './schedule'
+import { emptyState, getState, replaceState, setAvatar, type LogEntry, type State } from './store'
+import { worn } from './wardrobe'
+
+const now = new Date(2027, 0, 13, 12)
+const hour = 3_600_000
+const later = (hours: number) => new Date(now.getTime() + hours * hour)
+const talk = (seconds: number, at = now): LogEntry => ({ at: at.toISOString(), skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds })
+const rich = (change: Partial<State> = {}): State => ({ ...emptyState(), log: Array.from({ length: 6 }, (_, index) => talk(1200, later(-24 * index))), ...change })
+const base = { ...startLook, name: '' }
+
+beforeEach(() => replaceState(emptyState()))
+
+describe('Kirschen', () => {
+  it('gibt es für Karten, gelernte Wörter und Lerntage', () => {
+    const word = review(review(newCard('v:travail-0', now), Rating.Easy, now), Rating.Again, later(240))
+    const state: State = { ...emptyState(), log: [{ at: now.toISOString(), skill: 'vocab', correct: 15, total: 15 }], cards: { 'v:travail-0': word, 'v:travail-1': newCard('v:travail-1', now) } }
+    // 15 richtige Karten, ein Wort (auch wenn es später vergessen ging), ein Tagesziel
+    expect(learnedWords(state)).toBe(1)
+    expect(earnedCherries(state)).toBe(15 + 5 + 10)
+  })
+
+  it('kauft nur, was bezahlbar und offen ist, und jedes Kleid einmal', () => {
+    expect(buy('echarpe', now)).toBe(false)
+    replaceState(rich())
+    const before = balance(getState())
+    expect(buy('echarpe', now)).toBe(true)
+    expect(buy('echarpe', now)).toBe(false)
+    expect(balance(getState())).toBe(before - 60)
+    expect(isOpen(getState(), 'm-12', now)).toBe(false)
+    expect(buy('beret', now)).toBe(false)
+    expect(buy('gibt-es-nicht', now)).toBe(false)
+  })
+
+  it('verliert beim Abgleich keinen Einkauf und zählt denselben nur einmal', () => {
+    const cloth = (at: string) => ({ id: 'echarpe', at, item: 'echarpe', price: 60 })
+    const bone = { id: 'x', at: '3', item: 'os', price: 20 }
+    const a = rich({ purse: [cloth('2'), { ...bone, used: '5' }] })
+    const b = rich({ purse: [cloth('1'), bone, { id: 'y', at: '4', item: 'os', price: 20 }] })
+    const merged = mergeStates(a, b)
+    expect(sameState(merged, mergeStates(b, a))).toBe(true)
+    expect(balance(merged)).toBe(earnedCherries(merged) - 100)
+    expect(stock(merged, 'os')).toBe(1)
+  })
+})
+
+describe('Cerise', () => {
+  it('freut sich über Futter und wird mit der Zeit nur wieder hungrig', () => {
+    replaceState(rich({ log: [talk(1200, later(-72))] }))
+    const before = happiness(getState(), now)
+    expect(feed('os', now)).toBe(false)
+    expect(buy('os', now)).toBe(true)
+    expect(feed('os', now)).toBe(true)
+    expect(stock(getState(), 'os')).toBe(0)
+    expect(happiness(getState(), now)).toBe(before + 30)
+    expect(happiness(getState(), later(1000))).toBe(15)
+  })
+
+  it('bekommt die Tagesportion einmal am Tag und spielt so oft sie will', () => {
+    expect(feed('napf', now)).toBe(true)
+    expect(feed('napf', now)).toBe(false)
+    expect(dailyLeft(getState(), later(24))).toBe(true)
+    replaceState(rich())
+    buy('balle', now)
+    play('balle', now)
+    play('balle', later(1))
+    expect(getState().purse.filter(({ item }) => item === 'spiel-balle')).toHaveLength(1)
+  })
+
+  it('trägt Gekauftes und Freigespieltes', () => {
+    const settings = { at: '', outfit: 'faesschen' }
+    expect(worn(rich({ settings }))).toBeUndefined()
+    expect(worn(rich({ settings, purse: [{ id: dogItem('faesschen'), at: '', item: dogItem('faesschen'), price: 160 }] }))).toBe('faesschen')
+  })
+})
+
+describe('Figur', () => {
+  it('trägt nur, was ihr gehört, und nie nichts', () => {
+    setAvatar({ wear: { kopf: 'beret', oben: 'debardeur' } }, base, now)
+    expect(lookOf(getState()).wear).toEqual({ oben: 'debardeur', unten: 'jean' })
+    expect(putOn({ oben: 'debardeur' }, 'debardeur').oben).toBe('tshirt')
+    expect(putOn({ oben: 'robe-ete', unten: 'jean' }, 'legging')).toEqual({ oben: 'tshirt', unten: 'legging' })
+  })
+
+  it('übersteht unbekannte Werte', () => {
+    const odd = { ...base, hair: 'neu', skin: 'x', figure: 'y', at: '' } as unknown as State['avatar']
+    expect(lookOf({ ...emptyState(), avatar: odd }).hair).toBe('lang')
+  })
+})
+
+describe('Angebot', () => {
+  it('hat für jedes Kleid eine Zeichnung und an jedem Ort etwas', () => {
+    expect(garments.filter(({ id }) => !clothes[id]).map(({ id }) => id)).toEqual([])
+    expect(Object.keys(clothes).filter((id) => !garments.some((garment) => garment.id === id))).toEqual([])
+    for (const { mission } of stations) expect(garments.filter(({ station }) => station === mission.id).length).toBeGreaterThanOrEqual(3)
+    const ids = [...garments, ...foods, ...toys].map(({ id }) => id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const garment of garments) if (!garment.price) expect(owns(emptyState(), garment.id)).toBe(true)
+  })
+})

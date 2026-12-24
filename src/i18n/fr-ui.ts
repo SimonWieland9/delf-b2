@@ -1,12 +1,14 @@
 import { app } from './fr-ui-app'
 import { workshop } from './fr-ui-atelier'
 import { learn } from './fr-ui-learn'
+import { room } from './fr-ui-room'
 
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
   ...app,
   ...learn,
   ...workshop,
+  ...room,
   // Navigation und Rahmen
   Heute: 'Aujourd’hui',
   Üben: 'S’entraîner',

@@ -11,7 +11,7 @@ import { addErrors, forgiveTypo, gradeCard, getState, logCard, type State } from
 import { recipes, tenseNames } from '../lib/tenses'
 import type { Skill } from '../lib/types'
 import { readLocal, usePlayer, writeLocal } from '../lib/use'
-import { Thumb } from '../scenes/Friends'
+import { Cherries, Thumb } from '../scenes/Friends'
 import { PlayButton, PlayerError } from './ui'
 
 export interface Exercise {
@@ -370,6 +370,11 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
         {result && (
           <div className={`feedback ${result}`}>
             {result === 'correct' && <Thumb />}
+            {result !== 'wrong' && !isRepeat && (
+              <span className="plus-one" aria-hidden="true">
+                +1 <Cherries />
+              </span>
+            )}
             <p>
               <strong>
                 {result === 'correct'

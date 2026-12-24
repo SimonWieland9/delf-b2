@@ -38,8 +38,58 @@ export function Paw({ className = '' }: { className?: string }) {
   )
 }
 
+/** Was Cerise am Hals trägt */
+const neckwear: Partial<Record<OutfitId, ReactNode>> = {
+  faesschen: (
+    <g>
+      <path fill="#7a4a2b" d="M34 82Q60 100 86 82L88 90Q60 108 32 90z" />
+      <rect x="42" y="98" width="36" height="22" rx="9" fill="#b9782f" />
+      <path fill="none" stroke="#7a4a2b" strokeWidth="3" d="M49 98.5V119.5M71 98.5V119.5" />
+      <path fill="#d8232a" d="M53 102H67V116H53z" />
+      <path fill="#ffffff" d="M58.5 104H61.5V107.5H65V110.5H61.5V114H58.5V110.5H55V107.5H58.5z" />
+    </g>
+  ),
+  wax: (
+    <g>
+      <path fill="#14705f" d="M34 82Q60 100 86 82L88 92L62 124L32 92z" />
+      <path fill="none" stroke="#ffc21f" strokeWidth="2.6" d="M34 90L62 119L86 90" />
+      {[
+        [50, 97],
+        [70, 97],
+        [61, 109],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="5" fill="#ffc21f" />
+          <circle cx={x} cy={y} r="2.6" fill="#d8402b" />
+        </g>
+      ))}
+    </g>
+  ),
+}
+
 /** Was Cerise auf dem Kopf trägt. Gezeichnet auf dem Kopf der sitzenden Hündin. */
-const wear: Record<OutfitId, ReactNode> = {
+const wear: Partial<Record<OutfitId, ReactNode>> = {
+  toque: (
+    <g fill="#ffffff">
+      <path d="M36 20Q20 12 30-4Q38-14 50-6Q60-18 72-6Q86-14 92-2Q98 12 84 20z" />
+      <path fill="#e6e1ef" d="M36 14Q60 6 84 14L85 26Q60 18 35 26z" />
+    </g>
+  ),
+  suedwester: (
+    <g>
+      <path fill="#ffcc26" d="M34 22Q36-4 60-4T86 22z" />
+      <path fill="#f2b90f" d="M16 30Q20 20 34 17Q60 8 86 17Q100 20 104 30Q84 22 60 22T16 30z" />
+      <path fill="none" stroke="#d99a00" strokeWidth="2" d="M60-4V14M46 0Q44 8 44 14M74 0Q76 8 76 14" />
+    </g>
+  ),
+  tuque: (
+    <g>
+      <circle cx="60" cy="-8" r="8" fill="#ffffff" />
+      <path fill="#2257a6" d="M32 24Q32-6 60-6T88 24z" />
+      <path fill="none" stroke="#ffffff" strokeWidth="4" d="M37 10Q60 2 83 10" />
+      <path fill="#e8eef9" d="M31 18Q60 8 89 18V29Q60 19 31 29z" />
+    </g>
+  ),
   schleife: (
     <g className="red">
       <path d="M78 20Q62 6 62 20T78 20zM78 20Q94 6 96 19T78 20z" />
@@ -109,7 +159,7 @@ const wear: Record<OutfitId, ReactNode> = {
 }
 
 /** Cerise, die Hündin mit dem roten Halstuch. Sie reist mit. Ohne Angabe trägt sie, was in den Einstellungen gewählt ist. */
-export function Dog({ mood = 'sit', className = '', outfit }: { mood?: 'sit' | 'happy' | 'sleep'; className?: string; outfit?: OutfitId }) {
+export function Dog({ mood = 'sit', className = '', outfit }: { mood?: 'sit' | 'happy' | 'sleep' | 'eat'; className?: string; outfit?: OutfitId }) {
   const chosen = worn(useStore())
   const wearing = outfit ?? chosen
   if (mood === 'sleep') {
@@ -142,15 +192,19 @@ export function Dog({ mood = 'sit', className = '', outfit }: { mood?: 'sit' | '
       <path className="fur" d="M36 116Q34 132 32 138q-1 6 6 6h14q3-14 0-28zM84 116q2 16 4 22q1 6-6 6H68q-3-14 0-28z" />
       <path className="line" d="M40 138v5M45 138v5M75 138v5M80 138v5" />
       <path className="fur" d="M40 74h40v16H40z" />
-      <path className="scarf" d="M34 82Q60 100 86 82L88 92Q60 110 32 92z" />
-      <path className="scarf-dark" d="M56 98L72 96L68 118Q58 112 56 98z" />
+      {(wearing && neckwear[wearing]) ?? (
+        <>
+          <path className="scarf" d="M34 82Q60 100 86 82L88 92Q60 110 32 92z" />
+          <path className="scarf-dark" d="M56 98L72 96L68 118Q58 112 56 98z" />
+        </>
+      )}
       <g className="head">
         <path className="fur" d="M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z" />
         <path className="patch" d="M62 14Q92 14 94 48Q94 58 90 66Q70 64 66 46Q64 28 62 14z" />
         <path className="ear" d="M34 22Q12 20 10 46Q9 68 20 70Q30 68 32 48Q33 34 40 24z" />
         <path className="ear right" d="M86 22Q108 20 110 46Q111 68 100 70Q90 68 88 48Q87 34 80 24z" />
         <path className="fur-light" d="M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z" />
-        {mood === 'happy' ? (
+        {mood === 'happy' || mood === 'eat' ? (
           <path className="line eyes" d="M40 48q5.5-8 11 0M69 48q5.5-8 11 0" />
         ) : (
           <g className="blink">
@@ -163,7 +217,7 @@ export function Dog({ mood = 'sit', className = '', outfit }: { mood?: 'sit' | '
         {mood === 'happy' && <path className="tongue" d="M53 73h14v8q0 8-7 8t-7-8z" />}
         <path className="line" d="M60 64v6M48 70q6 7 12 0q6 7 12 0" />
         <path className="nose" d="M52 59q8-5 16 0q0 7-8 8q-8-1-8-8z" />
-        {wearing && <g className="wear">{wear[wearing]}</g>}
+        {wearing && wear[wearing] && <g className="wear">{wear[wearing]}</g>}
       </g>
     </svg>
   )
