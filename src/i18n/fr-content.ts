@@ -561,12 +561,12 @@ export const content: Record<string, string> = {
   'Sie sagt offen, dass sich nicht alle so einen Schritt leisten können. Die Kinder erwähnt sie nur, um ihre eigene günstige Lage zu erklären.':
     'Elle dit franchement que tout le monde ne peut pas se permettre un tel pas. Elle mentionne les enfants seulement pour expliquer sa propre situation favorable.',
   'Stau und Regen kann sie nicht beeinflussen, trotzdem gibt man ihr die Schuld. Ans frühe Aufstehen hat sie sich gewöhnt, das vermutet nur der Moderator.':
-    'Elle ne peut rien contre les bouchons et la pluie, pourtant on lui donne la faute. Elle s’est habituée à se lever tôt, seul le présentateur imagine le contraire.',
+    'Elle ne peut rien contre les bouchons et la pluie, pourtant on l’en rend responsable. Elle s’est habituée à se lever tôt, seul le présentateur imagine le contraire.',
   'Sie rät zum Ausprobieren vor der Kündigung. Auf völlige Sicherheit soll man gerade nicht warten, und ein fertig geplantes Leben machte ihr Angst.':
-    'Elle conseille d’essayer avant de démissionner. Justement, il ne faut pas attendre d’être totalement sûr, et une vie planifiée jusqu’au bout lui faisait peur.',
+    'Elle conseille d’essayer avant de démissionner. Pour elle, au contraire, il ne faut pas attendre d’être totalement sûr, et une vie planifiée jusqu’au bout lui faisait peur.',
   Umwelt: 'Environnement',
   'Der Anfang war rein finanziell. Die Ökologie kam laut der Bürgermeisterin erst danach, und die Sterngucker hat niemand vorausgesehen.':
-    'Au départ, la raison était purement financière. Selon la maire, l’écologie n’est venue qu’ensuite, et personne n’avait prévu les amateurs d’étoiles.',
+    'Au départ, la raison était purement financière. Selon la bourgmestre, l’écologie n’est venue qu’ensuite, et personne n’avait prévu les amateurs d’étoiles.',
   'Er hat den Widerstand aufgegeben, sagt aber selbst, er sei kein Anhänger geworden. Unterschriften hat er nur am Anfang gesammelt.':
     'Il a arrêté de s’opposer, mais il dit lui-même qu’il n’est pas devenu un partisan. Il n’a récolté des signatures qu’au début.',
   'Es gab nicht mehr Diebstähle, aber auch nicht weniger. Die Polizei findet achtzehn Monate zu kurz für ein Urteil.':
@@ -579,22 +579,22 @@ export const content: Record<string, string> = {
     'Les étoiles ont toujours été là, on ne les voyait simplement pas. L’enfant croit qu’elles sont nouvelles. Il n’est question ni de peur ni d’un métier rêvé.',
   Medien: 'Médias',
   'Er konnte nicht sagen, wie es den Leuten danach ging, weil niemand mehr hinging. Die Tochter interessiert sich ja gerade, und von Angst spricht sie nicht.':
-    'Il n’a pas pu dire comment les gens allaient ensuite, parce que personne n’y allait plus. Justement, sa fille s’intéresse à la question, et elle ne parle pas de peur.',
+    'Il n’a pas pu dire ce que les gens étaient devenus, parce que personne n’y était retourné. Sa fille, elle, s’intéresse au contraire à la question, et elle ne parle pas de peur.',
   'Entscheidend ist, was am Freitag noch zählt. Die Zahl zehn kommt vor, meint aber, was übrig bleibt, nicht die meistgelesenen Artikel.':
     'L’essentiel, c’est ce qui compte encore le vendredi. Le chiffre dix apparaît, mais il désigne ce qui reste, pas les articles les plus lus.',
   'Bei einem Sturm will auch er sofort gewarnt werden. Ihn stört, dass alles gleich dringend daherkommt.':
-    'En cas de tempête, lui aussi veut être averti tout de suite. Ce qui le dérange, c’est que tout se présente comme également urgent.',
+    'En cas de tempête, lui aussi veut être averti tout de suite. Ce qui le dérange, c’est que tout soit présenté comme aussi urgent.',
   'Gleichgültigkeit ist der Vorwurf der anderen, dem er widerspricht. Leichte Geschichten wie das gerettete Kätzchen lehnt er ab.':
     'L’indifférence est le reproche des autres, et il le rejette. Il refuse les histoires légères comme celle du chaton sauvé.',
   'Das Angebot war sehr grosszügig, verlangte aber eine tägliche Ausgabe. Werbung erwähnt er in einem anderen Zusammenhang.':
     'L’offre était très généreuse, mais elle exigeait une édition quotidienne. Il parle de la publicité dans un autre contexte.',
   'Er gibt mit Humor zu, dass er selbst noch rückfällig wird. Das Meditieren am Fluss ist nur ein Scherz.':
-    'Il reconnaît avec humour qu’il lui arrive encore de rechuter. La méditation au bord de la rivière n’est qu’une plaisanterie.',
+    'Il reconnaît avec humour qu’il lui arrive encore de rechuter. La méditation au bord du fleuve n’est qu’une plaisanterie.',
   Gesundheit: 'Santé',
   'Er weiss erst nach dem Blick auf die Uhr, ob er müde ist. Mit Vergesslichkeit hat das nichts zu tun, und beleidigt ist er erst ganz am Ende.':
     'Il ne sait s’il est fatigué qu’après avoir regardé sa montre. Cela n’a rien à voir avec des oublis, et il ne se vexe qu’à la toute fin.',
   'Wer den Schlaf erzwingen will, vertreibt ihn. Alter und leichter Schlaf wären mögliche Katzenbilder, kommen aber nicht vor.':
-    'Vouloir forcer le sommeil le fait fuir. L’âge et le sommeil léger seraient des images possibles du chat, mais il n’en est pas question.',
+    'Vouloir forcer le sommeil le fait fuir. L’âge et le sommeil léger auraient pu aller avec l’image du chat, mais il n’en est pas question.',
   'Die Dauer schätzen die Uhren recht gut, die Schlafphasen erraten sie nur. Das Labor misst die Hirnaktivität und ist genauer.':
     'Les montres estiment assez bien la durée, mais elles ne font que deviner les phases du sommeil. Le laboratoire mesure l’activité du cerveau et il est plus précis.',
   'Entscheidend ist, wie es dir am Tag geht. Kurzes Aufwachen und sieben Stunden Schlaf nennt sie ausdrücklich normal.':
@@ -602,23 +602,23 @@ export const content: Record<string, string> = {
   'Aufstehen, etwas Langweiliges lesen, erst müde zurück ins Bett. Ausschlafen ist die Falle, denn die Aufstehzeit soll gleich bleiben.':
     'Se lever, lire quelque chose d’ennuyeux et ne retourner au lit que fatigué. La grasse matinée est le piège, car l’heure du lever doit rester la même.',
   'Thomas schläft besser, seit er sich nicht mehr überwacht. Medikamente werden nur kurz erwähnt, und die acht Stunden erklärt sie gerade nicht zur Pflicht.':
-    'Thomas dort mieux depuis qu’il ne se surveille plus. Les médicaments sont mentionnés brièvement, et elle ne présente justement pas les huit heures comme une obligation.',
+    'Thomas dort mieux depuis qu’il ne se surveille plus. Les médicaments sont mentionnés brièvement, et les huit heures, elle refuse d’en faire une obligation.',
   Bildung: 'Éducation',
   'Die einen hatten Eltern, die alles machten, die anderen niemanden. Vom Korrigieren oder von verweigernden Kindern ist nicht die Rede.':
     'Les uns avaient des parents qui faisaient tout, les autres n’avaient personne. Il n’est question ni de corrections ni d’enfants qui refusent.',
   'Ohne Heft sah sie nicht mehr in den Unterricht hinein. Ihre Arbeitszeiten machten vorher die Hausaufgaben schwierig, nicht deren Abschaffung.':
     'Sans le cahier, elle ne voyait plus ce qui se passait en classe. Ce sont ses horaires de travail qui rendaient les devoirs difficiles avant, pas leur suppression.',
   'Lehrpersonen und Kinder waren vorbereitet, die Eltern nicht. Die zwei anderen Gruppen nennt er gerade als gut vorbereitet.':
-    'Le corps enseignant et les enfants étaient préparés, les parents non. Justement, il dit que les deux autres groupes étaient bien préparés.',
+    'Le corps enseignant et les enfants étaient préparés, les parents non. Il précise que les deux autres groupes, eux, étaient bien préparés.',
   'Das Niveau blieb in beiden Fächern gleich, also weder besser noch schlechter. Nur der Abstand zwischen den Kindern wurde kleiner.':
-    'Le niveau est resté le même dans les deux branches, donc ni meilleur ni moins bon. Seul l’écart entre les enfants s’est réduit.',
+    'Le niveau est resté le même dans les deux matières, donc ni meilleur ni moins bon. Seul l’écart entre les enfants s’est réduit.',
   'Es ist die Antwort auf die Sorge, ob sich die Kinder in der Sekundarschule organisieren können. Prüfungen werden nicht erwähnt.':
     'C’est la réponse à l’inquiétude de savoir si les enfants sauront s’organiser à l’école secondaire. Les examens ne sont pas mentionnés.',
   'Er ist gegen eine Vorschrift von oben, weil es bei ihm nur dank dem Willen des Teams klappte. Die Grösse der Schule spielt im Gespräch keine Rolle.':
     'Il est contre une règle imposée d’en haut, parce que chez lui, cela n’a marché que grâce à la volonté de l’équipe. La taille de l’école ne joue aucun rôle dans l’entretien.',
   Stadt: 'Ville',
   'Gestoppt wird der Fussweg bis zum nächsten Gratissitzplatz. Die Stühle der Cafés zählen gerade nicht, weil man dort konsumieren muss.':
-    'On chronomètre le chemin à pied jusqu’à la prochaine place assise gratuite. Les chaises des cafés ne comptent justement pas, parce qu’il faut y consommer.',
+    'On chronomètre le chemin à pied jusqu’à la prochaine place assise gratuite. Les chaises des cafés, elles, ne comptent pas, parce qu’il faut y consommer.',
   'Ohne Pausenplatz verliert er seine Selbständigkeit. Es geht nicht um Sturheit und nicht um die Lage der Läden.':
     'Sans endroit pour se reposer, il perd son autonomie. Il ne s’agit ni d’entêtement ni de l’emplacement des magasins.',
   'Die Kosten sind nur die offizielle Begründung, die sie mit dem Blumenkreisel widerlegt. Den wahren Grund nennt sie Angst.':
@@ -639,9 +639,9 @@ export const content: Record<string, string> = {
   'Früher kannte er nur die Türen, jetzt das Leben am Boden. Die Enkelin hat ihn zwar angemeldet, aber selbst nach drei Wochen aufgehört.':
     'Avant, il ne connaissait que les portes, maintenant il connaît la vie au ras du sol. Sa petite-fille l’a bien inscrit, mais elle a elle-même arrêté après trois semaines.',
   'Er findet sie ermutigend, sieht aber auch die Vögel als mögliche Ursache. Abgeschlossen ist die Sache für ihn erst in einigen Jahren.':
-    'Il la trouve encourageante, mais voit aussi les oiseaux comme une cause possible. Pour lui, la question ne sera réglée que dans quelques années.',
+    'Il les trouve encourageants, mais voit aussi les oiseaux comme une cause possible. Pour lui, la question ne sera réglée que dans quelques années.',
   'Er spricht von den Schnecken wie von Bekannten und nimmt Pilze an ihrer Stelle. Butter und Knoblauch braucht er weiterhin.':
-    'Il parle des escargots comme de connaissances et mange des champignons à leur place. Il a toujours besoin de beurre et d’ail.',
+    'Il parle des escargots comme de connaissances et mange des champignons à leur place. Il utilise toujours du beurre et de l’ail.',
   Konsum: 'Consommation',
   'Von zehn Mänteln taugen nur noch zwei zum Verkauf. Kundschaft hat er mehr als je, vor allem junge Leute.':
     'Sur dix manteaux, seuls deux sont encore bons à vendre. Il a plus de clients que jamais, surtout des jeunes.',
@@ -654,7 +654,7 @@ export const content: Record<string, string> = {
   'Sie will bei den Marken ansetzen, nicht beim Gewissen der Kundschaft. Die Steuer ist eine Idee des Moderators.':
     'Elle veut agir sur les marques, pas sur la conscience de la clientèle. La taxe est une idée du présentateur.',
   'Wer eine Nacht darüber schläft, kauft bewusst und bleibt treu. Zurückgebracht werden gerade die spontan gekauften Stücke, das will er vermeiden.':
-    'Quand on attend une nuit avant d’acheter, on achète en conscience et on reste fidèle. Ce sont justement les achats spontanés qu’on rapporte, et c’est ce qu’il veut éviter.',
+    'Quand on attend une nuit avant d’acheter, on achète en connaissance de cause et on reste fidèle. Ce sont justement les achats spontanés qu’on rapporte, et c’est ce qu’il veut éviter.',
   Kultur: 'Culture',
   'Er putzte ihn jahrelang, ohne zu wissen wozu. Ein Plan zum Verkauf oder zur Wiedereröffnung bestand damals nicht.':
     'Il l’a nettoyé pendant des années sans savoir pourquoi. À l’époque, il n’y avait aucun projet de vente ou de réouverture.',
@@ -676,7 +676,7 @@ export const content: Record<string, string> = {
   'Man verstärkt das Problem, um seine Folgen zu lindern. Um Rettung oder Preise geht es in dieser Szene nicht.':
     'On aggrave le problème pour en soulager les conséquences. Dans cette scène, il ne s’agit ni de sauvetage ni de prix.',
   'Viele Gäste bleiben jetzt eine Nacht länger, das gleicht einen Teil aus. Der Club war nur nicht begeistert, von einer Miete hörst du nichts.':
-    'Beaucoup de clients restent maintenant une nuit de plus, ce qui compense en partie. Le club n’était simplement pas enthousiaste, tu n’entends parler d’aucun loyer.',
+    'Beaucoup de clients restent maintenant une nuit de plus, ce qui compense en partie. Le club n’était simplement pas enthousiaste, et il n’est question d’aucun loyer.',
   'Das Bild zeigt den See, aber nicht den Aufstieg und das Gewitter. Dass Fotos Massen anziehen, ist der übliche Vorwurf, den sie zu einfach findet.':
     'La photo montre le lac, mais pas la montée ni l’orage. Dire que les photos attirent les foules est le reproche habituel, qu’elle trouve trop simple.',
   'Erst geniesst sie die Stille, dann deckt sie unbewusst für Gäste. Dass sie jemanden anstellen will, sagt sie nirgends.':
@@ -708,7 +708,7 @@ export const content: Record<string, string> = {
   'Man hörte einander besser zu, und die Laptops blieben zu. Vom Mobiliar spricht der Mann, und zwar kritisch.':
     'On s’écoutait mieux, et les ordinateurs sont restés fermés. C’est l’homme qui parle du mobilier, et il le fait pour le critiquer.',
   'Reihum achtet jemand auf die Uhr, er fängt an. Zurück zu den Stühlen will niemand.':
-    'À tour de rôle, quelqu’un surveille l’heure, et c’est lui qui commence. Personne ne veut revenir aux chaises.',
+    'À tour de rôle, quelqu’un surveille l’heure, et c’est l’homme qui commence. Personne ne veut revenir aux chaises.',
   'Kinder bekommen Applaus, Erwachsene müssen einen Zweck nennen. Eine Reise ist gar nicht geplant, und die Jungen lernen schneller.':
     'Les enfants reçoivent des applaudissements, les adultes doivent donner un but. Aucun voyage n’est prévu, et les jeunes apprennent plus vite.',
   'Als Ingenieur durfte er keine Fehler machen, jetzt schon. Die Prüfung im Juni betrifft nur die jungen Mitlernenden.':
@@ -716,7 +716,7 @@ export const content: Record<string, string> = {
   'Die Plätze blieben leer, weil die Karten zu teuer waren. Die Schauspieler kommen vor, aber ihr Lohn ist kein Thema.':
     'Les places restaient vides parce que les billets étaient trop chers. Les comédiens apparaissent, mais leur salaire n’est pas un sujet.',
   'Wer nicht kommt, soll sich spätestens am Vortag abmelden. Die fünf Euro sind nur ein Beispiel, kein Mindestbetrag.':
-    'La personne qui ne peut pas venir doit se désinscrire la veille au plus tard. Les cinq euros ne sont qu’un exemple, pas un montant minimum.',
+    'La personne qui ne peut pas venir doit prévenir la veille au plus tard. Les cinq euros ne sont qu’un exemple, pas un montant minimum.',
   'Sie denkt an die Nachbarin, die ihr Budget mit Bargeld einteilt. Sie selbst zahlt mit dem Handy und hat kein Problem.':
     'Elle pense à sa voisine, qui gère son budget avec de l’argent liquide. Elle-même paie avec son téléphone et n’a aucun problème.',
   'Seit es keine Kasse mehr gibt, wird nicht mehr eingebrochen, und abends hat er mehr Zeit. Kunden hat er sogar verloren.':
@@ -740,13 +740,13 @@ export const content: Record<string, string> = {
   'Alle arbeiten drei Stunden im Monat gratis mit. Neue Mitglieder sucht Olivier selbst, das ist keine Pflicht der anderen.':
     'Tout le monde travaille gratuitement trois heures par mois. C’est Olivier qui cherche de nouveaux membres, ce n’est pas une obligation pour les autres.',
   'Zwei Monate Debatte und eine einzige Stimme Unterschied zeigen, wie mühsam gemeinsames Entscheiden ist. Verboten wurden die Bananen nicht.':
-    'Deux mois de débat et une seule voix d’écart montrent comme il est pénible de décider ensemble. Les bananes n’ont pas été interdites.',
+    'Deux mois de débat et une seule voix d’écart montrent à quel point il est difficile de décider ensemble. Les bananes n’ont pas été interdites.',
   'Im Beruf fehlt oft das sichtbare Ergebnis, im Video kommt es nach drei Minuten. Gespottet hat nur die Journalistin, ganz am Anfang.':
     'Au travail, on ne voit souvent pas de résultat, dans la vidéo, il arrive après trois minutes. Seule la journaliste s’est moquée, tout au début.',
   'Sie stört sich an der Werbung und am alten Rollenbild. Ihre eigene lange Nacht erzählt sie mit Humor, nicht als Kritik.':
-    'Elle est dérangée par la publicité et par l’ancienne image des rôles. Elle raconte sa propre longue nuit avec humour, pas comme une critique.',
+    'Ce qui la dérange, c’est la publicité et l’image traditionnelle des rôles. Elle raconte sa propre longue nuit avec humour, pas comme une critique.',
   'Seine Schülerinnen und Schüler kaufen damit Noten. Er selbst verdient als Lehrer genug, das stellt er gleich klar.':
-    'Ses élèves s’en servent pour acheter des notes. Lui-même gagne assez comme enseignant, il le précise tout de suite.',
+    'Ses élèves s’en servent pour acheter des partitions. Lui-même gagne assez comme enseignant, il le précise tout de suite.',
   'Im Saal klatschen alle aus Höflichkeit, in der Metro bleibt nur stehen, wer berührt ist. Über den Klang sagt er nichts.':
     'Dans la salle, tout le monde applaudit par politesse, dans le métro, seules les personnes touchées s’arrêtent. Il ne dit rien sur le son.',
   '«Recette» heisst hier Einnahme, er meint es aber im übertragenen Sinn. Die Frau gab nichts, doch ihre Rührung war ihm mehr wert.':
@@ -765,7 +765,7 @@ export const content: Record<string, string> = {
   'Der Honigtopf mit Firmennamen ist auch Werbung, das sagt er mit leichter Ironie. Der Honig wird verschenkt, nicht verkauft.':
     'Le pot de miel au nom de l’entreprise, c’est aussi de la publicité : il le dit avec une légère ironie. Le miel est offert, pas vendu.',
   'Eine wilde Wiese wirkt ungepflegt, das gefällt den Chefs nicht. Teuer ist sie gerade nicht.':
-    'Un pré sauvage paraît mal entretenu, et cela ne plaît pas aux chefs. Justement, il ne coûte pas cher.',
+    'Un pré sauvage paraît mal entretenu, et cela ne plaît pas aux chefs. En revanche, il ne coûte pas cher.',
   'Kultur und Medien': 'Culture et médias',
   'Die Musiker bleiben drei Tage und sind nahbar. Drei Stars hat das Festival verloren, und vom Sparen spricht er nicht.':
     'Les musiciens restent trois jours et sont accessibles. Le festival a perdu trois stars, et il ne parle pas d’économies.',
@@ -842,7 +842,7 @@ export const content: Record<string, string> = {
   'Ein Wasserschaden war der Auslöser, «presque par accident». Die Spenden zahlen das Projekt heute, sie haben es nicht gestartet.':
     'Un dégât des eaux a tout déclenché, « presque par accident ». Aujourd’hui, les dons financent le projet, mais ils ne l’ont pas lancé.',
   'Er sah seine Tochter freiwillig lesen. Reden haben ihn gerade nicht überzeugt, und für die Sekundarstufe fehlen ihm noch die Beweise.':
-    'Il a vu sa fille lire de son plein gré. Justement, ce ne sont pas des discours qui l’ont convaincu, et pour l’école secondaire, il lui manque encore des preuves.',
+    'Il a vu sa fille lire de son plein gré. Ce ne sont donc pas des discours qui l’ont convaincu, et pour l’école secondaire, il lui manque encore des preuves.',
   'Der schöne Ort allein genügt nicht. Sie sagt nicht, dass die Lektionen im Wald schlecht seien.':
     'Le bel endroit ne suffit pas à lui seul. Elle ne dit pas que les leçons en forêt sont mauvaises.',
   '«L’obstacle principal» ist der zweite Lohn. Fehlender Wald betrifft nur interessierte Stadtschulen, und die behelfen sich mit einem Park.':
@@ -859,7 +859,7 @@ export const content: Record<string, string> = {
   'Es geht um Leute, die auf den Onlinehandel angewiesen sind. Fahrer und Preise kommen vor, aber nicht als Grund gegen ein Verbot.':
     'Il s’agit de personnes qui dépendent du commerce en ligne. Les livreurs et les prix apparaissent, mais pas comme raison contre une interdiction.',
   'Mit Gebühr hätte sie weniger bestellt, das stützt ihn. Dann erinnert sie ihn an seine eigenen Rücksendungen.':
-    'Avec une taxe, elle aurait commandé moins, ce qui lui donne raison. Puis elle lui rappelle ses propres retours.',
+    'Si les retours étaient payants, elle aurait commandé moins, ce qui lui donne raison. Puis elle lui rappelle ses propres retours.',
   'Vivre ensemble': 'Vivre ensemble',
   'Die Waschküche nervt, bringt die Leute aber ins Gespräch. Die Autorin kritisiert starre Regeln, will sie aber nicht abschaffen.':
     'La buanderie énerve, mais elle amène les gens à se parler. L’auteure critique les règles rigides, mais ne veut pas les supprimer.',
@@ -888,7 +888,7 @@ export const content: Record<string, string> = {
     'L’enthousiasme ne paie pas les salaires à long terme. Elle ne dit pas que la motivation baisse à cause des trois euros.',
   Technologie: 'Technologie',
   'Entscheidend ist die geschenkte Zeit. Den Stil der Maschine lobt sie sogar: Der Text war «remarquable».':
-    'L’essentiel, c’est le temps gagné. Elle fait même l’éloge du style de la machine : le texte était « remarquable ».',
+    'L’essentiel, c’est le temps offert. Elle fait même l’éloge du style de la machine : le texte était « remarquable ».',
   'Sie fand fast denselben Text bei einer anderen Bekannten. Ein Geständnis kommt im Text nicht vor.':
     'Elle a trouvé presque le même texte chez une autre connaissance. Il n’y a aucun aveu dans le texte.',
   '«Pourquoi se priver ?» ist eine rhetorische Frage und heisst: gern benutzen. Eine Bedrohung für ihren Beruf erwähnt sie nicht.':
@@ -950,7 +950,7 @@ export const content: Record<string, string> = {
   'Noten ohne Lehrer sind wie ein Gratisbillett ohne Vermittlung. Gespart wird bei den «médiateurs», nicht bei den Wärtern.':
     'Des partitions sans professeur, c’est comme un billet gratuit sans médiation. On économise sur les « médiateurs », pas sur les gardiens.',
   'Touristen sollen zahlen. Formulare lehnt der Text gerade ab, und ein Abend soll zusätzlich geöffnet sein, ohne dass etwas dafür schliesst.':
-    'Les touristes doivent payer. Justement, le texte refuse les formulaires, et le musée doit ouvrir un soir de plus, sans rien fermer en échange.',
+    'Les touristes doivent payer. Le texte refuse au contraire les formulaires, et le musée doit ouvrir un soir de plus, sans rien fermer en échange.',
   'Solène entlarvt die «discrétion» als Schutz für die Bevorteilten. Mamadou will auch mehr Licht, spricht aber über Prämien und Dienstpläne.':
     'Solène montre que la « discrétion » protège en réalité les personnes avantagées. Mamadou veut aussi plus de transparence, mais parle des primes et des horaires.',
   'Gaspard ist gegen Lohnungleichheit, will aber eine diskrete Kontrolle. Bei Mamadou werden Durchschnittswerte tatsächlich veröffentlicht.':
@@ -970,11 +970,11 @@ export const content: Record<string, string> = {
   'Thibault verlangt Weiterbildung für das Personal. Auch Colette erwähnt eine «formation», aber als Angebot für sie als Kundin.':
     'Thibault demande une formation continue pour le personnel. Colette parle aussi d’une « formation », mais proposée à elle en tant que cliente.',
   'Fatou stört sich an den Stichproben. Étienne spricht auch von Diebstahl, aber aus der Sicht des Händlers.':
-    'Fatou est dérangée par les contrôles par sondage. Étienne parle aussi de vol, mais du point de vue du commerçant.',
+    'Ce qui dérange Fatou, ce sont les contrôles au hasard. Étienne parle aussi de vol, mais du point de vue du commerçant.',
   'Für Colette zählt das Plaudern ohne Zweck. Étienne schätzt das Gespräch ebenfalls, aber weil es den Umsatz hebt.':
     'Pour Colette, ce qui compte, c’est de bavarder sans but. Étienne apprécie aussi la conversation, mais parce qu’elle fait monter les ventes.',
   'Thibault hat selbst vier Jahre an der Kasse gearbeitet und kennt die Belastung. Die anderen beurteilen den Beruf nicht.':
-    'Thibault a travaillé quatre ans à la caisse et connaît la pénibilité. Les autres ne jugent pas le métier.',
+    'Thibault a travaillé quatre ans à la caisse et connaît la pénibilité du métier. Les autres ne portent pas de jugement sur le métier.',
   'Fatou macht sich über das Argument der Gratisarbeit lustig. Colette lässt den Eiligen ihre Maschinen, benutzt sie aber selbst ungern.':
     'Fatou se moque de l’argument du travail gratuit. Colette laisse leurs machines aux gens pressés, mais elle n’aime pas les utiliser.',
   'Colette will Maschinen für die Eiligen und eine Kasse für die anderen. Étienne hat seine Maschine zurückgegeben.':
@@ -987,7 +987,7 @@ export const content: Record<string, string> = {
   'Ingrid will ein festes Datum und kaum Ausnahmen. Yann verlangt genau das Gegenteil, eine Bewilligung für Handwerker.':
     'Ingrid veut une date fixe et presque pas d’exceptions. Yann demande exactement le contraire, une autorisation pour les artisans.',
   'Yann verrechnet die verlorene Zeit. Bei Clémence ist der Umsatz gestiegen, nicht der Preis.':
-    'Yann compte le temps perdu. Chez Clémence, c’est le chiffre d’affaires qui a augmenté, pas les prix.',
+    'Yann facture le temps perdu. Chez Clémence, c’est le chiffre d’affaires qui a augmenté, pas les prix.',
   'Moussa wohnt weit draussen, weil die Mieten dort bezahlbar sind. Auch Yann fühlt sich übergangen, aber als Handwerker, nicht wegen der Wohnkosten.':
     'Moussa habite loin du centre parce que les loyers y sont abordables. Yann se sent aussi oublié, mais en tant qu’artisan, pas à cause du coût du logement.',
   'Clémence ist für die Massnahme, kritisiert aber die Bauphase. Yann beklagt sich über fehlende Mitsprache, nicht über Baustellen.':
@@ -995,7 +995,7 @@ export const content: Record<string, string> = {
   'Ingrid vergleicht mit Gurtpflicht und Rauchverbot. Clémence hat ihre Meinung geändert, sagt aber nichts über andere Massnahmen voraus.':
     'Ingrid compare avec l’obligation de la ceinture et l’interdiction de fumer. Clémence a changé d’avis, mais ne prévoit rien pour d’autres mesures.',
   'Olivier findet, Verlieren müsse man früh lernen. Leïla ist gerade skeptisch, wenn man vom «former le caractère» spricht.':
-    'Olivier pense qu’il faut apprendre tôt à perdre. Leïla, justement, reste sceptique quand on parle de « former le caractère ».',
+    'Olivier pense qu’il faut apprendre tôt à perdre. Leïla, au contraire, reste sceptique quand on parle de « former le caractère ».',
   'Bastien bietet zwei Turniere an und lässt wählen. Rachel beobachtet die Kinder genau, die Regel legt aber sie fest.':
     'Bastien propose deux tournois et laisse choisir. Rachel observe bien les enfants, mais c’est elle qui fixe la règle.',
   'Leïla kritisiert die frühe Talentsuche. Rachel hat früher die Stärksten bevorzugt, gibt das aber als eigenen Fehler zu.':
@@ -1025,11 +1025,11 @@ export const content: Record<string, string> = {
   'Édouard setzt auf Übungen in der Klasse. Capucine ist auch gegen ein Verbot, verlangt aber mehr Personal für die Moderation.':
     'Édouard mise sur des exercices en classe. Capucine est aussi contre une interdiction, mais demande plus de personnel pour la modération.',
   'Hugo will die Identität nur für den Klagefall hinterlegen. Salimata lehnt genau eine solche Datenbank ab.':
-    'Hugo veut que l’identité soit enregistrée seulement en cas de plainte. Salimata refuse justement une telle base de données.',
+    'Hugo veut que la plateforme connaisse l’identité et ne la transmette qu’en cas de plainte. C’est précisément cette base de données que Salimata refuse.',
   'Capucine widerspricht aus Erfahrung als Moderatorin. Salimata verteidigt die Anonymität, räumt aber «quelques imbéciles» ein.':
-    'Capucine apporte la contradiction à partir de son expérience de modératrice. Salimata défend l’anonymat, mais admet qu’il y a « quelques imbéciles ».',
+    'Capucine contredit cette idée grâce à son expérience de modératrice. Salimata défend l’anonymat, mais admet qu’il y a « quelques imbéciles ».',
   'Salimata rechnet mit Datendiebstahl. Hugo möchte solche Daten gerade bei der Plattform speichern lassen.':
-    'Salimata s’attend à des vols de données. Hugo, justement, voudrait que la plateforme enregistre ces données.',
+    'Salimata s’attend à des vols de données. Hugo, au contraire, voudrait que la plateforme enregistre ces données.',
   'Capucine macht den Stellenabbau verantwortlich. Hugo spricht auch von Verlusten, aber von denen seines Restaurants.':
     'Capucine rend la suppression de postes responsable. Hugo parle aussi de pertes, mais de celles de son restaurant.',
   'Ohne Pseudonym hätte Salimata nie über ihre Krankheit geschrieben. Édouards Schüler vertrauen sich ihm an, aber nicht anonym.':
@@ -1094,7 +1094,7 @@ export const content: Record<string, string> = {
     'Écoute chaque jour quelque chose en français pour garder l’oreille éveillée. Dix minutes suffisent.',
   'Prüfe in deiner Einladung, was du mitbringen musst. Lege es am Vorabend bereit.': 'Vérifie sur ta convocation ce que tu dois apporter. Prépare tout la veille.',
   'Der Prüfungstag': 'Le jour de l’examen',
-  'Plane für den Weg genug Reserve ein. Hetze kostet Konzentration.': 'Prévois assez de marge pour le trajet. Le stress de la course coûte de la concentration.',
+  'Plane für den Weg genug Reserve ein. Hetze kostet Konzentration.': 'Prévois assez de marge pour le trajet. Se presser fait perdre de la concentration.',
   'Wärme dich unterwegs auf: Beschreibe leise auf Französisch, was du siehst. «Le train est plein, mais personne ne se plaint.»':
     'Échauffe-toi en route : décris tout bas en français ce que tu vois. « Le train est plein, mais personne ne se plaint. »',
   'Lies jede Anweisung ganz, auch wenn du das Format kennst.': 'Lis chaque consigne en entier, même si tu connais le format.',
@@ -1159,7 +1159,7 @@ export const content: Record<string, string> = {
   'Lesen: Zeitplan und Fragetypen': 'Compréhension écrite : le temps et les types de questions',
   'Du hast 60 Minuten für drei Übungen. Die Zeit reicht, wenn du nicht jedes Wort verstehen willst.':
     'Tu as 60 minutes pour trois exercices. Le temps suffit si tu ne cherches pas à comprendre chaque mot.',
-  'Ein Zeitplan, der funktioniert': 'Un horaire qui fonctionne',
+  'Ein Zeitplan, der funktioniert': 'Un minutage qui fonctionne',
   'Rechne je 20 Minuten für die beiden langen Texte und 15 Minuten für die Meinungen. So bleiben 5 Minuten zur Kontrolle.':
     'Compte 20 minutes pour chacun des deux textes longs et 15 minutes pour les opinions. Il te reste ainsi 5 minutes pour vérifier.',
   'Schau bei jedem Wechsel auf die Uhr. Notiere offene Fragen und geh weiter.':
@@ -1215,7 +1215,7 @@ export const content: Record<string, string> = {
   'Der Aufsatz in 60 Minuten': 'La rédaction en 60 minutes',
   'Ein guter Text entsteht zuerst auf dem Notizblatt. Zehn Minuten Planung sparen dir später viel Zeit.':
     'Un bon texte naît d’abord au brouillon. Dix minutes de planification te font gagner beaucoup de temps ensuite.',
-  'Dein Zeitplan': 'Ton horaire',
+  'Dein Zeitplan': 'Ton minutage',
   'Minute 0 bis 5: Aufgabe lesen. Unterstreiche Rolle, Adressat, Textsorte und alles, was du tun sollst («exposer», «proposer», «répondre»).':
     'De la minute 0 à 5 : lire la consigne. Souligne le rôle, le destinataire, le type de texte et tout ce que tu dois faire (« exposer », « proposer », « répondre »).',
   'Minute 5 bis 15: Ideen sammeln, zwei bis drei Argumente wählen, zu jedem ein Beispiel notieren.':
@@ -1471,7 +1471,7 @@ export const content: Record<string, string> = {
   'Einleitung: Anlass, Rolle und Ziel in zwei Sätzen. Zum Übernehmen: «C’est avec une vive inquiétude que …», «je me permets de vous écrire afin de …», «revenir sur une décision».':
     'Introduction : l’occasion, ton rôle et ton but en deux phrases. À réutiliser : « C’est avec une vive inquiétude que … », « je me permets de vous écrire afin de … », « revenir sur une décision ».',
   'Verständnis zeigen, dann widersprechen. Das wirkt höflich und überzeugt mehr. «Comprendre que» im Sinn von Verständnis haben steht mit dem Subjonctif: «que vous deviez».':
-    'Montrer de la compréhension, puis contredire. C’est poli et plus convaincant. « Comprendre que », au sens de se montrer compréhensive, est suivi du subjonctif : « que vous deviez ».',
+    'Montrer de la compréhension, puis contredire. C’est poli et plus convaincant. « Comprendre que », au sens de se montrer compréhensif, est suivi du subjonctif : « que vous deviez ».',
   'Hauptteil: drei Folgen, klar geordnet mit «tout d’abord», «de plus», «enfin». Ein Beispiel mit einer echten Person macht das Argument greifbar. Das Conditionnel zeigt, was passieren würde.':
     'Développement : trois conséquences, clairement ordonnées avec « tout d’abord », « de plus », « enfin ». L’exemple d’une personne réelle rend l’argument concret. Le conditionnel montre ce qui se passerait.',
   'Vorschläge: konkret und machbar. Zum Übernehmen: «Plutôt que de …, ne pourrait-on pas … ?», «mettre à l’essai». Der Satz mit «si» und Imparfait bringt eine anspruchsvolle Struktur.':

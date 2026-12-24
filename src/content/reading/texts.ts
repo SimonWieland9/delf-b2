@@ -225,7 +225,7 @@ La régie nous a annoncé le mois dernier son intention d’installer une petite
     title: 'Une chorale sur ordonnance',
     theme: 'Santé',
     mock: 1,
-    text: `Le jeudi, à quatorze heures, une étrange rumeur monte du deuxième étage d’un centre de santé de Namur. On dirait une ruche, puis une sirène de bateau. « Tenez la note, sans forcer ! », lance Sophie Lambert, cheffe de chœur, à une vingtaine de personnes assises en demi-cercle. Certaines ont une petite bouteille d’oxygène posée à côté de leur chaise. Toutes souffrent d’une maladie chronique des poumons, et c’est leur médecin qui leur a conseillé de venir chanter.
+    text: `Le jeudi, à quatorze heures, une étrange rumeur monte du deuxième étage d’un centre de santé de Namur. On dirait une ruche, puis une sirène de bateau. « Tenez la note, sans forcer ! » lance Sophie Lambert, cheffe de chœur, à une vingtaine de personnes assises en demi-cercle. Certaines ont une petite bouteille d’oxygène posée à côté de leur chaise. Toutes souffrent d’une maladie chronique des poumons, et c’est leur médecin qui leur a conseillé de venir chanter.
 
 L’initiative est née de la frustration d’une kinésithérapeute, Inès Delvaux. Ses patients connaissaient parfaitement les exercices de respiration qu’elle leur enseignait ; ils ne les faisaient simplement pas. « Souffler dans une paille devant un mur, avouez qu’il y a plus excitant », admet-elle. Un jour, elle a remarqué que l’un d’eux, d’ordinaire très essoufflé, fredonnait sans difficulté en remettant son manteau. Elle s’est alors renseignée, a découvert que des groupes semblables existaient à l’étranger et a convaincu une amie musicienne de tenter l’aventure.
 

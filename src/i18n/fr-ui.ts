@@ -166,7 +166,7 @@ export const ui = {
   '{total} gesammelt': '{total} dans ta collection',
   '{n} Eintrag | {n} Einträge': '{n} erreur notée | {n} erreurs notées',
   'Wörter erkennen, 60 Sekunden': 'Reconnaître des mots, 60 secondes',
-  'Finde das falsche Wort': 'Trouve le mot faux',
+  'Finde das falsche Wort': 'Trouve l’erreur',
   'Dreimal erzählen, immer schneller': 'Raconter trois fois, toujours plus vite',
   'Lange Dokumente': 'Documents longs',
   'Drei kurze Dokumente': 'Trois documents courts',
@@ -275,7 +275,7 @@ export const ui = {
   'Hilfe zum Wortschatz': 'Aide pour le vocabulaire',
   'Etwas langsamer abspielen': 'Écouter un peu plus lentement',
   'Dokument {number}': 'Document {number}',
-  'Läuft …': 'Écoute en cours …',
+  'Läuft …': 'Écoute en cours…',
   Gehört: 'Écouté',
   'Abspielen (einmal)': 'Écouter (une fois)',
   'Erster Durchgang': 'Première écoute',
@@ -387,7 +387,7 @@ export const ui = {
   '{message} Dein Text ist gespeichert, versuche es noch einmal.': '{message} Ton texte est enregistré, essaie encore une fois.',
   'Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.': 'La correction n’est pas accessible pour le moment. Ton texte est enregistré.',
   'Kopieren ist in diesem Browser nicht erlaubt.': 'Ce navigateur ne permet pas de copier.',
-  'Claude liest deinen Text …': 'Claude lit ton texte …',
+  'Claude liest deinen Text …': 'Claude lit ton texte…',
   'Korrigieren lassen': 'Faire corriger',
   'Korrektur mit der Claude-App': 'Correction avec l’application Claude',
   Kopiert: 'Copié',
@@ -395,7 +395,7 @@ export const ui = {
   'In einem neuen Chat auf': 'Colle-le dans une nouvelle discussion sur',
   'einfügen und absenden.': 'et envoie-le.',
   'Die ganze Antwort hier einfügen:': 'Colle ici la réponse complète :',
-  'Korrektur übernehmen': 'Reprendre la correction',
+  'Korrektur übernehmen': 'Utiliser la correction',
   geschätzt: 'estimation',
   'Gelungen:': 'Réussi :',
   'Als Nächstes:': 'Prochaine étape :',
@@ -509,7 +509,7 @@ export const ui = {
     'Lis l’allemand, dis l’expression à voix haute en français et découvre-la seulement après.',
   Aufdecken: 'Découvrir',
   '{total} Wendungen als Karten lernen': 'Apprendre {total} expressions avec des cartes',
-  'Alle sind in deinen Karten': 'Toutes sont dans tes cartes',
+  'Alle sind in deinen Karten': 'Elles sont toutes dans tes cartes',
 
   // Reise
   'Deine Reise durch die Frankophonie': 'Ton voyage à travers la francophonie',
@@ -601,7 +601,7 @@ export const ui = {
   Übungen: 'Exercices',
   'Übung {number}': 'Exercice {number}',
   'Du hast 60 Minuten für drei Übungen. Plane 20 Minuten pro Übung ein. Nach Ablauf der Zeit wird automatisch abgegeben.':
-    'Tu as 60 minutes pour trois exercices. Prévois 20 minutes par exercice. À la fin du temps, ta copie est rendue automatiquement.',
+    'Tu as 60 minutes pour trois exercices. Prévois 20 minutes par exercice. À la fin du temps imparti, ta copie est rendue automatiquement.',
   'Zeit starten': 'Lancer le chronomètre',
   '{total} von 19 beantwortet': 'Réponses : {total} sur 19',
   'Lesen abgeben': 'Rendre l’épreuve',
@@ -689,7 +689,7 @@ export const ui = {
 
   // Konto und Gerät
   'Abgleich zwischen Handy und Laptop': 'Synchronisation entre téléphone et ordinateur',
-  'Wird abgeglichen …': 'Synchronisation en cours …',
+  'Wird abgeglichen …': 'Synchronisation en cours…',
   'Alles ist gespeichert.': 'Tout est enregistré.',
   'Der Abgleich hat nicht geklappt. Dein Lernstand ist auf diesem Gerät gespeichert.': 'La synchronisation a échoué. Tes progrès sont enregistrés sur cet appareil.',
   Abmelden: 'Se déconnecter',

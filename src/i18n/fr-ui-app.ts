@@ -7,7 +7,7 @@ export const app = {
   'Sicherung laden und weiterlernen': 'Charger la sauvegarde et continuer',
   'Bitte melde dich, bevor du weiterlernst.': 'Demande de l’aide avant de continuer.',
   '{started} von {total} Wörtern begonnen': 'Mots commencés : {started} sur {total}',
-  'Diese Ansicht hat ein Problem. Dein Lernstand ist gespeichert.': 'Cette page a un problème. Tes progrès sont enregistrés.',
+  'Diese Ansicht hat ein Problem. Dein Lernstand ist gespeichert.': 'Cette page a rencontré un problème. Tes progrès sont enregistrés.',
   'Seite neu laden': 'Recharger la page',
 
   // Karten

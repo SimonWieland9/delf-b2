@@ -377,7 +377,7 @@ Mais la transparence a aussi laissé des traces. Un vendeur, le mieux payé de l
     title: 'Le coq, la cloche et les nouveaux voisins',
     text: `Il s’appelle Anatole, il pèse trois kilos et il aura bientôt un avocat. Ce coq de Saint-Loup-des-Prés chante tous les matins à cinq heures moins le quart. Ses nouveaux voisins, un couple venu de la ville pour trouver le calme, ont déposé une plainte. Ils demandent aussi que l’église cesse de sonner pendant la nuit.
 
-Au village, la nouvelle a fait l’effet d’une bombe. « Ils ont acheté une maison entre une ferme et une église. Qu’est-ce qu’ils attendaient, le silence d’une bibliothèque ? » s’étonne la propriétaire de Anatole. Une pétition de soutien circule déjà, et même le facteur l’a signée.
+Au village, la nouvelle a fait l’effet d’une bombe. « Ils ont acheté une maison entre une ferme et une église. Qu’est-ce qu’ils attendaient, le silence d’une bibliothèque ? » s’étonne la propriétaire d’Anatole. Une pétition de soutien circule déjà, et même le facteur l’a signée.
 
 Le couple, lui, se dit victime de moqueries. Il rappelle que le télétravail a permis de rouvrir l’école, grâce à des familles comme la sienne, et que le manque de sommeil n’a rien d’un caprice. D’autres habitants, installés depuis toujours, avouent d’ailleurs à voix basse que la cloche les dérange aussi. Le juge devra trancher en janvier. En attendant, une question demeure : quand on arrive quelque part, est-ce à soi de s’adapter, ou aux autres de faire une place ?`,
     debate: [

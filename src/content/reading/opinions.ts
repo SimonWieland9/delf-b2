@@ -156,7 +156,7 @@ export const reading: ReadingExercise[] = [
       },
       {
         name: 'Bastien',
-        text: `Ce débat m’amuse, parce qu’il oppose deux camps qui oublient de poser la question aux intéressés. Je suis professeur d’éducation physique et je l’ai fait, dans mes classes. Un tiers des élèves adorent la compétition, un tiers la redoutent et les autres viennent surtout pour voir leurs copains. Pourquoi faudrait-il une règle unique ? J’organise donc deux tournois en parallèle, l’un avec classement, l’autre sans, et chacun choisit le matin même. Les surprises sont nombreuses : des timides s’inscrivent chez les compétiteurs, des costauds préfèrent jouer tranquilles. C’est plus compliqué à préparer, je vous l’accorde. Mais imposer le même sport à tous, c’est comme servir une seule pointure de chaussures.`,
+        text: `Ce débat m’amuse, parce qu’il oppose deux camps qui oublient de poser la question aux intéressés. Je suis professeur d’éducation physique et je l’ai fait, dans mes classes. Un tiers des élèves adorent la compétition, un tiers la redoutent et les autres viennent surtout pour voir leurs copains. Pourquoi faudrait-il une règle unique ? J’organise donc deux tournois en parallèle, l’un avec classement, l’autre sans, et chacun choisit le matin même. Les surprises sont nombreuses : des timides s’inscrivent chez les compétiteurs, des costauds préfèrent jouer tranquilles. C’est plus compliqué à préparer, je vous l’accorde. Mais imposer le même sport à tous, c’est comme proposer une seule pointure de chaussures.`,
       },
     ],
     questions: [
