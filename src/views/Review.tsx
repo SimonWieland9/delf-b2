@@ -56,7 +56,7 @@ export function TopicMap() {
   return (
     <section className="panel">
       <h2>{t('Was schon sitzt')}</h2>
-      <div className="segments" role="group" aria-label={t('Bereich')}>
+      <div className="chips" role="group" aria-label={t('Bereich')}>
         {(Object.keys(areaLabels) as TopicMastery['area'][]).map((id) => (
           <button key={id} type="button" aria-pressed={id === area} onClick={() => setArea(id)}>
             {t(areaLabels[id])}

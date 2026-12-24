@@ -365,7 +365,7 @@ export function Placement() {
         ))}
       </ol>
       {done > 1 && (
-        <a className="button primary" href="#/stand">
+        <a className="button primary" href="#/stand/themen">
           {t('Profil ansehen')}
         </a>
       )}

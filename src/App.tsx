@@ -86,7 +86,7 @@ function view([page, first = '', second = '']: string[]): ReactNode {
     case 'pruefung':
       return first ? <Mock number={first} part={second} /> : <MockList />
     case 'stand':
-      return <Progress />
+      return <Progress tab={first} />
     case 'einstufung':
       return <Placement />
     default:
@@ -152,10 +152,10 @@ export function App() {
           </span>
         </a>
         <div className="language" role="group" aria-label="Sprache, langue">
-          <button type="button" lang="de" aria-label="Deutsch" aria-pressed={chosen === 'de'} onClick={() => void setLanguage('de')}>
+          <button type="button" lang="de" aria-label="DE, Deutsch" aria-pressed={chosen === 'de'} onClick={() => void setLanguage('de')}>
             DE
           </button>
-          <button type="button" lang="fr" aria-label="Français" aria-pressed={chosen === 'fr'} onClick={() => void setLanguage('fr')}>
+          <button type="button" lang="fr" aria-label="FR, Français" aria-pressed={chosen === 'fr'} onClick={() => void setLanguage('fr')}>
             FR
           </button>
         </div>
@@ -194,7 +194,7 @@ export function App() {
             </button>
           </p>
         )}
-        <main key={overview ? `${path} ${today}` : path}>
+        <main key={overview ? `${path} ${today}` : route[0] === 'stand' ? 'stand' : path}>
           <Guard>{view(route)}</Guard>
         </main>
       </div>

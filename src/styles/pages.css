@@ -175,7 +175,7 @@
 .columns-chart li { flex: 1 1 0; display: grid; justify-items: center; gap: 0.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .columns-chart .column { inline-size: 100%; min-block-size: 4px; background: var(--brand); border-radius: 0.6rem 0.6rem 0.2rem 0.2rem; }
 .columns-chart small { color: var(--soft); white-space: nowrap; font-size: 0.8rem; font-weight: 400; }
-.profile > div { display: grid; grid-template-columns: 1fr 14rem; gap: 0.35rem 1rem; align-items: center; padding-block: 0.75rem; border-block-end: 1px solid var(--line); }
+.profile > div { display: grid; grid-template-columns: 1fr; gap: 0.35rem 1rem; align-items: center; padding-block: 0.75rem; border-block-end: 1px solid var(--line); }
 .profile > div:last-child { border: 0; }
 .profile > div > span { grid-column: 1 / -1; color: var(--soft); font-size: 0.93rem; }
 .profile { margin-block-end: 1rem; }
@@ -209,7 +209,6 @@
   .games span { display: none; }
   .games strong { font-size: 1.02rem; }
   .badges { grid-template-columns: repeat(2, 1fr); }
-  .profile > div { grid-template-columns: 1fr 11.5rem; }
   .columns-chart { gap: 0.35rem; }
   .columns-chart small { font-size: 0.72rem; }
   .stop { inline-size: 0.95rem; block-size: 0.95rem; }
@@ -244,9 +243,9 @@
 .stack .growing { background: var(--sun); }
 .stack .weak { background: var(--wrong); }
 .bars { list-style: none; padding: 0; margin: 0; }
-.bars li { display: grid; grid-template-columns: 9rem 1fr 1.5rem 6.5rem; gap: 0.8rem; align-items: center; min-block-size: 2.75rem; }
+.bars li { display: grid; grid-template-columns: 1fr 1.5rem 6.5rem; gap: 0 0.8rem; align-items: center; min-block-size: 2.75rem; padding-block: 0.5rem; }
 .bars strong { text-align: end; font-variant-numeric: tabular-nums; }
-.bar-line { block-size: 0.6rem; }
+.bar-line { grid-column: 1 / -1; grid-row: 2; block-size: 0.6rem; margin-block-start: 0.2rem; }
 .bar-line i { display: block; block-size: 100%; border-radius: 1rem; background: var(--wrong); }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; margin-block-end: 0.8rem; }
 
@@ -258,7 +257,10 @@
 .wardrobe [aria-pressed='true'] { border-color: var(--brand); background: var(--brand-wash); }
 .wardrobe :disabled .dog { filter: grayscale(1); opacity: 0.55; }
 .wardrobe :disabled .dog * { animation: none; }
+.chips .button { min-block-size: 2.6rem; padding: 0.25rem 1rem; font-size: 0.95rem; }
+.chips [aria-current] { border-color: var(--brand); background: var(--brand-wash); color: var(--brand); }
 @media (width < 40rem) {
-  .bars li { grid-template-columns: 1fr 1.5rem auto; }
-  .bar-line { grid-column: 1 / -1; grid-row: 2; }
+  .plan a { display: grid; grid-template-columns: auto 1fr; gap: 0 0.9rem; }
+  .plan .tile { grid-row: 1 / 3; }
+  .plan a > :is(strong, span:last-child) { grid-column: 2; }
 }

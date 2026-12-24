@@ -50,6 +50,9 @@ export const app = {
     'Il reste {n} question sans réponse. Une erreur ne coûte aucun point, tente ta chance. | Il reste {n} questions sans réponse. Une erreur ne coûte aucun point, tente ta chance.',
 
   // Stand
+  'Was sitzt': 'Tes acquis',
+  Überblick: 'Vue d’ensemble',
+  'Geräte und Termine': 'Appareils et dates',
   'Deine Woche im Vergleich': 'Ta semaine en comparaison',
   'Letzte Woche': 'Semaine passée',
   Lerntage: 'Jours d’étude',
@@ -83,6 +86,10 @@ export const app = {
   'DELF B2: Zeit für eine Probeprüfung': 'DELF B2 : c’est l’heure d’un examen blanc',
   'DELF B2: schriftliche Prüfung': 'DELF B2 : épreuves écrites',
   'DELF B2: mündliche Prüfung': 'DELF B2 : épreuve orale',
+
+  'Bekannte Wörter ab und zu nur vorlesen': 'Parfois, seulement écouter les mots connus',
+  'Du hörst den Satz und schreibst das fehlende Wort. Das trainiert das Ohr für den Prüfungsteil Hören.':
+    'Tu écoutes la phrase et tu écris le mot manquant. C’est un bon entraînement pour la compréhension orale.',
 
   // Garderobe
   'Cerises Garderobe': 'La garde-robe de Cerise',

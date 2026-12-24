@@ -415,13 +415,16 @@ export function CardSession({ ids, back, empty }: { ids: string[]; back?: string
     )
   }
   return (
-    <ExerciseRun
-      cardIds={cardIds}
-      onDone={(result) => {
-        setSummary(result)
-        scrollTo(0, 0)
-      }}
-    />
+    <>
+      <h1 className="hidden">{t('Karten')}</h1>
+      <ExerciseRun
+        cardIds={cardIds}
+        onDone={(result) => {
+          setSummary(result)
+          scrollTo(0, 0)
+        }}
+      />
+    </>
   )
 }
 

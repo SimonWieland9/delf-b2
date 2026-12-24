@@ -151,7 +151,8 @@ export function Prompt({ text, filled, state }: { text: string; filled?: string;
 
 const solutionOf = ({ prompt, answers }: Exercise) => (prompt === '___' ? answers[0] : complete(prompt, answers[0]))
 
-const silentKey = 'delf-b2-ohne-hoerkarten'
+/** Steht hier etwas, gibt es keine Hörkarten. */
+export const silentKey = 'delf-b2-ohne-hoerkarten'
 
 /** Jede dritte Wiederholung eines Wortes kommt als Hörkarte: Satz hören, Wort schreiben. Das übt Ohr und Schreibweise zugleich. */
 function byEar({ cardId, options, ...exercise }: Exercise): boolean {

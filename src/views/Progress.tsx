@@ -13,7 +13,7 @@ import { Cherries } from '../scenes/Friends'
 import { Account } from './Account'
 import { skillLook } from './look'
 import { Offline } from './Offline'
-import { Reminders } from './Reminders'
+import { CardSettings, Reminders } from './Reminders'
 import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
 import { download } from './ui'
 
@@ -146,7 +146,13 @@ function Voice() {
   )
 }
 
-export function Progress() {
+const tabs: { id: string; label: Text }[] = [
+  { id: '', label: 'Überblick' },
+  { id: 'themen', label: 'Was sitzt' },
+  { id: 'geraete', label: 'Geräte und Termine' },
+]
+
+export function Progress({ tab }: { tab: string }) {
   const state = useStore()
   const [message, setMessage] = useState('')
   const [backup, setBackup] = useState('')
@@ -173,82 +179,112 @@ export function Progress() {
         {t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: daysToExam() })}.{' '}
         {t('Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.')}
       </p>
-      <div className="board even">
-        <div>
-          <Forecast />
-          <WeekReview />
-          <Voice />
-          <section className="panel">
-            <h2>{t('Niveau je Bereich')}</h2>
-            <div className="profile" role="table" aria-label={t('Niveau je Bereich')}>
-              {(Object.keys(skillLabels) as Skill[]).map((skill) => {
-                const entry = profile.find((candidate) => candidate.skill === skill)
-                return (
-                  <div role="row" key={skill}>
-                    <strong role="rowheader">{t(skillLabels[skill])}</strong>
-                    <div role="cell" className="steps" aria-label={entry?.level ?? t('offen')}>
-                      {scale.map((level) => (
-                        <span key={level} className={`${entry && scale.indexOf(level) <= scale.indexOf(entry.level) ? 'on' : ''} ${level === 'B2' ? 'goal' : ''}`}>
-                          {level}
-                        </span>
-                      ))}
-                    </div>
-                    <span role="cell">{entry ? `${entry.detail}${entry.rough ? t(', noch unsicher') : ''}` : t('Noch nicht getestet')}</span>
-                  </div>
-                )
-              })}
-            </div>
-            {profile.length < 7 && (
-              <a className="button" href="#/einstufung">
-                {profile.length ? t('Einstufung fortsetzen') : t('Einstufung beginnen')}
-              </a>
-            )}
-          </section>
-        </div>
-        <div>
-          <Roadmap />
-          <TopicMap />
-          <MistakeReview />
-          <DueReview />
-          <Reminders />
-          <Account />
-          <Offline />
-          <section className="panel">
-            <h2>{t('Lernstand sichern')}</h2>
-            <p>{t('Speichere ab und zu eine Datei als Sicherung. Beim Laden kommt ihr Inhalt zum Lernstand auf diesem Gerät dazu.')}</p>
-            <div className="row">
-              <button type="button" onClick={exportState}>
-                {t('Datei speichern')}
-              </button>
-              <label className="button">
-                {t('Datei laden')}
-                <input
-                  className="hidden"
-                  type="file"
-                  accept="application/json"
-                  onChange={(event) => {
-                    void importState(event.target.files?.[0])
-                    event.target.value = ''
-                  }}
-                />
-              </label>
-            </div>
-            {message && <p role="status">{message}</p>}
-            {backup && (
-              <p className="hint">
-                {t('Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.', { date: formatDay(new Date(`${backup}T12:00`)) })}
-              </p>
-            )}
-          </section>
-        </div>
+      <div className="chips" role="navigation" aria-label={t('Dein Stand')}>
+        {tabs.map(({ id, label }) => (
+          <a key={id} className="button" href={`#/stand${id && `/${id}`}`} aria-current={id === tab ? 'page' : undefined}>
+            {t(label)}
+          </a>
+        ))}
       </div>
-      <p className="hint credits">
-        {t('Stimmen:')} <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> {t('(Apache 2.0) und')}{' '}
-        <a href="https://huggingface.co/rhasspy/piper-voices">{t('Piper, Stimme UPMC')}</a> (
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>
-        {t('). Wortliste:')} <a href="https://grammalecte.net">Grammalecte</a>{' '}
-        {t('(MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.')}
-      </p>
+      {tab === '' && (
+        <div className="board even">
+          <div>
+            <Forecast />
+            <WeekReview />
+          </div>
+          <div>
+            <Roadmap />
+            <Voice />
+          </div>
+        </div>
+      )}
+      {tab === 'themen' && (
+        <div className="board even">
+          <div>
+            <TopicMap />
+          </div>
+          <div>
+            <section className="panel">
+              <h2>{t('Niveau je Bereich')}</h2>
+              <div className="profile" role="table" aria-label={t('Niveau je Bereich')}>
+                {(Object.keys(skillLabels) as Skill[]).map((skill) => {
+                  const entry = profile.find((candidate) => candidate.skill === skill)
+                  return (
+                    <div role="row" key={skill}>
+                      <strong role="rowheader">{t(skillLabels[skill])}</strong>
+                      <div role="cell" className="steps" aria-label={entry?.level ?? t('offen')}>
+                        {scale.map((level) => (
+                          <span key={level} className={`${entry && scale.indexOf(level) <= scale.indexOf(entry.level) ? 'on' : ''} ${level === 'B2' ? 'goal' : ''}`}>
+                            {level}
+                          </span>
+                        ))}
+                      </div>
+                      <span role="cell">{entry ? `${entry.detail}${entry.rough ? t(', noch unsicher') : ''}` : t('Noch nicht getestet')}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              {profile.length < 7 && (
+                <a className="button" href="#/einstufung">
+                  {profile.length ? t('Einstufung fortsetzen') : t('Einstufung beginnen')}
+                </a>
+              )}
+            </section>
+            <MistakeReview />
+            <DueReview />
+          </div>
+        </div>
+      )}
+      {tab === 'geraete' && (
+        <div className="board even">
+          <div>
+            <Account />
+            <Reminders />
+            <CardSettings />
+          </div>
+          <div>
+            <Offline />
+            <section className="panel">
+              <h2>{t('Lernstand sichern')}</h2>
+              <p>{t('Speichere ab und zu eine Datei als Sicherung. Beim Laden kommt ihr Inhalt zum Lernstand auf diesem Gerät dazu.')}</p>
+              <div className="row">
+                <button type="button" onClick={exportState}>
+                  {t('Datei speichern')}
+                </button>
+                <label className="button">
+                  {t('Datei laden')}
+                  <input
+                    className="hidden"
+                    type="file"
+                    accept="application/json"
+                    onChange={(event) => {
+                      void importState(event.target.files?.[0])
+                      event.target.value = ''
+                    }}
+                  />
+                </label>
+              </div>
+              {message && <p role="status">{message}</p>}
+              {backup && (
+                <p className="hint">
+                  {t('Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.', {
+                    date: new Date(`${backup}T12:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
+                  })}
+                </p>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+      {tab === 'geraete' && (
+        <p className="hint credits">
+          {t('Stimmen:')} <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> {t('(Apache 2.0) und')}{' '}
+          <a href="https://huggingface.co/rhasspy/piper-voices">{t('Piper, Stimme UPMC')}</a> (
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>
+          {t('). Wortliste:')} <a href="https://grammalecte.net">Grammalecte</a>{' '}
+          {t('(MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.')}
+        </p>
+      )}
     </>
   )
 }

@@ -8,8 +8,11 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - `theory.ts` führt in jedes Grammatikthema in drei Schritten ein (Beispiele, raten, Regel), `lesson-quiz.ts` enthält die Fragen in den Lektionen.
 - `verbs.ts` listet die Verben, `src/lib/conjugation.ts` bildet daraus alle Formen. Falsche Formen werden Karten `k:Verb|Zeit|Person`.
 - `src/lib` enthält die Lernlogik ohne Oberfläche. Reise, Abzeichen und Prognose werden aus dem Protokoll (`log`) berechnet und nirgends gespeichert.
-- `src/i18n` schaltet die Bedienung zwischen Deutsch und Französisch um. Der deutsche Text im Code ist der Schlüssel: Jeder neue braucht einen Eintrag in `fr-ui.ts` (Bedienung, geprüft von TypeScript) oder `fr-content.ts` (Regeln, Erklärungen, Tipps, geprüft von einem Test). Aufgaben, Texte, Situationen und Titel sind immer französisch.
+- `src/i18n` schaltet die Bedienung zwischen Deutsch und Französisch um. Der deutsche Text im Code ist der Schlüssel: Jeder neue braucht einen Eintrag in `fr-ui.ts` oder `fr-ui-app.ts` (Bedienung, geprüft von TypeScript) oder `fr-content.ts` (Regeln, Erklärungen, Tipps, geprüft von einem Test). Aufgaben, Texte, Situationen und Titel sind immer französisch.
 - `src/scenes` zeichnet Reiseorte, den Hund Cerise, Kirschen und Daumen als SVG. `src/styles` enthält Farben und Grundregeln (`base`), Bausteine (`parts`), Seiten (`pages`) und Bewegung (`motion`).
+- Die Kennung einer Karte ist ihre Position im Thema (`subj-3`). In `grammar.ts` und `vocab.ts` neue Zeilen nur ans Ende eines Themas setzen und nie eine löschen oder verschieben, sonst wandert der Lernstand auf andere Karten.
+- `backup.ts` legt täglich eine Kopie des Lernstands in IndexedDB ab, sieben Tage zurück. Ist der Lernstand unlesbar, bietet `Rescue.tsx` sie an.
+- Der Build schreibt `dateien.json`, die Liste, die `public/sw.js` für den Betrieb ohne Netz vorlädt.
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
 - `src/lib/recognition.ts` lässt den Browser Gesprochenes mitschreiben (Web Speech API, freiwillig zuschaltbar). Auf Handys läuft die Erkennung anstelle der Aufnahme, weil sich beide das Mikrofon oft nicht teilen.
 - KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.

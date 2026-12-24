@@ -63,6 +63,14 @@ export function writeLocal(key: string, value: string) {
   }
 }
 
+export function removeLocal(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Ohne Speicher gibt es nichts zu entfernen.
+  }
+}
+
 export function readLocal(key: string): string | null {
   try {
     return localStorage.getItem(key)

@@ -4,7 +4,8 @@ import { t } from '../i18n'
 import { calendarFile, googleLink } from '../lib/calendar'
 import { storedPlan } from '../lib/plan'
 import { setSettings, useStore } from '../lib/store'
-import { readLocal, writeLocal } from '../lib/use'
+import { readLocal, removeLocal, writeLocal } from '../lib/use'
+import { silentKey } from './Exercises'
 import { download } from './ui'
 
 const timeKey = 'delf-b2-lernzeit'
@@ -53,6 +54,29 @@ export function Reminders() {
         </a>
       </div>
       <p className="hint">{t('Die Datei öffnest du mit dem Kalender auf iPhone, Mac oder PC. Der Google Kalender auf dem Handy übernimmt nur die Lernzeit.')}</p>
+    </section>
+  )
+}
+
+/** Schaltet die Hörkarten beim Wiederholen von Wörtern an und aus. */
+export function CardSettings() {
+  const [ear, setEar] = useState(() => !readLocal(silentKey))
+  return (
+    <section className="panel">
+      <h2>{t('Karten')}</h2>
+      <label className="switch">
+        <input
+          type="checkbox"
+          checked={ear}
+          onChange={(event) => {
+            setEar(event.target.checked)
+            if (event.target.checked) removeLocal(silentKey)
+            else writeLocal(silentKey, '1')
+          }}
+        />{' '}
+        {t('Bekannte Wörter ab und zu nur vorlesen')}
+      </label>
+      <p className="hint">{t('Du hörst den Satz und schreibst das fehlende Wort. Das trainiert das Ohr für den Prüfungsteil Hören.')}</p>
     </section>
   )
 }
