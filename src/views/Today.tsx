@@ -3,6 +3,7 @@ import { grammarTopics } from '../content/grammar'
 import { dictations, speakingPrompts, writingPrompts } from '../content/texts'
 import { buildPlan, type Budget, type Step } from '../lib/plan'
 import { logResult, useStore } from '../lib/store'
+import { useSync } from '../lib/sync'
 import { ExerciseRun } from './Exercises'
 import { Notebook } from './Notebook'
 import { sections } from './Placement'
@@ -108,6 +109,7 @@ function Session({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
 
 export function Today() {
   const state = useStore()
+  const sync = useSync()
   const minutes = state.placement.self?.minutes ?? 90
   const [budget, setBudget] = useState<Budget>(minutes >= 75 ? 90 : minutes >= 35 ? 45 : 20)
   const [session, setSession] = useState<Step[] | null>(null)
@@ -119,6 +121,11 @@ export function Today() {
   return (
     <>
       <h1>Noch {daysToExam()} Tage bis zur Prüfung</h1>
+      {sync === 'signed-out' && (
+        <p>
+          <a href="#/stand">Anmelden</a>, damit dein Lernstand auf Handy und Laptop gleich ist.
+        </p>
+      )}
       {tested < sections.length && (
         <section className="panel">
           <h2>{tested === 0 ? 'Zuerst: Wo stehst du?' : `Einstufung: ${tested} von ${sections.length} Teilen erledigt`}</h2>

@@ -2,12 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { initStore, localStorageAdapter } from './lib/store'
+import { startSync } from './lib/sync'
 import './styles.css'
 
 const root = createRoot(document.getElementById('root')!)
 
 try {
   initStore(localStorageAdapter)
+  startSync()
   root.render(
     <StrictMode>
       <App />

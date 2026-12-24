@@ -43,6 +43,8 @@ export interface State {
   errors: ErrorEntry[]
   writings: Writing[]
   drafts: Record<string, string>
+  /** letzte Änderung je Entwurf, für den Abgleich zwischen Geräten */
+  draftTimes: Record<string, string>
   log: { at: string; skill: Skill; correct: number; total: number }[]
 }
 
@@ -53,10 +55,11 @@ export const emptyState = (): State => ({
   errors: [],
   writings: [],
   drafts: {},
+  draftTimes: {},
   log: [],
 })
 
-/** Speicherort des Lernstands. Vorerst nur dieses Gerät; ein Server-Speicher setzt hier an. */
+/** Speicherort auf diesem Gerät. Den Abgleich mit dem Server macht sync.ts. */
 export interface Storage {
   load(): State | null
   save(state: State): void
@@ -94,8 +97,9 @@ export function initStore(adapter: Storage) {
   storage = adapter
 }
 
-export function update(change: (current: State) => State) {
-  state = change(state)
+/** Übernimmt einen Stand, ohne einen neuen Abgleich auszulösen. */
+export function replaceState(next: State) {
+  state = next
   try {
     storage?.save(state)
     saveFailed = false
@@ -103,6 +107,22 @@ export function update(change: (current: State) => State) {
     saveFailed = true
   }
   listeners.forEach((listener) => listener())
+}
+
+const updateListeners = new Set<() => void>()
+export const onUpdate = (listener: () => void) => void updateListeners.add(listener)
+
+export function update(change: (current: State) => State) {
+  replaceState(change(state))
+  updateListeners.forEach((listener) => listener())
+}
+
+export function setDraft(promptId: string, text: string, now = new Date()) {
+  update((current) => ({
+    ...current,
+    drafts: { ...current.drafts, [promptId]: text },
+    draftTimes: { ...current.draftTimes, [promptId]: now.toISOString() },
+  }))
 }
 
 export const getState = () => state

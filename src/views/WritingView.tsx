@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { writingPrompts } from '../content/texts'
 import { countWords, totalPoints } from '../lib/correction'
-import { addErrors, logResult, update, useStore, type Writing } from '../lib/store'
+import { addErrors, logResult, setDraft, update, useStore, type Writing } from '../lib/store'
 import type { WritingPrompt } from '../lib/types'
 import { CorrectionRequest, CorrectionView } from './CorrectionPanel'
 import { AccentKeys } from './Exercises'
@@ -11,7 +11,7 @@ export function Editor({ prompt, onSubmit, withHelp }: { prompt: WritingPrompt; 
   const text = drafts[prompt.id] ?? ''
   const words = countWords(text)
   const target = prompt.id === 'w-placement' ? 200 : 250
-  const change = (value: string) => update((current) => ({ ...current, drafts: { ...current.drafts, [prompt.id]: value } }))
+  const change = (value: string) => setDraft(prompt.id, value)
   return (
     <section>
       <p className="task" lang="fr">
@@ -49,7 +49,8 @@ export function Editor({ prompt, onSubmit, withHelp }: { prompt: WritingPrompt; 
 
 export function saveWriting(promptId: string, text: string): string {
   const writing: Writing = { id: crypto.randomUUID(), promptId, at: new Date().toISOString(), text }
-  update((current) => ({ ...current, writings: [writing, ...current.writings], drafts: { ...current.drafts, [promptId]: '' } }))
+  update((current) => ({ ...current, writings: [writing, ...current.writings] }))
+  setDraft(promptId, '')
   return writing.id
 }
 

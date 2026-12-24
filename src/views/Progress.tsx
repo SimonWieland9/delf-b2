@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { grammarTopics } from '../content/grammar'
+import { mergeStates } from '../lib/merge'
 import { topicStatus } from '../lib/placement'
 import { buildProfile, placementAnswers, scale, skillLabels, topicsByNeed } from '../lib/profile'
 import { examDate } from '../lib/schedule'
 import { getState, parseState, update, useStore } from '../lib/store'
 import type { Skill } from '../lib/types'
+import { Account } from './Account'
 
 export const daysToExam = (now = new Date()) => Math.max(0, Math.ceil((examDate.getTime() - now.getTime()) / 86_400_000))
 
@@ -28,8 +30,7 @@ export function Progress() {
     if (!file) return
     try {
       const loaded = parseState(await file.text())
-      if (!confirm('Der Lernstand auf diesem Gerät wird durch die Datei ersetzt. Fortfahren?')) return
-      update(() => loaded)
+      update((current) => mergeStates(current, loaded))
       setMessage('Lernstand geladen.')
     } catch {
       setMessage('Diese Datei enthält keinen lesbaren Lernstand.')
@@ -75,8 +76,9 @@ export function Progress() {
           </ol>
         </>
       )}
+      <Account />
       <h2>Lernstand sichern</h2>
-      <p>Der Lernstand liegt nur auf diesem Gerät. Mit einer Datei kannst du ihn sichern oder auf ein anderes Gerät mitnehmen.</p>
+      <p>Speichere ab und zu eine Datei als Sicherung. Beim Laden kommt ihr Inhalt zum Lernstand auf diesem Gerät dazu.</p>
       <div className="row">
         <button type="button" onClick={exportState}>
           Datei speichern
