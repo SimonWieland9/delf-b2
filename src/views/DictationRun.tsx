@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { voiceFor } from '../lib/audio-key'
 import { compareDictation, dictationAccuracy, spellingErrorLabels, type DictationToken, type SpellingError } from '../lib/dictation'
-import { hasFrenchVoice, speak } from '../lib/speech'
 import type { Dictation } from '../lib/types'
-import { AccentKeys } from './Exercises'
+import { usePlayer } from '../lib/use'
+import { AccentKeys, insertAt } from './Exercises'
+import { PlayButton, PlayerError } from './ui'
 
 export interface DictationResult {
   accuracy: number
@@ -10,34 +12,21 @@ export interface DictationResult {
   tokens: DictationToken[]
 }
 
-export function useFrenchVoice(): boolean | null {
-  const [available, setAvailable] = useState<boolean | null>(null)
-  useEffect(() => {
-    void hasFrenchVoice().then(setAvailable)
-  }, [])
-  return available
-}
-
-export function NoVoice() {
-  return (
-    <p className="notice">
-      Auf diesem Gerät fehlt eine französische Stimme. Installiere sie in den Einstellungen unter «Sprachausgabe» oder öffne die Seite auf einem
-      anderen Gerät.
-    </p>
-  )
-}
-
 export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDone: (result: DictationResult) => void }) {
   const [index, setIndex] = useState(0)
   const [texts, setTexts] = useState<string[]>(() => dictation.sentences.map(() => ''))
   const field = useRef<HTMLTextAreaElement>(null)
-  const voice = useFrenchVoice()
+  const player = usePlayer()
+  const line = [{ voice: voiceFor(dictation.sentences[index]), text: dictation.sentences[index] }]
   const last = index === dictation.sentences.length - 1
-
-  if (voice === false) return <NoVoice />
 
   function change(text: string) {
     setTexts((current) => current.map((entry, position) => (position === index ? text : entry)))
+  }
+
+  function move(to: number) {
+    player.stop()
+    setIndex(to)
   }
 
   function finish() {
@@ -53,13 +42,14 @@ export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDo
         Satz {index + 1} von {dictation.sentences.length}
       </p>
       <div className="row">
-        <button type="button" disabled={!voice} onClick={() => void speak(dictation.sentences[index], 0.9)}>
+        <PlayButton player={player} id="normal" lines={line}>
           Satz anhören
-        </button>
-        <button type="button" disabled={!voice} onClick={() => void speak(dictation.sentences[index], 0.65)}>
+        </PlayButton>
+        <PlayButton player={player} id="slow" lines={line} rate={0.7}>
           Langsam
-        </button>
+        </PlayButton>
       </div>
+      <PlayerError player={player} />
       <textarea
         ref={field}
         rows={3}
@@ -72,14 +62,14 @@ export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDo
         value={texts[index]}
         onChange={(event) => change(event.target.value)}
       />
-      <AccentKeys onInsert={(letter) => change(texts[index] + letter)} />
+      <AccentKeys onInsert={(letter) => insertAt(field.current, texts[index], letter, change)} />
       <div className="row">
         {index > 0 && (
-          <button type="button" onClick={() => setIndex(index - 1)}>
+          <button type="button" onClick={() => move(index - 1)}>
             Zurück
           </button>
         )}
-        <button className="primary" type="button" onClick={() => (last ? finish() : setIndex(index + 1))}>
+        <button className="primary" type="button" onClick={() => (last ? finish() : move(index + 1))}>
           {last ? 'Auswerten' : 'Nächster Satz'}
         </button>
       </div>

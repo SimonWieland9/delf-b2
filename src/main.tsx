@@ -5,6 +5,8 @@ import { initStore, localStorageAdapter } from './lib/store'
 import { startSync } from './lib/sync'
 import './styles.css'
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+
 const root = createRoot(document.getElementById('root')!)
 
 try {

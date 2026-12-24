@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { grammarTopics } from '../content/grammar'
-import { allVocab } from '../content/vocab'
 import { checkAnswer } from './answer'
 import { countWords, criteria, parseCorrection, totalPoints } from './correction'
 import { compareDictation, dictationAccuracy } from './dictation'
 import { grammarLevel, nextPlacementItem, topicStatus, vocabLevel, type Answered } from './placement'
-import { buildPlan, examSkill, interleave } from './plan'
-import { emptyState } from './store'
 import { dueCards, examDate, newCard, Rating, review, revive } from './schedule'
 
 describe('checkAnswer', () => {
@@ -125,27 +122,5 @@ describe('Textkorrektur', () => {
   })
   it('zählt Wörter wie in der Prüfung', () => {
     expect(countWords('C’est-à-dire : il  y a trois choses !')).toBe(6)
-  })
-})
-
-describe('Tagesplan', () => {
-  const now = new Date('2027-01-05T09:00:00Z')
-
-  it('beginnt ohne Karten mit Neuem', () => {
-    expect(buildPlan(emptyState(), 90, now).map((step) => step.kind)).toEqual(['new', 'exam'])
-  })
-  it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
-    const state = emptyState()
-    for (const item of allVocab.slice(0, 40)) state.cards[`v:${item.id}`] = newCard(`v:${item.id}`, new Date('2027-01-01'))
-    expect(buildPlan(state, 20, now).map((step) => step.kind)).toEqual(['review'])
-  })
-  it('wechselt den Prüfungsteil', () => {
-    const state = emptyState()
-    expect(examSkill(state, now)).toBe('writing')
-    state.log = [{ at: '2027-01-04T09:00:00Z', skill: 'writing', correct: 1, total: 1 }]
-    expect(examSkill(state, now)).toBe('speaking')
-  })
-  it('mischt zwei Listen vollständig', () => {
-    expect(interleave([1, 2, 3], [9])).toEqual([1, 9, 2, 3])
   })
 })

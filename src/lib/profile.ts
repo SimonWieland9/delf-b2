@@ -1,8 +1,8 @@
 import { allGrammarItems, grammarTopics } from '../content/grammar'
-import { totalPoints } from './correction'
+import { writingPoints } from './correction'
 import { grammarLevel, topicStatus, vocabLevel, type Answered } from './placement'
 import type { State } from './store'
-import type { Skill } from './types'
+import type { GrammarTopic, Skill } from './types'
 
 export const skillLabels: Record<Skill, string> = {
   vocab: 'Wortschatz',
@@ -32,6 +32,9 @@ export function placementAnswers(state: State): Answered[] {
   })
 }
 
+/** Themen mit Aufgaben im Einstufungstest */
+const testedTopics = grammarTopics.filter((topic) => topic.items.some((item) => item.placement))
+
 const fromPoints = (points: number): ScaleLevel => (points >= 20 ? 'C1' : points >= 13 ? 'B2' : points >= 7 ? 'B1' : 'A2')
 
 function fromTexts(correct: Record<string, boolean[]>): { level: ScaleLevel; right: number; total: number } {
@@ -57,8 +60,8 @@ export function buildProfile(state: State): ProfileEntry[] {
   }
   if (placement.grammar) {
     const answered = placementAnswers(state)
-    const safe = grammarTopics.filter((topic) => topicStatus(topic.id, answered) === 'sicher').length
-    profile.push({ skill: 'grammar', level: grammarLevel(grammarTopics, answered), rough: false, detail: `${safe} von ${grammarTopics.length} Themen sicher` })
+    const safe = testedTopics.filter((topic) => topicStatus(topic.id, answered) === 'sicher').length
+    profile.push({ skill: 'grammar', level: grammarLevel(testedTopics, answered), rough: false, detail: `${safe} von ${testedTopics.length} Themen sicher` })
   }
   if (placement.spelling) {
     const { accuracy } = placement.spelling
@@ -71,8 +74,8 @@ export function buildProfile(state: State): ProfileEntry[] {
     profile.push({ skill, level, rough: true, detail: `${right} von ${total} Fragen richtig` })
   }
   const writing = state.writings.find((entry) => entry.id === placement.writing?.writingId)
-  if (writing?.correction) {
-    const points = totalPoints(writing.correction)
+  const points = writing && writingPoints(writing)
+  if (points !== undefined) {
     profile.push({ skill: 'writing', level: fromPoints(points), rough: true, detail: `${points} von 25 Punkten, geschätzt` })
   }
   if (placement.speaking) {
@@ -82,14 +85,20 @@ export function buildProfile(state: State): ProfileEntry[] {
   return profile
 }
 
-/** Grammatikthemen, schwächste zuerst. Ohne Test gilt die Reihenfolge der Inhalte. */
-export function topicsByNeed(state: State): string[] {
+/**
+ * Themen, schwächste zuerst. Ohne Test gilt die Reihenfolge der Inhalte. Themen,
+ * die der Test nicht abfragt, stehen zwischen «unsicher» und «sicher».
+ */
+export function topicsByNeed(state: State, group?: GrammarTopic['group']): string[] {
   const answered = placementAnswers(state)
   const rank = { unbekannt: 0, unsicher: 1, sicher: 2 }
-  const recentErrors = (topicId: string) =>
+  const lapses = (topicId: string) =>
     Object.values(state.cards).filter((stored) => stored.id.startsWith(`g:${topicId}-`) && stored.card.lapses > 0).length
+  const base = (topic: GrammarTopic) =>
+    !answered.length ? 0 : testedTopics.includes(topic) ? rank[topicStatus(topic.id, answered)] : 1.5
   return grammarTopics
-    .map((topic, index) => ({ id: topic.id, index, need: rank[answered.length ? topicStatus(topic.id, answered) : 'unbekannt'] - recentErrors(topic.id) / 4 }))
+    .filter((topic) => topic.group === group)
+    .map((topic, index) => ({ id: topic.id, index, need: base(topic) - lapses(topic.id) / 4 }))
     .sort((a, b) => a.need - b.need || a.index - b.index)
     .map((topic) => topic.id)
 }

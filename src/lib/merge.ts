@@ -1,4 +1,4 @@
-import type { PlacementResult, State } from './store'
+import type { LogEntry, PlacementResult, State } from './store'
 
 const newer = (a: string | undefined, b: string | undefined) => (a ?? '') >= (b ?? '')
 
@@ -7,6 +7,8 @@ function mergeById<T extends { id: string; at: string }>(local: T[], remote: T[]
   for (const entry of local) merged.set(entry.id, { ...merged.get(entry.id), ...entry })
   return [...merged.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
 }
+
+const logKey = (entry: LogEntry) => [entry.at, entry.skill, entry.kind, entry.ref].join(' ')
 
 /** Führt zwei Lernstände zusammen, ohne dass auf einem Gerät Gelerntes verloren geht. */
 export function mergeStates(local: State, remote: State): State {
@@ -29,7 +31,9 @@ export function mergeStates(local: State, remote: State): State {
     if (local.draftTimes[id]) draftTimes[id] = local.draftTimes[id]
   }
 
-  const log = new Map([...remote.log, ...local.log].map((entry) => [`${entry.at} ${entry.skill}`, entry]))
+  // Karteneinträge wachsen während einer Sitzung, deshalb zählt der grössere.
+  const log = new Map(remote.log.map((entry) => [logKey(entry), entry]))
+  for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
   return {
     version: 1,
@@ -39,7 +43,8 @@ export function mergeStates(local: State, remote: State): State {
     writings: mergeById(local.writings, remote.writings),
     drafts,
     draftTimes,
-    log: [...log.values()].sort((a, b) => a.at.localeCompare(b.at) || a.skill.localeCompare(b.skill)),
+    log: [...log.values()].sort((a, b) => a.at.localeCompare(b.at) || logKey(a).localeCompare(logKey(b))),
+    own: mergeById(local.own, remote.own),
   }
 }
 

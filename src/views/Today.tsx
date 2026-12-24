@@ -1,126 +1,93 @@
-import { useMemo, useState } from 'react'
-import { grammarTopics } from '../content/grammar'
-import { dictations, speakingPrompts, writingPrompts } from '../content/texts'
-import { buildPlan, type Budget, type Step } from '../lib/plan'
-import { logResult, useStore } from '../lib/store'
+import { useState } from 'react'
+import { mockExams } from '../content'
+import { mockResult } from '../lib/forecast'
+import { dayKey, goalsOf, learningDays, weekDays, weeklyDays, weekStreak } from '../lib/journey'
+import { currentPhase, isDone, mockDates, storedPlan, todaysPlan, type Budget } from '../lib/plan'
+import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
-import { ExerciseRun } from './Exercises'
-import { Notebook } from './Notebook'
+import { clock } from '../lib/use'
+import { JourneyStrip } from './Journey'
 import { sections } from './Placement'
-import { DictationSession } from './Practice'
 import { daysToExam } from './Progress'
-import { SpeakingRun } from './SpeakingRun'
-import { Editor, saveWriting, WritingDetail } from './WritingView'
 
-const examTitles = { writing: 'Schreiben', speaking: 'Sprechen', spelling: 'Diktat', reading: 'Lesen', listening: 'Hören' }
+const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-function stepTitle(step: Step): string {
-  if (step.kind === 'review') return `Wiederholen: ${step.cardIds.length} ${step.cardIds.length === 1 ? 'Aufgabe' : 'Aufgaben'}`
-  if (step.kind === 'new') return `Neu: ${grammarTopics.find((topic) => topic.id === step.topic)?.title ?? 'Wortschatz'}`
-  if (step.kind === 'exam') return `Prüfungsteil: ${examTitles[step.skill]}`
-  return 'Fehlerheft: eigene Beispielsätze'
-}
-
-function ExamStep({ skill }: { skill: keyof typeof examTitles }) {
-  const state = useStore()
-  const [writingId, setWritingId] = useState('')
-  const [saved, setSaved] = useState(false)
-  const count = (kind: string) => state.log.filter((entry) => entry.skill === kind).length
-  // Beim Öffnen festlegen, sonst wechselt das Thema nach dem Speichern.
-  const [pick] = useState(() => ({
-    writing: writingPrompts.filter((entry) => entry.id !== 'w-placement')[count('writing') % (writingPrompts.length - 1)],
-    speaking: speakingPrompts.filter((entry) => entry.id !== 's-placement')[count('speaking') % (speakingPrompts.length - 1)],
-    dictation: dictations[count('spelling') % dictations.length],
-  }))
-
-  if (skill === 'writing') {
-    const writing = state.writings.find((entry) => entry.id === writingId)
-    return writing ? <WritingDetail writing={writing} prompt={pick.writing} /> : <Editor prompt={pick.writing} withHelp onSubmit={(text) => setWritingId(saveWriting(pick.writing.id, text))} />
-  }
-  if (skill === 'speaking') {
-    if (saved) return <p>Gespeichert. Hör dir die Aufnahme später noch einmal an und halte den Vortrag erneut, diesmal kürzer.</p>
-    return (
-      <SpeakingRun
-        prompt={pick.speaking}
-        onDone={(points) => {
-          logResult('speaking', Object.values(points).reduce((sum, value) => sum + value, 0), 25)
-          setSaved(true)
-        }}
-      />
-    )
-  }
-  return <DictationSession dictation={pick.dictation} />
-}
-
-function Session({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
-  const [index, setIndex] = useState(0)
-  const [started, setStarted] = useState(false)
-  const step = steps[index]
-  if (!step) {
-    return (
-      <>
-        <h1>Für heute geschafft</h1>
-        <p className="lead">Morgen wartet, was dein Gedächtnis dann braucht.</p>
-        <button className="primary" type="button" onClick={onClose}>
-          Zur Übersicht
-        </button>
-      </>
-    )
-  }
-  const next = () => {
-    setStarted(false)
-    setIndex(index + 1)
-    scrollTo(0, 0)
-  }
-  const topic = step.kind === 'new' ? grammarTopics.find((candidate) => candidate.id === step.topic) : undefined
+function Goals() {
+  const { log } = useStore()
+  const today = dayKey(new Date())
+  const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today))
+  const list = [
+    { title: 'Karten', goal: goals.cards, text: `${goals.cards.value} von ${goals.cards.target}` },
+    { title: 'Prüfungsteil', goal: goals.exam, text: goals.exam.value ? 'gemacht' : 'eine Übung' },
+    { title: 'Sprechen', goal: goals.speech, text: `${clock(goals.speech.value)} von ${clock(goals.speech.target)}` },
+  ]
   return (
-    <>
-      <p className="meta">
-        Schritt {index + 1} von {steps.length}
-      </p>
-      <h1>{stepTitle(step)}</h1>
-      {topic && !started ? (
-        <>
-          <p>{topic.rule}</p>
-          <ul className="examples" lang="fr">
-            {topic.examples.map((example) => (
-              <li key={example}>{example}</li>
-            ))}
-          </ul>
-          <button className="primary" type="button" onClick={() => setStarted(true)}>
-            Üben
-          </button>
-        </>
-      ) : step.kind === 'review' || step.kind === 'new' ? (
-        <ExerciseRun key={index} cardIds={step.cardIds} onDone={next} />
-      ) : (
-        <>
-          {step.kind === 'exam' ? <ExamStep skill={step.skill} /> : <Notebook />}
-          <div className="row end">
-            <button type="button" onClick={next}>
-              Schritt abschliessen
-            </button>
-          </div>
-        </>
-      )}
-    </>
+    <ul className="goals" aria-label="Tagesziele">
+      {list.map(({ title, goal, text }) => {
+        const share = Math.min(1, goal.value / goal.target)
+        return (
+          <li key={title} className={share === 1 ? 'met' : ''}>
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="18" pathLength="100" />
+              <circle cx="22" cy="22" r="18" pathLength="100" className="arc" strokeDasharray={`${share * 100} 100`} />
+              {share === 1 && <path d="M14.5 22.5l5 5 10-11" />}
+            </svg>
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Week() {
+  const { log } = useStore()
+  const days = learningDays(log)
+  const now = new Date()
+  const week = weekDays(now)
+  const count = week.filter((key) => days.has(key)).length
+  const streak = weekStreak(log, now)
+  return (
+    <div className="week">
+      <ol aria-label="Lerntage dieser Woche">
+        {week.map((key, index) => (
+          <li key={key} className={`${days.has(key) ? 'on' : ''} ${key === dayKey(now) ? 'today' : ''}`} aria-label={`${weekdays[index]}${days.has(key) ? ', gelernt' : ''}`}>
+            {weekdays[index]}
+          </li>
+        ))}
+      </ol>
+      <span>
+        {count >= weeklyDays ? 'Wochenziel erreicht' : `${count} von ${weeklyDays} Lerntagen`}
+        {streak > 1 && `, ${streak} Wochen in Folge`}
+      </span>
+    </div>
   )
 }
 
 export function Today() {
   const state = useStore()
   const sync = useSync()
-  const minutes = state.placement.self?.minutes ?? 90
-  const [budget, setBudget] = useState<Budget>(minutes >= 75 ? 90 : minutes >= 35 ? 45 : 20)
-  const [session, setSession] = useState<Step[] | null>(null)
-  const plan = useMemo(() => buildPlan(state, budget), [state, budget])
+  const minutes = state.placement.self?.minutes ?? 45
+  const [budget, setBudget] = useState<Budget>(() => storedPlan()?.budget ?? (minutes >= 75 ? 90 : minutes >= 35 ? 45 : 20))
+  const plan = todaysPlan(state, budget)
   const tested = sections.filter((section) => state.placement[section.id]).length
-
-  if (session) return <Session steps={session} onClose={() => setSession(null)} />
+  const next = plan.find((step) => !isDone(step, state))
+  const started = plan.some((step) => isDone(step, state))
+  const now = new Date()
+  // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
+  const mock = mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
+  const exam = mockExams.find((entry) => entry.id === mock?.id)
+  const days = daysToExam()
 
   return (
     <>
-      <h1>Noch {daysToExam()} Tage bis zur Prüfung</h1>
+      <h1>{next ? (started ? 'Weiter geht’s' : <span lang="fr">Bonjour !</span>) : 'Für heute geschafft'}</h1>
+      <p className="lead">
+        Noch {days} {days === 1 ? 'Tag' : 'Tage'} bis zur Prüfung. {next ? currentPhase(now).title + '.' : 'Morgen wartet, was dein Gedächtnis dann braucht.'}
+      </p>
+      <Goals />
+      <Week />
       {sync === 'signed-out' && (
         <p>
           <a href="#/stand">Anmelden</a>, damit dein Lernstand auf Handy und Laptop gleich ist.
@@ -135,9 +102,18 @@ export function Today() {
           </a>
         </section>
       )}
+      {exam && (
+        <section className="panel">
+          <h2>Zeit für Probeprüfung {exam.number}</h2>
+          <p>Vier Teile, am besten am selben Wochenende. Richtwert: {mock!.target} Punkte.</p>
+          <a className="button" href={`#/pruefung/${exam.number}`}>
+            Zur Probeprüfung
+          </a>
+        </section>
+      )}
       <section>
         <div className="row spread">
-          <h2>Heutige Einheit</h2>
+          <h2>Dein Plan für heute</h2>
           <div className="segments" role="group" aria-label="Dauer">
             {([20, 45, 90] as const).map((value) => (
               <button key={value} type="button" aria-pressed={budget === value} onClick={() => setBudget(value)}>
@@ -147,21 +123,25 @@ export function Today() {
           </div>
         </div>
         <ol className="plan">
-          {plan.map((step) => (
-            <li key={step.kind}>
-              <strong>{stepTitle(step)}</strong>
-              <span>{step.minutes} Min.</span>
-            </li>
-          ))}
+          {plan.map((step) => {
+            const done = isDone(step, state)
+            return (
+              <li key={step.kind} className={done ? 'past' : ''}>
+                <a href={`#/${step.href}`}>
+                  <strong>{step.title}</strong>
+                  <span>{done ? 'Erledigt' : `${step.minutes} Min.`}</span>
+                </a>
+              </li>
+            )
+          })}
         </ol>
-        {plan.length === 0 ? (
-          <p>Heute ist nichts fällig. Du kannst frei üben.</p>
-        ) : (
-          <button className={tested === 0 ? '' : 'primary'} type="button" onClick={() => setSession(plan)}>
-            Heutige Einheit starten
-          </button>
+        {next && (
+          <a className={tested === 0 ? 'button' : 'button primary'} href={`#/${next.href}`}>
+            {started ? 'Weitermachen' : 'Heutige Einheit starten'}
+          </a>
         )}
       </section>
+      <JourneyStrip />
     </>
   )
 }

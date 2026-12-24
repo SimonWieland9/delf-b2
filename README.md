@@ -1,9 +1,26 @@
 # Lernplattform DELF B2
 
-Web-App für eine Lernende, Prüfung am 20. März 2027. Stand: Kern.
+Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simonwieland9.github.io/delf-b2/, ein Push auf `main` veröffentlicht.
 
 - `npm run dev` startet lokal, `npm test` prüft Inhalte und Lernlogik, `npm run build` erstellt `dist/`.
-- `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben.
-- `src/lib` enthält die Lernlogik ohne Oberfläche.
+- `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben. Karten hängen an der Position in der Liste: Zeilen nur ändern oder anfügen, nie löschen oder umsortieren.
+- `src/lib` enthält die Lernlogik ohne Oberfläche. Reise, Abzeichen und Prognose werden aus dem Protokoll (`log`) berechnet und nirgends gespeichert.
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
 - KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.
+
+## Ton
+
+Die Dateien in `public/audio` heissen nach Stimme und Text. Nach jeder Textänderung neu erzeugen, vorhandene bleiben unverändert:
+
+```
+node scripts/audio-list.mjs liste.json
+python scripts/audio.py liste.json modellordner
+```
+
+Fehlt eine Datei, liest die Stimme des Geräts.
+
+## Fremde Bestandteile
+
+- Stimmen «julie», «marc» und «paul»: Piper-Modell fr_FR-upmc-medium, Sprachdaten der Université Pierre et Marie Curie, CC BY-SA 4.0. Die Tondateien dieser Stimmen stehen unter derselben Lizenz.
+- Stimme «claire»: Kokoro-82M, Apache 2.0.
+- Wortliste `public/data/fr.txt`: aus dem Wörterbuch von Grammalecte (dictionary-fr), MPL 2.0, siehe `public/data/fr-LICENSE.txt`.

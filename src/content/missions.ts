@@ -49,7 +49,7 @@ export const missions: Mission[] = [
         help: ['ça ne me dérange pas', 'à condition que vous me montriez…', 'comment est-ce qu’on fait si… ?'],
       },
       {
-        partner: 'Ne vous inquiétez pas, Josette est très facile à vivre, et je vous laisserai toutes les explications sur une feuille. Bon, j’ai encore quatre visites aujourd’hui. Pourquoi est-ce que je devrais vous choisir, vous ?',
+        partner: 'Ne vous inquiétez pas, Josette est très facile à vivre, et pour les vacances, on s’arrangera. Bon, j’ai encore quatre visites aujourd’hui. Pourquoi est-ce que je devrais vous choisir, vous ?',
         task: 'Überzeug sie mit zwei guten Gründen.',
         model: 'D’abord, je cherche un logement pour plusieurs années, donc vous n’aurez pas besoin de chercher quelqu’un d’autre. Ensuite, je suis soigneuse et je paie toujours à temps. Et puis, j’aime vraiment bien les tortues.',
         help: ['d’abord… ensuite…', 'je cherche un logement pour longtemps', 'vous pouvez compter sur moi'],
@@ -169,7 +169,7 @@ export const missions: Mission[] = [
         help: ['faire remorquer la voiture', 'combien ça va me coûter ?', 'pris en charge par l’assurance'],
       },
       {
-        partner: 'Le remorquage est gratuit pour vous, mais la réparation, non. Alors, on récapitule : mon collègue Norbert arrive avec le poisson, il vous emmène à la fête, et une collègue vient chercher la voiture. Vous me répétez tout ça, pour être sûre ?',
+        partner: 'Le remorquage est gratuit pour vous, mais la réparation, non. Alors, on récapitule : mon collègue Norbert arrive avec le poisson, il vous emmène à la fête, et une collègue vient chercher la voiture. Vous me répétez tout ça, juste pour vérifier ?',
         task: 'Fass in deinen eigenen Worten zusammen, was jetzt passiert und wer was bezahlt.',
         model: 'Alors, si j’ai bien compris, Norbert vient me chercher avec le gâteau et nous emmène à la fête. Ensuite, votre collègue remorque ma voiture jusqu’au garage. Le transport est gratuit, mais c’est moi qui paie la réparation.',
         help: ['si j’ai bien compris…', 'ensuite…', 'c’est moi qui paie…'],
@@ -205,7 +205,7 @@ export const missions: Mission[] = [
         help: ['pas du tout', 'j’ai réservé une chambre pour…', 'je n’ai jamais arbitré'],
       },
       {
-        partner: 'Une chambre ? Mais alors, qui m’a écrit hier soir : j’arrive à dix heures, préparez tout ?',
+        partner: 'Une chambre ? Mais alors, qui m’a écrit hier soir : « J’arrive à dix heures, préparez tout » ?',
         task: 'Gib zu, dass die Nachricht von dir war, und erklär, was du damit eigentlich gemeint hast.',
         model: 'Ah, ça, c’était moi, je l’avoue. Mais je parlais de la chambre ! Je voulais simplement dire que j’arriverais tôt et que j’aimerais y déposer mes bagages.',
         help: ['je l’avoue', 'je voulais simplement dire que…', 'je parlais de…'],
@@ -213,8 +213,8 @@ export const missions: Mission[] = [
       {
         partner: 'Oh, la chambre ! Et moi, à cause de ce message, j’ai réveillé vingt-quatre joueurs à sept heures du matin. Je vous préviens, ils sont de mauvaise humeur.',
         task: 'Entschuldige dich. Sag ihm aber auch taktvoll, dass er hätte nachfragen können.',
-        model: 'Je suis vraiment désolée pour eux, mon message n’était pas assez précis. Cela dit, sans vouloir vous vexer, vous auriez pu me rappeler pour vérifier. On aurait tout de suite compris.',
-        help: ['je suis vraiment désolée pour…', 'sans vouloir vous vexer', 'vous auriez pu me rappeler'],
+        model: 'Je suis vraiment désolée pour eux, mon message n’était pas assez précis. Cela dit, sans vouloir vous vexer, vous auriez pu m’appeler pour vérifier. On aurait tout de suite compris.',
+        help: ['je suis vraiment désolée pour…', 'sans vouloir vous vexer', 'vous auriez pu m’appeler'],
       },
       {
         partner: 'Bon, c’est vrai, on est deux dans cette histoire. Mais maintenant, je n’ai pas d’arbitre, et ils sont tous là à me regarder. Vous ne voudriez pas essayer, juste pour une partie ?',
@@ -289,7 +289,7 @@ export const missions: Mission[] = [
         help: ['pour être honnête…', 'ne le prends pas mal, mais…', 'et si on décalait ?'],
       },
       {
-        partner: 'Tu as raison, c’est mieux comme ça. Je le note tout de suite. Et moi, qu’est-ce que j’apporte ?',
+        partner: 'Tu as raison, c’est mieux comme ça. Je le note tout de suite. Et moi, qu’est-ce que j’apporte ? Je ne viens jamais les mains vides !',
         task: 'Sag, was sie mitbringen soll, und erzähl, worum du dich kümmerst.',
         model: 'Apporte le dessert, si tu veux, mais surtout pas de chocolatines ! Moi, je m’occupe du reste : je ferai une bonne soupe et j’achèterai du fromage. Viens surtout avec tes photos de la course.',
         help: ['tu pourrais apporter…', 'moi, je m’occupe de…', 'ce n’est pas la peine d’apporter…'],
@@ -392,7 +392,7 @@ export const missions: Mission[] = [
       },
       {
         partner: 'Cent cinquante ! Mon pauvre grand-père, s’il vous entendait ! Je descends à deux cent vingt, et je vous offre la cage.',
-        task: 'Geh mit deinem Angebot etwas hinauf, aber verlang dafür noch etwas dazu.',
+        task: 'Geh mit deinem Angebot etwas hinauf, höchstens auf hundertsiebzig Euro, und verlang dafür noch etwas dazu.',
         model: 'C’est un geste, je vous en remercie. Je pourrais aller jusqu’à cent soixante-dix, à condition que vous me donniez aussi une clé de rechange et que vous me montriez comment le nettoyer.',
         help: ['je pourrais aller jusqu’à…', 'à condition que vous me donniez…', 'faisons chacun un pas'],
       },
@@ -403,7 +403,7 @@ export const missions: Mission[] = [
         help: ['qu’est-ce qu’il raconte, au juste ?', 'ça change la donne', 'vous comprendrez que…'],
       },
       {
-        partner: 'Il traite les gens de radins, surtout quand ils discutent les prix. Mon grand-père avait de l’humour. Allez, cent quatre-vingts euros, avec la cage, et c’est mon dernier mot.',
+        partner: 'Il traite les gens de radins, surtout quand ils discutent les prix. Mon grand-père avait de l’humour. Allez, cent quatre-vingts euros, avec la cage et tout le reste, et c’est mon dernier mot.',
         task: 'Sag, dass der Preis für dich in Ordnung ist, dass du den Papagei aber zuerst in Aktion sehen willst.',
         model: 'À ce prix-là, nous pouvons nous entendre. Avant de vous donner ma réponse définitive, j’aimerais quand même le voir fonctionner. On n’achète pas un perroquet sans l’avoir entendu !',
         help: ['à ce prix-là, on peut s’entendre', 'j’aimerais le voir fonctionner', 'avant de me décider'],
@@ -505,7 +505,7 @@ export const missions: Mission[] = [
         help: ['je n’ai rien contre…', 'j’aurais aimé que tu me préviennes', 'tu ne m’en as jamais parlé'],
       },
       {
-        partner: 'C’est un raton laveur, et si tu voyais ses petites mains, il est tellement mignon ! Je lui donne juste quelques restes. Tu le laisserais avoir faim, toi ?',
+        partner: 'C’est un raton laveur, et si tu voyais ses petites mains, il est tellement mignon ! Je lui donne juste quelques restes. Tu le laisserais mourir de faim, toi ?',
         task: 'Zeig, dass du ihre Tierliebe verstehst. Erklär dann zwei Probleme, die das Füttern mit sich bringt.',
         model: 'Je trouve ça touchant que tu veuilles l’aider, vraiment. Mais d’une part, il s’habitue à nous et il ne saura plus se nourrir seul. D’autre part, les voisins vont finir par se plaindre, et on aura des ennuis avec le propriétaire.',
         help: ['je trouve ça touchant que…', 'il va s’habituer à…', 'finir par se plaindre'],
@@ -597,7 +597,7 @@ export const missions: Mission[] = [
       {
         partner: 'Bravo, j’en ai presque des frissons ! Bon, à table, on a cuisiné du riz et du poisson pour quinze. Levons nos verres : qu’est-ce qu’on souhaite à notre festival ?',
         task: 'Sprich einen kurzen Toast: Wünsch dem Festival etwas und dank Ousmane für seine Offenheit.',
-        model: 'Je lève mon verre à notre festival : qu’il fasse rire, qu’il fasse réfléchir, et que l’électricité tienne jusqu’au générique ! Et merci à vous, Ousmane, de m’avoir contredite avec autant de patience. C’est grâce à vous que le projet est devenu meilleur.',
+        model: 'Je lève mon verre à notre festival : qu’il fasse rire, qu’il fasse réfléchir, et que le projecteur tienne jusqu’au générique ! Et merci à vous, Ousmane, de m’avoir contredite avec autant de patience. C’est grâce à vous que le projet est devenu meilleur.',
         help: ['je lève mon verre à…', 'que le public soit au rendez-vous', 'merci de m’avoir…'],
       },
     ],
@@ -674,7 +674,7 @@ export const missions: Mission[] = [
     turns: [
       {
         partner: 'Bonjour, installez-vous, respirez, je ne mords pas. Votre article parle de la gratuité des musées. Présentez-moi le problème, et dites-moi ce que vous en pensez.',
-        task: 'Führ ins Thema ein, formulier die Streitfrage und sag, dass du für gratis Museen bist. Kündige zwei Argumente an.',
+        task: 'Führ ins Thema ein, formulier die Streitfrage und sag, dass du für den Gratiseintritt bist. Kündige zwei Argumente an.',
         model: 'Bonjour Madame. L’article aborde une question qui nous concerne tous : la culture doit-elle avoir un prix ? Pour ma part, je suis convaincue que tous les musées devraient être gratuits. Je parlerai d’abord de l’égalité entre les visiteurs, puis de la manière dont la gratuité transforme la visite elle-même.',
         help: ['l’article aborde la question de…', 'pour ma part, je suis convaincue que…', 'je parlerai d’abord de…, puis de…'],
       },
@@ -709,7 +709,7 @@ export const missions: Mission[] = [
         help: ['permettez-moi d’en douter', 'sous prétexte que…', 'la comparaison ne tient pas'],
       },
       {
-        partner: 'Celle-là, je vais la noter. Vous savez, je vous contredis, mais c’est mon métier. Et vous, y a-t-il un point sur lequel vous pourriez changer d’avis ?',
+        partner: 'Cet argument-là, je vais le noter. Vous savez, je vous contredis, mais c’est mon métier. Et vous, y a-t-il un point sur lequel vous pourriez changer d’avis ?',
         task: 'Zeig dich offen: Nenn einen Punkt, bei dem du zweifelst, und sag, was dich trotzdem überzeugt.',
         model: 'Oui, je l’avoue, j’hésite au sujet des touristes. On pourrait imaginer qu’ils participent aux frais, puisqu’ils ne paient pas d’impôts dans le pays. Si l’on me prouvait que cela sauve des musées, je serais prête à nuancer ma position. Mais pour les habitants, je n’en démordrai pas !',
         help: ['j’hésite au sujet de…', 'je serais prête à nuancer…', 'je n’en démordrai pas'],
@@ -717,7 +717,7 @@ export const missions: Mission[] = [
       {
         partner: 'Il nous reste une minute. Concluez, et si vous le pouvez, étonnez-moi !',
         task: 'Fass deine Position in einem Satz zusammen, öffne das Thema mit einem Gedanken oder einer Frage und verabschiede dich mit einer kleinen Überraschung.',
-        model: 'En somme, un musée gratuit n’est pas un cadeau, c’est une invitation. Reste à savoir si nous sommes prêts à faire de même pour le théâtre ou la musique. Quant à vous, Madame, beaucoup de musées sont déjà gratuits le premier dimanche du mois : je vous y invite, et nous pourrons continuer à nous disputer devant un tableau !',
+        model: 'En somme, un musée gratuit n’est pas un cadeau, c’est une invitation. Reste à savoir si nous sommes prêts à faire de même pour le théâtre ou la musique. Quant à vous, Madame, je vous invite : beaucoup de musées sont déjà gratuits le premier dimanche du mois, et nous pourrons continuer à nous disputer devant un tableau !',
         help: ['en somme…', 'reste à savoir si…', 'quant à vous…'],
       },
     ],

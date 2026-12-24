@@ -325,7 +325,7 @@ export const lessons: Lesson[] = [
         points: [
           'Ersetze «faire»: «prendre une décision», «commettre une erreur», «mener une enquête».',
           'Ersetze «dire»: «affirmer», «reconnaître», «prétendre», «souligner».',
-          'Ersetze «beaucoup de»: «de nombreux», «la plupart des», «un grand nombre de».',
+          'Ersetze «beaucoup de»: «de nombreux», «bien des», «un grand nombre de».',
           'Ersetze «problème» beim zweiten Mal: «difficulté», «inconvénient», «obstacle».',
         ],
       },
@@ -366,7 +366,7 @@ export const lessons: Lesson[] = [
           '5 Minuten: Wähle das Thema und suche im Text das Problem. Wer ist dafür, wer dagegen, was steht auf dem Spiel?',
           '10 Minuten: Schreibe deine Leitfrage, deinen Standpunkt und zwei bis drei Argumente mit Beispielen auf.',
           '10 Minuten: Formuliere den ersten und den letzten Satz ganz aus. Für den Rest genügen Stichwörter.',
-          '5 Minuten: Sprich den Vortrag leise durch und überlege dir zwei mögliche Einwände.',
+          '5 Minuten: Geh den Vortrag im Kopf durch und überlege dir zwei mögliche Einwände.',
         ],
       },
       {
@@ -382,7 +382,7 @@ export const lessons: Lesson[] = [
         title: 'Aufbau zum Mitsprechen',
         points: [
           'Teil 1: «Il faut d’abord reconnaître que certains clients viennent pour travailler.»',
-          'Teil 2: «Cependant, interdire une partie du public me paraît dangereux, et ce pour deux raisons.»',
+          'Teil 2: «Cependant, exclure une partie du public me paraît dangereux, et ce, pour deux raisons.»',
           'Teil 3: «À mon sens, il existe de meilleures solutions, comme un espace réservé aux familles.»',
           'Schluss: «Pour conclure, je dirais qu’un café sans enfants est peut-être plus calme, mais certainement moins vivant.»',
         ],

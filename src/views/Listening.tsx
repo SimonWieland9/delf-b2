@@ -1,0 +1,209 @@
+import { Fragment, useState } from 'react'
+import { allListening } from '../content'
+import { logResult } from '../lib/store'
+import type { ListeningDoc, ListeningExercise } from '../lib/types'
+import { usePlayer, useSaved } from '../lib/use'
+import { countCorrect, Questions, type Answers } from './Questions'
+import { Back, Done, Glosses, PlayButton, PlayerError, useStart } from './ui'
+
+export const speakers: Record<string, string> = { claire: 'Frau 1', julie: 'Frau 2', marc: 'Mann 1', paul: 'Mann 2' }
+
+interface SheetProps {
+  exercise: ListeningExercise
+  /** wie in der Prüfung: normale Geschwindigkeit, begrenzte Durchgänge */
+  strict: boolean
+  name: string
+  onSubmit: (answers: Answers) => void
+}
+
+export function ListeningSheet({ exercise, strict, name, onSubmit }: SheetProps) {
+  const [saved, setSaved, clear] = useSaved<{ answers: Answers; plays: Record<string, number> }>(name, { answers: {}, plays: {} })
+  const [slow, setSlow] = useState(!strict)
+  const player = usePlayer()
+  const allowed = exercise.format === 'long' ? 2 : 1
+  const total = exercise.docs.reduce((sum, doc) => sum + doc.questions.length, 0)
+  const answered = Object.keys(saved.answers).length
+
+  async function play(doc: ListeningDoc) {
+    const count = (change: number) => setSaved((current) => ({ ...current, plays: { ...current.plays, [doc.id]: (current.plays[doc.id] ?? 0) + change } }))
+    count(1)
+    const complete = await player.play(doc.id, doc.lines, slow ? 0.85 : 1)
+    // Bricht der Ton wegen eines Fehlers ab, zählt der Durchgang nicht.
+    if (!complete && strict) count(-1)
+  }
+
+  return (
+    <>
+      {!strict && (
+        <label className="switch">
+          <input type="checkbox" checked={slow} onChange={(event) => setSlow(event.target.checked)} /> Etwas langsamer abspielen
+        </label>
+      )}
+      {exercise.docs.map((doc, index) => {
+        const plays = saved.plays[doc.id] ?? 0
+        const playing = player.active === doc.id
+        const left = allowed - plays
+        const from = 1 + exercise.docs.slice(0, index).reduce((sum, entry) => sum + entry.questions.length, 0)
+        return (
+          <section key={doc.id} className="sheet">
+            {exercise.docs.length > 1 && <h2>Dokument {index + 1}</h2>}
+            <div className="player">
+              {strict ? (
+                <button className="primary" type="button" disabled={player.active !== null || left <= 0} onClick={() => void play(doc)}>
+                  {playing ? 'Läuft …' : left <= 0 ? 'Gehört' : allowed === 1 ? 'Abspielen (einmal)' : plays === 0 ? 'Erster Durchgang' : 'Zweiter Durchgang'}
+                </button>
+              ) : (
+                <button className="primary" type="button" onClick={() => (playing ? player.stop() : void play(doc))}>
+                  {playing ? 'Stopp' : plays ? 'Nochmals abspielen' : 'Abspielen'}
+                </button>
+              )}
+              <span className="hint">{plays === 0 ? 'Lies zuerst die Fragen.' : strict && left > 0 ? 'Prüfe beim zweiten Mal, was offen blieb.' : ''}</span>
+            </div>
+            <Questions
+              group={doc.id}
+              from={from}
+              questions={doc.questions}
+              answers={saved.answers}
+              onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))}
+            />
+          </section>
+        )
+      })}
+      <PlayerError player={player} />
+      <div className="submit">
+        <span>
+          {answered} von {total} beantwortet
+        </span>
+        <button
+          className="primary"
+          type="button"
+          disabled={answered === 0}
+          onClick={() => {
+            player.stop()
+            clear()
+            onSubmit(saved.answers)
+          }}
+        >
+          Abgeben
+        </button>
+      </div>
+    </>
+  )
+}
+
+/** Lösungen mit Belegstelle zum Nachhören und dem ganzen Text Zeile für Zeile */
+export function ListeningReview({ exercise, answers }: { exercise: ListeningExercise; answers: Answers }) {
+  const player = usePlayer()
+  const [slow, setSlow] = useState(false)
+  const rate = slow ? 0.8 : 1
+  return (
+    <>
+      <PlayerError player={player} />
+      <label className="switch">
+        <input type="checkbox" checked={slow} onChange={(event) => setSlow(event.target.checked)} /> Langsamer nachhören
+      </label>
+      {exercise.docs.map((doc) => (
+        <section key={doc.id} className="sheet">
+          <h2 lang="fr">{doc.title}</h2>
+          <Questions
+            group={doc.id}
+            questions={doc.questions}
+            answers={answers}
+            extra={(question) => {
+              const line = doc.lines.find((entry) => entry.text.includes(question.evidence))
+              return (
+                <>
+                  <p lang="fr" className="evidence">
+                    {question.evidence}
+                  </p>
+                  {line && (
+                    <PlayButton player={player} id={`${doc.id} ${question.id}`} lines={[line]} rate={rate}>
+                      Stelle nachhören
+                    </PlayButton>
+                  )}
+                </>
+              )
+            }}
+          />
+          <details>
+            <summary>Ganzer Text zum Mitlesen</summary>
+            <p className="hint">Tippe auf eine Zeile, um sie zu hören. Lies danach laut mit, im gleichen Tempo.</p>
+            <div className="transcript">
+              {doc.lines.map((line, index) => (
+                <Fragment key={index}>
+                  <button type="button" className={player.active === `${doc.id}-${index}` ? 'on' : ''} onClick={() => void player.play(`${doc.id}-${index}`, [line], rate)}>
+                    {doc.lines.length > 1 && <small>{speakers[line.voice]}</small>}
+                    <span lang="fr">{line.text}</span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+          </details>
+        </section>
+      ))}
+      <h2>Wörter aus dieser Übung</h2>
+      <Glosses words={exercise.words} />
+    </>
+  )
+}
+
+export function ListeningRun({ id }: { id: string }) {
+  const exercise = allListening.find((entry) => entry.id === id)
+  const start = useStart()
+  const [mode, setMode] = useState<'exam' | 'help' | null>(null)
+  const [answers, setAnswers] = useState<Answers | null>(null)
+  if (!exercise) return <p>Diese Übung gibt es nicht.</p>
+  const total = exercise.docs.reduce((sum, doc) => sum + doc.questions.length, 0)
+
+  if (answers) {
+    const correct = countCorrect(exercise.docs, answers)
+    return (
+      <>
+        <Done start={start} title={`${correct} von ${total} richtig`} back="ueben/hoeren">
+          <p className="lead">Schau dir jetzt an, wo die Antworten im Text stecken. Dabei lernst du am meisten.</p>
+        </Done>
+        <ListeningReview exercise={exercise} answers={answers} />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <Back to="ueben/hoeren">Hören</Back>
+      <h1 lang="fr">{exercise.title}</h1>
+      {mode ? (
+        <ListeningSheet
+          exercise={exercise}
+          strict={mode === 'exam'}
+          name={`${exercise.id}-${mode}`}
+          onSubmit={(given) => {
+            logResult('listening', countCorrect(exercise.docs, given), total, { kind: mode === 'exam' ? 'exercise' : 'assisted', ref: exercise.id })
+            setAnswers(given)
+            scrollTo(0, 0)
+          }}
+        />
+      ) : (
+        <>
+          <p className="lead">
+            {exercise.theme}.{' '}
+            {exercise.format === 'long' ? 'Ein längeres Dokument, in der Prüfung zweimal zu hören, sechs Fragen.' : 'Drei kurze Dokumente, in der Prüfung je einmal zu hören, zusammen sieben Fragen.'}
+          </p>
+          <div className="choices">
+            <button type="button" onClick={() => setMode('exam')}>
+              <strong>Wie in der Prüfung</strong>
+              <span>Normales Tempo, begrenzte Durchgänge. Zählt für deine Prognose.</span>
+            </button>
+            <button type="button" onClick={() => setMode('help')}>
+              <strong>Mit Unterstützung</strong>
+              <span>Etwas langsamer und so oft du willst.</span>
+            </button>
+          </div>
+          <details>
+            <summary>Wörter vorher anschauen</summary>
+            <Glosses words={exercise.words} />
+          </details>
+        </>
+      )}
+    </>
+  )
+}

@@ -7,7 +7,7 @@ const sources: { id: string; title: string; lines: string }[] = [
     title: 'Arbeit',
     lines: `
 le télétravail|die Arbeit von zu Hause|Depuis la pandémie, le {télétravail} s’est généralisé.
-embaucher|einstellen|L’entreprise va {embaucher} dix personnes.
+embaucher|einstellen (Synonym: engager, recruter)|L’entreprise va {embaucher} dix personnes.
 licencier|entlassen|Elle a été {licenciée} pour raisons économiques.
 la démission|die Kündigung (durch Angestellte)|Il a donné sa {démission} hier.
 le chômage|die Arbeitslosigkeit|Le {chômage} touche surtout les jeunes.
@@ -38,7 +38,7 @@ le gaspillage|die Verschwendung|Le {gaspillage} alimentaire coûte cher.
 durable|nachhaltig|Nous défendons un tourisme {durable}.
 une pénurie|ein Mangel|La région craint une {pénurie} d’eau.
 nuire à|schaden|La pollution {nuit} à la santé.
-préserver|bewahren|Il faut {préserver} les forêts.
+préserver|bewahren (Synonym: protéger)|Il faut {préserver} les forêts.
 l’empreinte carbone|der CO2-Fussabdruck|L’avion alourdit notre {empreinte} carbone.
 les énergies renouvelables|die erneuerbaren Energien|Le pays investit dans les énergies {renouvelables}.
 la sécheresse|die Dürre|La {sécheresse} a détruit les récoltes.
@@ -46,12 +46,12 @@ une espèce menacée|eine bedrohte Art|Le lynx est une {espèce} menacée.
 les emballages|die Verpackungen|Ce magasin vend sans {emballages}.
 sensibiliser|sensibilisieren|La campagne vise à {sensibiliser} le public.
 jetable|Einweg-|Les gobelets {jetables} sont interdits.
-rejeter|ausstossen; ablehnen|Les usines {rejettent} du CO2.
+rejeter|ausstossen (Synonym: émettre); ablehnen|Les usines {rejettent} du CO2.
 la biodiversité|die Artenvielfalt|Les pesticides menacent la {biodiversité}.
 les transports en commun|der öffentliche Verkehr|Je prends les transports en {commun}.
 une catastrophe naturelle|eine Naturkatastrophe|L’inondation est une {catastrophe} naturelle.
-réduire|verringern|Nous devons {réduire} notre consommation.
-écoresponsable|umweltbewusst|Elle adopte un mode de vie {écoresponsable}.
+réduire|verringern (Synonym: diminuer)|Nous devons {réduire} notre consommation.
+écoresponsable|umweltbewusst (Synonym: écologique)|Elle adopte un mode de vie {écoresponsable}.
 `,
   },
   {
@@ -69,7 +69,7 @@ le harcèlement en ligne|das Cybermobbing|Le {harcèlement} en ligne est puni pa
 diffuser|verbreiten; ausstrahlen|La chaîne va {diffuser} le débat.
 un sondage|eine Umfrage|Selon un {sondage}, 60 % sont favorables.
 la une|die Titelseite|L’affaire fait la {une} des journaux.
-une dépendance|eine Sucht, Abhängigkeit|Le téléphone peut créer une {dépendance}.
+une dépendance|eine Sucht, Abhängigkeit (Synonym: addiction)|Le téléphone peut créer une {dépendance}.
 télécharger|herunterladen|Vous pouvez {télécharger} le document.
 l’intelligence artificielle|die künstliche Intelligenz|L’{intelligence} artificielle transforme les métiers.
 la publicité|die Werbung|La {publicité} influence nos achats.
@@ -96,7 +96,7 @@ le décrochage scolaire|der Schulabbruch|Le {décrochage} scolaire inquiète les
 un cursus|ein Studiengang|Son {cursus} dure trois ans.
 s’inscrire|sich anmelden|Il faut s’{inscrire} avant vendredi.
 obligatoire|obligatorisch|La présence est {obligatoire}.
-facultatif|freiwillig|Ce cours est {facultatif}.
+facultatif|freiwillig (Synonym: optionnel)|Ce cours est {facultatif}.
 approfondir|vertiefen|Je veux {approfondir} le sujet.
 une lacune|eine Wissenslücke|J’ai des {lacunes} en grammaire.
 encourager|ermutigen|Il faut {encourager} les élèves timides.
@@ -116,11 +116,11 @@ la solidarité|die Solidarität|Les voisins ont montré leur {solidarité}.
 une association|ein Verein|Cette {association} aide les sans-abri.
 un citoyen|ein Bürger|Chaque {citoyen} a le droit de vote.
 les pouvoirs publics|die Behörden|Les pouvoirs {publics} doivent réagir.
-le logement|die Wohnung, das Wohnen|Trouver un {logement} est difficile.
+le logement|der Wohnraum, die Wohnung (allgemein)|Trouver un {logement} est difficile.
 la mixité sociale|die soziale Durchmischung|Le quartier favorise la {mixité} sociale.
 le vieillissement|die Alterung|Le {vieillissement} de la population pose un défi.
 précaire|unsicher, prekär|Beaucoup de jeunes ont un emploi {précaire}.
-un enjeu|eine Herausforderung, worum es geht|C’est un {enjeu} majeur pour la ville.
+un enjeu|etwas, das auf dem Spiel steht; eine wichtige Frage|C’est un {enjeu} majeur pour la ville.
 lutter contre|bekämpfen|Il faut {lutter} contre la pauvreté.
 s’intégrer|sich integrieren|Elle a réussi à s’{intégrer} rapidement.
 une loi|ein Gesetz|La {loi} entre en vigueur en mai.
@@ -142,13 +142,13 @@ guérir|heilen, gesund werden|Il va {guérir} en quelques jours.
 un traitement|eine Behandlung|Le {traitement} dure un mois.
 prévenir|vorbeugen; benachrichtigen|Mieux vaut {prévenir} que guérir.
 une maladie chronique|eine chronische Krankheit|Il souffre d’une {maladie} chronique.
-se soigner|sich behandeln lassen|Elle préfère se {soigner} naturellement.
+se soigner|sich (selbst) behandeln, sich auskurieren|Elle préfère se {soigner} naturellement.
 une ordonnance|ein Rezept|Ce médicament exige une {ordonnance}.
-néfaste|schädlich|Le tabac a des effets {néfastes}.
+néfaste|schädlich (Synonym: nocif)|Le tabac a des effets {néfastes}.
 bénéfique|wohltuend, nützlich|La marche est {bénéfique} pour le cœur.
 la sédentarité|der Bewegungsmangel|La {sédentarité} augmente les risques.
 le rythme de vie|der Lebensrhythmus|Mon {rythme} de vie est trop rapide.
-se détendre|sich entspannen|Je lis pour me {détendre}.
+se détendre|sich entspannen (Synonym: se relaxer)|Je lis pour me {détendre}.
 un trouble|eine Störung|Il a des {troubles} du sommeil.
 éviter|vermeiden|Il faut {éviter} le sucre.
 un aliment|ein Lebensmittel|Cet {aliment} est riche en fibres.
@@ -163,7 +163,7 @@ renoncer à|verzichten auf|Il a dû {renoncer} à la viande.
     title: 'Stadt, Verkehr und Konsum',
     lines: `
 la circulation|der Verkehr|La {circulation} est dense le matin.
-un embouteillage|ein Stau|Je suis coincé dans un {embouteillage}.
+un embouteillage|ein Stau (Synonym: bouchon)|Je suis coincé dans un {embouteillage}.
 une zone piétonne|eine Fussgängerzone|Le centre est devenu une zone {piétonne}.
 une piste cyclable|ein Radweg|La mairie crée une piste {cyclable}.
 le loyer|die Miete|Le {loyer} a encore augmenté.
@@ -192,12 +192,12 @@ bon marché|billig|Ce restaurant est bon {marché}.
 d’une part … d’autre part|einerseits … andererseits|D’une part c’est cher, d’autre {part} c’est inutile.
 en revanche|hingegen|Il est lent ; en {revanche}, il est précis.
 souligner|betonen|Je tiens à {souligner} ce point.
-remettre en question|infrage stellen|Il faut remettre en {question} ce modèle.
-un inconvénient|ein Nachteil|Le principal {inconvénient} est le prix.
-un atout|ein Vorteil, Trumpf|Sa patience est un véritable {atout}.
+remettre en question|infrage stellen (Synonym: remettre en cause)|Il faut remettre en {question} ce modèle.
+un inconvénient|ein Nachteil (Synonym: désavantage)|Le principal {inconvénient} est le prix.
+un atout|ein Trumpf, ein Pluspunkt|Sa patience est un véritable {atout}.
 en premier lieu|an erster Stelle|En premier {lieu}, parlons des coûts.
 par ailleurs|ausserdem|Par {ailleurs}, le projet crée des emplois.
-prendre en compte|berücksichtigen|Il faut prendre en {compte} l’avis des habitants.
+prendre en compte|berücksichtigen (Synonym: prendre en considération)|Il faut prendre en {compte} l’avis des habitants.
 il s’agit de|es handelt sich um|Il s’{agit} d’un problème complexe.
 être en faveur de|für etwas sein|Je suis en {faveur} de cette réforme.
 s’opposer à|sich widersetzen|Les habitants vont s’{opposer} au projet.
@@ -205,7 +205,7 @@ une solution envisageable|eine denkbare Lösung|C’est une solution {envisageab
 convaincre|überzeugen|Vos arguments ne vont pas me {convaincre}.
 en définitive|letzten Endes|En {définitive}, tout dépend du budget.
 quant à|was … betrifft|{Quant} à moi, je préfère attendre.
-entraîner|zur Folge haben|Cette décision peut {entraîner} des conflits.
+entraîner|zur Folge haben (Synonym: provoquer, causer)|Cette décision peut {entraîner} des conflits.
 je vous prie d’agréer|mit freundlichen Grüssen (Briefschluss)|Je vous prie d’{agréer} mes salutations distinguées.
 force est de constater que|man muss feststellen, dass|{Force} est de constater que rien n’a changé.
 `,
@@ -218,7 +218,7 @@ un locataire|ein Mieter|Le {locataire} paie son loyer au début du mois.
 un propriétaire|ein Eigentümer, Vermieter|Le {propriétaire} refuse de refaire la salle de bains.
 déménager|umziehen, die Wohnung wechseln|Nous allons {déménager} dans un appartement plus grand.
 emménager|einziehen|Ils viennent d’{emménager} au troisième étage.
-un bail|ein Mietvertrag|Avant de signer le {bail}, lis bien chaque page.
+un bail|ein Mietvertrag (Synonym: contrat de location)|Avant de signer le {bail}, lis bien chaque page.
 les charges|die Nebenkosten|Les {charges} comprennent l’eau et le chauffage.
 une caution|eine Mietkaution|Il faut verser une {caution} de deux mois de loyer.
 une colocation|eine Wohngemeinschaft|Elle vit en {colocation} avec trois étudiantes.
@@ -273,15 +273,15 @@ le patrimoine|das Kulturerbe|Ce vieux pont fait partie du {patrimoine} de la ré
 un spectacle|eine Aufführung, eine Show|Le {spectacle} commence à vingt heures.
 un roman policier|ein Krimi|Chaque été, je lis un roman {policier} sur la plage.
 un scénario|ein Drehbuch|Deux sœurs ont écrit le {scénario} du film.
-un réalisateur|ein Filmregisseur|Le {réalisateur} tourne son prochain film en Belgique.
+un réalisateur|ein Filmregisseur (Synonym: cinéaste)|Le {réalisateur} tourne son prochain film en Belgique.
 la mise en scène|die Inszenierung|La mise en {scène} de cette pièce est audacieuse.
 les loisirs|die Freizeitbeschäftigungen|Avec son nouveau travail, elle a peu de temps pour ses {loisirs}.
-se distraire|sich ablenken, sich vergnügen|Le dimanche, il joue aux échecs pour se {distraire}.
+se distraire|sich ablenken, sich vergnügen (Synonym: se divertir)|Le dimanche, il joue aux échecs pour se {distraire}.
 la lecture|das Lesen|La {lecture} avant de dormir calme les enfants.
 un amateur|ein Liebhaber (einer Sache)|Mon oncle est un grand {amateur} de jazz.
 une séance|eine Kinovorstellung; eine Sitzung|On va à la {séance} de dix-huit heures ?
 sous-titré|mit Untertiteln|Je préfère les films en version originale {sous-titrée}.
-captivant|fesselnd|Ce documentaire est si {captivant} que j’ai oublié l’heure.
+captivant|fesselnd (Synonym: passionnant)|Ce documentaire est si {captivant} que j’ai oublié l’heure.
 une récompense|eine Auszeichnung, Belohnung|Ce court métrage a reçu une {récompense} au festival.
 une randonnée|eine Wanderung|Nous avons fait une {randonnée} de trois heures dans le Jura.
 un divertissement|eine Unterhaltung, ein Zeitvertreib|Pour lui, le cinéma est un simple {divertissement}.
@@ -318,17 +318,17 @@ en plein air|im Freien|Le petit déjeuner est servi en plein {air}.
     id: 'argent',
     title: 'Geld und Wirtschaft',
     lines: `
-un prêt|ein Darlehen|La banque lui a accordé un {prêt} sur vingt ans.
+un prêt|ein Darlehen (Synonym: crédit)|La banque lui a accordé un {prêt} sur vingt ans.
 s’endetter|sich verschulden|Il a dû s’{endetter} pour acheter sa maison.
 une dette|eine Schuld (Geld)|Elle a enfin remboursé sa dernière {dette}.
 rembourser|zurückzahlen|Tu peux me {rembourser} la semaine prochaine.
-épargner|sparen, Geld zurücklegen|Chaque mois, elle arrive à {épargner} deux cents francs.
+épargner|sparen, Geld zurücklegen (Synonym: économiser)|Chaque mois, elle arrive à {épargner} deux cents francs.
 les impôts|die Steuern|Il remplit sa déclaration d’{impôts} au dernier moment.
 une hausse|ein Anstieg|La {hausse} des prix de l’énergie inquiète les ménages.
-une baisse|ein Rückgang|La {baisse} des ventes inquiète la direction.
+une baisse|ein Rückgang (Synonym: diminution)|La {baisse} des ventes inquiète la direction.
 dépenser|ausgeben|J’essaie de ne pas {dépenser} plus que je ne gagne.
 le chiffre d’affaires|der Umsatz|Le chiffre d’{affaires} de la librairie a progressé.
-un bénéfice|ein Gewinn|L’entreprise a réalisé un {bénéfice} pour la première fois.
+un bénéfice|ein Gewinn (Synonym: profit)|L’entreprise a réalisé un {bénéfice} pour la première fois.
 la croissance|das Wachstum|La {croissance} économique ralentit.
 la concurrence|die Konkurrenz|Les petits magasins souffrent de la {concurrence} en ligne.
 un investissement|eine Investition|L’achat de ces machines est un {investissement} à long terme.
@@ -337,7 +337,7 @@ faire faillite|Konkurs gehen|Faute de clients, le restaurant a fait {faillite}.
 un budget serré|ein knappes Budget|Avec un budget {serré}, on apprend vite à cuisiner.
 gratuit|kostenlos|L’entrée est {gratuite} pour les moins de douze ans.
 une subvention|eine Subvention|Sans {subvention} de la ville, le théâtre devra fermer.
-coûteux|kostspielig|Les travaux sont plus {coûteux} que prévu.
+coûteux|kostspielig (Synonym: cher)|Les travaux sont plus {coûteux} que prévu.
 `,
   },
   {
@@ -351,7 +351,7 @@ un parti|eine Partei|Elle a quitté son {parti} après vingt ans.
 une manifestation|eine Demonstration|La {manifestation} a réuni des milliers de personnes dans la rue.
 la campagne électorale|der Wahlkampf|La {campagne} électorale commence en janvier.
 une mesure|eine Massnahme|Le gouvernement a annoncé une {mesure} impopulaire.
-mettre en œuvre|umsetzen|La commune doit mettre en {œuvre} la réforme avant l’été.
+mettre en œuvre|umsetzen (Synonym: mettre en application)|La commune doit mettre en {œuvre} la réforme avant l’été.
 entrer en vigueur|in Kraft treten|Le nouveau règlement entre en {vigueur} le 1er mai.
 un tribunal|ein Gericht (Justiz)|Le {tribunal} a donné raison aux locataires.
 un avocat|ein Anwalt|Son {avocat} lui conseille de se taire.
@@ -386,9 +386,9 @@ s’inquiéter|sich Sorgen machen|Ne t’{inquiète} pas, tout ira bien.
 s’ennuyer|sich langweilen|Les enfants commencent à s’{ennuyer} pendant les discours.
 avoir le trac|Lampenfieber haben|Avant chaque concert, elle a le {trac}.
 la confiance|das Vertrauen|Il faut du temps pour gagner la {confiance} des autres.
-éprouver|empfinden|On peut {éprouver} de la joie et de la peur en même temps.
+éprouver|empfinden (Synonym: ressentir)|On peut {éprouver} de la joie et de la peur en même temps.
 supporter|ertragen|Je ne peux plus {supporter} ce bruit.
-étonnant|erstaunlich|Il est {étonnant} qu’elle n’ait rien dit.
+étonnant|erstaunlich (Synonym: surprenant)|Il est {étonnant} qu’elle n’ait rien dit.
 le chagrin|der Kummer|Elle a mis des mois à oublier son {chagrin} d’amour.
 `,
   },
@@ -422,17 +422,17 @@ l’aîné|der Älteste (von Geschwistern)|Il est l’{aîné} de quatre enfants
     id: 'verbes',
     title: 'Starke Verben statt faire, dire, mettre',
     lines: `
-effectuer|durchführen (statt faire)|Les techniciens vont {effectuer} un contrôle.
+effectuer|durchführen (statt faire; Synonym: réaliser)|Les techniciens vont {effectuer} un contrôle.
 commettre|begehen (statt faire une erreur)|Tout le monde peut {commettre} une erreur.
 exercer|ausüben (statt faire un métier)|Elle a cessé d’{exercer} son métier d’infirmière.
 pratiquer|betreiben (statt faire du sport)|Il est conseillé de {pratiquer} une activité physique.
 rédiger|verfassen (statt faire une lettre)|Je dois {rédiger} une lettre de motivation.
-établir|erstellen (statt faire une liste)|Commençons par {établir} une liste des priorités.
+établir|erstellen (statt faire une liste; Synonym: dresser)|Commençons par {établir} une liste des priorités.
 accomplir|vollbringen (statt faire)|Les bénévoles ont {accompli} un travail remarquable.
 parcourir|zurücklegen (statt faire des kilomètres)|Ils ont dû {parcourir} vingt kilomètres à pied.
 affirmer|behaupten, versichern (statt dire)|On ne peut pas {affirmer} cela sans vérifier.
 avouer|gestehen (statt dire)|Il a fini par {avouer} son erreur.
-révéler|enthüllen (statt dire)|Elle a promis de ne pas {révéler} le secret.
+révéler|enthüllen (statt dire; Synonym: dévoiler)|Elle a promis de ne pas {révéler} le secret.
 prétendre|fälschlich behaupten (statt dire)|Comment peut-il {prétendre} qu’il n’était pas au courant ?
 exprimer|ausdrücken (statt dire)|J’ai du mal à {exprimer} mes sentiments.
 signaler|melden (statt dire)|Merci de {signaler} tout problème à l’accueil.
@@ -440,7 +440,7 @@ préciser|genauer angeben (statt dire)|Pourriez-vous {préciser} l’heure de vo
 enfiler|überziehen (statt mettre un vêtement)|Attends, je dois {enfiler} un pull.
 installer|aufstellen, einrichten (statt mettre)|On va {installer} la table dans le jardin.
 consacrer|widmen (statt mettre du temps)|Elle veut {consacrer} plus de temps à la musique.
-susciter|hervorrufen (statt faire)|Ce projet risque de {susciter} de vives réactions.
+susciter|hervorrufen (statt faire; Synonym: provoquer)|Ce projet risque de {susciter} de vives réactions.
 accorder|gewähren (statt donner)|Le directeur a refusé de m’{accorder} un jour de congé.
 `,
   },
@@ -457,7 +457,7 @@ avoir le cafard|niedergeschlagen sein|En novembre, quand il pleut, j’ai souven
 couper les cheveux en quatre|Haarspalterei betreiben|Arrête de couper les {cheveux} en quatre et décide-toi.
 mettre les pieds dans le plat|ins Fettnäpfchen treten|En parlant de son ex, j’ai mis les {pieds} dans le plat.
 ça vaut le coup|es lohnt sich|L’entrée est chère, mais ça vaut le {coup}.
-en avoir marre|genug haben, es satthaben|J’en ai {marre} d’attendre ce bus.
+en avoir marre|es satthaben (umgangssprachlich für «en avoir assez»)|J’en ai {marre} d’attendre ce bus.
 avoir un faible pour|eine Schwäche haben für|J’ai un {faible} pour le chocolat noir.
 tourner autour du pot|um den heissen Brei herumreden|Arrête de tourner autour du {pot} : que veux-tu ?
 passer une nuit blanche|eine schlaflose Nacht verbringen|J’ai passé une nuit {blanche} à finir mon rapport.
@@ -467,7 +467,7 @@ le coup de foudre|die Liebe auf den ersten Blick|Entre eux, ça a été le coup 
 faire d’une pierre deux coups|zwei Fliegen mit einer Klappe schlagen|À vélo, je fais d’une {pierre} deux coups : du sport et des économies.
 tenir au courant|auf dem Laufenden halten|Appelle-moi ce soir et tiens-moi au {courant}.
 être sur la même longueur d’onde|auf der gleichen Wellenlänge sein|Avec ma cheffe, on est sur la même longueur d’{onde}.
-avoir la pêche|voller Energie sein|Après dix heures de sommeil, j’ai la {pêche} !
+avoir la pêche|voller Energie sein (im Französischen mit einer Frucht)|Après dix heures de sommeil, j’ai la {pêche} !
 `,
   },
 ]

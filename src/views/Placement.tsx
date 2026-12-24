@@ -3,15 +3,18 @@ import { grammarTopics } from '../content/grammar'
 import { placementDictation, placementTexts, speakingPrompts, writingPrompts } from '../content/texts'
 import { wordCheck } from '../content/vocab'
 import { checkAnswer } from '../lib/answer'
+import { stopAudio } from '../lib/audio'
+import { voiceFor } from '../lib/audio-key'
 import { nextPlacementItem, type Answered } from '../lib/placement'
 import { skillLabels } from '../lib/profile'
-import { speak, stopSpeaking } from '../lib/speech'
 import { update, useStore, type PlacementResult } from '../lib/store'
 import type { Level, Skill, TextExercise } from '../lib/types'
-import { DictationRun, NoVoice, useFrenchVoice } from './DictationRun'
+import { usePlayer } from '../lib/use'
+import { DictationRun } from './DictationRun'
 import { AccentKeys, Prompt } from './Exercises'
-import { SpeakingRun } from './SpeakingRun'
-import { Editor, saveWriting, WritingDetail } from './WritingView'
+import { Checklist, Debate } from './Speaking'
+import { PlayerError, Recorder } from './ui'
+import { Editor, saveWriting, WritingDetail } from './Writing'
 
 type SectionId = keyof PlacementResult
 
@@ -124,7 +127,8 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
   if (!item) return null
 
   function answer(given: string) {
-    const all = [...answered, { item: item!, correct: checkAnswer(given, item!.answers) !== 'wrong' }]
+    const correct = item!.options ? item!.answers.includes(given) : checkAnswer(given, item!.answers) !== 'wrong'
+    const all = [...answered, { item: item!, correct }]
     setAnswered(all)
     setValue('')
     if (!nextItem(all)) {
@@ -168,19 +172,24 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
 
 function Listen({ exercise }: { exercise: TextExercise }) {
   const [left, setLeft] = useState(exercise.plays ?? 1)
-  const [playing, setPlaying] = useState(false)
+  const player = usePlayer()
+  const playing = player.active !== null
   return (
-    <button
-      type="button"
-      disabled={left === 0 || playing}
-      onClick={() => {
-        setLeft(left - 1)
-        setPlaying(true)
-        void speak(exercise.text).finally(() => setPlaying(false))
-      }}
-    >
-      {playing ? 'Läuft …' : left === 0 ? 'Keine Durchgänge mehr' : `Anhören, noch ${left}-mal`}
-    </button>
+    <>
+      <button
+        className="primary"
+        type="button"
+        disabled={left === 0 || playing}
+        onClick={async () => {
+          setLeft(left - 1)
+          // Ein Tonfehler soll keinen Durchgang kosten.
+          if (!(await player.play(exercise.id, [{ voice: voiceFor(exercise.text), text: exercise.text }]))) setLeft(left)
+        }}
+      >
+        {playing ? 'Läuft …' : left === 0 ? 'Keine Durchgänge mehr' : `Anhören, noch ${left}-mal`}
+      </button>
+      <PlayerError player={player} />
+    </>
   )
 }
 
@@ -189,12 +198,10 @@ function TextTest({ skill, onDone }: { skill: 'reading' | 'listening'; onDone: (
   const [index, setIndex] = useState(0)
   const [choices, setChoices] = useState<Record<string, number>>({})
   const [correct, setCorrect] = useState<Record<string, boolean[]>>({})
-  const voice = useFrenchVoice()
   const exercise = exercises[index]
-  if (skill === 'listening' && voice === false) return <NoVoice />
 
   function finish() {
-    stopSpeaking()
+    stopAudio()
     const all = { ...correct, [exercise.id]: exercise.questions.map((question) => choices[question.id] === question.answer) }
     if (index + 1 < exercises.length) {
       setCorrect(all)
@@ -243,6 +250,26 @@ function TextTest({ skill, onDone }: { skill: 'reading' | 'listening'; onDone: (
   )
 }
 
+function SpeakingTest({ onDone }: { onDone: (points: Record<string, number>) => void }) {
+  const prompt = speakingPrompts.find((entry) => entry.id === 's-placement')!
+  const [asked, setAsked] = useState(false)
+  return (
+    <section>
+      <h2 lang="fr">{prompt.title}</h2>
+      <p className="task" lang="fr">
+        {prompt.text}
+      </p>
+      <h3>1. Vortragen</h3>
+      <p>Bereite dich kurz vor und sprich dann etwa drei Minuten. Nenne deinen Standpunkt, Argumente und Beispiele.</p>
+      <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={300} />
+      <h3>2. Fragen beantworten</h3>
+      {asked ? <p className="hint">Alle Fragen beantwortet.</p> : <Debate prompt={prompt} onDone={() => setAsked(true)} />}
+      <h3>3. Checkliste</h3>
+      <Checklist onSave={onDone} />
+    </section>
+  )
+}
+
 function WritingTest() {
   const state = useStore()
   const prompt = writingPrompts.find((entry) => entry.id === 'w-placement')!
@@ -260,7 +287,7 @@ export function Placement() {
   const { placement } = useStore()
   const [open, setOpen] = useState<SectionId | null>(null)
   const close = () => {
-    stopSpeaking()
+    stopAudio()
     setOpen(null)
     scrollTo(0, 0)
   }
@@ -283,8 +310,7 @@ export function Placement() {
       listening: <TextTest skill="listening" onDone={close} />,
       writing: <WritingTest />,
       speaking: (
-        <SpeakingRun
-          prompt={speakingPrompts.find((entry) => entry.id === 's-placement')!}
+        <SpeakingTest
           onDone={(points) => {
             save('speaking', { points, at: now() })
             close()

@@ -111,3 +111,10 @@ export function parseCorrection(answer: string, text: string): Correction {
 }
 
 export const totalPoints = (correction: Correction) => correction.criteria.reduce((sum, entry) => sum + entry.points, 0)
+
+/** Punkte eines Textes: Die Korrektur zählt vor der eigenen Einschätzung. */
+export function writingPoints(writing: { correction?: Correction; self?: Record<string, number> }): number | undefined {
+  if (writing.correction) return totalPoints(writing.correction)
+  if (writing.self) return Object.values(writing.self).reduce((sum, value) => sum + value, 0)
+  return undefined
+}

@@ -22,7 +22,52 @@ export interface Writing {
   at: string
   text: string
   correction?: Correction
+  /** Punkte je Kriterium, von ihr selbst oder einer anderen Person vergeben */
+  self?: Record<string, number>
   revision?: string
+}
+
+/** Eigene Lernkarte aus Texten, Wendungen oder selbst erfasst */
+export interface OwnWord {
+  id: string
+  at: string
+  fr: string
+  de: string
+  hidden?: true
+}
+
+/**
+ * Was gemacht wurde. Ohne Angabe sind es Aufgaben mit Karten. Bei «checklist»
+ * und «mock» sind «correct» und «total» Prüfungspunkte.
+ */
+export type LogKind =
+  | 'exercise'
+  | 'assisted'
+  | 'dictation'
+  | 'mission'
+  | 'speech'
+  | 'talk'
+  | 'checklist'
+  | 'wheel'
+  | 'sound'
+  | 'hunt'
+  | 'blitz'
+  | 'order'
+  | 'lesson'
+  | 'text'
+  | 'revision'
+  | 'mock'
+
+export interface LogEntry {
+  at: string
+  skill: Skill
+  correct: number
+  total: number
+  kind?: LogKind
+  /** Kennung der Übung */
+  ref?: string
+  /** gesprochene Sekunden */
+  seconds?: number
 }
 
 export interface PlacementResult {
@@ -45,7 +90,8 @@ export interface State {
   drafts: Record<string, string>
   /** letzte Änderung je Entwurf, für den Abgleich zwischen Geräten */
   draftTimes: Record<string, string>
-  log: { at: string; skill: Skill; correct: number; total: number }[]
+  log: LogEntry[]
+  own: OwnWord[]
 }
 
 export const emptyState = (): State => ({
@@ -57,6 +103,7 @@ export const emptyState = (): State => ({
   drafts: {},
   draftTimes: {},
   log: [],
+  own: [],
 })
 
 /** Speicherort auf diesem Gerät. Den Abgleich mit dem Server macht sync.ts. */
@@ -145,18 +192,47 @@ export function gradeCard(id: string, grade: Grade, now = new Date()) {
   }))
 }
 
-export function logResult(skill: Skill, correct: number, total: number, now = new Date()) {
-  update((current) => ({ ...current, log: [...current.log, { at: now.toISOString(), skill, correct, total }] }))
+export function logResult(skill: Skill, correct: number, total: number, extra: Pick<LogEntry, 'kind' | 'ref' | 'seconds'> = {}, now = new Date()) {
+  update((current) => ({ ...current, log: [...current.log, { at: now.toISOString(), skill, correct, total, ...extra }] }))
+}
+
+const sameSession = 10 * 60 * 1000
+
+/** Zählt eine Karte. Karten desselben Bereichs kurz nacheinander teilen sich einen Eintrag, damit das Protokoll klein bleibt. */
+export function logCard(skill: Skill, correct: boolean, now = new Date()) {
+  const { log } = getState()
+  const index = log.findLastIndex((entry) => !entry.kind && entry.skill === skill)
+  const open = log[index]
+  const fits = open && now.getTime() - new Date(open.at).getTime() < sameSession && new Date(open.at).toDateString() === now.toDateString()
+  if (!fits) return logResult(skill, correct ? 1 : 0, 1, {}, now)
+  const next = { ...open, correct: open.correct + (correct ? 1 : 0), total: open.total + 1 }
+  update((current) => ({ ...current, log: current.log.with(index, next) }))
 }
 
 export function addErrors(entries: Omit<ErrorEntry, 'id' | 'at'>[], now = new Date()) {
   update((current) => {
-    const fresh = entries.filter(
-      (entry) => !current.errors.some((known) => known.wrong === entry.wrong && known.right === entry.right),
-    )
+    const fresh = entries
+      .filter((entry) => !current.errors.some((known) => known.wrong === entry.wrong && known.right === entry.right))
+      .map((entry) => ({ ...entry, id: crypto.randomUUID(), at: now.toISOString() }))
+    // Fehler aus Karten kommen über die Karte selbst wieder. Fehler aus eigenen Texten brauchen eine eigene.
+    const cards = fresh.filter((entry) => entry.source === 'writing' || entry.source === 'spelling').map((entry) => newCard(`e:${entry.id}`, now))
     return {
       ...current,
-      errors: [...fresh.map((entry) => ({ ...entry, id: crypto.randomUUID(), at: now.toISOString() })), ...current.errors],
+      errors: [...fresh, ...current.errors],
+      cards: { ...current.cards, ...Object.fromEntries(cards.map((card) => [card.id, card])) },
+    }
+  })
+}
+
+export function addOwn(entries: { fr: string; de: string }[], now = new Date()) {
+  update((current) => {
+    const fresh = entries
+      .filter((entry) => !current.own.some((known) => known.fr === entry.fr))
+      .map((entry) => ({ fr: entry.fr, de: entry.de, id: crypto.randomUUID(), at: now.toISOString() }))
+    return {
+      ...current,
+      own: [...fresh, ...current.own],
+      cards: { ...current.cards, ...Object.fromEntries(fresh.map((entry) => [`o:${entry.id}`, newCard(`o:${entry.id}`, now)])) },
     }
   })
 }

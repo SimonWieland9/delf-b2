@@ -1,43 +1,95 @@
-import { useEffect, useState } from 'react'
-import { stopSpeaking } from './lib/speech'
+import { useEffect, type ReactNode } from 'react'
+import { stopAudio } from './lib/audio'
+import { useRoute } from './lib/route'
 import { hasSaveFailed, useStore } from './lib/store'
+import { BlitzRun, HuntRun, OrderRun } from './views/Games'
+import { Journey, MissionRun } from './views/Journey'
+import { ListeningRun } from './views/Listening'
+import { Mock, MockList } from './views/Mock'
 import { Notebook } from './views/Notebook'
 import { Placement } from './views/Placement'
-import { Practice } from './views/Practice'
+import {
+  DictationPage,
+  GrammarList,
+  GrammarRun,
+  LessonList,
+  LessonPage,
+  ListeningList,
+  OwnCards,
+  PlanCards,
+  PracticeHub,
+  ReadingList,
+  SpeakingList,
+  SpellingList,
+  VocabList,
+  VocabRun,
+  WritingList,
+} from './views/Practice'
 import { Progress } from './views/Progress'
+import { ReadingRun } from './views/Reading'
+import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
-import { WritingView } from './views/WritingView'
+import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
-const pages = {
-  heute: { label: 'Heute', view: Today },
-  ueben: { label: 'Üben', view: Practice },
-  schreiben: { label: 'Schreiben', view: WritingView },
-  fehler: { label: 'Fehlerheft', view: Notebook },
-  stand: { label: 'Stand', view: Progress },
-} as const
+const pages = [
+  { id: 'heute', label: 'Heute' },
+  { id: 'ueben', label: 'Üben' },
+  { id: 'reise', label: 'Reise' },
+  { id: 'pruefung', label: 'Prüfung' },
+  { id: 'stand', label: 'Stand' },
+]
 
-type Page = keyof typeof pages
+const practice: Record<string, (id: string) => ReactNode> = {
+  hoeren: (id) => (id ? <ListeningRun id={id} /> : <ListeningList />),
+  lesen: (id) => (id ? <ReadingRun id={id} /> : <ReadingList />),
+  sprechen: () => <SpeakingList />,
+  thema: (id) => <TalkRun id={id} />,
+  rad: () => <WheelRun />,
+  aussprache: (id) => <SoundRun id={id} />,
+  wendungen: (id) => <PhraseList id={id} />,
+  schreiben: (id) => (id ? <WritingRun id={id} /> : <WritingList />),
+  text: (id) => <WritingPage id={id} />,
+  muster: (id) => <ModelPage id={id} />,
+  ordnen: () => <OrderRun />,
+  grammatik: (id) => (id ? <GrammarRun id={id} /> : <GrammarList />),
+  wortschatz: (id) => (id ? <VocabRun id={id} /> : <VocabList />),
+  rechtschreibung: () => <SpellingList />,
+  diktat: (id) => <DictationPage id={id} />,
+  karten: () => <OwnCards />,
+  fehler: () => <Notebook />,
+  jagd: () => <HuntRun />,
+  blitz: () => <BlitzRun />,
+  lektionen: () => <LessonList />,
+  lektion: (id) => <LessonPage id={id} />,
+}
 
-function readHash(): string {
-  return location.hash.replace(/^#\/?/, '') || 'heute'
+function view([page, first = '', second = '']: string[]): ReactNode {
+  switch (page) {
+    case 'ueben':
+      return practice[first]?.(second) ?? <PracticeHub />
+    case 'reise':
+      return first ? <MissionRun id={first} /> : <Journey />
+    case 'pruefung':
+      return first ? <Mock number={first} part={second} /> : <MockList />
+    case 'stand':
+      return <Progress />
+    case 'einstufung':
+      return <Placement />
+    default:
+      if (first === 'wiederholen') return <PlanCards kind="review" />
+      if (first === 'neu') return <PlanCards kind="new" />
+      return <Today />
+  }
 }
 
 export function App() {
-  const [hash, setHash] = useState(readHash)
+  const route = useRoute()
+  const path = route.join('/')
   useStore()
   useEffect(() => {
-    const onChange = () => {
-      stopSpeaking()
-      setHash(readHash())
-      scrollTo(0, 0)
-    }
-    addEventListener('hashchange', onChange)
-    return () => removeEventListener('hashchange', onChange)
-  }, [])
-
-  const [name] = hash.split('/')
-  const page = name in pages ? (name as Page) : null
-  const View = name === 'einstufung' ? Placement : pages[page ?? 'heute'].view
+    scrollTo(0, 0)
+    return stopAudio
+  }, [path])
 
   return (
     <div className="shell">
@@ -46,9 +98,9 @@ export function App() {
           DELF <b>B2</b>
         </a>
         <nav aria-label="Bereiche">
-          {(Object.keys(pages) as Page[]).map((key) => (
-            <a key={key} href={`#/${key}`} aria-current={key === page ? 'page' : undefined}>
-              {pages[key].label}
+          {pages.map(({ id, label }) => (
+            <a key={id} href={`#/${id}`} aria-current={route[0] === id ? 'page' : undefined}>
+              {label}
             </a>
           ))}
         </nav>
@@ -58,9 +110,7 @@ export function App() {
           Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.
         </p>
       )}
-      <main key={hash}>
-        <View />
-      </main>
+      <main key={path}>{view(route)}</main>
     </div>
   )
 }

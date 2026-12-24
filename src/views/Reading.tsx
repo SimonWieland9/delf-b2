@@ -1,0 +1,151 @@
+import { useState } from 'react'
+import { allReading } from '../content'
+import { logResult } from '../lib/store'
+import type { ReadingExercise } from '../lib/types'
+import { useSaved } from '../lib/use'
+import { countCorrect, Questions, type Answers } from './Questions'
+import { Back, Countdown, Done, Glosses, useStart } from './ui'
+
+/** Hebt Belegstellen im Text hervor. */
+function Marked({ text, marks }: { text: string; marks: string[] }) {
+  const spots = marks
+    .map((mark) => ({ start: text.indexOf(mark), end: text.indexOf(mark) + mark.length }))
+    .filter((spot) => spot.start >= 0)
+    .sort((a, b) => a.start - b.start)
+  const parts = []
+  let position = 0
+  for (const { start, end } of spots) {
+    if (start < position) continue
+    parts.push(text.slice(position, start), <mark key={start}>{text.slice(start, end)}</mark>)
+    position = end
+  }
+  return (
+    <>
+      {parts}
+      {text.slice(position)}
+    </>
+  )
+}
+
+export function ReadingText({ exercise, marks = [] }: { exercise: ReadingExercise; marks?: string[] }) {
+  if (exercise.format === 'text') {
+    return (
+      <div className="reading" lang="fr">
+        <Marked text={exercise.text} marks={marks} />
+      </div>
+    )
+  }
+  return (
+    <div className="reading" lang="fr">
+      <p>
+        <strong>{exercise.topic}</strong>
+      </p>
+      {exercise.people.map((person) => (
+        <section key={person.name}>
+          <h3>{person.name}</h3>
+          <Marked text={person.text} marks={marks} />
+        </section>
+      ))}
+    </div>
+  )
+}
+
+export function ReadingSheet({ exercise, answers, onAnswer }: { exercise: ReadingExercise; answers: Answers; onAnswer?: (key: string, option: number) => void }) {
+  const marks = onAnswer ? [] : exercise.questions.map((question) => question.evidence)
+  return (
+    <div className="split">
+      <ReadingText exercise={exercise} marks={marks} />
+      <div>
+        {exercise.format === 'opinions' && <p className="hint">Wer vertritt diese Meinung? Eine Person kann mehrmals vorkommen.</p>}
+        <Questions
+          group={exercise.id}
+          questions={exercise.questions}
+          answers={answers}
+          onAnswer={onAnswer}
+          extra={(question) => (
+            <p lang="fr" className="evidence">
+              {question.evidence}
+            </p>
+          )}
+        />
+      </div>
+    </div>
+  )
+}
+
+export function ReadingRun({ id }: { id: string }) {
+  const exercise = allReading.find((entry) => entry.id === id)
+  const start = useStart()
+  const [saved, setSaved, clear] = useSaved<{ mode: 'exam' | 'help' | null; since: number; answers: Answers }>(id, { mode: null, since: 0, answers: {} })
+  const [submitted, setSubmitted] = useState<Answers | null>(null)
+  if (!exercise) return <p>Diese Übung gibt es nicht.</p>
+  const total = exercise.questions.length
+
+  if (submitted) {
+    return (
+      <>
+        <Done start={start} title={`${countCorrect([exercise], submitted)} von ${total} richtig`} back="ueben/lesen">
+          <p className="lead">Die Belegstellen sind im Text markiert. Vergleiche sie mit den falschen Antworten: Welche Falle steckte darin?</p>
+        </Done>
+        <ReadingSheet exercise={exercise} answers={submitted} />
+        <h2>Wörter aus diesem Text</h2>
+        <Glosses words={exercise.words} />
+      </>
+    )
+  }
+
+  const answered = Object.keys(saved.answers).length
+  return (
+    <>
+      <Back to="ueben/lesen">Lesen</Back>
+      <h1 lang="fr">{exercise.title}</h1>
+      {saved.mode ? (
+        <>
+          {saved.mode === 'exam' ? (
+            <Countdown since={saved.since} minutes={20} />
+          ) : (
+            <details open>
+              <summary>Hilfe zum Wortschatz</summary>
+              <Glosses words={exercise.words} />
+            </details>
+          )}
+          <ReadingSheet exercise={exercise} answers={saved.answers} onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))} />
+          <div className="submit">
+            <span>
+              {answered} von {total} beantwortet
+            </span>
+            <button
+              className="primary"
+              type="button"
+              disabled={answered === 0}
+              onClick={() => {
+                logResult('reading', countCorrect([exercise], saved.answers), total, { kind: saved.mode === 'exam' ? 'exercise' : 'assisted', ref: exercise.id })
+                clear()
+                setSubmitted(saved.answers)
+                scrollTo(0, 0)
+              }}
+            >
+              Abgeben
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="lead">
+            {exercise.theme}. {exercise.format === 'text' ? 'Ein Text mit sechs Fragen.' : 'Vier Personen äussern sich. Ordne sieben Aussagen zu.'}
+          </p>
+          <div className="choices">
+            <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'exam', since: Date.now() }))}>
+              <strong>Wie in der Prüfung</strong>
+              <span>20 Minuten, ohne Hilfe. Zählt für deine Prognose.</span>
+            </button>
+            <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'help' }))}>
+              <strong>Mit Unterstützung</strong>
+              <span>Schwierige Wörter erklärt, keine Uhr.</span>
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  )
+}

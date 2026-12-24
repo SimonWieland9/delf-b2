@@ -53,7 +53,7 @@ La décision ne plaît pourtant pas à tout le monde. Karim, qui a investi toute
       'Accroche : Lucienne, priée de sortir de la photo devant chez elle',
       'Problématique : comment accueillir les visiteurs sans chasser les habitants ?',
       'Partie 1 : une limite est légitime quand la vie locale disparaît. Exemple : la boulangerie devenue magasin de souvenirs',
-      'Partie 2 : mais elle doit être souple et juste. Exemple : des places gardées pour les visiteurs du jour même',
+      'Partie 2 : mais elle doit être souple et juste. Exemple : des places gardées pour ceux qui réservent le jour même',
       'Conclusion : une réservation gratuite en haute saison, sans barrière le reste de l’année',
       'Ouverture : et si nous changions aussi notre manière de choisir nos vacances ?',
     ],
@@ -89,7 +89,7 @@ Tout le monde n’applaudit pas. « Si chacun faisait comme eux, je fermerais de
   {
     id: 'sp-4',
     title: 'Une ville sans affiches publicitaires',
-    text: `À la place de la publicité pour un parfum, il y a maintenant un poème. Plus loin, un dessin d’enfant a remplacé une offre de crédit. Depuis le mois de mars, Montferrand-les-Eaux a retiré toutes les affiches commerciales de ses rues. La maire, Sophie Laurent, l’avait promis pendant sa campagne : « Personne n’a choisi de voir ces images. On peut éteindre sa télévision, pas son trottoir. »
+    text: `À la place de la publicité pour un parfum, il y a maintenant un poème. Plus loin, un dessin d’enfant a remplacé une offre de crédit. En mars, Montferrand-les-Eaux a retiré toutes les affiches commerciales de ses rues. La maire, Sophie Laurent, l’avait promis pendant sa campagne : « Personne n’a choisi de voir ces images. On peut éteindre sa télévision, pas son trottoir. »
 
 Les premières réactions sont plutôt favorables. Des parents se réjouissent de ne plus devoir négocier devant chaque photo de hamburger, et plusieurs habitants ont l’impression de redécouvrir les façades. Dans les écoles, on discute déjà des prochains dessins à exposer.
 
@@ -213,7 +213,7 @@ La cohabitation n’est cependant pas toujours aussi heureuse. Horaires différe
       'Et les enfants de Marcel, dans cette histoire ? Ne serait-ce pas plutôt à eux d’être là ?',
       'Si l’étudiante est présente toutes les nuits, est-ce encore un échange, ou est-ce un emploi sans salaire ?',
       'L’État ne construit pas assez de logements, et on demande aux grands-parents de régler le problème. Cela ne vous dérange pas ?',
-      'Imaginons un accident, un soir où elle est sortie. Qui est responsable ? Vous ne pouvez pas me répondre personne.',
+      'Imaginons un accident, un soir où elle est sortie. Qui est responsable ? Vous ne pouvez pas me répondre « personne ».',
     ],
     pro: ['un logement abordable pour les étudiants', 'un remède contre la solitude', 'un échange d’expériences entre générations', 'des logements mieux occupés'],
     contra: ['des rythmes de vie difficiles à accorder', 'une responsabilité trop lourde pour une jeune personne', 'le risque d’un travail non déclaré', 'une solution qui cache le manque de logements'],
@@ -287,7 +287,7 @@ Fabrice, lui, n’est pas convaincu. Le train coûte parfois plus cher, dit-il, 
   {
     id: 'sp-11',
     mock: 2,
-    title: 'Le roman primé était écrit par une machine',
+    title: 'Le texte primé avait été écrit par une machine',
     text: `Le jury avait salué « une voix d’une rare sensibilité ». Trois semaines plus tard, la gagnante du concours de nouvelles de Val-Joli, au Québec, a rendu son prix : son texte avait été rédigé en grande partie par une intelligence artificielle. « Je voulais voir si quelqu’un le remarquerait », a déclaré Florence Bédard, professeure de musique à la retraite. Personne n’avait rien remarqué.
 
 L’affaire divise le petit monde des lettres. Pour certains, il s’agit d’une tricherie pure et simple, qui humilie ceux qui ont passé des mois sur leur manuscrit. D’autres rappellent que Florence a proposé l’idée, choisi parmi cinquante versions et corrigé chaque page. Un photographe, demandent-ils, fabrique-t-il lui-même la lumière ?
@@ -375,15 +375,15 @@ Mais la transparence a aussi laissé des traces. Un vendeur, le mieux payé de l
     id: 'sp-14',
     mock: 3,
     title: 'Le coq, la cloche et les nouveaux voisins',
-    text: `Il s’appelle Maurice, il pèse trois kilos et il aura bientôt un avocat. Ce coq de Saint-Loup-des-Prés chante tous les matins à cinq heures moins le quart. Ses nouveaux voisins, un couple venu de la ville pour trouver le calme, ont déposé une plainte. Ils demandent aussi que l’église cesse de sonner pendant la nuit.
+    text: `Il s’appelle Anatole, il pèse trois kilos et il aura bientôt un avocat. Ce coq de Saint-Loup-des-Prés chante tous les matins à cinq heures moins le quart. Ses nouveaux voisins, un couple venu de la ville pour trouver le calme, ont déposé une plainte. Ils demandent aussi que l’église cesse de sonner pendant la nuit.
 
-Au village, la nouvelle a fait l’effet d’une bombe. « Ils ont acheté une maison entre une ferme et une église. Qu’est-ce qu’ils attendaient, le silence d’une bibliothèque ? » s’étonne la propriétaire de Maurice. Une pétition de soutien circule déjà, et même le facteur l’a signée.
+Au village, la nouvelle a fait l’effet d’une bombe. « Ils ont acheté une maison entre une ferme et une église. Qu’est-ce qu’ils attendaient, le silence d’une bibliothèque ? » s’étonne la propriétaire de Anatole. Une pétition de soutien circule déjà, et même le facteur l’a signée.
 
 Le couple, lui, se dit victime de moqueries. Il rappelle que le télétravail a permis de rouvrir l’école, grâce à des familles comme la sienne, et que le manque de sommeil n’a rien d’un caprice. D’autres habitants, installés depuis toujours, avouent d’ailleurs à voix basse que la cloche les dérange aussi. Le juge devra trancher en janvier. En attendant, une question demeure : quand on arrive quelque part, est-ce à soi de s’adapter, ou aux autres de faire une place ?`,
     debate: [
       'Préférez-vous vivre en ville ou à la campagne ? Pour quelles raisons ?',
       'Quel bruit vous dérange le plus dans la vie de tous les jours ?',
-      'Si vous étiez à la place du juge, que décideriez-vous pour Maurice ?',
+      'Si vous étiez à la place du juge, que décideriez-vous pour Anatole ?',
       'Est-ce qu’une simple conversation n’aurait pas suffi ? Pourquoi va-t-on si vite devant la justice ?',
       'Une tradition mérite-t-elle d’être protégée uniquement parce qu’elle est ancienne ?',
       'Sans ces nouvelles familles, l’école serait fermée. N’ont-elles pas aussi leur mot à dire ?',

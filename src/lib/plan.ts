@@ -1,17 +1,59 @@
-import { allGrammarItems } from '../content/grammar'
+import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
+import { allGrammarItems, grammarTopics } from '../content/grammar'
+import { pronunciation } from '../content/pronunciation'
+import { stations } from '../content/route'
+import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
+import { forecastPart, type Part } from './forecast'
+import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { dueCards } from './schedule'
-import type { State } from './store'
-import type { Skill } from './types'
+import type { LogEntry, State } from './store'
+import type { ListeningExercise, ReadingExercise } from './types'
 
 export type Budget = 20 | 45 | 90
 
-export type Step =
-  | { kind: 'review'; minutes: number; cardIds: string[] }
-  | { kind: 'new'; minutes: number; topic: string | null; cardIds: string[] }
-  | { kind: 'exam'; minutes: number; skill: 'writing' | 'speaking' | 'reading' | 'listening' | 'spelling' }
-  | { kind: 'errors'; minutes: number }
+export type ExamKind = 'listening' | 'reading' | 'writing' | 'talk' | 'dictation'
+
+export interface Step {
+  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel'
+  title: string
+  minutes: number
+  href: string
+  /** Kennung der Übung, bei Karten leer */
+  ref?: string
+  cardIds?: string[]
+  topic?: string | null
+}
+
+// Lernweg --------------------------------------------------------------------
+
+export interface Phase {
+  id: 'basis' | 'training' | 'exam'
+  title: string
+  text: string
+  from: Date
+  until: Date
+  /** Einheiten pro Woche */
+  weekly: Record<ExamKind, number>
+}
+
+export const phases: Phase[] = [
+  { id: 'basis', title: 'Grundlagen festigen', text: 'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.', from: new Date(2026, 11, 24), until: new Date(2027, 0, 18), weekly: { listening: 2, reading: 2, writing: 1, talk: 1, dictation: 1 } },
+  { id: 'training', title: 'Prüfungsteile trainieren', text: 'Zwei Texte und zwei Vorträge pro Woche. Schwache Teile kommen öfter dran.', from: new Date(2027, 0, 18), until: new Date(2027, 1, 22), weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 } },
+  { id: 'exam', title: 'Unter Prüfungsbedingungen', text: 'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.', from: new Date(2027, 1, 22), until: new Date(2027, 2, 20), weekly: { listening: 2, reading: 2, writing: 2, talk: 2, dictation: 1 } },
+]
+
+export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
+
+/** Probeprüfungen mit Richtwert. Die vierte ist das offizielle Muster zum Ausdrucken. */
+export const mockDates: { id: string; date: Date; target: number }[] = [
+  { id: 'mock-1', date: new Date(2027, 0, 3), target: 60 },
+  { id: 'mock-2', date: new Date(2027, 0, 31), target: 68 },
+  { id: 'mock-3', date: new Date(2027, 1, 21), target: 75 },
+]
+
+// Karten ---------------------------------------------------------------------
 
 const limits: Record<Budget, { review: number; grammar: number; vocab: number }> = {
   20: { review: 25, grammar: 3, vocab: 4 },
@@ -19,59 +61,199 @@ const limits: Record<Budget, { review: number; grammar: number; vocab: number }>
   90: { review: 60, grammar: 8, vocab: 10 },
 }
 
-/** Mischt Grammatik und Wortschatz, statt sie blockweise abzufragen. */
-export function interleave<T>(first: T[], second: T[]): T[] {
-  const result: T[] = []
-  const longer = Math.max(first.length, second.length)
-  for (let index = 0; index < longer; index++) {
-    if (index < first.length) result.push(first[index])
-    if (index < second.length) result.push(second[index])
-  }
-  return result
+/** Gelöschte eigene Karten bleiben im Lernstand, werden aber nicht mehr abgefragt. */
+const isHidden = (cardId: string, state: State) => cardId.startsWith('o:') && state.own.some((word) => word.hidden && word.id === cardId.slice(2))
+
+/** Mischt die Bereiche, statt sie blockweise abzufragen. */
+export function interleave<T>(...lists: T[][]): T[] {
+  const longest = Math.max(0, ...lists.map((list) => list.length))
+  return Array.from({ length: longest }, (_, index) => lists.flatMap((list) => (index < list.length ? [list[index]] : []))).flat()
 }
 
 export function nextNewCards(state: State, grammarCount: number, vocabCount: number) {
-  const topic = topicsByNeed(state).find((id) =>
-    allGrammarItems.some((item) => item.topic === id && !item.placement && !state.cards[`g:${item.id}`]),
-  )
-  const grammar = allGrammarItems
-    .filter((item) => item.topic === topic && !item.placement && !state.cards[`g:${item.id}`])
-    .slice(0, grammarCount)
-    .map((item) => `g:${item.id}`)
+  const fresh = (topic: string) => allGrammarItems.filter((item) => item.topic === topic && !item.placement && !state.cards[`g:${item.id}`])
+  const seen = (group?: 'spelling') =>
+    grammarTopics.filter((topic) => topic.group === group).reduce((sum, topic) => sum + topic.items.filter((item) => state.cards[`g:${item.id}`]).length, 0)
+  // Etwa jede vierte neue Grammatikeinheit gehört der Rechtschreibung.
+  const spellingFirst = seen('spelling') * 3 < seen()
+  const order = spellingFirst ? [...topicsByNeed(state, 'spelling'), ...topicsByNeed(state)] : [...topicsByNeed(state), ...topicsByNeed(state, 'spelling')]
+  const topic = order.find((id) => fresh(id).length > 0)
+  const grammar = topic ? fresh(topic).slice(0, grammarCount) : []
   const theme = vocabThemes.find((candidate) => candidate.items.some((item) => !state.cards[`v:${item.id}`]))
-  const vocab = allVocab
-    .filter((item) => item.theme === theme?.id && !state.cards[`v:${item.id}`])
-    .slice(0, vocabCount)
-    .map((item) => `v:${item.id}`)
-  return { topic: topic ?? null, cardIds: [...grammar, ...vocab] }
+  const vocab = allVocab.filter((item) => item.theme === theme?.id && !state.cards[`v:${item.id}`]).slice(0, vocabCount)
+  return { topic: topic ?? null, cardIds: [...grammar.map((item) => `g:${item.id}`), ...vocab.map((item) => `v:${item.id}`)] }
 }
 
-/** Prüfungsteil des Tages: der schwächste, aber nicht zweimal hintereinander derselbe. */
-export function examSkill(state: State, now: Date): 'writing' | 'speaking' | 'spelling' {
-  const candidates = ['writing', 'speaking', 'spelling'] as const
+// Tagesplan ------------------------------------------------------------------
+
+const examKindOf = (entry: LogEntry): ExamKind | null => {
+  if (entry.kind === 'exercise' || entry.kind === 'assisted' || entry.kind === 'mock') {
+    if (entry.skill === 'speaking') return 'talk'
+    return entry.skill === 'listening' || entry.skill === 'reading' || entry.skill === 'writing' ? entry.skill : null
+  }
+  if (entry.kind === 'dictation') return 'dictation'
+  if (entry.kind === 'text') return 'writing'
+  if (entry.kind === 'talk') return 'talk'
+  return null
+}
+
+export function weekCounts(log: LogEntry[], now = new Date()): Record<ExamKind, number> {
+  const days = new Set(weekDays(now))
+  const counts: Record<ExamKind, number> = { listening: 0, reading: 0, writing: 0, talk: 0, dictation: 0 }
+  for (const entry of log) {
+    const kind = examKindOf(entry)
+    if (kind && days.has(dayKey(entry.at))) counts[kind]++
+  }
+  return counts
+}
+
+/** Prüfungsteile nach Dringlichkeit: grösster Rückstand der Woche, bei Gleichstand der schwächere Teil. */
+export function examOrder(state: State, now = new Date()): ExamKind[] {
+  const { weekly } = currentPhase(now)
+  const counts = weekCounts(state.log, now)
   const profile = buildProfile(state)
-  const today = now.toDateString()
-  const last = state.log.filter((entry) => new Date(entry.at).toDateString() !== today).findLast((entry) => (candidates as readonly Skill[]).includes(entry.skill))
-  const level = (skill: Skill) => scale.indexOf(profile.find((entry) => entry.skill === skill)?.level ?? 'A1')
-  return candidates.filter((skill) => skill !== last?.skill).sort((a, b) => level(a) - level(b))[0]
+  const strength = (kind: ExamKind) => {
+    const part: Part | null = kind === 'talk' ? 'speaking' : kind === 'dictation' ? null : kind
+    const range = part && forecastPart(state, part).range
+    if (range) return range[1] / 25
+    const level = profile.find((entry) => entry.skill === (part ?? 'spelling'))?.level
+    return level ? scale.indexOf(level) / 5 : 0.5
+  }
+  const last = state.log.findLast((entry) => examKindOf(entry))
+  const order: ExamKind[] = ['listening', 'reading', 'writing', 'talk', 'dictation']
+  const score = (kind: ExamKind) => (weekly[kind] - counts[kind]) / weekly[kind] - strength(kind) / 4 - (last && examKindOf(last) === kind ? 0.6 : 0)
+  return order.sort((a, b) => score(b) - score(a))
+}
+
+const least = <T extends { id: string }>(list: T[], uses: (id: string) => number): T => {
+  const counts = list.map((entry) => uses(entry.id))
+  return list[counts.indexOf(Math.min(...counts))]
+}
+
+/** Als Nächstes kommt, was am seltensten gemacht wurde, sonst die Reihenfolge der Inhalte. */
+export function examStep(state: State, kind: ExamKind): Step {
+  const used = (kinds: LogEntry['kind'][]) => (id: string) => state.log.filter((entry) => entry.ref === id && kinds.includes(entry.kind)).length
+  switch (kind) {
+    case 'listening': {
+      const mixed = interleave<ListeningExercise>(
+        trainingListening.filter((entry) => entry.format === 'long'),
+        trainingListening.filter((entry) => entry.format === 'short'),
+      )
+      const pick = least(mixed, used(['exercise', 'assisted']))
+      return { kind, ref: pick.id, title: `Hören: ${pick.title}`, minutes: 15, href: `ueben/hoeren/${pick.id}` }
+    }
+    case 'reading': {
+      const mixed = interleave<ReadingExercise>(
+        trainingReading.filter((entry) => entry.format === 'text'),
+        trainingReading.filter((entry) => entry.format === 'opinions'),
+      )
+      const pick = least(mixed, used(['exercise', 'assisted']))
+      return { kind, ref: pick.id, title: `Lesen: ${pick.title}`, minutes: 20, href: `ueben/lesen/${pick.id}` }
+    }
+    case 'writing': {
+      const pick = least(trainingWriting, (id) => state.writings.filter((entry) => entry.promptId === id).length)
+      return { kind, ref: pick.id, title: `Schreiben: ${pick.title}`, minutes: 45, href: `ueben/schreiben/${pick.id}` }
+    }
+    case 'talk': {
+      const pick = least(trainingSpeaking, used(['talk']))
+      return { kind, ref: pick.id, title: `Vortrag und Debatte: ${pick.title}`, minutes: 25, href: `ueben/thema/${pick.id}` }
+    }
+    case 'dictation': {
+      const pick = least(dictations, used(['dictation']))
+      return { kind, ref: pick.id, title: `Diktat: ${pick.title}`, minutes: 12, href: `ueben/diktat/${pick.id}` }
+    }
+  }
+}
+
+/** Fünf bis zehn Minuten Sprechen: Reiseszene, Aussprache oder Sprechrad im Wechsel. */
+export function speakingStep(state: State, now = new Date()): Step {
+  const { log } = state
+  const last = log.findLast((entry) => entry.kind === 'mission' || entry.kind === 'sound' || entry.kind === 'wheel')?.kind
+  const open = stations.slice(0, openStations(log, now)).map((station) => station.mission)
+  const next = open.find((mission) => !missionDone(log, mission.id))
+  if (next && last !== 'mission') return { kind: 'mission', ref: next.id, title: `Reise nach ${next.city}`, minutes: 10, href: `reise/${next.id}` }
+  const units = log.filter((entry) => entry.kind === 'sound').length
+  const wheels = log.filter((entry) => entry.kind === 'wheel').length
+  if (units <= wheels) {
+    const unit = least(pronunciation, (id) => log.filter((entry) => entry.kind === 'sound' && entry.ref === id).length)
+    return { kind: 'sound', ref: unit.id, title: 'Aussprache und Nachsprechen', minutes: 8, href: `ueben/aussprache/${unit.id}` }
+  }
+  return { kind: 'wheel', title: 'Sprechrad: dreimal erzählen, jedes Mal flüssiger', minutes: 8, href: 'ueben/rad' }
 }
 
 export function buildPlan(state: State, budget: Budget, now = new Date()): Step[] {
   const limit = limits[budget]
-  const due = dueCards(Object.values(state.cards), now).slice(0, limit.review)
-  const grammar = due.filter((stored) => stored.id.startsWith('g:')).map((stored) => stored.id)
-  const vocab = due.filter((stored) => stored.id.startsWith('v:')).map((stored) => stored.id)
+  const due = dueCards(Object.values(state.cards), now).filter((stored) => !isHidden(stored.id, state)).slice(0, limit.review)
   const steps: Step[] = []
-  if (due.length) steps.push({ kind: 'review', minutes: Math.max(2, Math.round(due.length / 3)), cardIds: interleave(grammar, vocab) })
+  if (due.length) {
+    const group = (...kinds: string[]) => due.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)
+    steps.push({
+      kind: 'review',
+      title: `Wiederholen: ${due.length} ${due.length === 1 ? 'Karte' : 'Karten'}`,
+      minutes: Math.max(2, Math.round(due.length / 4)),
+      href: 'heute/wiederholen',
+      cardIds: interleave(group('g:'), group('v:'), group('e:', 'o:')),
+    })
+  }
   // Viele fällige Karten gehen vor: Neues erst, wenn der Rückstand klein ist.
   if (due.length < limit.review) {
     const fresh = nextNewCards(state, limit.grammar, limit.vocab)
-    if (fresh.cardIds.length) steps.push({ kind: 'new', minutes: budget === 20 ? 8 : 15, ...fresh })
+    if (fresh.cardIds.length) {
+      const title = grammarTopics.find((topic) => topic.id === fresh.topic)?.title ?? 'Wortschatz'
+      steps.push({ kind: 'new', title: `Neu: ${title}`, minutes: budget === 90 ? 12 : 7, href: 'heute/neu', ...fresh })
+    }
   }
-  if (budget > 20) {
-    const skill = examSkill(state, now)
-    steps.push({ kind: 'exam', minutes: skill === 'spelling' ? 15 : budget === 90 ? 45 : 20, skill })
+  const parts = budget === 20 ? [] : examOrder(state, now).slice(0, budget === 90 ? 2 : 1).map((kind) => examStep(state, kind))
+  steps.push(...parts)
+  if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
+  return steps
+}
+
+export function isDone(step: Step, state: State, now = new Date()): boolean {
+  const today = dayKey(now)
+  if (step.kind === 'new') return step.cardIds!.every((id) => state.cards[id])
+  if (step.kind === 'review') return remaining(step, state, now).length === 0
+  if (step.kind === 'writing') return state.writings.some((entry) => entry.promptId === step.ref && dayKey(entry.at) === today)
+  const kinds: LogEntry['kind'][] = step.kind === 'listening' || step.kind === 'reading' ? ['exercise', 'assisted'] : [step.kind]
+  return state.log.some((entry) => kinds.includes(entry.kind) && (!step.ref || entry.ref === step.ref) && dayKey(entry.at) === today)
+}
+
+/** Karten eines Schritts, die heute noch nicht abgefragt wurden. So geht es nach einer Unterbrechung am selben Ort weiter. */
+export function remaining(step: Step, state: State, now = new Date()): string[] {
+  const today = dayKey(now)
+  return (step.cardIds ?? []).filter((id) => {
+    if (isHidden(id, state)) return false
+    const last = state.cards[id]?.card.last_review
+    return step.kind === 'new' ? !state.cards[id] : state.cards[id] && (!last || dayKey(last) !== today)
+  })
+}
+
+// Der Plan des Tages bleibt auf diesem Gerät liegen, damit er sich beim Lernen nicht verschiebt.
+
+const key = 'delf-b2-tag'
+
+interface DayPlan {
+  day: string
+  budget: Budget
+  steps: Step[]
+}
+
+export function storedPlan(now = new Date()): DayPlan | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) ?? 'null') as DayPlan | null
+    return stored?.day === dayKey(now) ? stored : null
+  } catch {
+    return null
   }
-  if (budget === 90 && state.errors.some((entry) => !entry.example)) steps.push({ kind: 'errors', minutes: 10 })
+}
+
+export function todaysPlan(state: State, budget: Budget, now = new Date()): Step[] {
+  const day = dayKey(now)
+  const stored = storedPlan(now)
+  if (stored?.budget === budget) return stored.steps
+  const done = stored?.steps.filter((step) => isDone(step, state, now)) ?? []
+  const fresh = buildPlan(state, budget, now).filter((step) => !done.some((entry) => entry.kind === step.kind))
+  const steps = [...done, ...fresh]
+  localStorage.setItem(key, JSON.stringify({ day, budget, steps } satisfies DayPlan))
   return steps
 }

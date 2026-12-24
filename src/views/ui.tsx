@@ -1,0 +1,254 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { missions } from '../content/missions'
+import { stations } from '../content/route'
+import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
+import { isDone, storedPlan } from '../lib/plan'
+import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
+import { addOwn, getState, logResult, useStore } from '../lib/store'
+import type { Gloss, Line } from '../lib/types'
+import { clock, useSeconds, type usePlayer } from '../lib/use'
+
+export function Back({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <a className="back" href={`#/${to}`}>
+      ← {children}
+    </a>
+  )
+}
+
+type Player = ReturnType<typeof usePlayer>
+
+export function PlayButton({ player, id, lines, rate = 1, children }: { player: Player; id: string; lines: Line[]; rate?: number; children: ReactNode }) {
+  const playing = player.active === id
+  return (
+    <button type="button" className={playing ? 'play playing' : 'play'} onClick={() => (playing ? player.stop() : void player.play(id, lines, rate))}>
+      <span aria-hidden="true">{playing ? '■' : '▶'}</span> {playing ? 'Stopp' : children}
+    </button>
+  )
+}
+
+export function PlayerError({ player }: { player: Player }) {
+  return player.error ? (
+    <p className="notice" role="alert">
+      {player.error}
+    </p>
+  ) : null
+}
+
+// Aufnahme -------------------------------------------------------------------
+
+interface RecorderProps {
+  label: string
+  /** Kennung der Übung für das Protokoll */
+  reference: string
+  /** Sekunden, nach denen die Aufnahme von selbst endet */
+  limit?: number
+  onDone?: (recording: Recording | null) => void
+}
+
+/** Nimmt auf, spielt ab und schreibt die gesprochene Zeit gut. Ohne Mikrofon zählt eine Uhr die halbe Zeit. */
+export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
+  const [mode, setMode] = useState<'idle' | 'mic' | 'clock'>('idle')
+  const [recording, setRecording] = useState<Recording | null>(null)
+  const [message, setMessage] = useState('')
+  const [denied, setDenied] = useState(false)
+  const [level, setLevel] = useState(0)
+  const active = useRef<ActiveRecording | null>(null)
+  const seconds = useSeconds(mode !== 'idle')
+  const stopping = useRef(false)
+
+  useEffect(() => () => active.current?.cancel(), [])
+  useEffect(() => () => void (recording && URL.revokeObjectURL(recording.url)), [recording])
+  useEffect(() => {
+    if (mode !== 'mic') return
+    const timer = setInterval(() => setLevel(active.current?.level() ?? 0), 100)
+    return () => clearInterval(timer)
+  }, [mode])
+  useEffect(() => {
+    if (limit && mode !== 'idle' && seconds >= limit) void stop()
+  })
+
+  async function start() {
+    setMessage('')
+    stopping.current = false
+    try {
+      active.current = await startRecording()
+      setMode('mic')
+    } catch {
+      setDenied(true)
+    }
+  }
+
+  function credit(spoken: number) {
+    if (spoken < 2) {
+      setMessage('Ich habe fast nichts gehört. Sprich näher am Mikrofon.')
+      return
+    }
+    const now = new Date()
+    logResult('speaking', 1, 1, { kind: 'speech', ref: reference, seconds: spoken }, now)
+    setMessage(`${clock(spoken)} gesprochen, +${Math.round(kilometres({ at: '', skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds: spoken }))} km`)
+  }
+
+  async function stop() {
+    if (stopping.current) return
+    stopping.current = true
+    if (mode === 'clock') {
+      setMode('idle')
+      credit(Math.round(seconds / 2))
+      onDone?.(null)
+      return
+    }
+    const result = await active.current!.stop()
+    active.current = null
+    setMode('idle')
+    setRecording(result)
+    credit(result.spoken)
+    onDone?.(result)
+  }
+
+  return (
+    <div className="recorder">
+      {mode === 'idle' ? (
+        <button className={recording ? 'record' : 'record primary'} type="button" onClick={() => void start()}>
+          <span aria-hidden="true">●</span> {recording ? 'Nochmals sprechen' : label}
+        </button>
+      ) : (
+        <button className="record live" type="button" onClick={() => void stop()}>
+          <span className="level" style={{ scale: `${0.4 + (mode === 'mic' ? level : 0.5) * 0.6}` }} aria-hidden="true" />
+          Fertig <time>{limit ? clock(Math.max(0, limit - seconds)) : clock(seconds)}</time>
+        </button>
+      )}
+      {recording && mode === 'idle' && (
+        <>
+          <audio controls src={recording.url} aria-label="Deine Aufnahme" />
+          <a href={recording.url} download="aufnahme-delf">
+            Aufnahme sichern
+          </a>
+        </>
+      )}
+      {message && (
+        <p className="hint" role="status">
+          {message}
+        </p>
+      )}
+      {denied && mode === 'idle' && (
+        <div className="notice" role="alert">
+          <p>Kein Zugriff auf das Mikrofon. Erlaube ihn in den Einstellungen des Browsers, dann kannst du dich selbst hören.</p>
+          <button
+            type="button"
+            onClick={() => {
+              stopping.current = false
+              setMode('clock')
+            }}
+          >
+            Ohne Aufnahme laut sprechen
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Abschluss ------------------------------------------------------------------
+
+export interface Snapshot {
+  km: number
+  open: number
+  badges: string[]
+}
+
+const snapshot = (): Snapshot => {
+  const state = getState()
+  return { km: totalKilometres(state.log), open: openStations(state.log), badges: badges(state).filter(earned).map((badge) => badge.id) }
+}
+
+/** Merkt sich den Stand zu Beginn, damit am Schluss sichtbar ist, was dazukam. */
+export const useStart = () => useState(snapshot)[0]
+
+export function Done({ start, title, back, children }: { start: Snapshot; title: string; back?: string; children?: ReactNode }) {
+  const state = useStore()
+  const now = snapshot()
+  const gained = now.km - start.km
+  const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
+  const next = storedPlan()?.steps.find((step) => !isDone(step, state))
+  const upcoming = stations.find((station) => station.km > now.km)
+  return (
+    <section className="done">
+      <h1 tabIndex={-1}>{title}</h1>
+      {children}
+      {gained > 0 && (
+        <p className="gain">
+          <strong>+{gained} km</strong>
+          {upcoming && now.open < stations.length && ` Noch ${upcoming.km - now.km} km bis ${upcoming.mission.city}.`}
+        </p>
+      )}
+      {now.open > start.open && (
+        <p className="unlock">
+          Neue Station offen: <a href={`#/reise/${missions[now.open - 1].id}`}>{missions[now.open - 1].city}</a>
+        </p>
+      )}
+      {fresh.map((badge) => (
+        <p className="unlock" key={badge.id}>
+          Neues Abzeichen: <strong lang="fr">{badge.title}</strong>. {badge.text}.
+        </p>
+      ))}
+      <div className="row">
+        {next && (
+          <a className="button primary" href={`#/${next.href}`}>
+            Weiter: {next.title}
+          </a>
+        )}
+        <a className={next ? 'button' : 'button primary'} href={`#/${back ?? 'heute'}`}>
+          {back ? 'Weiter üben' : 'Zur Übersicht'}
+        </a>
+      </div>
+    </section>
+  )
+}
+
+/** Wörter aus einem Text, mit einem Tippen in die eigenen Karten */
+export function Glosses({ words }: { words: Gloss[] }) {
+  const { own } = useStore()
+  const fresh = words.filter((word) => !own.some((entry) => entry.fr === word.fr))
+  return (
+    <>
+      <ul className="glosses">
+        {words.map((word) => (
+          <li key={word.fr}>
+            <span lang="fr">{word.fr}</span>
+            <span>{word.de}</span>
+            <button type="button" disabled={!fresh.includes(word)} onClick={() => addOwn([word])} aria-label={`${word.fr} merken`}>
+              {fresh.includes(word) ? 'Merken' : 'Gemerkt'}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {fresh.length > 1 && (
+        <button type="button" onClick={() => addOwn(fresh)}>
+          Alle {fresh.length} merken
+        </button>
+      )}
+    </>
+  )
+}
+
+/** Rückwärts laufende Prüfungsuhr. Die Startzeit kommt von aussen, damit sie ein Neuladen übersteht. */
+export function Countdown({ since, minutes, onEnd }: { since: number; minutes: number; onEnd?: () => void }) {
+  const [now, setNow] = useState(Date.now)
+  const left = Math.max(0, minutes * 60 - Math.floor((now - since) / 1000))
+  const ended = useRef(false)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(timer)
+  }, [])
+  useEffect(() => {
+    if (left > 0 || ended.current) return
+    ended.current = true
+    onEnd?.()
+  }, [left, onEnd])
+  return (
+    <p className={left < 300 ? 'clock low' : 'clock'} role="timer" aria-label="Verbleibende Zeit">
+      {left ? clock(left) : 'Zeit ist um'}
+    </p>
+  )
+}

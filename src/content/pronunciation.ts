@@ -97,7 +97,7 @@ export const pronunciation: PronunciationUnit[] = [
   {
     id: 'pr-5',
     title: 'Stimmhaft oder stimmlos: «poisson» oder «poison»',
-    tip: 'Leg zwei Finger an den Kehlkopf. Bei «b, d, g, z, j» muss er schon vor dem Öffnen des Mundes summen, bei «p, t, k, s, ch» nicht. Bei «p, t, k» darf kein Luftstoss kommen: Ein Blatt Papier vor dem Mund bleibt fast still. Am Wortende bleibt «d» ein «d»: «vide» klingt nie wie «vite».',
+    tip: 'Leg zwei Finger an den Kehlkopf. Bei «b, d, g, z, j» muss er von Anfang an summen, bei «p, t, k, s, ch» nicht. Bei «p, t, k» darf kein Luftstoss kommen: Ein Blatt Papier vor dem Mund bleibt fast still. Am Wortende bleibt «d» ein «d»: «vide» klingt nie wie «vite».',
     pairs: [
       ['boire', 'poire'],
       ['doigt', 'toit'],

@@ -1,14 +1,107 @@
 import { useState } from 'react'
 import { grammarTopics } from '../content/grammar'
+import { forecast, goalPoints } from '../lib/forecast'
+import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
 import { mergeStates } from '../lib/merge'
 import { topicStatus } from '../lib/placement'
+import { currentPhase, phases, weekCounts, type ExamKind } from '../lib/plan'
 import { buildProfile, placementAnswers, scale, skillLabels, topicsByNeed } from '../lib/profile'
 import { examDate } from '../lib/schedule'
 import { getState, parseState, update, useStore } from '../lib/store'
 import type { Skill } from '../lib/types'
 import { Account } from './Account'
+import { Offline } from './Offline'
 
 export const daysToExam = (now = new Date()) => Math.max(0, Math.ceil((examDate.getTime() - now.getTime()) / 86_400_000))
+
+const round = (value: number) => Math.round(value)
+
+/** Punkteprognose als Bandbreite. Der Strich markiert das Ziel. */
+function Forecast() {
+  const state = useStore()
+  const { parts, total } = forecast(state)
+  const missing = parts.filter((entry) => !entry.range)
+  return (
+    <section>
+      <h2>Prognose</h2>
+      {total ? (
+        <p className="big">
+          {round(total[0])} bis {round(total[2])} Punkte <small>Ziel {goalPoints}</small>
+        </p>
+      ) : (
+        <p>
+          Sobald jeder Teil einmal unter Prüfungsbedingungen geübt und bewertet ist, steht hier deine Punktzahl. Es fehlt noch:{' '}
+          {missing.map((entry) => skillLabels[entry.part]).join(', ')}.
+        </p>
+      )}
+      <div className="forecast">
+        {parts.map(({ part, range, results, rough }) => (
+          <div key={part}>
+            <strong>{skillLabels[part]}</strong>
+            <div className="scale" role="img" aria-label={range ? `${round(range[0])} bis ${round(range[2])} von 25 Punkten` : 'noch keine Ergebnisse'}>
+              {range && <span className="range" style={{ insetInlineStart: `${range[0] * 4}%`, inlineSize: `${(range[2] - range[0]) * 4}%` }} />}
+              <span className="goal" />
+            </div>
+            <span>
+              {range ? `${round(range[0])} bis ${round(range[2])} von 25` : 'offen'}
+              {range && rough && `, unsicher (${results} ${results === 1 ? 'Ergebnis' : 'Ergebnisse'})`}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="hint">Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18,75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.</p>
+    </section>
+  )
+}
+
+const weeklyLabels: Record<ExamKind, string> = { listening: 'Hören', reading: 'Lesen', writing: 'Schreiben', talk: 'Vortrag und Debatte', dictation: 'Diktat' }
+const formatDay = (date: Date) => date.toLocaleDateString('de-CH', { day: 'numeric', month: 'short' })
+
+function Roadmap() {
+  const { log } = useStore()
+  const now = new Date()
+  const phase = currentPhase(now)
+  const counts = weekCounts(log, now)
+  const weeks = Array.from({ length: 6 }, (_, index) => {
+    const days = weekDays(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7 * (5 - index)))
+    return { from: new Date(`${days[0]}T12:00`), minutes: Math.round(spokenSeconds(log.filter((entry) => days.includes(dayKey(entry.at)))) / 60) }
+  })
+  const most = Math.max(35, ...weeks.map((week) => week.minutes))
+  return (
+    <section>
+      <h2>Weg bis zur Prüfung</h2>
+      <ol className="phases">
+        {phases.map((entry) => (
+          <li key={entry.id} aria-current={entry === phase ? 'step' : undefined}>
+            <strong>{entry.title}</strong>
+            <span>
+              {formatDay(entry.from)} bis {formatDay(entry.until)}
+            </span>
+            {entry === phase && <p>{entry.text}</p>}
+          </li>
+        ))}
+      </ol>
+      <h3>Diese Woche</h3>
+      <ul className="checks">
+        {(Object.keys(phase.weekly) as ExamKind[]).map((kind) => (
+          <li key={kind} className={counts[kind] >= phase.weekly[kind] ? 'ok' : ''}>
+            {weeklyLabels[kind]}: {counts[kind]} von {phase.weekly[kind]}
+          </li>
+        ))}
+      </ul>
+      <h3>Minuten laut gesprochen, pro Woche</h3>
+      <ol className="columns-chart">
+        {weeks.map((week) => (
+          <li key={week.from.getTime()}>
+            <span>{week.minutes}</span>
+            <span className="column" style={{ blockSize: `${(week.minutes / most) * 6}rem` }} />
+            <small>{formatDay(week.from)}</small>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
 
 export function Progress() {
   const state = useStore()
@@ -41,6 +134,9 @@ export function Progress() {
     <>
       <h1>Dein Stand</h1>
       <p className="lead">Noch {daysToExam()} Tage bis zur Prüfung. Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.</p>
+      <Forecast />
+      <Roadmap />
+      <h2>Niveau je Bereich</h2>
       <div className="profile" role="table" aria-label="Niveau je Bereich">
         {(Object.keys(skillLabels) as Skill[]).map((skill) => {
           const entry = profile.find((candidate) => candidate.skill === skill)
@@ -77,6 +173,7 @@ export function Progress() {
         </>
       )}
       <Account />
+      <Offline />
       <h2>Lernstand sichern</h2>
       <p>Speichere ab und zu eine Datei als Sicherung. Beim Laden kommt ihr Inhalt zum Lernstand auf diesem Gerät dazu.</p>
       <div className="row">
@@ -97,6 +194,11 @@ export function Progress() {
         </label>
       </div>
       {message && <p role="status">{message}</p>}
+      <p className="hint credits">
+        Stimmen: <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> (Apache 2.0) und{' '}
+        <a href="https://huggingface.co/rhasspy/piper-voices">Piper, Stimme UPMC</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Wortliste:{' '}
+        <a href="https://grammalecte.net">Grammalecte</a> (MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.
+      </p>
     </>
   )
 }

@@ -2,13 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { allVocab } from '../content/vocab'
 import { checkAnswer, type AnswerResult } from '../lib/answer'
+import { complete, voiceFor } from '../lib/audio-key'
 import { Rating } from '../lib/schedule'
-import { speak } from '../lib/speech'
-import { addErrors, gradeCard, logResult } from '../lib/store'
+import { addErrors, gradeCard, getState, logCard } from '../lib/store'
+import type { Skill } from '../lib/types'
+import { usePlayer } from '../lib/use'
+import { PlayerError } from './ui'
 
 export interface Exercise {
   cardId: string
+  skill: Skill
   label: string
+  /** Satz mit ___ an der Stelle der Antwort */
   prompt: string
   hint?: string
   answers: string[]
@@ -16,26 +21,54 @@ export interface Exercise {
   explanation: string
 }
 
+const loose = (text: string) =>
+  text
+    .replace(/[…,;:!?.«»]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
 export function toExercise(cardId: string): Exercise | null {
   const id = cardId.slice(2)
   if (cardId.startsWith('g:')) {
     const item = allGrammarItems.find((candidate) => candidate.id === id)
     if (!item) return null
     const topic = grammarTopics.find((candidate) => candidate.id === item.topic)!
-    return { cardId, label: topic.title, prompt: item.prompt, answers: item.answers, options: item.options, explanation: item.explanation }
+    return { cardId, skill: topic.group ?? 'grammar', label: topic.title, prompt: item.prompt, answers: item.answers, options: item.options, explanation: item.explanation }
+  }
+  if (cardId.startsWith('o:')) {
+    const word = getState().own.find((entry) => entry.id === id && !entry.hidden)
+    return word ? { cardId, skill: 'vocab', label: 'Eigene Karte', prompt: '___', hint: word.de, answers: [word.fr], explanation: word.de } : null
+  }
+  if (cardId.startsWith('e:')) {
+    const error = getState().errors.find((entry) => entry.id === id)
+    return error ? { cardId, skill: error.source, label: 'Aus deinem Fehlerheft', prompt: '___', hint: `So hast du es geschrieben: «${error.wrong}». Schreib es richtig.`, answers: [error.right], explanation: error.rule } : null
   }
   const item = allVocab.find((candidate) => candidate.id === id)
   if (!item) return null
-  return { cardId, label: 'Wortschatz', prompt: item.sentence, hint: item.de, answers: [item.gap], explanation: `${item.fr}: ${item.de}` }
+  return { cardId, skill: 'vocab', label: 'Wortschatz', prompt: item.sentence, hint: item.de, answers: [item.gap], explanation: `${item.fr}: ${item.de}` }
 }
 
-/** Setzt die Antwort ein und entfernt Hinweise wie «(être)». */
-export function complete(prompt: string, answer: string): string {
-  const sentence = prompt.replace('___', answer).replace(/\s*\([^)]*\)/g, '')
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1)
+const article = /^(?:l’|(?:le|la|les|un|une|des) )/
+
+/** Bei Karten mit Auswahl zählt nur die genaue Wahl, denn dort ist der Akzent oft die Frage. */
+export function grade(exercise: Exercise, given: string): AnswerResult {
+  if (exercise.options) return exercise.answers.includes(given) ? 'correct' : 'wrong'
+  if (!exercise.cardId.startsWith('o:') && !exercise.cardId.startsWith('e:')) return checkAnswer(given, exercise.answers)
+  const answers = exercise.answers.map(loose)
+  const result = checkAnswer(loose(given), answers)
+  if (result !== 'wrong' || !exercise.cardId.startsWith('o:')) return result
+  return checkAnswer(loose(given), answers.map((answer) => answer.replace(article, ''))) === 'wrong' ? 'wrong' : 'accent'
 }
 
 const accents = ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'ù', 'û', 'œ']
+
+/** Setzt ein Zeichen an der Schreibmarke ein und lässt sie dahinter stehen. */
+export function insertAt(field: HTMLInputElement | HTMLTextAreaElement | null, value: string, letter: string, change: (next: string) => void) {
+  const start = field?.selectionStart ?? value.length
+  const end = field?.selectionEnd ?? value.length
+  change(value.slice(0, start) + letter + value.slice(end))
+  requestAnimationFrame(() => field?.setSelectionRange(start + letter.length, start + letter.length))
+}
 
 export function AccentKeys({ onInsert }: { onInsert: (letter: string) => void }) {
   return (
@@ -73,6 +106,8 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
   const [value, setValue] = useState('')
   const [result, setResult] = useState<AnswerResult | null>(null)
   const [correct, setCorrect] = useState(0)
+  const [helped, setHelped] = useState(false)
+  const player = usePlayer()
   const input = useRef<HTMLInputElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
@@ -88,18 +123,19 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
 
   function submit(given: string) {
     if (result || !given.trim()) return
-    const outcome = checkAnswer(given, exercise.answers)
+    const outcome = grade(exercise, given)
     setValue(given)
     setResult(outcome)
-    const skill = exercise.cardId.startsWith('g:') ? 'grammar' : 'vocab'
     if (!isRepeat) {
-      gradeCard(exercise.cardId, outcome === 'correct' ? Rating.Good : outcome === 'accent' ? Rating.Hard : Rating.Again)
-      logResult(skill, outcome === 'wrong' ? 0 : 1, 1)
+      gradeCard(exercise.cardId, outcome === 'wrong' ? Rating.Again : outcome === 'accent' || helped ? Rating.Hard : Rating.Good)
+      logCard(exercise.skill, outcome !== 'wrong')
       if (outcome !== 'wrong') setCorrect((count) => count + 1)
     }
     if (outcome === 'wrong' && !isRepeat) {
       setQueue((current) => [...current, exercise])
-      addErrors([{ source: skill, wrong: complete(exercise.prompt, given.trim()), right: complete(exercise.prompt, exercise.answers[0]), rule: exercise.explanation }])
+      if (/^[gv]:/.test(exercise.cardId)) {
+        addErrors([{ source: exercise.skill === 'vocab' ? 'vocab' : 'grammar', wrong: complete(exercise.prompt, given.trim()), right: complete(exercise.prompt, exercise.answers[0]), rule: exercise.explanation }])
+      }
     }
   }
 
@@ -109,19 +145,13 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
       return
     }
     setPosition(position + 1)
+    player.stop()
     setValue('')
+    setHelped(false)
     setResult(null)
   }
 
-  function insert(letter: string) {
-    const field = input.current
-    const start = field?.selectionStart ?? value.length
-    const end = field?.selectionEnd ?? value.length
-    setValue(value.slice(0, start) + letter + value.slice(end))
-    requestAnimationFrame(() => field?.setSelectionRange(start + 1, start + 1))
-  }
-
-  const solution = complete(exercise.prompt, exercise.answers[0])
+  const solution = exercise.prompt === '___' ? exercise.answers[0] : complete(exercise.prompt, exercise.answers[0])
 
   return (
     <section className="exercise" aria-live="polite">
@@ -166,11 +196,30 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
             readOnly={result !== null}
             onChange={(event) => setValue(event.target.value)}
           />
-          {!result && <AccentKeys onInsert={insert} />}
+          {!result && <AccentKeys onInsert={(letter) => insertAt(input.current, value, letter, setValue)} />}
           {!result && (
-            <button className="primary" disabled={!value.trim()}>
-              Prüfen
-            </button>
+            <div className="row">
+              <button className="primary" disabled={!value.trim()}>
+                Prüfen
+              </button>
+              {!helped && !exercise.cardId.startsWith('e:') && (
+                <button
+                  type="button"
+                  className="quiet"
+                  onClick={() => {
+                    setHelped(true)
+                    input.current?.focus()
+                  }}
+                >
+                  Tipp
+                </button>
+              )}
+              {helped && (
+                <span className="hint">
+                  Beginnt mit «<span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
+                </span>
+              )}
+            </div>
           )}
         </form>
       )}
@@ -178,7 +227,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
       {result && (
         <div className={`feedback ${result}`}>
           <p>
-            <strong>{result === 'correct' ? 'Richtig.' : result === 'accent' ? 'Fast: Achte auf die Akzente.' : 'Noch nicht.'}</strong>{' '}
+            <strong>{result === 'correct' ? 'Richtig.' : result === 'accent' ? exercise.cardId.startsWith('o:') ? 'Fast: Achte auf Akzente und Artikel.' : 'Fast: Achte auf die Akzente.' : 'Noch nicht.'}</strong>{' '}
             {result !== 'correct' && <span lang="fr">{solution}</span>}
           </p>
           <p>{exercise.explanation}</p>
@@ -186,10 +235,13 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
             <button ref={next} className="primary" type="button" onClick={advance}>
               Weiter
             </button>
-            <button type="button" onClick={() => void speak(solution)}>
-              Anhören
-            </button>
+            {!/[…/]/.test(solution) && (
+              <button type="button" onClick={() => void player.play('solution', [{ voice: voiceFor(solution), text: solution }])}>
+                Anhören
+              </button>
+            )}
           </div>
+          <PlayerError player={player} />
         </div>
       )}
     </section>

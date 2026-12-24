@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import { mockExams } from '../content'
+import { allGrammarItems } from '../content/grammar'
+import { stations } from '../content/route'
+import { allVocab } from '../content/vocab'
+import { forecast, forecastPart, mockResult } from './forecast'
+import { goalsOf, learningDays, openStations, reached, totalKilometres, weekStreak } from './journey'
+import { buildPlan, currentPhase, examOrder, examStep, interleave, isDone, remaining, speakingStep } from './plan'
+import { newCard, Rating, review } from './schedule'
+import { emptyState, type LogEntry, type State } from './store'
+
+const now = new Date(2027, 0, 6, 10) // Mittwoch
+const at = (day: number, hour = 9) => new Date(2027, 0, day, hour).toISOString()
+const state = (log: LogEntry[], change: Partial<State> = {}): State => ({ ...emptyState(), log, ...change })
+const speech = (when: string, seconds: number): LogEntry => ({ at: when, skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds })
+
+describe('Tagesplan', () => {
+  it('mischt Neues, Prüfungsteile und Sprechen', () => {
+    expect(buildPlan(state([]), 20, now).map((step) => step.kind)).toEqual(['new', 'mission'])
+    const long = buildPlan(state([]), 90, now)
+    expect(long[0].kind).toBe('new')
+    expect(long.at(-1)!.kind).toBe('mission')
+    expect(long).toHaveLength(4)
+  })
+  it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
+    const cards = Object.fromEntries(allVocab.slice(0, 40).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
+    expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'mission'])
+  })
+  it('wählt den Prüfungsteil mit dem grössten Rückstand der Woche', () => {
+    const log: LogEntry[] = [
+      { at: at(4), skill: 'listening', correct: 5, total: 6, kind: 'exercise', ref: 'lo-1' },
+      { at: at(5), skill: 'reading', correct: 5, total: 6, kind: 'exercise', ref: 're-1' },
+      { at: at(5, 11), skill: 'speaking', correct: 1, total: 1, kind: 'talk', ref: 'sp-1' },
+      { at: at(5, 12), skill: 'spelling', correct: 90, total: 100, kind: 'dictation', ref: 'd-1' },
+    ]
+    expect(examOrder(state(log), now)[0]).toBe('writing')
+  })
+  it('wiederholt keine Übung, solange es neue gibt', () => {
+    const first = examStep(state([]), 'listening').ref!
+    const log: LogEntry[] = [{ at: at(4), skill: 'listening', correct: 5, total: 6, kind: 'assisted', ref: first }]
+    expect(examStep(state(log), 'listening').ref).not.toBe(first)
+  })
+  it('wechselt beim Sprechen zwischen Reise und Übungen', () => {
+    const log: LogEntry[] = [{ at: at(5), skill: 'speaking', correct: 1, total: 1, kind: 'mission', ref: 'm-1' }]
+    expect(speakingStep(state(log), now).kind).toBe('sound')
+  })
+  it('erkennt erledigte Schritte und macht nach einer Unterbrechung weiter', () => {
+    const [a, b] = allGrammarItems.filter((item) => !item.placement).map((item) => `g:${item.id}`)
+    const step = { kind: 'review' as const, title: '', minutes: 1, href: '', cardIds: [a, b] }
+    const cards = { [a]: review(newCard(a, new Date(2027, 0, 1)), Rating.Good, now), [b]: newCard(b, new Date(2027, 0, 1)) }
+    expect(remaining(step, state([], { cards }), now)).toEqual([b])
+    expect(isDone(step, state([], { cards }), now)).toBe(false)
+    expect(isDone(step, state([], { cards: { ...cards, [b]: review(cards[b], Rating.Again, now) } }), now)).toBe(true)
+  })
+  it('kennt die Phase zu jedem Datum', () => {
+    expect(currentPhase(new Date(2026, 11, 24)).id).toBe('basis')
+    expect(currentPhase(new Date(2027, 0, 18)).id).toBe('training')
+    expect(currentPhase(new Date(2027, 2, 25)).id).toBe('exam')
+  })
+  it('mischt Listen vollständig', () => {
+    expect(interleave([1, 2, 3], [9], [])).toEqual([1, 9, 2, 3])
+  })
+})
+
+describe('Reise', () => {
+  it('belohnt Sprechen am stärksten und falsche Antworten nicht', () => {
+    expect(totalKilometres([speech(at(4), 60)])).toBe(15)
+    expect(totalKilometres([{ at: at(4), skill: 'vocab', correct: 3, total: 10 }])).toBe(6)
+  })
+  it('öffnet Stationen nach Kilometern und spätestens im Februar', () => {
+    expect(openStations([], now)).toBe(1)
+    expect(openStations([speech(at(4), 1200), speech(at(5), 1200)], now)).toBe(2)
+    expect(openStations([], new Date(2027, 1, 28))).toBe(stations.length)
+  })
+  it('zählt Lerntage und Wochen, ohne die laufende Woche abzubrechen', () => {
+    const days = [28, 29, 30, 31].map((day) => speech(new Date(2026, 11, day, 9).toISOString(), 300))
+    const log = [...days, speech(at(2), 300), speech(at(4), 300), speech(at(5), 100)]
+    expect(learningDays(log).size).toBe(6)
+    expect(weekStreak(log, now)).toBe(1)
+    expect(weekStreak(days, now)).toBe(0)
+  })
+  it('erkennt erreichte Tagesziele', () => {
+    const goals = goalsOf([speech(at(6), 310), { at: at(6), skill: 'vocab', correct: 10, total: 15 }])
+    expect(reached(goals)).toBe(2)
+  })
+})
+
+describe('Prognose', () => {
+  const result = (skill: LogEntry['skill'], correct: number, total: number, kind: LogEntry['kind'] = 'exercise', ref?: string): LogEntry => ({ at: at(4), skill, correct, total, kind, ref })
+
+  it('rechnet nur Ergebnisse unter Prüfungsbedingungen', () => {
+    expect(forecastPart(state([result('listening', 6, 6, 'assisted')]), 'listening').range).toBeUndefined()
+    const { range, rough } = forecastPart(state([result('listening', 3, 6)]), 'listening')
+    expect(range![1]).toBe(12.5)
+    expect(rough).toBe(true)
+  })
+  it('wird mit mehr Ergebnissen genauer', () => {
+    const width = (count: number) => {
+      const { range } = forecastPart(state(Array.from({ length: count }, () => result('reading', 3, 6))), 'reading')
+      return range![2] - range![0]
+    }
+    expect(width(6)).toBeLessThan(width(1))
+  })
+  it('nennt erst eine Gesamtzahl, wenn alle Teile vorliegen', () => {
+    const log = [result('listening', 5, 6), result('reading', 5, 6), result('speaking', 19, 25, 'checklist')]
+    expect(forecast(state(log)).total).toBeUndefined()
+    const writings = [{ id: 'x', promptId: 'w-1', at: at(4), text: '', self: { a: 5, b: 5, c: 3, d: 3, e: 3 } }]
+    expect(Math.round(forecast(state(log, { writings })).total![1])).toBe(80)
+  })
+  it('wendet die Bestehensregel an', () => {
+    const [exam] = mockExams
+    const log = [result('listening', 22, 25, 'mock', exam.id), result('reading', 22, 25, 'mock', exam.id), result('speaking', 4, 25, 'mock', exam.id)]
+    const writings = [{ id: 'x', promptId: exam.writing.id, at: at(4), text: '', self: { a: 5, b: 5 } }]
+    expect(mockResult(state(log), exam.id).total).toBeUndefined()
+    expect(mockResult(state(log, { writings }), exam.id)).toMatchObject({ total: 58, passed: false })
+  })
+})

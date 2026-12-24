@@ -1,0 +1,334 @@
+import { useCallback, useState } from 'react'
+import { exercisePoints, mockExams, type MockExam } from '../content'
+import { forecast, goalPoints, mockResult, parts, type Part } from '../lib/forecast'
+import { mockDates } from '../lib/plan'
+import { skillLabels } from '../lib/profile'
+import { go } from '../lib/route'
+import { logResult, useStore } from '../lib/store'
+import type { SpeakingPrompt } from '../lib/types'
+import { useSaved } from '../lib/use'
+import { ListeningReview, ListeningSheet } from './Listening'
+import { countCorrect, type Answers } from './Questions'
+import { ReadingSheet } from './Reading'
+import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
+import { Back, Countdown, Done, Recorder, useStart } from './ui'
+import { Editor, saveWriting } from './Writing'
+
+const slugs: Record<Part, string> = { listening: 'hoeren', reading: 'lesen', writing: 'schreiben', speaking: 'sprechen' }
+const partInfo: Record<Part, string> = {
+  listening: 'Etwa 30 Minuten, drei Übungen',
+  reading: '60 Minuten, drei Übungen',
+  writing: '60 Minuten, mindestens 250 Wörter',
+  speaking: '30 Minuten Vorbereitung, 20 Minuten Prüfung',
+}
+
+const format = (points: number) => points.toLocaleString('de-CH', { maximumFractionDigits: 1 })
+
+export function MockList() {
+  const state = useStore()
+  const { total } = forecast(state)
+  return (
+    <>
+      <h1>Probeprüfungen</h1>
+      <p className="lead">Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.</p>
+      <ul className="list">
+        {mockExams.map((exam) => {
+          const result = mockResult(state, exam.id)
+          const plan = mockDates.find((entry) => entry.id === exam.id)!
+          const done = Object.keys(result.points).length
+          return (
+            <li key={exam.id}>
+              <a href={`#/pruefung/${exam.number}`}>
+                <strong>Probeprüfung {exam.number}</strong>
+                <span>
+                  {result.total !== undefined
+                    ? `${format(result.total)} Punkte`
+                    : done
+                      ? `${done} von 4 Teilen`
+                      : `Vorschlag: ${plan.date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}, Richtwert ${plan.target} Punkte`}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+        <li>
+          <a
+            href="https://www.fondation-esprit-francophonie.ch/de/zusatzmaterialien/zusatzmaterialien-delf-dalf/translate-to-deutsch-les-exemples-dexamens-delf-niveau-b2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <strong>Offizielle Beispielprüfungen</strong>
+            <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März</span>
+          </a>
+        </li>
+      </ul>
+      {total && (
+        <p>
+          Nach deinen letzten Ergebnissen lägst du heute bei etwa {Math.round(total[1])} Punkten. Mehr dazu unter <a href="#/stand">Stand</a>.
+        </p>
+      )}
+    </>
+  )
+}
+
+function Overview({ exam }: { exam: MockExam }) {
+  const state = useStore()
+  const { points, total, passed } = mockResult(state, exam.id)
+  const text = state.writings.find((entry) => entry.promptId === exam.writing.id)
+  return (
+    <>
+      <Back to="pruefung">Probeprüfungen</Back>
+      <h1>Probeprüfung {exam.number}</h1>
+      {total !== undefined && (
+        <section className={passed ? 'panel result ok' : 'panel result'}>
+          <p className="big">{format(total)} von 100</p>
+          <p>
+            {passed ? 'Bestanden.' : total < 50 ? 'Noch nicht bestanden: Es braucht 50 Punkte.' : 'Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.'}{' '}
+            {total >= goalPoints ? 'Dein Ziel von 75 Punkten ist erreicht.' : passed && `Bis zu deinem Ziel fehlen ${format(goalPoints - total)} Punkte.`}
+          </p>
+        </section>
+      )}
+      <ul className="list">
+        {parts.map((part) => {
+          const open = part === 'writing' && text && points.writing === undefined
+          return (
+            <li key={part}>
+              <a href={part === 'writing' && text ? `#/ueben/text/${text.id}` : `#/pruefung/${exam.number}/${slugs[part]}`}>
+                <strong>{skillLabels[part]}</strong>
+                <span>{points[part] !== undefined ? `${format(points[part])} von 25` : open ? 'Abgegeben, noch bewerten' : partInfo[part]}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
+function ListeningPart({ exam }: { exam: MockExam }) {
+  const start = useStart()
+  const [saved, setSaved, clear] = useSaved<{ index: number; answers: Answers }>(`${exam.id}-hoeren`, { index: 0, answers: {} })
+  const [result, setResult] = useState<{ points: number; answers: Answers } | null>(null)
+  if (result) {
+    return (
+      <>
+        <Done start={start} title={`Hören: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} />
+        {exam.listening.map((exercise) => (
+          <ListeningReview key={exercise.id} exercise={exercise} answers={result.answers} />
+        ))}
+      </>
+    )
+  }
+  const exercise = exam.listening[saved.index]
+  return (
+    <>
+      <h1>
+        Hören, Übung {saved.index + 1} von {exam.listening.length}
+      </h1>
+      <p className="hint">{exercise.format === 'long' ? 'Du hörst das Dokument zweimal.' : 'Du hörst jedes Dokument nur einmal.'}</p>
+      <ListeningSheet
+        key={exercise.id}
+        exercise={exercise}
+        strict
+        name={`${exam.id}-${exercise.id}`}
+        onSubmit={(given) => {
+          const answers = { ...saved.answers, ...given }
+          scrollTo(0, 0)
+          if (saved.index < exam.listening.length - 1) return setSaved({ index: saved.index + 1, answers })
+          const points = exam.listening.reduce((sum, entry) => {
+            const total = entry.docs.reduce((count, doc) => count + doc.questions.length, 0)
+            return sum + (countCorrect(entry.docs, answers) / total) * exercisePoints(entry)
+          }, 0)
+          logResult('listening', points, 25, { kind: 'mock', ref: exam.id })
+          clear()
+          setResult({ points, answers })
+        }}
+      />
+    </>
+  )
+}
+
+function ReadingPart({ exam }: { exam: MockExam }) {
+  const start = useStart()
+  const [saved, setSaved, clear] = useSaved<{ since: number; tab: number; answers: Answers }>(`${exam.id}-lesen`, { since: 0, tab: 0, answers: {} })
+  const [result, setResult] = useState<{ points: number; answers: Answers } | null>(null)
+  const submit = useCallback(() => {
+    const points = exam.reading.reduce((sum, entry) => sum + (countCorrect([entry], saved.answers) / entry.questions.length) * exercisePoints(entry), 0)
+    logResult('reading', points, 25, { kind: 'mock', ref: exam.id })
+    clear()
+    setResult({ points, answers: saved.answers })
+    scrollTo(0, 0)
+  }, [exam, saved.answers, clear])
+
+  const exercise = exam.reading[saved.tab]
+  const tabs = (
+    <div className="chips" role="group" aria-label="Übungen">
+      {exam.reading.map((entry, index) => {
+        const done = entry.questions.filter((question) => `${entry.id} ${question.id}` in saved.answers).length
+        return (
+          <button key={entry.id} type="button" aria-pressed={index === saved.tab} onClick={() => setSaved((current) => ({ ...current, tab: index }))}>
+            Übung {index + 1}
+            {!result && `, ${done}/${entry.questions.length}`}
+          </button>
+        )
+      })}
+    </div>
+  )
+
+  if (result) {
+    return (
+      <>
+        <Done start={start} title={`Lesen: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} />
+        {tabs}
+        <ReadingSheet exercise={exercise} answers={result.answers} />
+      </>
+    )
+  }
+  if (!saved.since) {
+    return (
+      <>
+        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
+        <h1>Lesen</h1>
+        <p className="lead">Du hast 60 Minuten für drei Übungen. Plane 20 Minuten pro Übung ein. Nach Ablauf der Zeit wird automatisch abgegeben.</p>
+        <button className="primary" type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now() }))}>
+          Zeit starten
+        </button>
+      </>
+    )
+  }
+  return (
+    <>
+      <h1>Lesen</h1>
+      <Countdown since={saved.since} minutes={60} onEnd={submit} />
+      {tabs}
+      <ReadingSheet
+        key={exercise.id}
+        exercise={exercise}
+        answers={saved.answers}
+        onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))}
+      />
+      <div className="submit">
+        <span>{Object.keys(saved.answers).length} von 19 beantwortet</span>
+        <button className="primary" type="button" onClick={submit}>
+          Lesen abgeben
+        </button>
+      </div>
+    </>
+  )
+}
+
+function WritingPart({ exam }: { exam: MockExam }) {
+  const [since, setSince, clear] = useSaved(`${exam.id}-schreiben`, 0)
+  if (!since) {
+    return (
+      <>
+        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
+        <h1>Schreiben</h1>
+        <p className="lead">60 Minuten für einen Text mit mindestens 250 Wörtern. Plane 10 Minuten, schreibe 40 und lies 10 Minuten durch.</p>
+        <button className="primary" type="button" onClick={() => setSince(Date.now())}>
+          Zeit starten
+        </button>
+      </>
+    )
+  }
+  return (
+    <>
+      <h1>Schreiben</h1>
+      <Countdown since={since} minutes={60} />
+      <Editor
+        prompt={exam.writing}
+        withHelp={false}
+        onSubmit={(text) => {
+          clear()
+          go(`ueben/text/${saveWriting(exam.writing.id, text)}`)
+        }}
+      />
+    </>
+  )
+}
+
+function SpeakingPart({ exam }: { exam: MockExam }) {
+  const start = useStart()
+  const [saved, setSaved, clear] = useSaved<{ topic: string; since: number; stage: number }>(`${exam.id}-sprechen`, { topic: '', since: 0, stage: 0 })
+  const [points, setPoints] = useState<number | null>(null)
+  const prompt = exam.speaking.find((entry) => entry.id === saved.topic)
+  const stage = (value: number) => {
+    setSaved((current) => ({ ...current, stage: value }))
+    scrollTo(0, 0)
+  }
+  if (points !== null) return <Done start={start} title={`Sprechen: ${format(points)} von 25`} back={`pruefung/${exam.number}`} />
+  if (!prompt) {
+    const choose = (entry: SpeakingPrompt) => setSaved({ topic: entry.id, since: Date.now(), stage: 0 })
+    return (
+      <>
+        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
+        <h1>Sprechen</h1>
+        <p className="lead">In der Prüfung ziehst du zwei Themen und wählst eines. Danach laufen 30 Minuten Vorbereitung.</p>
+        <div className="choices">
+          {exam.speaking.map((entry) => (
+            <button key={entry.id} type="button" onClick={() => choose(entry)}>
+              <strong lang="fr">{entry.title}</strong>
+              <span lang="fr">{entry.text.split(/(?<=[.!?…»])\s/)[0]}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    )
+  }
+  return (
+    <>
+      <h1 lang="fr">{prompt.title}</h1>
+      {saved.stage < 2 && (
+        <p className="task" lang="fr">
+          {prompt.text}
+        </p>
+      )}
+      {saved.stage === 0 && (
+        <>
+          <Countdown since={saved.since} minutes={30} />
+          <Notes id={`n-${prompt.id}`} placeholder="Problématique, arguments, exemples, conclusion" />
+          <button className="primary" type="button" onClick={() => stage(1)}>
+            Bereit zum Vortrag
+          </button>
+        </>
+      )}
+      {saved.stage === 1 && (
+        <>
+          <p>Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.</p>
+          <Notes id={`n-${prompt.id}`} placeholder="" />
+          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} />
+          <div className="row end">
+            <button className="primary" type="button" onClick={() => stage(2)}>
+              Zur Debatte
+            </button>
+          </div>
+        </>
+      )}
+      {saved.stage === 2 && <Debate prompt={prompt} onDone={() => stage(3)} />}
+      {saved.stage === 3 && (
+        <>
+          <h2>Checkliste</h2>
+          <Checklist
+            onSave={(value) => {
+              logResult('speaking', sumPoints(value), 25, { kind: 'mock', ref: exam.id })
+              clear()
+              setPoints(sumPoints(value))
+              scrollTo(0, 0)
+            }}
+          />
+          <h2>Ideen zum Vergleichen</h2>
+          <Ideas prompt={prompt} />
+        </>
+      )}
+    </>
+  )
+}
+
+const partViews = { hoeren: ListeningPart, lesen: ReadingPart, schreiben: WritingPart, sprechen: SpeakingPart }
+
+export function Mock({ number, part }: { number: string; part?: string }) {
+  const exam = mockExams.find((entry) => String(entry.number) === number)
+  if (!exam) return <MockList />
+  const View = part && part in partViews ? partViews[part as keyof typeof partViews] : Overview
+  return <View exam={exam} />
+}
