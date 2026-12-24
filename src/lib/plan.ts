@@ -7,6 +7,7 @@ import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
 import { t, tc, type Text } from '../i18n'
 import { sceneById } from '../content/life'
+import { exerciseMinutes, lifeMinutes, missionMinutes, newMinutes, reviewMinutes } from './duration'
 import { forecastPart, type Part } from './forecast'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { sceneOfDay } from './life'
@@ -29,6 +30,8 @@ export interface Step {
   ref?: string
   cardIds?: string[]
   topic?: string | null
+  /** Zugabe: passt nicht mehr in die gewählte Zeit und zählt nicht zum Tagespensum */
+  extra?: boolean
 }
 
 /** Überschrift eines Schritts in der Sprache der Oberfläche */
@@ -234,7 +237,7 @@ export function examStep(state: State, kind: ExamKind): Step {
         trainingListening.filter((entry) => entry.format === 'short'),
       )
       const pick = least(mixed, used(['exercise', 'assisted']))
-      return { kind, ref: pick.id, minutes: 15, href: `ueben/hoeren/${pick.id}` }
+      return { kind, ref: pick.id, minutes: exerciseMinutes.hoeren, href: `ueben/hoeren/${pick.id}` }
     }
     case 'reading': {
       const mixed = interleave<ReadingExercise>(
@@ -242,22 +245,24 @@ export function examStep(state: State, kind: ExamKind): Step {
         trainingReading.filter((entry) => entry.format === 'opinions'),
       )
       const pick = least(mixed, used(['exercise', 'assisted']))
-      return { kind, ref: pick.id, minutes: 20, href: `ueben/lesen/${pick.id}` }
+      return { kind, ref: pick.id, minutes: exerciseMinutes.lesen, href: `ueben/lesen/${pick.id}` }
     }
     case 'writing': {
       const pick = least(trainingWriting, (id) => state.writings.filter((entry) => entry.promptId === id).length)
-      return { kind, ref: pick.id, minutes: 45, href: `ueben/schreiben/${pick.id}` }
+      return { kind, ref: pick.id, minutes: exerciseMinutes.schreiben, href: `ueben/schreiben/${pick.id}` }
     }
     case 'talk': {
       const pick = least(trainingSpeaking, used(['talk']))
-      return { kind, ref: pick.id, minutes: 25, href: `ueben/thema/${pick.id}` }
+      return { kind, ref: pick.id, minutes: exerciseMinutes.thema, href: `ueben/thema/${pick.id}` }
     }
     case 'dictation': {
       const pick = least(dictations, used(['dictation']))
-      return { kind, ref: pick.id, minutes: 12, href: `ueben/diktat/${pick.id}` }
+      return { kind, ref: pick.id, minutes: exerciseMinutes.diktat, href: `ueben/diktat/${pick.id}` }
     }
   }
 }
+
+const wheelStep: Step = { kind: 'wheel', minutes: exerciseMinutes.rad, href: 'ueben/rad' }
 
 /** Fünf bis zehn Minuten Sprechen: Reiseszene, Aussprache oder Sprechrad im Wechsel. */
 export function speakingStep(state: State, now = new Date()): Step {
@@ -265,14 +270,14 @@ export function speakingStep(state: State, now = new Date()): Step {
   const last = log.findLast((entry) => spokenKinds.includes(entry.kind))?.kind
   const open = stations.slice(0, openStations(log, now)).map((station) => station.mission)
   const next = open.find((mission) => !missionDone(log, mission.id))
-  if (next && last !== 'mission') return { kind: 'mission', ref: next.id, minutes: 10, href: `reise/${next.id}` }
+  if (next && last !== 'mission') return { kind: 'mission', ref: next.id, minutes: missionMinutes, href: `reise/${next.id}` }
   const count = (kind: LogEntry['kind']) => log.filter((entry) => entry.kind === kind).length
   // Reihum, was am seltensten dran war: Aussprache, Werkstatt, Sprechrad.
   const { id } = least([{ id: 'sound' }, { id: 'oral' }, { id: 'wheel' }] as const, (kind) => count(kind as 'sound' | 'oral' | 'wheel'))
   if (id === 'oral') return oralStep(state)
-  if (id === 'wheel') return { kind: 'wheel', minutes: 8, href: 'ueben/rad' }
+  if (id === 'wheel') return wheelStep
   const unit = least(pronunciation, (ref) => log.filter((entry) => entry.kind === 'sound' && entry.ref === ref).length)
-  return { kind: 'sound', ref: unit.id, minutes: 8, href: `ueben/aussprache/${unit.id}` }
+  return { kind: 'sound', ref: unit.id, minutes: exerciseMinutes.aussprache, href: `ueben/aussprache/${unit.id}` }
 }
 
 const spokenKinds: LogEntry['kind'][] = ['mission', 'sound', 'wheel', 'oral']
@@ -290,70 +295,94 @@ const oralStep = (state: State): Step => unitStep('oral', dailySpeaking, state.l
 /** Kurze Schreibübung: Theorie, Sätze, Absätze und Urteile wechseln sich ab. */
 export const workshopStep = (state: State, skip?: string): Step => unitStep('atelier', dailyWriting, state.log, skip)
 
-/** Bei wenig Zeit jeden zweiten Tag, sonst immer, wenn kein ganzer Text ansteht */
+/** Jeden zweiten Tag, bei viel Zeit immer, wenn kein ganzer Text ansteht */
 function workshopDue({ log }: State, budget: Budget, now: Date): boolean {
-  if (budget === 20 || now > examDate) return false
+  if (now > examDate) return false
   const last = log.findLast((entry) => entry.kind === 'atelier' || entry.kind === 'text')
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   return budget === 90 || !last || new Date(last.at) < yesterday
 }
 
-/** Eine Situation aus dem Alltag gehört zu jedem Tag. Alles darin lässt sich auch schreiben statt sprechen. */
+/** Eine Situation aus dem Alltag gibt es jeden Tag, an vollen Tagen als Zugabe. Alles darin lässt sich auch schreiben statt sprechen. */
 export function lifeStep(state: State, now = new Date(), skip?: string): Step {
-  const { id, skill } = sceneOfDay(state, now, skip)
-  return { kind: 'life', ref: id, minutes: skill === 'writing' ? 12 : 8, href: `leben/${id}` }
+  const { id } = sceneOfDay(state, now, skip)
+  return { kind: 'life', ref: id, minutes: lifeMinutes(id), href: `leben/${id}` }
 }
 
-/** Bei wenig Zeit ersetzt die Situation das übrige Sprechen, ausser es liegt zwei Tage zurück. */
-function speakingDue({ log }: State, budget: Budget, now: Date): boolean {
-  if (budget !== 20) return true
-  const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
-  return log.some((entry) => entry.kind === 'life') && !log.some((entry) => spokenKinds.includes(entry.kind) && new Date(entry.at) >= since)
+const huntStep: Step = { kind: 'hunt', minutes: exerciseMinutes.jagd, href: 'ueben/jagd' }
+
+/** So weit darf ein Tag über die gewählte Zeit hinausgehen. */
+const slack = 1.2
+
+/** Prüfungsteile pro Tag. Bei 20 Minuten jeden zweiten Tag einer, dazwischen Karten und eine Situation. */
+function partsPerDay({ log }: State, budget: Budget, now: Date): number {
+  if (budget !== 20) return budget === 90 ? 2 : 1
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return log.some((entry) => examKindOf(entry) && new Date(entry.at) >= yesterday) ? 0 : 1
 }
 
-const huntStep: Step = { kind: 'hunt', minutes: 6, href: 'ueben/jagd' }
+const oneDay = 86_400_000
 
-/** `quiet`: Heute ist lautes Sprechen nicht möglich, etwa im Zug. */
-export function buildPlan(state: State, budget: Budget, now = new Date(), quiet = false): Step[] {
+/**
+ * Zuerst der Prüfungsteil, dann fällige Karten, danach Kürzeres, solange es in die gewählte Zeit passt.
+ * `quiet`: Heute ist lautes Sprechen nicht möglich, etwa im Zug. `done`: heute schon erledigte Schritte.
+ */
+export function buildPlan(state: State, budget: Budget, now = new Date(), quiet = false, done: Step[] = []): Step[] {
   const limit = limits[budget]
-  const due = dueCards(Object.values(state.cards), now)
-    .filter((stored) => !isHidden(stored.id, state))
-    .slice(0, limit.review)
-  const steps: Step[] = []
-  if (due.length) {
-    const group = (...kinds: string[]) => due.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)
-    steps.push({
-      kind: 'review',
-      minutes: Math.max(2, Math.round(due.length / 4)),
-      href: 'heute/wiederholen',
-      cardIds: interleave(group('g:', 'k:'), group('v:'), group('e:', 'o:')),
-    })
+  const did = (...kinds: Step['kind'][]) => done.some((step) => kinds.includes(step.kind))
+  let left = budget * slack - done.reduce((sum, step) => sum + step.minutes, 0)
+  const take = (step: Step | false | undefined): Step[] => {
+    if (!step || step.minutes > left) return []
+    left -= step.minutes
+    return [step]
+  }
+
+  const untilExam = examDate.getTime() - now.getTime()
+  const written = untilExam > 0
+  // In der letzten Woche kein ganzer Text mehr, am Tag davor nur noch Karten und eine Situation.
+  const wholeTexts = !written || now < lastNewDay
+  const rest = written && untilExam < 1.5 * oneDay
+  const order = rest
+    ? []
+    : examOrder(state, now)
+        .filter((kind) => !(quiet && kind === 'talk') && (wholeTexts || kind !== 'writing') && !did(kind))
+        .map((kind) => examStep(state, kind))
+        .filter((step) => budget !== 20 || step.minutes <= 20)
+  const wanted = partsPerDay(state, budget, now) - done.filter((step) => isExamPart(step)).length
+  const parts = order.slice(0, Math.max(0, wanted)).flatMap(take)
+
+  const cards: Step[] = []
+  const due = dueCards(Object.values(state.cards), now).filter((stored) => !isHidden(stored.id, state))
+  const batch = due.slice(0, Math.min(limit.review, Math.max(0, Math.floor(left) * 4)))
+  if (batch.length && !did('review')) {
+    const group = (...kinds: string[]) => batch.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)
+    cards.push(
+      ...take({
+        kind: 'review',
+        minutes: reviewMinutes(batch.length),
+        href: 'heute/wiederholen',
+        cardIds: interleave(group('g:', 'k:'), group('v:'), group('e:', 'o:')),
+      }),
+    )
   }
   // Viele fällige Karten gehen vor: Neues erst, wenn der Rückstand klein ist.
-  if (due.length < limit.review) {
+  if (due.length < limit.review && !did('new')) {
     const { grammar, vocab } = newCardLimits(state, budget, now)
     const fresh = nextNewCards(state, grammar, vocab)
-    if (fresh.cardIds.length) {
-      steps.push({ kind: 'new', minutes: budget === 90 ? 12 : 7, href: 'heute/neu', ...fresh })
-    }
+    if (fresh.cardIds.length) cards.push(...take({ kind: 'new', minutes: newMinutes(fresh.cardIds.length), href: 'heute/neu', ...fresh }))
   }
-  const parts =
-    budget === 20
-      ? []
-      : examOrder(state, now)
-          .filter((kind) => !quiet || kind !== 'talk')
-          .slice(0, budget === 90 ? 2 : 1)
-          .map((kind) => examStep(state, kind))
-  steps.push(...parts)
-  const life = lifeStep(state, now)
-  const wholeText = parts.some((step) => step.kind === 'writing')
-  const lifeWrites = budget !== 90 && sceneById.get(life.ref!)?.skill === 'writing'
-  if (!wholeText && !lifeWrites && workshopDue(state, budget, now)) steps.push(workshopStep(state))
-  steps.push(life)
-  if (!speakingDue(state, budget, now)) return steps
-  if (quiet) steps.push(huntStep)
-  else if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
-  return steps
+
+  const scene = !did('life') && lifeStep(state, now)
+  const life = take(scene)
+  const whole = [...done, ...parts].some((step) => step.kind === 'writing')
+  const sceneWrites = budget !== 90 && life.some((step) => sceneById.get(step.ref!)?.skill === 'writing')
+  const workshop = take(!rest && !did('atelier') && !whole && !sceneWrites && workshopDue(state, budget, now) && workshopStep(state))
+  const speaks = !done.some(isSpoken) && (budget === 90 || !parts.some((step) => step.kind === 'talk'))
+  const speaking = take(speaks && (quiet ? huntStep : speakingStep(state, now)))
+  // Bleibt viel Zeit übrig, gehört sie der Prüfung.
+  if (budget !== 20 && left > budget * (slack - 0.8)) parts.push(...take(order.find((step) => !parts.includes(step) && step.minutes <= left)))
+  const extra = scene && !life.length ? [{ ...scene, extra: true }] : []
+  return [...cards, ...parts, ...workshop, ...life, ...speaking, ...extra]
 }
 
 export function isDone(step: Step, state: State, now = new Date()): boolean {
@@ -399,8 +428,8 @@ export function storedPlan(now = new Date()): DayPlan | null {
 }
 
 const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'oral' || step.kind === 'hunt'
-const isShort = (step: Step) => step.kind === 'atelier' || step.kind === 'life'
 const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
+const isExamPart = (step: Step) => !isCards(step) && !isSpoken(step) && step.kind !== 'atelier' && step.kind !== 'life'
 
 function storePlan(plan: DayPlan) {
   const next = JSON.stringify(plan)
@@ -418,7 +447,7 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   if (step.kind === 'atelier') next = workshopStep(state, step.ref)
   else if (step.kind === 'life') next = lifeStep(state, now, step.ref)
   else if (isSpoken(step)) {
-    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), { kind: 'wheel', minutes: 8, href: 'ueben/rad' }, oralStep(state), huntStep]
+    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), wheelStep, oralStep(state), huntStep]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
     next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
   } else {
@@ -428,7 +457,7 @@ export function swapStep(state: State, step: Step, now = new Date()) {
     const kind = [...order.slice(position + 1), ...order.slice(0, position)].find((entry) => !kinds.includes(entry))
     next = kind && examStep(state, kind)
   }
-  if (next) storePlan({ ...plan, fixed: true, steps: plan.steps.map((entry) => (entry.kind === step.kind ? next : entry)) })
+  if (next) storePlan({ ...plan, fixed: true, steps: plan.steps.map((entry) => (entry.kind === step.kind ? { ...next, extra: step.extra } : entry)) })
 }
 
 export function todaysPlan(state: State, budget: Budget, now = new Date(), quiet = false): Step[] {
@@ -437,14 +466,7 @@ export function todaysPlan(state: State, budget: Budget, now = new Date(), quiet
   // Solange nichts angefangen ist, darf der Plan noch dem Abgleich mit dem anderen Gerät folgen.
   if (stored && (started || stored.fixed) && stored.budget === budget && (stored.quiet ?? false) === quiet) return stored.steps
   const done = started ? stored!.steps.filter((step) => isDone(step, state, now)) : []
-  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step) && !isShort(step)).length
-  const fresh = buildPlan(state, budget, now, quiet).filter((step) => {
-    if (isCards(step)) return !done.some((entry) => entry.kind === step.kind)
-    if (isSpoken(step)) return !done.some(isSpoken)
-    if (isShort(step)) return !done.some((entry) => entry.kind === step.kind)
-    return !done.some((entry) => entry.kind === step.kind) && parts-- > 0
-  })
-  const steps = [...done, ...fresh]
+  const steps = [...done, ...buildPlan(state, budget, now, quiet, done)]
   storePlan({ day: dayKey(now), budget, steps, quiet })
   return steps
 }

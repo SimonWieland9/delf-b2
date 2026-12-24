@@ -124,7 +124,6 @@ export const room = {
   'Diesmal gab es keine Kirschen.': 'Pas de cerises cette fois.',
   'Dein Gerüst hat dir {n} Kirsche gebracht. | Dein Gerüst hat dir {n} Kirschen gebracht.':
     'Ton plan guidé t’a rapporté {n} cerise. | Ton plan guidé t’a rapporté {n} cerises.',
-  'Verdienst je Übung': 'Gains par exercice',
   'Eine Minute laut sprechen bringt {n} Kirschen dazu.': 'Chaque minute de parole rapporte {n} cerises de plus.',
   'Ganzer Text': 'Texte complet',
   Schreibwerkstatt: 'Atelier d’écriture',

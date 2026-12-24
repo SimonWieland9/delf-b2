@@ -382,9 +382,12 @@ export function PlanCards({ kind }: { kind: 'review' | 'new' }) {
   const [started, setStarted] = useState(kind === 'review' || !step?.topic || !step.cardIds!.some((id) => id.startsWith('g:') && !state.cards[id]))
   if (!step)
     return (
-      <p>
-        {t('Für heute ist nichts geplant. Zurück zur')} <a href="#/heute">{t('Übersicht')}</a>.
-      </p>
+      <>
+        <h1>{t('Karten')}</h1>
+        <p>
+          {t('Für heute ist nichts geplant. Zurück zur')} <a href="#/heute">{t('Übersicht')}</a>.
+        </p>
+      </>
     )
   return (
     <>
@@ -514,7 +517,6 @@ export function LessonList() {
           <li key={lesson.id}>
             <a href={`#/ueben/lektion/${lesson.id}`}>
               <strong>{tc(lesson.title)}</strong>
-              <span>{t('{minutes} Min.', { minutes: lesson.minutes })}</span>
               <Pay href={`ueben/lektion/${lesson.id}`} />
               {log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id) && <em>{t('Gelesen')}</em>}
             </a>

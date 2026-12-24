@@ -1,7 +1,6 @@
 /** Französische Texte für die Schreib- und Sprechwerkstatt. Aufbau wie in fr-ui.ts. */
 export const workshop = {
   '{done} von {total} gemacht': '{done} sur {total} faits',
-  'etwa {minutes} Minuten': 'environ {minutes} minutes',
   Werkstatt: 'Atelier',
   'Fang klein an: ein Satz, ein Absatz, dann der ganze Text.': 'Commence petit : une phrase, un paragraphe, puis le texte entier.',
   'Jetzt zehn Minuten schreiben': 'Écrire dix minutes maintenant',

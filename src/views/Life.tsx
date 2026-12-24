@@ -224,6 +224,7 @@ export function LifeCard() {
       <span>
         <strong>{t(text)}</strong>
         <span lang="fr">{scene.title}</span>
+        <Pay href={`leben/${scene.id}`} />
       </span>
     </a>
   )

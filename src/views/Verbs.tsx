@@ -436,7 +436,7 @@ export function VerbHub() {
 export function VerbPage({ id }: { id: string }) {
   const verb = findVerb(id)
   const player = usePlayer()
-  if (!verb) return <p>{t('Dieses Verb ist nicht dabei.')}</p>
+  if (!verb) return <h1>{t('Dieses Verb ist nicht dabei.')}</h1>
   const line = (tense: Tense, person: Person) => {
     const form = conjugate(verb, tense, person)[0]
     if (tense === 'imperatif') return `${form}\u00a0!`

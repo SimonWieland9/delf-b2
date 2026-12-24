@@ -169,7 +169,7 @@ export function Today() {
   const [, redraw] = useReducer((count: number) => count + 1, 0)
   const plan = todaysPlan(state, budget, new Date(), quiet)
   const tested = sections.filter((section) => state.placement[section.id]).length
-  const next = plan.find((step) => !isDone(step, state))
+  const next = plan.find((step) => !step.extra && !isDone(step, state))
   const started = plan.some((step) => isDone(step, state))
   const now = new Date()
   // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
@@ -251,7 +251,7 @@ export function Today() {
                       <Tile icon={done ? Check : icon} tone={tone} />
                       <strong>{stepTitle(step)}</strong>
                       <span>
-                        {done ? t('Erledigt') : t('{minutes} Min.', { minutes: step.minutes })}
+                        {done ? t('Erledigt') : step.extra && t('Zugabe')}
                         {!done && <Pay href={step.href} />}
                       </span>
                     </a>
@@ -273,6 +273,9 @@ export function Today() {
                 )
               })}
             </ol>
+            {next && budget === 20 && written && (
+              <p className="hint">{t('Ein ganzer Text oder ein Vortrag braucht mehr Zeit. Wähle dafür einmal pro Woche 45 Minuten.')}</p>
+            )}
             {next && (
               <button type="button" className="quiet silent" aria-pressed={quiet} onClick={() => setQuiet(!quiet)}>
                 {quiet ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
@@ -285,7 +288,8 @@ export function Today() {
               <h2>{t('Zeit für Probeprüfung {number}', { number: exam.number })}</h2>
               <p>
                 {t('Vier Teile, am besten am selben Wochenende.')}{' '}
-                {mock!.target ? t('Richtwert: {target} Punkte.', { target: mock!.target }) : t('Das Ergebnis zeigt, wo du stehst.')}
+                {mock!.target ? t('Richtwert: {target} Punkte.', { target: mock!.target }) : t('Das Ergebnis zeigt, wo du stehst.')}{' '}
+                {t('An diesen Tagen genügen vom Plan die Wiederholungen.')}
               </p>
               <a className="button" href={`#/pruefung/${exam.number}`}>
                 {t('Zur Probeprüfung')}

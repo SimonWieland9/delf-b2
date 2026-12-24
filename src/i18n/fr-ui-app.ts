@@ -27,7 +27,8 @@ export const app = {
   'Das war heute': 'Ta journée',
   'laut gesprochen': 'à voix haute',
   'Karten richtig': 'Cartes réussies',
-  'Morgen wartet {n} Karte zum Wiederholen. | Morgen warten {n} Karten zum Wiederholen.': 'Demain, {n} carte à réviser t’attend. | Demain, {n} cartes à réviser t’attendent.',
+  'Morgen wartet {n} Karte zum Wiederholen. | Morgen warten {n} Karten zum Wiederholen.':
+    'Demain, {n} carte à réviser t’attend. | Demain, {n} cartes à réviser t’attendent.',
   'Noch Lust?': 'Encore envie ?',
   'Freiwillig und kurz:': 'Facultatif et court :',
   'Der schriftliche Teil ist geschafft': 'Les épreuves écrites sont passées',
@@ -39,7 +40,8 @@ export const app = {
   // Üben
   Wackelkandidaten: 'Cartes fragiles',
   'Karten, die noch nicht sitzen': 'Celles que tu oublies encore',
-  'Gerade wackelt nichts. Hier landen Karten, die du mehrmals vergessen hast.': 'Rien de fragile pour l’instant. Ici arrivent les cartes que tu as oubliées plusieurs fois.',
+  'Gerade wackelt nichts. Hier landen Karten, die du mehrmals vergessen hast.':
+    'Rien de fragile pour l’instant. Ici arrivent les cartes que tu as oubliées plusieurs fois.',
   'Aus dem Heft nehmen': 'Retirer du carnet',
   '{n} Fehler aus deinen Texten verbessern | {n} Fehler aus deinen Texten verbessern': 'Corriger {n} faute de tes textes | Corriger {n} fautes de tes textes',
   Alle: 'Toutes',
@@ -56,6 +58,13 @@ export const app = {
   'Letzte Woche': 'Semaine passée',
   Lerntage: 'Jours d’étude',
   'Übungen zu Prüfungsteilen': 'Exercices d’examen',
+  '{hours} Std. {minutes} Min.': '{hours} h {minutes} min',
+  Zugabe: 'En plus',
+  '{from} bis {to} Min.': '{from} à {to} min',
+  'Dauer und Verdienst je Übung': 'Durée et gain par exercice',
+  'Ein ganzer Text oder ein Vortrag braucht mehr Zeit. Wähle dafür einmal pro Woche 45 Minuten.':
+    'Un texte entier ou un exposé demande plus de temps. Choisis pour cela 45 minutes une fois par semaine.',
+  'An diesen Tagen genügen vom Plan die Wiederholungen.': 'Ces jours-là, les révisions du programme suffisent.',
   'Minuten laut gesprochen': 'Minutes à voix haute',
   'Was schon sitzt': 'Ce que tu maîtrises',
   neu: 'nouveau',
@@ -69,18 +78,18 @@ export const app = {
   'Aus deinem letzten korrigierten Text. | Aus deinen letzten {n} korrigierten Texten.': 'D’après ton dernier texte corrigé. | D’après tes {n} derniers textes corrigés.',
   'Regel üben': 'Revoir la règle',
   'Wiederholungen der nächsten Tage': 'Révisions des prochains jours',
-  'Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.': 'En plus, le site garde chaque jour d’étude une copie sur cet appareil. Dernière copie : {date}.',
+  'Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.':
+    'En plus, le site garde chaque jour d’étude une copie sur cet appareil. Dernière copie : {date}.',
 
   // Profil
-  'Profil, angemeldet': 'Profil, connectée',
-  'Profil, nicht angemeldet': 'Profil, non connectée',
   Profil: 'Profil',
   Angemeldet: 'Connectée',
   'Dein Konto': 'Ton compte',
   'Angemeldet als': 'Connectée avec',
   'Angemeldet als {email}': 'Connectée avec {email}',
   'Bitte neu anmelden': 'Reconnecte-toi',
-  'Die Anmeldung von {email} ist abgelaufen. Der Lernstand auf diesem Gerät ist noch da.': 'La connexion de {email} a expiré. Les progrès sur cet appareil sont toujours là.',
+  'Die Anmeldung von {email} ist abgelaufen. Der Lernstand auf diesem Gerät ist noch da.':
+    'La connexion de {email} a expiré. Les progrès sur cet appareil sont toujours là.',
   'Dein letzter Stand ist noch nicht hochgeladen. Er bleibt auf diesem Gerät und wird abgeglichen, sobald du dich hier wieder anmeldest.':
     'Tes derniers progrès ne sont pas encore envoyés. Ils restent sur cet appareil et seront synchronisés dès que tu te reconnecteras ici.',
   'Trotzdem abmelden': 'Me déconnecter quand même',
@@ -90,7 +99,8 @@ export const app = {
   'Auf diesem Gerät wurde schon ohne Anmeldung gelernt. Hast du das gelernt?': 'Quelqu’un a déjà étudié sur cet appareil sans se connecter. C’était toi ?',
   'Ja, in mein Konto übernehmen': 'Oui, les ajouter à mon compte',
   'Nein, getrennt lassen': 'Non, les laisser à part',
-  'Getrennt heisst: Er bleibt unverändert auf dem Gerät und ist nach dem Abmelden wieder da.': 'À part : ils restent tels quels sur l’appareil et réapparaissent après la déconnexion.',
+  'Getrennt heisst: Er bleibt unverändert auf dem Gerät und ist nach dem Abmelden wieder da.':
+    'À part : ils restent tels quels sur l’appareil et réapparaissent après la déconnexion.',
   'Nach dem Abmelden ist die Seite leer, damit sich jemand anderes anmelden kann. Bei deiner nächsten Anmeldung ist alles wieder da.':
     'Après la déconnexion, le site est vide pour que quelqu’un d’autre puisse se connecter. Tu retrouveras tout à ta prochaine connexion.',
 
@@ -115,7 +125,8 @@ export const app = {
 
   // Garderobe
   'Cerises Garderobe': 'La garde-robe de Cerise',
-  'Noch {n} Lerntag bis zum nächsten Stück. | Noch {n} Lerntage bis zum nächsten Stück.': 'Encore {n} jour d’étude avant la prochaine pièce. | Encore {n} jours d’étude avant la prochaine pièce.',
+  'Noch {n} Lerntag bis zum nächsten Stück. | Noch {n} Lerntage bis zum nächsten Stück.':
+    'Encore {n} jour d’étude avant la prochaine pièce. | Encore {n} jours d’étude avant la prochaine pièce.',
   'Trägt sie gerade': 'Elle le porte',
   Anziehen: 'Mettre',
   'ab {n} Lerntagen': 'dès {n} jours d’étude',

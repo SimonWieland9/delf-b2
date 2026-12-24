@@ -131,6 +131,94 @@ export const dictations: Dictation[] = [
       'Selon elle, la curiosité est le meilleur remède contre l’ennui.',
     ],
   },
+  {
+    id: 'dict-5',
+    level: 'B2',
+    title: 'Le télétravail, un an après',
+    sentences: [
+      'Depuis que l’entreprise a adopté le télétravail, les employés se disent moins fatigués.',
+      'Les réunions qu’ils avaient trouvées interminables durent désormais une demi-heure.',
+      'Certains regrettent cependant les discussions qu’ils avaient à la pause.',
+      'La directrice a donc proposé que chacun revienne au bureau deux jours par semaine.',
+    ],
+  },
+  {
+    id: 'dict-6',
+    level: 'B2',
+    title: 'Les abeilles des toits',
+    sentences: [
+      'Des ruches ont été installées sur le toit de l’opéra il y a quelques années.',
+      'Contrairement à ce que l’on croyait, les abeilles se sont très bien adaptées à la ville.',
+      'Elles y trouvent des fleurs variées et souffrent moins des pesticides.',
+      'Le miel récolté chaque été est vendu au profit d’une association.',
+    ],
+  },
+  {
+    id: 'dict-7',
+    level: 'B2',
+    title: 'Un loyer trop élevé',
+    sentences: [
+      'Voilà six mois que Karim et Sophie cherchent un appartement plus grand.',
+      'Les logements qu’ils ont visités étaient soit trop chers, soit mal situés.',
+      'Malgré tous leurs efforts, leur dossier n’est jamais retenu.',
+      'S’ils avaient su, ils n’auraient pas déménagé.',
+    ],
+  },
+  {
+    id: 'dict-8',
+    level: 'B2',
+    title: 'La boîte à livres',
+    sentences: [
+      'Devant la gare, une vieille cabine téléphonique a été transformée en bibliothèque.',
+      'Chacun peut y prendre un livre, à condition d’en déposer un autre.',
+      'Les romans que les voyageurs y ont laissés sont parfois annotés.',
+      'Ces quelques mots écrits dans la marge créent un lien entre des inconnus.',
+    ],
+  },
+  {
+    id: 'dict-9',
+    level: 'B2',
+    title: 'Une réclamation',
+    sentences: [
+      'Monsieur, j’ai bien reçu la commande que j’avais passée le mois dernier.',
+      'Malheureusement, deux des assiettes étaient cassées et la notice manquait.',
+      'Je vous saurais gré de bien vouloir me les remplacer dans les plus brefs délais.',
+      'À défaut, je n’hésiterais pas à demander un remboursement.',
+    ],
+  },
+  {
+    id: 'dict-10',
+    level: 'B2',
+    title: 'Courir après le temps',
+    sentences: [
+      'Nous n’avons jamais eu autant d’appareils censés nous faire gagner du temps.',
+      'Pourtant, la plupart des gens ont l’impression d’en manquer sans cesse.',
+      'Selon une sociologue, ce sentiment vient des tâches que nous accumulons.',
+      'Elle conseille de laisser chaque jour quelques heures tout à fait vides.',
+    ],
+  },
+  {
+    id: 'dict-11',
+    level: 'B2',
+    title: 'Le permis de conduire',
+    sentences: [
+      'Autrefois, les jeunes attendaient avec impatience de passer leur permis de conduire.',
+      'Aujourd’hui, beaucoup d’entre eux s’en passent, surtout dans les grandes villes.',
+      'Les transports en commun se sont développés et les voitures coûtent de plus en plus cher.',
+      'À la campagne, en revanche, il est difficile de s’en sortir sans véhicule.',
+    ],
+  },
+  {
+    id: 'dict-12',
+    level: 'B2',
+    title: 'Changer de métier à quarante ans',
+    sentences: [
+      'Après avoir travaillé quinze ans dans une banque, Hélène est devenue boulangère.',
+      'Ses proches s’étaient inquiétés lorsqu’elle leur avait annoncé sa décision.',
+      'La formation qu’elle a suivie était exigeante, mais elle ne l’a jamais regrettée.',
+      'Bien que ses journées soient longues, elle se sent enfin à sa place.',
+    ],
+  },
 ]
 
 export const writingPrompts: WritingPrompt[] = [

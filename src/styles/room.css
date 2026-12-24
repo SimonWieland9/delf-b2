@@ -169,21 +169,27 @@
 @media (prefers-reduced-motion: reduce) { .plus-one, .hearts { display: none; } }
 
 /* Verdienst */
-.pay { display: flex; align-items: center; gap: 0.3rem; line-height: 1.25; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Dauer und Verdienst einer Übung */
+.pay { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.75rem; line-height: 1.25; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pay:not(.pay-line) > span, .pay .time { display: inline-flex; align-items: center; gap: 0.3rem; }
+.pay .time { flex: none; white-space: nowrap; }
+.pay .time .lucide { flex: none; inline-size: 1.05rem; block-size: 1.05rem; position: static; opacity: 1; }
 .pay .cherries { flex: none; inline-size: 1.3rem; block-size: auto; transition: rotate 0.4s var(--spring); }
 a:hover .pay .cherries { rotate: -14deg; }
 .plan a > span:last-child:has(.pay) { text-align: end; }
 .plan .pay { font-size: 0.87rem; }
+.plan a > span:last-child .pay { justify-content: flex-end; }
 .route .pay { margin: 0.2rem 1rem 0.7rem; }
 :is(.exam-parts, .next-unit) .pay :is(.cherry, .leaf) { fill: currentColor; }
 :is(.exam-parts, .next-unit) .pay .stem { stroke: currentColor; }
 .exam-parts .pay .shine { stroke: transparent; }
 @media (width < 40rem) {
   .plan a > span:last-child:has(.pay) { text-align: start; }
+  .plan a > span:last-child .pay { justify-content: flex-start; }
   .exam-parts a { min-block-size: 12.5rem; }
-  .exam-parts .lucide { inline-size: 3.4rem; block-size: 3.4rem; }
+  .exam-parts a > .lucide:not(:lang(fr)) { inline-size: 3.4rem; block-size: 3.4rem; }
 }
-.pay-line { gap: 0.6rem; inline-size: fit-content; margin-block: 0.2rem 1rem; padding: 0.45rem 1rem 0.45rem 0.7rem; border-radius: 1.4rem; background: var(--sun-wash); font-weight: 400; line-height: 1.35; }
+.pay-line { flex-wrap: nowrap; gap: 0.6rem; inline-size: fit-content; margin-block: 0.2rem 1rem; padding: 0.45rem 1rem 0.45rem 0.7rem; border-radius: 1.4rem; background: var(--sun-wash); font-weight: 400; line-height: 1.35; }
 .pay-line .cherries { inline-size: 1.7rem; animation: pop 0.55s var(--spring) backwards 0.2s; }
 .pay-table { list-style: none; padding: 0; margin: 0.5rem 0; }
 .pay-table li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-block-end: 1px solid var(--line); }
