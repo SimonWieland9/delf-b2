@@ -42,6 +42,15 @@ export const room = {
   Pferdeschwanz: 'Queue de cheval',
   'Zwei Zöpfe': 'Deux tresses',
 
+  // Cerise
+  '3. Cerise': '3. Cerise',
+  'Weiter zu Cerise': 'Passer à Cerise',
+  'Welcher Hund soll Cerise sein? Auch das kannst du später ändern.': 'Quel chien sera Cerise ? Cela aussi, tu pourras le modifier plus tard.',
+  'Rasse und Fell von Cerise ändern': 'Changer la race et le pelage de Cerise',
+  Hunderasse: 'Race du chien',
+  Fellfarbe: 'Couleur du pelage',
+  Halstuch: 'Foulard',
+
   // Zimmer
   'Du und Cerise': 'Toi et Cerise',
   '{name} und Cerise': '{name} et Cerise',

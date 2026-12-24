@@ -1,12 +1,13 @@
-import { Bone, Check, Lock, MapPin, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
+import { Bone, Check, Lock, MapPin, PawPrint, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { dailyMeal, foods, garmentById, garments, toys, type Garment, type Slot } from '../content/boutique'
 import { stations } from '../content/route'
 import { locale, spaced, t, type Text } from '../i18n'
 import { eyeColors, figures, hairColors, hairStyles, lookOf, putOn, skins, startLook, type FigureId, type HairId, type Look } from '../lib/avatar'
+import { breedOf, breeds, choose, dogEyes, dogOf, scarves, type DogLook } from '../lib/dog'
 import { learningDays, openStations } from '../lib/journey'
 import { balance, buy, canBuy, dailyLeft, dogItem, dogMood, feed, happiness, incomeOf, isOpen, owns, play, reward, stock, type DogMood } from '../lib/purse'
-import { addOwn, setAvatar, setSettings, useStore } from '../lib/store'
+import { addOwn, setAvatar, setDog, setSettings, useStore } from '../lib/store'
 import { outfits, unlocked, worn, type OutfitId } from '../lib/wardrobe'
 import { Avatar, cropOf, type AvatarMood } from '../scenes/Avatar'
 import { Cherries, Dog } from '../scenes/Friends'
@@ -58,7 +59,7 @@ const dogWords: Record<DogMood, Text> = {
   hunger: 'Cerise hätte gern einen Snack',
 }
 
-function Stage({ scene, look, outfit, action, onPet, children }: { scene: string; look: Look; outfit?: OutfitId; action: (Action & { run: number }) | null; onPet?: () => void; children?: ReactNode }) {
+function Stage({ scene, look, outfit, dogLook, action, onPet, children }: { scene: string; look: Look; outfit?: OutfitId; dogLook?: DogLook; action: (Action & { run: number }) | null; onPet?: () => void; children?: ReactNode }) {
   const level = happiness(useStore())
   const kind = action?.kind
   const item = action && 'item' in action ? action.item : ''
@@ -70,7 +71,7 @@ function Stage({ scene, look, outfit, action, onPet, children }: { scene: string
         <Avatar key={kind === 'dressed' || kind === 'bought' ? action?.run : 'figur'} look={look} mood={mood} />
         {item && kind !== 'feed' && <Treat key={action?.run} id={item} className={kind} />}
         <button type="button" className="pet" disabled={!onPet} aria-label={t('Cerise streicheln')} onClick={onPet}>
-          <Dog mood={dog} outfit={outfit} />
+          <Dog mood={dog} outfit={outfit} look={dogLook} />
           {kind === 'feed' && <Treat key={action?.run} id={item} className="bowl" />}
           {(kind === 'love' || kind === 'fetch') && <Hearts key={action?.run} />}
         </button>
@@ -143,6 +144,49 @@ function Looks({ look, onChange }: { look: Look; onChange: (change: Partial<Look
           <input type="checkbox" checked={look.freckles ?? false} onChange={(event) => onChange({ freckles: event.target.checked })} /> {t('Sommersprossen')}
         </label>
       </section>
+    </>
+  )
+}
+
+/** Rasse, Fell, Augen und Halstuch von Cerise */
+function DogLooks({ look, onChange }: { look: DogLook; onChange: (look: DogLook) => void }) {
+  const { coats } = breedOf(look.breed)
+  return (
+    <>
+      <section>
+        <h3>{t('Hunderasse')}</h3>
+        <div className="shelf small" role="group" aria-label={t('Hunderasse')}>
+          {breeds.map((breed) => (
+            <button key={breed.id} type="button" aria-pressed={look.breed === breed.id} onClick={() => look.breed !== breed.id && onChange(choose(look, breed.id))}>
+              <Dog look={look.breed === breed.id ? look : choose(look, breed.id)} className="still" />
+              <strong lang="fr">{breed.fr}</strong>
+              <span lang="de">{breed.de}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      {coats.length > 1 && (
+        <section>
+          <h3>{t('Fellfarbe')}</h3>
+          <div className="swatches" role="group" aria-label={t('Fellfarbe')}>
+            {coats.map(({ fur, patch, ear }, index) => (
+              <button
+                key={index}
+                type="button"
+                className="coat"
+                aria-pressed={look.coat === index}
+                aria-label={`${t('Fellfarbe')} ${index + 1}`}
+                style={{ background: `linear-gradient(115deg, ${fur} 58%, ${patch === fur ? ear : patch} 58%)` }}
+                onClick={() => onChange(choose(look, look.breed, index))}
+              >
+                {look.coat === index && <Check aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <Swatches label="Augenfarbe" colors={dogEyes} value={look.eyes} onPick={(eyes) => onChange({ ...look, eyes })} />
+      <Swatches label="Halstuch" colors={scarves} value={look.scarf} onPick={(scarf) => onChange({ ...look, scarf })} />
     </>
   )
 }
@@ -236,7 +280,9 @@ function DogCloset() {
 function Create({ onDone }: { onDone: () => void }) {
   const [look, setLook] = useState<Look>(startLook)
   const [name, setName] = useState('')
-  const [step, setStep] = useState<'look' | 'clothes'>('look')
+  const [step, setStep] = useState<'look' | 'clothes' | 'dog'>('look')
+  // Hat sie Cerise schon einmal verändert, bleibt es dabei.
+  const [dog, setDogLook] = useState(dogOf(useStore()))
   const { action, show } = useScenes()
   const top = garmentById.get(look.wear.oben ?? '')
   const ready = !!top && !!look.wear.unten
@@ -253,13 +299,14 @@ function Create({ onDone }: { onDone: () => void }) {
   return (
     <div className="room">
       <div className="room-stage">
-        <Stage scene="m-1" look={look} action={action} />
+        <Stage scene="m-1" look={look} dogLook={dog} action={action} />
       </div>
       <div className="room-tools">
         <h1>{t('Wer reist mit Cerise?')}</h1>
         <ol className="steps">
           <li aria-current={step === 'look' ? 'step' : undefined}>{t('1. Aussehen')}</li>
           <li aria-current={step === 'clothes' ? 'step' : undefined}>{t('2. Anziehen')}</li>
+          <li aria-current={step === 'dog' ? 'step' : undefined}>{t('3. Cerise')}</li>
         </ol>
         {step === 'look' ? (
           <>
@@ -277,6 +324,34 @@ function Create({ onDone }: { onDone: () => void }) {
               {t('Weiter zum Anziehen')}
             </button>
           </>
+        ) : step === 'dog' ? (
+          <>
+            <p>{t('Welcher Hund soll Cerise sein? Auch das kannst du später ändern.')}</p>
+            <DogLooks
+              look={dog}
+              onChange={(next) => {
+                setDogLook(next)
+                show([{ kind: 'love' }, 1200])
+              }}
+            />
+            <div className="row">
+              <button type="button" onClick={() => setStep('clothes')}>
+                {t('Zurück')}
+              </button>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  setDog(dog)
+                  setAvatar({}, { ...look, name: name.trim() })
+                  onDone()
+                  scrollTo(0, 0)
+                }}
+              >
+                {t('Fertig')}
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <p>{t('Such dir ein Oberteil und etwas für unten aus. Der Anfang ist schlicht, schönere Kleider verdienst du dir mit Lernen.')}</p>
@@ -290,12 +365,11 @@ function Create({ onDone }: { onDone: () => void }) {
                 className="primary"
                 disabled={!ready}
                 onClick={() => {
-                  setAvatar({}, { ...look, name: name.trim() })
-                  onDone()
+                  setStep('dog')
                   scrollTo(0, 0)
                 }}
               >
-                {ready ? t('Fertig') : !top ? t('Wähle noch ein Oberteil') : t('Wähle noch etwas für unten')}
+                {ready ? t('Weiter zu Cerise') : !top ? t('Wähle noch ein Oberteil') : t('Wähle noch etwas für unten')}
               </button>
             </div>
           </>
@@ -360,6 +434,9 @@ function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
           <Treat id={dailyMeal.id} />
           {daily ? t('Tagesportion geben, gratis') : t('Tagesportion ist gegeben')}
         </button>
+        <p>
+          <a href="#/zimmer/aussehen/cerise">{t('Rasse und Fell von Cerise ändern')}</a>
+        </p>
       </section>
       <section>
         <h2>{t('Futter')}</h2>
@@ -616,8 +693,30 @@ export function Room({ tab, place }: { tab: string; place: string }) {
           />
         ) : tab === 'aussehen' ? (
           <>
-            <Looks look={look} onChange={(change) => setAvatar(change, base)} />
-            <NameField value={name} onChange={(value) => setAvatar({ name: value }, base)} />
+            <div className="segments who" role="group" aria-label={t('Aussehen')}>
+              <a className="button" href="#/zimmer/aussehen" aria-current={place === 'cerise' ? undefined : 'page'}>
+                <Smile aria-hidden="true" />
+                {name || t('Du')}
+              </a>
+              <a className="button" href="#/zimmer/aussehen/cerise" aria-current={place === 'cerise' ? 'page' : undefined}>
+                <PawPrint aria-hidden="true" />
+                Cerise
+              </a>
+            </div>
+            {place === 'cerise' ? (
+              <DogLooks
+                look={dogOf(state)}
+                onChange={(next) => {
+                  setDog(next)
+                  show([{ kind: 'love' }, 1200])
+                }}
+              />
+            ) : (
+              <>
+                <Looks look={look} onChange={(change) => setAvatar(change, base)} />
+                <NameField value={name} onChange={(value) => setAvatar({ name: value }, base)} />
+              </>
+            )}
           </>
         ) : (
           <Home show={show} />
