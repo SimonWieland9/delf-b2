@@ -112,15 +112,22 @@ export interface Storage {
   save(state: State): void
 }
 
-const key = 'delf-b2'
+export const stateKey = 'delf-b2'
+
+/** Legt den unlesbaren Stand beiseite und beginnt mit einem lesbaren. */
+export function restore(state: State, now = new Date()) {
+  const broken = localStorage.getItem(stateKey)
+  if (broken) localStorage.setItem(`${stateKey}-unlesbar-${now.toISOString().slice(0, 10)}`, broken)
+  localStorage.setItem(stateKey, JSON.stringify(state))
+}
 
 export const localStorageAdapter: Storage = {
   load() {
-    const raw = localStorage.getItem(key)
+    const raw = localStorage.getItem(stateKey)
     return raw ? parseState(raw) : null
   },
   save(state) {
-    localStorage.setItem(key, JSON.stringify(state))
+    localStorage.setItem(stateKey, JSON.stringify(state))
   },
 }
 
@@ -153,14 +160,16 @@ export function initStore(adapter: Storage) {
   storage = adapter
 }
 
-/** Übernimmt einen Stand, ohne einen neuen Abgleich auszulösen. */
-export function replaceState(next: State) {
+/** Übernimmt einen Stand, ohne einen neuen Abgleich auszulösen. Ohne `write` steht er schon im Speicher. */
+export function replaceState(next: State, write = true) {
   state = next
-  try {
-    storage?.save(state)
-    saveFailed = false
-  } catch {
-    saveFailed = true
+  if (write) {
+    try {
+      storage?.save(state)
+      saveFailed = false
+    } catch {
+      saveFailed = true
+    }
   }
   listeners.forEach((listener) => listener())
 }

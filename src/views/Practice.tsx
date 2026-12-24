@@ -6,7 +6,7 @@ import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
-import { vocabThemes } from '../content/vocab'
+import { allVocab, vocabThemes } from '../content/vocab'
 import { modelTexts, phraseGroups } from '../content/writing'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
 import { examStep, isDone, remaining, speakingStep, stepTitle, storedPlan } from '../lib/plan'
@@ -73,7 +73,7 @@ export function PracticeHub() {
   ] as const
   const basics = [
     { id: 'grammatik', text: t('{started} Aufgaben begonnen', { started: started('g:') }) },
-    { id: 'wortschatz', text: t('{started} von 360 Wörtern begonnen', { started: started('v:') }) },
+    { id: 'wortschatz', text: t('{started} von {total} Wörtern begonnen', { started: started('v:'), total: allVocab.length }) },
     { id: 'rechtschreibung', text: t('Regeln und {total} Diktate', { total: dictations.length }) },
     {
       id: 'lektionen',

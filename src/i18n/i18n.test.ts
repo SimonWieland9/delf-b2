@@ -34,8 +34,8 @@ test('Einzahl gilt im Französischen auch für null', () => {
   expect(t(key, { n: 2 })).toBe('Encore 2 jours avant l’examen')
 })
 
-test('Regeln aus dem Diktat sind übersetzt, fremde Texte bleiben stehen', () => {
-  setLanguage('fr')
+test('Regeln aus dem Diktat sind übersetzt, fremde Texte bleiben stehen', async () => {
+  await setLanguage('fr')
   for (const kind of ['accent', 'agreement', 'verb', 'other'] as const) expect(tc(`Diktat, Fehlerart: ${spellingErrorLabels[kind]}.`)).toMatch(/^Dictée/)
   expect(tc('Eigene Notiz')).toBe('Eigene Notiz')
 })

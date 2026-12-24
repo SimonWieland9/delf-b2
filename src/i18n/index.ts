@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { content } from './fr-content'
 import { ui } from './fr-ui'
 
 /**
@@ -22,16 +21,24 @@ function stored(): Language {
 
 let current: Language = stored()
 
+/** Übersetzte Inhalte. Sie sind gross und werden erst geladen, wenn die Bedienung französisch ist. */
+let content: Record<string, string> = {}
+
+export async function loadLanguage() {
+  if (current === 'fr') content = (await import('./fr-content').catch(() => ({ content: {} }))).content
+}
+
 export const language = () => current
 export const locale = () => (current === 'fr' ? 'fr-CH' : 'de-CH')
 
-export function setLanguage(value: Language) {
+export async function setLanguage(value: Language) {
   current = value
   try {
     localStorage.setItem(key, value)
   } catch {
     // Ohne Speicher gilt die Wahl bis zum Schliessen der Seite.
   }
+  await loadLanguage()
   listeners.forEach((listener) => listener())
 }
 

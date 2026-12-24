@@ -36,6 +36,9 @@ export function mergeStates(local: State, remote: State): State {
   for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
   return {
+    // Felder, die diese Fassung der Seite noch nicht kennt, bleiben erhalten.
+    ...remote,
+    ...local,
     version: 1,
     cards,
     placement: placement as PlacementResult,

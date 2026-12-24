@@ -40,6 +40,12 @@ describe('mergeStates', () => {
     expect(mergeStates(submitted, old).drafts.w).toBe('')
   })
 
+  it('behält Felder, die diese Fassung noch nicht kennt', () => {
+    const later = { ...emptyState(), neu: { a: 1 } } as State
+    expect(mergeStates(emptyState(), later)).toHaveProperty('neu', { a: 1 })
+    expect(mergeStates(later, emptyState())).toHaveProperty('neu', { a: 1 })
+  })
+
   it('ergibt auf beiden Geräten dasselbe, auch nach dem Speichern', () => {
     const a = state({ cards: { a: review(newCard('a', day(1)), Rating.Good, day(1)) }, drafts: { x: '1' }, draftTimes: { x: '1' } })
     const b = state({ cards: { b: newCard('b', day(2)) }, log: [{ at: '2', skill: 'grammar', correct: 1, total: 1 }] })

@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { mergeStates, sameState } from './merge'
 import { getState, onUpdate, parseState, replaceState } from './store'
@@ -83,8 +83,10 @@ export async function syncNow(): Promise<void> {
   }
 }
 
-export function startSync() {
+/** Lädt die Bibliothek erst nach dem Start, damit die Seite nicht darauf wartet. */
+export async function startSync() {
   if (!url || !publishableKey) return
+  const { createClient } = await import('@supabase/supabase-js')
   client = createClient(url, publishableKey)
   setStatus('signed-out')
   client.auth.onAuthStateChange((_, session) => {

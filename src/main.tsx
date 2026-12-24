@@ -1,7 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import { initStore, localStorageAdapter } from './lib/store'
+import { loadLanguage } from './i18n'
+import { backUp, keepStorage, lastBackup } from './lib/backup'
+import { getState, initStore, localStorageAdapter } from './lib/store'
+import { watchOtherTabs } from './lib/tabs'
+import { Rescue } from './views/Rescue'
 import { startSync } from './lib/sync'
 import './styles/base.css'
 import './styles/parts.css'
@@ -10,22 +14,39 @@ import './styles/scenes.css'
 import './styles/friends.css'
 import './styles/motion.css'
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker
+    .register('./sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then((registration) => registration.active?.postMessage('gestartet'))
+    .catch(() => undefined)
+}
 
 const root = createRoot(document.getElementById('root')!)
 
-try {
-  initStore(localStorageAdapter)
-  startSync()
+function readable(): boolean {
+  try {
+    initStore(localStorageAdapter)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const ready = readable()
+await loadLanguage()
+if (ready) {
+  watchOtherTabs()
+  void startSync().catch(() => undefined)
+  // Sichert beim Start und jedes Mal, wenn die Seite in den Hintergrund geht.
+  void backUp(getState())
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && void backUp(getState()))
+  if (getState().log.length > 0) keepStorage()
   root.render(
     <StrictMode>
       <App />
     </StrictMode>,
   )
-} catch {
-  root.render(
-    <p className="fatal">
-      Der gespeicherte Lernstand lässt sich nicht lesen. Es wurde nichts gelöscht. Bitte melde dich, bevor du weiterlernst.
-    </p>,
-  )
+} else {
+  root.render(<Rescue backup={await lastBackup()} />)
 }

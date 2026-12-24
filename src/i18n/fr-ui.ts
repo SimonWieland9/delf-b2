@@ -1,5 +1,8 @@
+import { app } from './fr-ui-app'
+
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
+  ...app,
   // Navigation und Rahmen
   Heute: 'Aujourd’hui',
   Üben: 'S’entraîner',
@@ -159,7 +162,6 @@ export const ui = {
   '{done} von {total} Übungen': 'Exercices : {done} sur {total}',
   '{done} von {total} Themen': 'Sujets : {done} sur {total}',
   '{started} Aufgaben begonnen': 'Exercices commencés : {started}',
-  '{started} von 360 Wörtern begonnen': 'Mots commencés : {started} sur 360',
   'Regeln und {total} Diktate': 'Des règles et {total} dictées',
   '{done} von {total} Lektionen gelesen': 'Leçons lues : {done} sur {total}',
   '{total} gesammelt': '{total} dans ta collection',

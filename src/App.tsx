@@ -4,6 +4,7 @@ import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
 import { useRoute } from './lib/route'
+import { useDay, useNewVersion } from './lib/version'
 import { hasSaveFailed, useStore } from './lib/store'
 import { Cherries } from './scenes/Friends'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
@@ -30,6 +31,7 @@ import {
   WritingList,
 } from './views/Practice'
 import { daysToExam, Progress } from './views/Progress'
+import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
@@ -118,6 +120,8 @@ export function App() {
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
   const days = daysToExam()
   const chosen = useLanguage()
+  const today = useDay()
+  const outdated = useNewVersion()
   useEffect(() => {
     scrollTo(0, 0)
     return stopAudio
@@ -136,10 +140,10 @@ export function App() {
           </span>
         </a>
         <div className="language" role="group" aria-label="Sprache, langue">
-          <button type="button" lang="de" aria-label="Deutsch" aria-pressed={chosen === 'de'} onClick={() => setLanguage('de')}>
+          <button type="button" lang="de" aria-label="Deutsch" aria-pressed={chosen === 'de'} onClick={() => void setLanguage('de')}>
             DE
           </button>
-          <button type="button" lang="fr" aria-label="Français" aria-pressed={chosen === 'fr'} onClick={() => setLanguage('fr')}>
+          <button type="button" lang="fr" aria-label="Français" aria-pressed={chosen === 'fr'} onClick={() => void setLanguage('fr')}>
             FR
           </button>
         </div>
@@ -170,7 +174,17 @@ export function App() {
             {t('Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.')}
           </p>
         )}
-        <main key={path}>{view(route)}</main>
+        {outdated && !exit && (
+          <p className="notice update" role="status">
+            {t('Es gibt eine neue Fassung der Seite.')}{' '}
+            <button type="button" onClick={() => location.reload()}>
+              {t('Jetzt laden')}
+            </button>
+          </p>
+        )}
+        <main key={overview ? `${path} ${today}` : path}>
+          <Guard>{view(route)}</Guard>
+        </main>
       </div>
     </div>
   )

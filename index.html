@@ -10,9 +10,23 @@
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Lernplattform DELF B2</title>
+    <style>
+      html { background: light-dark(#f6f4f6, #15131f); color-scheme: light dark; }
+      .start { position: fixed; inset: 0; margin: auto; inline-size: 5rem; animation: start 0.7s ease-in-out infinite alternate; }
+      @keyframes start { to { translate: 0 -10px; } }
+      @media (prefers-reduced-motion: reduce) { .start { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Steht nur, bis die Skripte geladen sind. -->
+      <svg class="start" viewBox="0 0 48 48" role="img" aria-label="DELF B2">
+        <path fill="none" stroke="#6b8f3a" stroke-width="2.6" stroke-linecap="round" d="M14 32Q16 16 30 7M34 33Q35 18 30 7" />
+        <path fill="#4aa564" d="M30 7Q36-1 47 5Q42 15 30 7z" />
+        <circle fill="#d0123f" cx="13.5" cy="34" r="10.5" />
+        <circle fill="#d0123f" cx="34" cy="36" r="10.5" />
+      </svg>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
