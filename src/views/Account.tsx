@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 import { signIn, signOut, syncNow, useSync } from '../lib/sync'
 
 export function Account() {
@@ -12,20 +13,20 @@ export function Account() {
   if (status !== 'signed-out') {
     return (
       <section className="panel">
-        <h2>Abgleich zwischen Handy und Laptop</h2>
+        <h2>{t('Abgleich zwischen Handy und Laptop')}</h2>
         <p role="status">
-          {status === 'syncing' && 'Wird abgeglichen …'}
-          {status === 'synced' && 'Alles ist gespeichert.'}
-          {status === 'failed' && 'Der Abgleich hat nicht geklappt. Dein Lernstand ist auf diesem Gerät gespeichert.'}
+          {status === 'syncing' && t('Wird abgeglichen …')}
+          {status === 'synced' && t('Alles ist gespeichert.')}
+          {status === 'failed' && t('Der Abgleich hat nicht geklappt. Dein Lernstand ist auf diesem Gerät gespeichert.')}
         </p>
         <div className="row">
           {status === 'failed' && (
             <button type="button" onClick={() => void syncNow()}>
-              Noch einmal versuchen
+              {t('Noch einmal versuchen')}
             </button>
           )}
           <button type="button" onClick={() => void signOut()}>
-            Abmelden
+            {t('Abmelden')}
           </button>
         </div>
       </section>
@@ -33,8 +34,8 @@ export function Account() {
   }
   return (
     <section className="panel">
-      <h2>Auf Handy und Laptop lernen</h2>
-      <p>Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.</p>
+      <h2>{t('Auf Handy und Laptop lernen')}</h2>
+      <p>{t('Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.')}</p>
       <form
         onSubmit={async (event) => {
           event.preventDefault()
@@ -45,11 +46,11 @@ export function Account() {
         }}
       >
         <label>
-          E-Mail
+          {t('E-Mail')}
           <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
         <label>
-          Passwort
+          {t('Passwort')}
           <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         </label>
         {error && (
@@ -59,7 +60,7 @@ export function Account() {
         )}
         <div className="row">
           <button className="primary" disabled={busy}>
-            Anmelden
+            {t('Anmelden')}
           </button>
         </div>
       </form>

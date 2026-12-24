@@ -4,6 +4,7 @@ import { pronunciation } from '../content/pronunciation'
 import { stations } from '../content/route'
 import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
+import { t, tc, type Text } from '../i18n'
 import { forecastPart, type Part } from './forecast'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { buildProfile, scale, topicsByNeed } from './profile'
@@ -18,7 +19,6 @@ export type ExamKind = 'listening' | 'reading' | 'writing' | 'talk' | 'dictation
 
 export interface Step {
   kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel'
-  title: string
   minutes: number
   href: string
   /** Kennung der Übung, bei Karten leer */
@@ -27,12 +27,39 @@ export interface Step {
   topic?: string | null
 }
 
+/** Überschrift eines Schritts in der Sprache der Oberfläche */
+export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
+  const titleIn = (list: { id: string; title: string }[]) => tc(list.find((entry) => entry.id === ref)?.title ?? '')
+  switch (kind) {
+    case 'review':
+      return t('Wiederholen: {n} Karte | Wiederholen: {n} Karten', { n: cardIds?.length ?? 0 })
+    case 'new':
+      return t('Neu: {title}', { title: tc(grammarTopics.find((entry) => entry.id === topic)?.title ?? 'Wortschatz') })
+    case 'listening':
+      return t('Hören: {title}', { title: titleIn(trainingListening) })
+    case 'reading':
+      return t('Lesen: {title}', { title: titleIn(trainingReading) })
+    case 'writing':
+      return t('Schreiben: {title}', { title: titleIn(trainingWriting) })
+    case 'talk':
+      return t('Vortrag und Debatte: {title}', { title: titleIn(trainingSpeaking) })
+    case 'dictation':
+      return t('Diktat: {title}', { title: titleIn(dictations) })
+    case 'mission':
+      return t('Reise nach {city}', { city: stations.find((station) => station.mission.id === ref)?.mission.city ?? '' })
+    case 'sound':
+      return t('Aussprache und Nachsprechen')
+    case 'wheel':
+      return t('Sprechrad: dreimal erzählen, jedes Mal flüssiger')
+  }
+}
+
 // Lernweg --------------------------------------------------------------------
 
 export interface Phase {
   id: 'basis' | 'training' | 'exam'
-  title: string
-  text: string
+  title: Text
+  text: Text
   from: Date
   until: Date
   /** Einheiten pro Woche */
@@ -40,9 +67,30 @@ export interface Phase {
 }
 
 export const phases: Phase[] = [
-  { id: 'basis', title: 'Grundlagen festigen', text: 'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.', from: new Date(2026, 11, 24), until: new Date(2027, 0, 18), weekly: { listening: 2, reading: 2, writing: 1, talk: 1, dictation: 1 } },
-  { id: 'training', title: 'Prüfungsteile trainieren', text: 'Zwei Texte und zwei Vorträge pro Woche. Schwache Teile kommen öfter dran.', from: new Date(2027, 0, 18), until: new Date(2027, 1, 22), weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 } },
-  { id: 'exam', title: 'Unter Prüfungsbedingungen', text: 'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.', from: new Date(2027, 1, 22), until: new Date(2027, 2, 20), weekly: { listening: 2, reading: 2, writing: 2, talk: 2, dictation: 1 } },
+  {
+    id: 'basis',
+    title: 'Grundlagen festigen',
+    text: 'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.',
+    from: new Date(2026, 11, 24),
+    until: new Date(2027, 0, 18),
+    weekly: { listening: 2, reading: 2, writing: 1, talk: 1, dictation: 1 },
+  },
+  {
+    id: 'training',
+    title: 'Prüfungsteile trainieren',
+    text: 'Zwei Texte und zwei Vorträge pro Woche. Schwache Teile kommen öfter dran.',
+    from: new Date(2027, 0, 18),
+    until: new Date(2027, 1, 22),
+    weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 },
+  },
+  {
+    id: 'exam',
+    title: 'Unter Prüfungsbedingungen',
+    text: 'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.',
+    from: new Date(2027, 1, 22),
+    until: new Date(2027, 2, 20),
+    weekly: { listening: 2, reading: 2, writing: 2, talk: 2, dictation: 1 },
+  },
 ]
 
 export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
@@ -141,7 +189,7 @@ export function examStep(state: State, kind: ExamKind): Step {
         trainingListening.filter((entry) => entry.format === 'short'),
       )
       const pick = least(mixed, used(['exercise', 'assisted']))
-      return { kind, ref: pick.id, title: `Hören: ${pick.title}`, minutes: 15, href: `ueben/hoeren/${pick.id}` }
+      return { kind, ref: pick.id, minutes: 15, href: `ueben/hoeren/${pick.id}` }
     }
     case 'reading': {
       const mixed = interleave<ReadingExercise>(
@@ -149,19 +197,19 @@ export function examStep(state: State, kind: ExamKind): Step {
         trainingReading.filter((entry) => entry.format === 'opinions'),
       )
       const pick = least(mixed, used(['exercise', 'assisted']))
-      return { kind, ref: pick.id, title: `Lesen: ${pick.title}`, minutes: 20, href: `ueben/lesen/${pick.id}` }
+      return { kind, ref: pick.id, minutes: 20, href: `ueben/lesen/${pick.id}` }
     }
     case 'writing': {
       const pick = least(trainingWriting, (id) => state.writings.filter((entry) => entry.promptId === id).length)
-      return { kind, ref: pick.id, title: `Schreiben: ${pick.title}`, minutes: 45, href: `ueben/schreiben/${pick.id}` }
+      return { kind, ref: pick.id, minutes: 45, href: `ueben/schreiben/${pick.id}` }
     }
     case 'talk': {
       const pick = least(trainingSpeaking, used(['talk']))
-      return { kind, ref: pick.id, title: `Vortrag und Debatte: ${pick.title}`, minutes: 25, href: `ueben/thema/${pick.id}` }
+      return { kind, ref: pick.id, minutes: 25, href: `ueben/thema/${pick.id}` }
     }
     case 'dictation': {
       const pick = least(dictations, used(['dictation']))
-      return { kind, ref: pick.id, title: `Diktat: ${pick.title}`, minutes: 12, href: `ueben/diktat/${pick.id}` }
+      return { kind, ref: pick.id, minutes: 12, href: `ueben/diktat/${pick.id}` }
     }
   }
 }
@@ -172,25 +220,26 @@ export function speakingStep(state: State, now = new Date()): Step {
   const last = log.findLast((entry) => entry.kind === 'mission' || entry.kind === 'sound' || entry.kind === 'wheel')?.kind
   const open = stations.slice(0, openStations(log, now)).map((station) => station.mission)
   const next = open.find((mission) => !missionDone(log, mission.id))
-  if (next && last !== 'mission') return { kind: 'mission', ref: next.id, title: `Reise nach ${next.city}`, minutes: 10, href: `reise/${next.id}` }
+  if (next && last !== 'mission') return { kind: 'mission', ref: next.id, minutes: 10, href: `reise/${next.id}` }
   const units = log.filter((entry) => entry.kind === 'sound').length
   const wheels = log.filter((entry) => entry.kind === 'wheel').length
   if (units <= wheels) {
     const unit = least(pronunciation, (id) => log.filter((entry) => entry.kind === 'sound' && entry.ref === id).length)
-    return { kind: 'sound', ref: unit.id, title: 'Aussprache und Nachsprechen', minutes: 8, href: `ueben/aussprache/${unit.id}` }
+    return { kind: 'sound', ref: unit.id, minutes: 8, href: `ueben/aussprache/${unit.id}` }
   }
-  return { kind: 'wheel', title: 'Sprechrad: dreimal erzählen, jedes Mal flüssiger', minutes: 8, href: 'ueben/rad' }
+  return { kind: 'wheel', minutes: 8, href: 'ueben/rad' }
 }
 
 export function buildPlan(state: State, budget: Budget, now = new Date()): Step[] {
   const limit = limits[budget]
-  const due = dueCards(Object.values(state.cards), now).filter((stored) => !isHidden(stored.id, state)).slice(0, limit.review)
+  const due = dueCards(Object.values(state.cards), now)
+    .filter((stored) => !isHidden(stored.id, state))
+    .slice(0, limit.review)
   const steps: Step[] = []
   if (due.length) {
     const group = (...kinds: string[]) => due.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)
     steps.push({
       kind: 'review',
-      title: `Wiederholen: ${due.length} ${due.length === 1 ? 'Karte' : 'Karten'}`,
       minutes: Math.max(2, Math.round(due.length / 4)),
       href: 'heute/wiederholen',
       cardIds: interleave(group('g:'), group('v:'), group('e:', 'o:')),
@@ -200,11 +249,15 @@ export function buildPlan(state: State, budget: Budget, now = new Date()): Step[
   if (due.length < limit.review) {
     const fresh = nextNewCards(state, limit.grammar, limit.vocab)
     if (fresh.cardIds.length) {
-      const title = grammarTopics.find((topic) => topic.id === fresh.topic)?.title ?? 'Wortschatz'
-      steps.push({ kind: 'new', title: `Neu: ${title}`, minutes: budget === 90 ? 12 : 7, href: 'heute/neu', ...fresh })
+      steps.push({ kind: 'new', minutes: budget === 90 ? 12 : 7, href: 'heute/neu', ...fresh })
     }
   }
-  const parts = budget === 20 ? [] : examOrder(state, now).slice(0, budget === 90 ? 2 : 1).map((kind) => examStep(state, kind))
+  const parts =
+    budget === 20
+      ? []
+      : examOrder(state, now)
+          .slice(0, budget === 90 ? 2 : 1)
+          .map((kind) => examStep(state, kind))
   steps.push(...parts)
   if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
   return steps

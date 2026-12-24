@@ -1,5 +1,6 @@
 import { LifeBuoy, Timer } from 'lucide-react'
 import { useState } from 'react'
+import { t, tc } from '../i18n'
 import { allReading } from '../content'
 import { logResult } from '../lib/store'
 import type { ReadingExercise } from '../lib/types'
@@ -58,7 +59,7 @@ export function ReadingSheet({ exercise, answers, onAnswer }: { exercise: Readin
     <div className="split">
       <ReadingText exercise={exercise} marks={marks} />
       <div>
-        {exercise.format === 'opinions' && <p className="hint">Wer vertritt diese Meinung? Eine Person kann mehrmals vorkommen.</p>}
+        {exercise.format === 'opinions' && <p className="hint">{t('Wer vertritt diese Meinung? Eine Person kann mehrmals vorkommen.')}</p>}
         <Questions
           group={exercise.id}
           questions={exercise.questions}
@@ -80,7 +81,7 @@ export function ReadingRun({ id }: { id: string }) {
   const start = useStart()
   const [saved, setSaved, clear] = useSaved<{ mode: 'exam' | 'help' | null; since: number; answers: Answers }>(id, { mode: null, since: 0, answers: {} })
   const [submitted, setSubmitted] = useState<Answers | null>(null)
-  if (!exercise) return <p>Diese Übung gibt es nicht.</p>
+  if (!exercise) return <p>{t('Diese Übung gibt es nicht.')}</p>
   const total = exercise.questions.length
 
   if (submitted) {
@@ -88,14 +89,14 @@ export function ReadingRun({ id }: { id: string }) {
       <>
         <Done
           start={start}
-          title={`${countCorrect([exercise], submitted)} von ${total} richtig`}
+          title={t('{done} von {total} richtig', { done: countCorrect([exercise], submitted), total })}
           back="ueben/lesen"
           cheer={countCorrect([exercise], submitted) * 2 >= total}
         >
-          <p className="lead">Die Belegstellen sind im Text markiert. Vergleiche sie mit den falschen Antworten: Welche Falle steckte darin?</p>
+          <p className="lead">{t('Die Belegstellen sind im Text markiert. Vergleiche sie mit den falschen Antworten: Welche Falle steckte darin?')}</p>
         </Done>
         <ReadingSheet exercise={exercise} answers={submitted} />
-        <h2>Wörter aus diesem Text</h2>
+        <h2>{t('Wörter aus diesem Text')}</h2>
         <Glosses words={exercise.words} />
       </>
     )
@@ -104,7 +105,7 @@ export function ReadingRun({ id }: { id: string }) {
   const answered = Object.keys(saved.answers).length
   return (
     <>
-      <Back to="ueben/lesen">Lesen</Back>
+      <Back to="ueben/lesen">{t('Lesen')}</Back>
       <h1 lang="fr">{exercise.title}</h1>
       {saved.mode ? (
         <>
@@ -112,7 +113,7 @@ export function ReadingRun({ id }: { id: string }) {
             <Countdown since={saved.since} minutes={20} />
           ) : (
             <details open>
-              <summary>Hilfe zum Wortschatz</summary>
+              <summary>{t('Hilfe zum Wortschatz')}</summary>
               <Glosses words={exercise.words} />
             </details>
           )}
@@ -122,9 +123,7 @@ export function ReadingRun({ id }: { id: string }) {
             onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))}
           />
           <div className="submit">
-            <span>
-              {answered} von {total} beantwortet
-            </span>
+            <span>{t('{answered} von {total} beantwortet', { answered, total })}</span>
             <button
               className="primary"
               type="button"
@@ -136,7 +135,7 @@ export function ReadingRun({ id }: { id: string }) {
                 scrollTo(0, 0)
               }}
             >
-              Abgeben
+              {t('Abgeben')}
             </button>
           </div>
           <Restart onRestart={() => setSaved({ mode: null, since: 0, answers: {} })} />
@@ -144,18 +143,18 @@ export function ReadingRun({ id }: { id: string }) {
       ) : (
         <>
           <p className="lead">
-            {exercise.theme}. {exercise.format === 'text' ? 'Ein Text mit sechs Fragen.' : 'Vier Personen äussern sich. Ordne sieben Aussagen zu.'}
+            {tc(exercise.theme)}. {exercise.format === 'text' ? t('Ein Text mit sechs Fragen.') : t('Vier Personen äussern sich. Ordne sieben Aussagen zu.')}
           </p>
           <div className="choices">
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'exam', since: Date.now() }))}>
               <Tile icon={Timer} tone="reading" />
-              <strong>Wie in der Prüfung</strong>
-              <span>20 Minuten, ohne Hilfe. Zählt für deine Prognose.</span>
+              <strong>{t('Wie in der Prüfung')}</strong>
+              <span>{t('20 Minuten, ohne Hilfe. Zählt für deine Prognose.')}</span>
             </button>
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'help' }))}>
               <Tile icon={LifeBuoy} tone="sun" />
-              <strong>Mit Unterstützung</strong>
-              <span>Schwierige Wörter erklärt, keine Uhr.</span>
+              <strong>{t('Mit Unterstützung')}</strong>
+              <span>{t('Schwierige Wörter erklärt, keine Uhr.')}</span>
             </button>
           </div>
         </>

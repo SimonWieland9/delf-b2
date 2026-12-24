@@ -35,12 +35,7 @@ export function topicStatus(topicId: string, answered: Answered[]): TopicStatus 
 /** Höchstes Niveau, dessen Aufgaben im Schnitt aller Themen mindestens zu 60 % sitzen. */
 export function grammarLevel(topics: GrammarTopic[], answered: Answered[]): Level | 'A1' {
   const best = topics.map((topic) =>
-    Math.max(
-      -1,
-      ...answered
-        .filter((entry) => entry.item.topic === topic.id && entry.correct)
-        .map((entry) => levels.indexOf(entry.item.level)),
-    ),
+    Math.max(-1, ...answered.filter((entry) => entry.item.topic === topic.id && entry.correct).map((entry) => levels.indexOf(entry.item.level))),
   )
   let result: Level | 'A1' = 'A1'
   levels.forEach((level, index) => {

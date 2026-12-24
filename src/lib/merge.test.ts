@@ -19,11 +19,17 @@ describe('mergeStates', () => {
     const base = { promptId: 'w', text: 't' }
     const local = state({ writings: [{ ...base, id: '1', at: '2027-01-01' }], log: [{ at: '1', skill: 'vocab', correct: 1, total: 1 }] })
     const remote = state({
-      writings: [{ ...base, id: '2', at: '2027-01-02' }, { ...base, id: '1', at: '2027-01-01', revision: 'neu' }],
+      writings: [
+        { ...base, id: '2', at: '2027-01-02' },
+        { ...base, id: '1', at: '2027-01-01', revision: 'neu' },
+      ],
       log: [{ at: '2', skill: 'vocab', correct: 0, total: 1 }],
     })
     const merged = mergeStates(local, remote)
-    expect(merged.writings.map((entry) => [entry.id, entry.revision])).toEqual([['2', undefined], ['1', 'neu']])
+    expect(merged.writings.map((entry) => [entry.id, entry.revision])).toEqual([
+      ['2', undefined],
+      ['1', 'neu'],
+    ])
     expect(merged.log).toHaveLength(2)
   })
 

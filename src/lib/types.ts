@@ -1,13 +1,6 @@
 export type Level = 'A2' | 'B1' | 'B2' | 'C1'
 
-export type Skill =
-  | 'vocab'
-  | 'grammar'
-  | 'spelling'
-  | 'reading'
-  | 'listening'
-  | 'writing'
-  | 'speaking'
+export type Skill = 'vocab' | 'grammar' | 'spelling' | 'reading' | 'listening' | 'writing' | 'speaking'
 
 export interface GrammarItem {
   id: string
@@ -149,7 +142,7 @@ export type ReadingExercise = {
 export interface MissionTurn {
   /** Was die Person am anderen Ende sagt */
   partner: string
-  /** Auftrag auf Deutsch: was die Lernende jetzt sagen soll */
+  /** Auftrag: was die Lernende jetzt sagen soll */
   task: string
   /** Mögliche Antwort auf Französisch */
   model: string

@@ -46,7 +46,7 @@ describe('Tagesplan', () => {
   })
   it('erkennt erledigte Schritte und macht nach einer Unterbrechung weiter', () => {
     const [a, b] = allGrammarItems.filter((item) => !item.placement).map((item) => `g:${item.id}`)
-    const step = { kind: 'review' as const, title: '', minutes: 1, href: '', cardIds: [a, b] }
+    const step = { kind: 'review' as const, minutes: 1, href: '', cardIds: [a, b] }
     const cards = { [a]: review(newCard(a, new Date(2027, 0, 1)), Rating.Good, now), [b]: newCard(b, new Date(2027, 0, 1)) }
     expect(remaining(step, state([], { cards }), now)).toEqual([b])
     expect(isDone(step, state([], { cards }), now)).toBe(false)
@@ -86,7 +86,14 @@ describe('Reise', () => {
 })
 
 describe('Prognose', () => {
-  const result = (skill: LogEntry['skill'], correct: number, total: number, kind: LogEntry['kind'] = 'exercise', ref?: string): LogEntry => ({ at: at(4), skill, correct, total, kind, ref })
+  const result = (skill: LogEntry['skill'], correct: number, total: number, kind: LogEntry['kind'] = 'exercise', ref?: string): LogEntry => ({
+    at: at(4),
+    skill,
+    correct,
+    total,
+    kind,
+    ref,
+  })
 
   it('rechnet nur Ergebnisse unter Prüfungsbedingungen', () => {
     expect(forecastPart(state([result('listening', 6, 6, 'assisted')]), 'listening').range).toBeUndefined()
@@ -123,14 +130,16 @@ describe('todaysPlan', () => {
     vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value) })
   })
   const doneLog = (steps: Step[]): LogEntry[] =>
-    steps.filter((step) => step.ref).map((step, index) => ({
-      at: new Date(now.getTime() + index).toISOString(),
-      skill: step.kind === 'mission' ? 'speaking' : 'listening',
-      correct: 1,
-      total: 1,
-      kind: step.kind === 'listening' ? 'exercise' : (step.kind as LogEntry['kind']),
-      ref: step.ref,
-    }))
+    steps
+      .filter((step) => step.ref)
+      .map((step, index) => ({
+        at: new Date(now.getTime() + index).toISOString(),
+        skill: step.kind === 'mission' ? 'speaking' : 'listening',
+        correct: 1,
+        total: 1,
+        kind: step.kind === 'listening' ? 'exercise' : (step.kind as LogEntry['kind']),
+        ref: step.ref,
+      }))
 
   it('folgt dem Abgleich, bis etwas angefangen ist, und bleibt dann stehen', () => {
     expect(todaysPlan(state([]), 45, now).some((step) => step.kind === 'review')).toBe(false)

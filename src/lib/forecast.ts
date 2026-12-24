@@ -44,7 +44,7 @@ export function forecastPart(state: State, part: Part): PartForecast {
   if (recent.length === 0) return { part, results: 0, rough: true }
   const weights = recent.map((_, index) => 0.8 ** (recent.length - 1 - index))
   const sum = weights.reduce((total, weight) => total + weight, 0)
-  const middle = recent.reduce((total, share, index) => total + share * weights[index], 0) / sum * 25
+  const middle = (recent.reduce((total, share, index) => total + share * weights[index], 0) / sum) * 25
   const margin = Math.max(2, 6 / Math.sqrt(recent.length))
   return { part, results: recent.length, rough: recent.length < 3, range: [clamp(middle - margin), middle, clamp(middle + margin)] }
 }

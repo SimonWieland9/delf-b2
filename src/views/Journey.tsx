@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import { locale, t, tc } from '../i18n'
 import { stations } from '../content/route'
 import { badges, earned, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
 import { logResult, useStore } from '../lib/store'
@@ -38,7 +39,7 @@ export function Stamp({ index, date }: { index: number; date: string }) {
       className={`stamp ink-${index % 2}`}
       viewBox="0 0 160 110"
       role="img"
-      aria-label={`Stempel ${mission.city}, ${day}`}
+      aria-label={t('Stempel {city}, {day}', { city: mission.city, day })}
       style={{ rotate: `${((index * 5) % 13) - 6}deg` }}
     >
       {shape === 0 && (
@@ -60,7 +61,7 @@ export function Stamp({ index, date }: { index: number; date: string }) {
         </>
       )}
       <text x="80" y="38" className="small">
-        {mission.country.replace(/,.*/, '').toUpperCase()}
+        {tc(mission.country).replace(/,.*/, '').toUpperCase()}
       </text>
       <text x="80" y="63" className="city" textLength={mission.city.length > 9 ? 112 : undefined} lengthAdjust="spacingAndGlyphs">
         {mission.city.toUpperCase()}
@@ -90,7 +91,7 @@ const medals: Record<string, LucideIcon> = {
   mock: GraduationCap,
 }
 
-const formatDay = (date: Date) => date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })
+const formatDay = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
 
 /** Alle Stationen auf einer Linie, der Zug steht bei den gefahrenen Kilometern. */
 function Line({ open, progress }: { open: number; progress: number }) {
@@ -127,24 +128,24 @@ export function Journey() {
   const stamps = stations.filter((station) => missionDone(log, station.mission.id)).length
   return (
     <>
-      <h1>Deine Reise durch die Frankophonie</h1>
-      <p className="lead">Cerise reist mit. Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut Französisch sprichst: 15 km.</p>
+      <h1>{t('Deine Reise durch die Frankophonie')}</h1>
+      <p className="lead">{t('Cerise reist mit. Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut Französisch sprichst: 15 km.')}</p>
       <section className="panel travel">
         <dl className="figures">
           <div>
-            <dt>Kilometer</dt>
+            <dt>{t('Kilometer')}</dt>
             <dd>
               <Count value={km} />
             </dd>
           </div>
           <div>
-            <dt>Sprechminuten</dt>
+            <dt>{t('Sprechminuten')}</dt>
             <dd>
               <Count value={minutes} />
             </dd>
           </div>
           <div>
-            <dt>von {stations.length} Stempeln</dt>
+            <dt>{t('von {total} Stempeln', { total: stations.length })}</dt>
             <dd>
               <Count value={stamps} />
             </dd>
@@ -153,7 +154,11 @@ export function Journey() {
         <Line open={open} progress={progress} />
         {next && (
           <p className="hint">
-            Noch {(next.km - km).toLocaleString('de-CH')} km bis {next.mission.city}, spätestens am {formatDay(next.opens)} geht es dort weiter.
+            {t('Noch {value} km bis {city}, spätestens am {date} geht es dort weiter.', {
+              value: (next.km - km).toLocaleString(locale()),
+              city: next.mission.city,
+              date: formatDay(next.opens),
+            })}
           </p>
         )}
       </section>
@@ -168,19 +173,23 @@ export function Journey() {
                 {!reachable && (
                   <span className="lock">
                     <Lock aria-hidden="true" />
-                    {needed.toLocaleString('de-CH')} km
+                    {t('{value} km', { value: needed.toLocaleString(locale()) })}
                   </span>
                 )}
               </Scene>
               <h2>
-                {mission.city} <small>{mission.country}</small>
+                {mission.city} <small>{tc(mission.country)}</small>
               </h2>
-              {reachable && <p>{mission.title}</p>}
-              {done && <p className="postcard">{mission.postcard}</p>}
+              {reachable && <p lang="fr">{mission.title}</p>}
+              {done && (
+                <p className="postcard" lang="fr">
+                  {mission.postcard}
+                </p>
+              )}
               {reachable && !done && (
                 <span className="button primary">
                   <Mic aria-hidden="true" />
-                  Szene spielen
+                  {t('Szene spielen')}
                 </span>
               )}
             </>
@@ -192,7 +201,7 @@ export function Journey() {
           )
         })}
       </ol>
-      <h2>Abzeichen</h2>
+      <h2>{t('Abzeichen')}</h2>
       <ul className="badges">
         {list.map((badge) => {
           const Icon = medals[badge.id] ?? Award
@@ -202,17 +211,15 @@ export function Journey() {
                 <Icon />
               </span>
               <strong lang="fr">{badge.title}</strong>
-              <span>{badge.text}</span>
+              <span>{t(badge.text)}</span>
               {earned(badge) ? (
-                <span className="meta">Geschafft</span>
+                <span className="meta">{t('Geschafft')}</span>
               ) : badge.target === 1 ? (
-                <span className="meta">Noch offen</span>
+                <span className="meta">{t('Noch offen')}</span>
               ) : (
                 <>
                   <Meter share={badge.value / badge.target} />
-                  <span className="meta">
-                    {badge.value} von {badge.target}
-                  </span>
+                  <span className="meta">{t('{value} von {target}', { value: badge.value, target: badge.target })}</span>
                 </>
               )}
             </li>
@@ -239,8 +246,8 @@ export function MissionRun({ id }: { id: string }) {
   if (!station || position >= openStations(log)) {
     return (
       <>
-        <Back to="reise">Reise</Back>
-        <p>Diese Station ist noch nicht offen.</p>
+        <Back to="reise">{t('Reise')}</Back>
+        <p>{t('Diese Station ist noch nicht offen.')}</p>
       </>
     )
   }
@@ -252,22 +259,22 @@ export function MissionRun({ id }: { id: string }) {
   if (index >= mission.turns.length) {
     if (said < enough) {
       return (
-        <Done start={start} title="Noch kein Stempel" back="reise">
-          <p className="lead">
-            Den Stempel gibt es, wenn du mindestens {enough} der {mission.turns.length} Antworten laut sprichst.
-          </p>
+        <Done start={start} title={t('Noch kein Stempel')} back="reise">
+          <p className="lead">{t('Den Stempel gibt es, wenn du mindestens {enough} der {total} Antworten laut sprichst.', { enough, total: mission.turns.length })}</p>
           <button className="primary" type="button" onClick={() => setRun({ index: -1, said: 0 })}>
-            Noch einmal versuchen
+            {t('Noch einmal versuchen')}
           </button>
         </Done>
       )
     }
     return (
-      <Done start={start} title={`${mission.city}: geschafft`} back="reise">
+      <Done start={start} title={t('{city}: geschafft', { city: mission.city })} back="reise">
         <Scene id={mission.id} className="banner">
           <Stamp index={position} date={visited?.at ?? new Date().toISOString()} />
         </Scene>
-        <p className="postcard">{mission.postcard}</p>
+        <p className="postcard" lang="fr">
+          {mission.postcard}
+        </p>
       </Done>
     )
   }
@@ -291,26 +298,30 @@ export function MissionRun({ id }: { id: string }) {
   if (!turn) {
     return (
       <>
-        <Back to="reise">Reise</Back>
+        <Back to="reise">{t('Reise')}</Back>
         <Scene id={mission.id} className="banner">
           <Dog />
         </Scene>
         <p className="meta">
-          {mission.city}, {mission.country}
+          {mission.city}, {tc(mission.country)}
         </p>
-        <h1>{mission.title}</h1>
-        <p className="lead">{mission.situation}</p>
+        <h1 lang="fr">{mission.title}</h1>
+        <p className="lead" lang="fr">
+          {mission.situation}
+        </p>
         <p>
-          Du hörst {mission.partnerName}, dann bist du an der Reihe: Sprich laut, in ganzen Sätzen, und nimm dich auf. Es gibt nicht die eine richtige Antwort. Hinterher
-          hörst du ein Beispiel zum Vergleichen.
+          {t(
+            'Du hörst {partnerName}, dann bist du an der Reihe: Sprich laut, in ganzen Sätzen, und nimm dich auf. Es gibt nicht die eine richtige Antwort. Hinterher hörst du ein Beispiel zum Vergleichen.',
+            { partnerName: mission.partnerName },
+          )}
         </p>
         {visited && (
           <label className="switch">
-            <input type="checkbox" checked={hard} onChange={(event) => setHard(event.target.checked)} /> Ohne Text und Wendungen, nur nach Gehör
+            <input type="checkbox" checked={hard} onChange={(event) => setHard(event.target.checked)} /> {t('Ohne Text und Wendungen, nur nach Gehör')}
           </label>
         )}
         <button className="primary" type="button" onClick={() => proceed(0)}>
-          Gespräch beginnen
+          {t('Gespräch beginnen')}
         </button>
       </>
     )
@@ -318,21 +329,21 @@ export function MissionRun({ id }: { id: string }) {
 
   return (
     <>
-      <div className="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin={0} aria-valuemax={mission.turns.length} aria-valuenow={index}>
+      <div className="bar" role="progressbar" aria-label={t('Fortschritt')} aria-valuemin={0} aria-valuemax={mission.turns.length} aria-valuenow={index}>
         <span style={{ inlineSize: `${(index / mission.turns.length) * 100}%` }} />
       </div>
       <section className="turn" key={index}>
         <p className="meta">{mission.partnerName}</p>
         <div className="row">
           <PlayButton player={player} id="partner" lines={partner}>
-            Nochmals hören
+            {t('Nochmals hören')}
           </PlayButton>
           <PlayButton player={player} id="partner-slow" lines={partner} rate={0.8}>
-            Langsam
+            {t('Langsam')}
           </PlayButton>
           {!shown && !hard && (
             <button className="quiet" type="button" onClick={() => setShown(true)}>
-              Text zeigen
+              {t('Text zeigen')}
             </button>
           )}
         </div>
@@ -342,11 +353,11 @@ export function MissionRun({ id }: { id: string }) {
           </p>
         )}
         <PlayerError player={player} />
-        <h2>Du bist dran</h2>
-        <p>{turn.task}</p>
+        <h2>{t('Du bist dran')}</h2>
+        <p lang="fr">{turn.task}</p>
         {!hard && (
           <details key={index}>
-            <summary>Wendungen als Hilfe</summary>
+            <summary>{t('Wendungen als Hilfe')}</summary>
             <ul lang="fr">
               {turn.help.map((phrase) => (
                 <li key={phrase}>{phrase}</li>
@@ -354,20 +365,20 @@ export function MissionRun({ id }: { id: string }) {
             </ul>
           </details>
         )}
-        <Recorder key={`${mission.id}-${index}`} label="Antworten" reference={mission.id} limit={120} onDone={() => setSpoken(true)} />
+        <Recorder key={`${mission.id}-${index}`} label={t('Antworten')} reference={mission.id} limit={120} onDone={() => setSpoken(true)} />
         {spoken && (
           <div className="model">
-            <h3>So könnte es klingen</h3>
+            <h3>{t('So könnte es klingen')}</h3>
             <p lang="fr">{turn.model}</p>
             <PlayButton player={player} id="model" lines={[{ voice: 'claire', text: turn.model }]}>
-              Anhören
+              {t('Anhören')}
             </PlayButton>
-            <p className="hint">Gefällt dir eine Wendung? Sprich deine Antwort noch einmal und baue sie ein.</p>
+            <p className="hint">{t('Gefällt dir eine Wendung? Sprich deine Antwort noch einmal und baue sie ein.')}</p>
           </div>
         )}
         <div className="row end">
           <button className={spoken ? 'primary' : ''} type="button" onClick={() => proceed(index + 1)}>
-            {spoken ? 'Weiter' : 'Überspringen'}
+            {spoken ? t('Weiter') : t('Überspringen')}
           </button>
         </div>
       </section>
@@ -389,8 +400,16 @@ export function JourneyStrip() {
     <a className="strip" href={waiting ? `#/reise/${waiting.mission.id}` : '#/reise'}>
       <Scene id={place.mission.id} />
       <span>
-        <strong>{waiting ? `${waiting.mission.city} wartet auf dich` : next ? `Unterwegs nach ${next.mission.city}` : 'Alle Stationen offen'}</strong>
-        <small>{waiting ? waiting.mission.title : next ? `noch ${next.km - km} km` : `${km.toLocaleString('de-CH')} km gereist`}</small>
+        <strong>
+          {waiting
+            ? t('{city} wartet auf dich', { city: waiting.mission.city })
+            : next
+              ? t('Unterwegs nach {city}', { city: next.mission.city })
+              : t('Alle Stationen offen')}
+        </strong>
+        <small>
+          {waiting ? waiting.mission.title : next ? t('noch {value} km', { value: next.km - km }) : t('{value} km gereist', { value: km.toLocaleString(locale()) })}
+        </small>
         <Meter share={progress} />
       </span>
     </a>

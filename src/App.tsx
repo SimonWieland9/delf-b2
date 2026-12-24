@@ -1,5 +1,6 @@
-import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, X } from 'lucide-react'
+import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, X, type LucideIcon } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
+import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
 import { useRoute } from './lib/route'
@@ -34,7 +35,7 @@ import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
-const pages = [
+const pages: { id: string; label: Text; icon: LucideIcon }[] = [
   { id: 'heute', label: 'Heute', icon: House },
   { id: 'ueben', label: 'Üben', icon: Dumbbell },
   { id: 'reise', label: 'Reise', icon: Compass },
@@ -116,10 +117,14 @@ export function App() {
   const exit = exitOf(route)
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
   const days = daysToExam()
+  const chosen = useLanguage()
   useEffect(() => {
     scrollTo(0, 0)
     return stopAudio
   }, [path])
+  useEffect(() => {
+    document.documentElement.lang = locale()
+  }, [chosen])
 
   return (
     <div className={`app ${exit ? 'focus' : ''} ${overview ? 'overview' : ''}`}>
@@ -130,31 +135,39 @@ export function App() {
             DELF <b>B2</b>
           </span>
         </a>
+        <div className="language" role="group" aria-label="Sprache, langue">
+          <button type="button" lang="de" aria-label="Deutsch" aria-pressed={chosen === 'de'} onClick={() => setLanguage('de')}>
+            DE
+          </button>
+          <button type="button" lang="fr" aria-label="Français" aria-pressed={chosen === 'fr'} onClick={() => setLanguage('fr')}>
+            FR
+          </button>
+        </div>
         {exit && (
-          <a className="close" href={`#/${exit}`} aria-label="Übung verlassen">
+          <a className="close" href={`#/${exit}`} aria-label={t('Übung verlassen')}>
             <X aria-hidden="true" />
           </a>
         )}
-        <nav aria-label="Bereiche">
+        <nav aria-label={t('Bereiche')}>
           {pages.map(({ id, label, icon: Icon }) => (
             <a key={id} href={`#/${id}`} aria-current={route[0] === id ? 'page' : undefined}>
               <span className="pill">
                 <Icon aria-hidden="true" />
               </span>
-              {label}
+              {t(label)}
             </a>
           ))}
         </nav>
         <p className="side-note">
-          <strong>{days}</strong> {days === 1 ? 'Tag' : 'Tage'} bis zur Prüfung
+          <strong>{days}</strong> {t('Tag bis zur Prüfung | Tage bis zur Prüfung', { n: days })}
           <br />
-          <strong>{totalKilometres(log).toLocaleString('de-CH')}</strong> km gereist
+          <strong>{totalKilometres(log).toLocaleString(locale())}</strong> {t('km gereist')}
         </p>
       </header>
       <div className="content">
         {hasSaveFailed() && (
           <p className="notice" role="alert">
-            Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.
+            {t('Der Lernstand konnte nicht gespeichert werden. Prüfe, ob der Speicher des Browsers voll ist.')}
           </p>
         )}
         <main key={path}>{view(route)}</main>

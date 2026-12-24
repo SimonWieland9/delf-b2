@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { mergeStates, sameState } from './merge'
@@ -57,7 +58,7 @@ async function exchange(db: SupabaseClient): Promise<void> {
       if (saved.error.code !== '23505') throw saved.error
     }
   }
-  throw new Error('Der Lernstand ändert sich gerade auf einem anderen Gerät.')
+  throw new Error(t('Der Lernstand ändert sich gerade auf einem anderen Gerät.'))
 }
 
 export async function syncNow(): Promise<void> {
@@ -102,10 +103,10 @@ export function startSync() {
 }
 
 export async function signIn(email: string, password: string): Promise<string | null> {
-  if (!client) return 'Der Abgleich ist nicht eingerichtet.'
+  if (!client) return t('Der Abgleich ist nicht eingerichtet.')
   const { error } = await client.auth.signInWithPassword({ email, password })
   if (!error) return null
-  return error.code === 'invalid_credentials' ? 'E-Mail oder Passwort stimmt nicht.' : 'Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.'
+  return error.code === 'invalid_credentials' ? t('E-Mail oder Passwort stimmt nicht.') : t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
 }
 
 export async function signOut() {

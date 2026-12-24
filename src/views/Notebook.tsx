@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t, tc } from '../i18n'
 import { skillLabels } from '../lib/profile'
 import { update, useStore, type ErrorEntry } from '../lib/store'
 import { Empty } from './look'
@@ -14,7 +15,7 @@ function Entry({ entry }: { entry: ErrorEntry }) {
         <ins>{entry.right}</ins>
       </p>
       <p>
-        {skillLabels[entry.source]}. {entry.rule}
+        {t(skillLabels[entry.source])}. {tc(entry.rule)}
       </p>
       <form
         className="row"
@@ -23,8 +24,16 @@ function Entry({ entry }: { entry: ErrorEntry }) {
           update((current) => ({ ...current, errors: current.errors.map((item) => (item.id === entry.id ? { ...item, example: example.trim() } : item)) }))
         }}
       >
-        <input lang="fr" aria-label="Eigener Beispielsatz" placeholder="Eigener Beispielsatz" value={example} onChange={(event) => setExample(event.target.value)} />
-        <button disabled={!example.trim() || example.trim() === entry.example}>{entry.example && example.trim() === entry.example ? 'Gespeichert' : 'Speichern'}</button>
+        <input
+          lang="fr"
+          aria-label={t('Eigener Beispielsatz')}
+          placeholder={t('Eigener Beispielsatz')}
+          value={example}
+          onChange={(event) => setExample(event.target.value)}
+        />
+        <button disabled={!example.trim() || example.trim() === entry.example}>
+          {entry.example && example.trim() === entry.example ? t('Gespeichert') : t('Speichern')}
+        </button>
       </form>
     </li>
   )
@@ -36,10 +45,10 @@ export function Notebook() {
     <>
       <PageHead area="fehler" />
       {errors.length === 0 ? (
-        <Empty>Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.</Empty>
+        <Empty>{t('Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.')}</Empty>
       ) : (
         <>
-          <p className="lead">Schreib zu jedem Fehler einen eigenen Satz, der die Regel richtig anwendet.</p>
+          <p className="lead">{t('Schreib zu jedem Fehler einen eigenen Satz, der die Regel richtig anwendet.')}</p>
           <ul className="mistakes">
             {errors.map((entry) => (
               <Entry key={entry.id} entry={entry} />

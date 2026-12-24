@@ -1,5 +1,6 @@
 import { ExternalLink, FileDown } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
 import { forecast, goalPoints, mockResult, parts, type Part } from '../lib/forecast'
 import { mockDates } from '../lib/plan'
@@ -19,22 +20,22 @@ import { Back, Countdown, Done, Recorder, Restart, useStart } from './ui'
 import { Editor, saveWriting } from './Writing'
 
 const slugs: Record<Part, string> = { listening: 'hoeren', reading: 'lesen', writing: 'schreiben', speaking: 'sprechen' }
-const partInfo: Record<Part, string> = {
+const partInfo: Record<Part, Text> = {
   listening: 'Etwa 30 Minuten, drei Übungen',
   reading: '60 Minuten, drei Übungen',
   writing: '60 Minuten, mindestens 250 Wörter',
   speaking: '30 Minuten Vorbereitung, 20 Minuten Prüfung',
 }
 
-const format = (points: number) => points.toLocaleString('de-CH', { maximumFractionDigits: 1 })
+const format = (points: number) => points.toLocaleString(locale(), { maximumFractionDigits: 1 })
 
 export function MockList() {
   const state = useStore()
   const { total } = forecast(state)
   return (
     <>
-      <h1>Probeprüfungen</h1>
-      <p className="lead">Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.</p>
+      <h1>{t('Probeprüfungen')}</h1>
+      <p className="lead">{t('Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.')}</p>
       <ul className="exams">
         {mockExams.map((exam) => {
           const result = mockResult(state, exam.id)
@@ -46,13 +47,16 @@ export function MockList() {
                 <span className="exam-number" aria-hidden="true">
                   {exam.number}
                 </span>
-                <strong>Probeprüfung {exam.number}</strong>
+                <strong>{t('Probeprüfung {number}', { number: exam.number })}</strong>
                 <span>
                   {result.total !== undefined
-                    ? `${format(result.total)} Punkte`
+                    ? t('{points} Punkte', { points: format(result.total) })
                     : done
-                      ? `${done} von 4 Teilen`
-                      : `Vorschlag: ${plan.date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}, ${plan.target ? `Richtwert ${plan.target} Punkte` : 'zum Einschätzen, ohne Richtwert'}`}
+                      ? t('{done} von 4 Teilen', { done })
+                      : t('Vorschlag: {value}, {value2}', {
+                          value: plan.date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
+                          value2: plan.target ? t('Richtwert {target} Punkte', { target: plan.target }) : t('zum Einschätzen, ohne Richtwert'),
+                        })}
                 </span>
                 <span className="exam-dots" aria-hidden="true">
                   {parts.map((part) => {
@@ -77,14 +81,15 @@ export function MockList() {
       >
         <Tile icon={FileDown} tone="sun" />
         <span>
-          <strong>Offizielle Beispielprüfungen</strong>
-          <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte</span>
+          <strong>{t('Offizielle Beispielprüfungen')}</strong>
+          <span>{t('PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte')}</span>
         </span>
         <ExternalLink aria-hidden="true" />
       </a>
       {total && (
         <p>
-          Nach deinen letzten Ergebnissen lägst du heute bei etwa {Math.round(total[1])} Punkten. Mehr dazu unter <a href="#/stand">Stand</a>.
+          {t('Nach deinen letzten Ergebnissen lägst du heute bei etwa {points} Punkten. Mehr dazu unter', { points: Math.round(total[1]) })}{' '}
+          <a href="#/stand">{t('Stand')}</a>.
         </p>
       )}
     </>
@@ -97,15 +102,21 @@ function Overview({ exam }: { exam: MockExam }) {
   const text = state.writings.find((entry) => entry.promptId === exam.writing.id)
   return (
     <>
-      <Back to="pruefung">Probeprüfungen</Back>
-      <h1>Probeprüfung {exam.number}</h1>
+      <Back to="pruefung">{t('Probeprüfungen')}</Back>
+      <h1>{t('Probeprüfung {number}', { number: exam.number })}</h1>
       {total !== undefined && (
         <section className={passed ? 'panel result ok' : 'panel result'}>
           {passed && <Thumb />}
-          <p className="big">{format(total)} von 100</p>
+          <p className="big">{t('{total} von 100', { total: format(total) })}</p>
           <p>
-            {passed ? 'Bestanden.' : total < 50 ? 'Noch nicht bestanden: Es braucht 50 Punkte.' : 'Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.'}{' '}
-            {total >= goalPoints ? 'Dein Ziel von 75 Punkten ist erreicht.' : passed && `Bis zu deinem Ziel fehlen ${format(goalPoints - total)} Punkte.`}
+            {passed
+              ? t('Bestanden.')
+              : total < 50
+                ? t('Noch nicht bestanden: Es braucht 50 Punkte.')
+                : t('Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.')}{' '}
+            {total >= goalPoints
+              ? t('Dein Ziel von 75 Punkten ist erreicht.')
+              : passed && t('Bis zu deinem Ziel fehlen {points} Punkte.', { points: format(goalPoints - total) })}
           </p>
         </section>
       )}
@@ -116,8 +127,10 @@ function Overview({ exam }: { exam: MockExam }) {
             <li key={part}>
               <a href={part === 'writing' && text ? `#/ueben/text/${text.id}` : `#/pruefung/${exam.number}/${slugs[part]}`}>
                 <Tile icon={skillLook[part].icon} tone={skillLook[part].tone} />
-                <strong>{skillLabels[part]}</strong>
-                <span>{points[part] !== undefined ? `${format(points[part])} von 25` : open ? 'Abgegeben, noch bewerten' : partInfo[part]}</span>
+                <strong>{t(skillLabels[part])}</strong>
+                <span>
+                  {points[part] !== undefined ? t('{points} von 25', { points: format(points[part]) }) : open ? t('Abgegeben, noch bewerten') : t(partInfo[part])}
+                </span>
               </a>
             </li>
           )
@@ -134,7 +147,7 @@ function ListeningPart({ exam }: { exam: MockExam }) {
   if (result) {
     return (
       <>
-        <Done start={start} title={`Hören: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
+        <Done start={start} title={t('Hören: {points} von 25', { points: format(result.points) })} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
         {exam.listening.map((exercise) => (
           <ListeningReview key={exercise.id} exercise={exercise} answers={result.answers} />
         ))}
@@ -144,10 +157,8 @@ function ListeningPart({ exam }: { exam: MockExam }) {
   const exercise = exam.listening[saved.index]
   return (
     <>
-      <h1>
-        Hören, Übung {saved.index + 1} von {exam.listening.length}
-      </h1>
-      <p className="hint">{exercise.format === 'long' ? 'Du hörst das Dokument zweimal.' : 'Du hörst jedes Dokument nur einmal.'}</p>
+      <h1>{t('Hören, Übung {number} von {total}', { number: saved.index + 1, total: exam.listening.length })}</h1>
+      <p className="hint">{exercise.format === 'long' ? t('Du hörst das Dokument zweimal.') : t('Du hörst jedes Dokument nur einmal.')}</p>
       <ListeningSheet
         key={exercise.id}
         exercise={exercise}
@@ -184,12 +195,12 @@ function ReadingPart({ exam }: { exam: MockExam }) {
 
   const exercise = exam.reading[saved.tab]
   const tabs = (
-    <div className="chips" role="group" aria-label="Übungen">
+    <div className="chips" role="group" aria-label={t('Übungen')}>
       {exam.reading.map((entry, index) => {
         const done = entry.questions.filter((question) => `${entry.id} ${question.id}` in saved.answers).length
         return (
           <button key={entry.id} type="button" aria-pressed={index === saved.tab} onClick={() => setSaved((current) => ({ ...current, tab: index }))}>
-            Übung {index + 1}
+            {t('Übung {number}', { number: index + 1 })}
             {!result && `, ${done}/${entry.questions.length}`}
           </button>
         )
@@ -200,7 +211,7 @@ function ReadingPart({ exam }: { exam: MockExam }) {
   if (result) {
     return (
       <>
-        <Done start={start} title={`Lesen: ${format(result.points)} von 25`} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
+        <Done start={start} title={t('Lesen: {points} von 25', { points: format(result.points) })} back={`pruefung/${exam.number}`} cheer={result.points >= 12.5} />
         {tabs}
         <ReadingSheet exercise={exercise} answers={result.answers} />
       </>
@@ -209,18 +220,18 @@ function ReadingPart({ exam }: { exam: MockExam }) {
   if (!saved.since) {
     return (
       <>
-        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
-        <h1>Lesen</h1>
-        <p className="lead">Du hast 60 Minuten für drei Übungen. Plane 20 Minuten pro Übung ein. Nach Ablauf der Zeit wird automatisch abgegeben.</p>
+        <Back to={`pruefung/${exam.number}`}>{t('Probeprüfung {number}', { number: exam.number })}</Back>
+        <h1>{t('Lesen')}</h1>
+        <p className="lead">{t('Du hast 60 Minuten für drei Übungen. Plane 20 Minuten pro Übung ein. Nach Ablauf der Zeit wird automatisch abgegeben.')}</p>
         <button className="primary" type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now() }))}>
-          Zeit starten
+          {t('Zeit starten')}
         </button>
       </>
     )
   }
   return (
     <>
-      <h1>Lesen</h1>
+      <h1>{t('Lesen')}</h1>
       <Countdown since={saved.since} minutes={60} onEnd={submit} />
       {tabs}
       <ReadingSheet
@@ -230,9 +241,9 @@ function ReadingPart({ exam }: { exam: MockExam }) {
         onAnswer={(key, option) => setSaved((current) => ({ ...current, answers: { ...current.answers, [key]: option } }))}
       />
       <div className="submit">
-        <span>{Object.keys(saved.answers).length} von 19 beantwortet</span>
+        <span>{t('{total} von 19 beantwortet', { total: Object.keys(saved.answers).length })}</span>
         <button className="primary" type="button" onClick={submit}>
-          Lesen abgeben
+          {t('Lesen abgeben')}
         </button>
       </div>
       <Restart onRestart={() => setSaved({ since: 0, tab: 0, answers: {} })} />
@@ -245,18 +256,18 @@ function WritingPart({ exam }: { exam: MockExam }) {
   if (!since) {
     return (
       <>
-        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
-        <h1>Schreiben</h1>
-        <p className="lead">60 Minuten für einen Text mit mindestens 250 Wörtern. Plane 10 Minuten, schreibe 40 und lies 10 Minuten durch.</p>
+        <Back to={`pruefung/${exam.number}`}>{t('Probeprüfung {number}', { number: exam.number })}</Back>
+        <h1>{t('Schreiben')}</h1>
+        <p className="lead">{t('60 Minuten für einen Text mit mindestens 250 Wörtern. Plane 10 Minuten, schreibe 40 und lies 10 Minuten durch.')}</p>
         <button className="primary" type="button" onClick={() => setSince(Date.now())}>
-          Zeit starten
+          {t('Zeit starten')}
         </button>
       </>
     )
   }
   return (
     <>
-      <h1>Schreiben</h1>
+      <h1>{t('Schreiben')}</h1>
       <Countdown since={since} minutes={60} />
       <Restart onRestart={() => setSince(0)} />
       <Editor
@@ -281,14 +292,15 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
     setSaved((current) => ({ ...current, stage: value }))
     scrollTo(0, 0)
   }
-  if (points !== null) return <Done start={start} title={`Sprechen: ${format(points)} von 25`} back={`pruefung/${exam.number}`} cheer={points >= 12.5} />
+  if (points !== null)
+    return <Done start={start} title={t('Sprechen: {points} von 25', { points: format(points) })} back={`pruefung/${exam.number}`} cheer={points >= 12.5} />
   if (!prompt) {
     const choose = (entry: SpeakingPrompt) => setSaved({ topic: entry.id, since: Date.now(), stage: 0 })
     return (
       <>
-        <Back to={`pruefung/${exam.number}`}>Probeprüfung {exam.number}</Back>
-        <h1>Sprechen</h1>
-        <p className="lead">In der Prüfung ziehst du zwei Themen und wählst eines. Danach laufen 30 Minuten Vorbereitung.</p>
+        <Back to={`pruefung/${exam.number}`}>{t('Probeprüfung {number}', { number: exam.number })}</Back>
+        <h1>{t('Sprechen')}</h1>
+        <p className="lead">{t('In der Prüfung ziehst du zwei Themen und wählst eines. Danach laufen 30 Minuten Vorbereitung.')}</p>
         <div className="choices">
           {exam.speaking.map((entry) => (
             <button key={entry.id} type="button" onClick={() => choose(entry)}>
@@ -313,7 +325,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
           <Countdown since={saved.since} minutes={30} />
           <Notes id={`n-${prompt.id}`} placeholder="Problématique, arguments, exemples, conclusion" />
           <button className="primary" type="button" onClick={() => stage(1)}>
-            Bereit zum Vortrag
+            {t('Bereit zum Vortrag')}
           </button>
           <br />
           <Restart onRestart={() => setSaved({ topic: '', since: 0, stage: 0 })} />
@@ -321,12 +333,12 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
       )}
       {saved.stage === 1 && (
         <>
-          <p>Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.</p>
+          <p>{t('Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.')}</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} keep onDone={setTalk} />
+          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
-              Zur Debatte
+              {t('Zur Debatte')}
             </button>
           </div>
         </>
@@ -334,7 +346,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
       {saved.stage === 2 && <Debate prompt={prompt} onDone={() => stage(3)} />}
       {saved.stage === 3 && (
         <>
-          <h2>Checkliste</h2>
+          <h2>{t('Checkliste')}</h2>
           <Checklist
             recording={talk}
             name={prompt.id}
@@ -345,7 +357,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
               scrollTo(0, 0)
             }}
           />
-          <h2>Ideen zum Vergleichen</h2>
+          <h2>{t('Ideen zum Vergleichen')}</h2>
           <Ideas prompt={prompt} />
         </>
       )}

@@ -1,5 +1,6 @@
 import { GraduationCap, Play, Timer } from 'lucide-react'
 import { useState } from 'react'
+import { language, t, tc, type Text } from '../i18n'
 import { allSpeaking } from '../content'
 import { pronunciation } from '../content/pronunciation'
 import { checklistPoints, speakingChecklist } from '../content/texts'
@@ -20,8 +21,9 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
   return (
     <>
       <p>
-        Am genauesten ist es, wenn jemand mit gutem Französisch zuhört und bei jedem Punkt wählt, was am besten passt. Allein geht es auch: Hör dir die Aufnahme zuerst
-        ganz an.
+        {t(
+          'Am genauesten ist es, wenn jemand mit gutem Französisch zuhört und bei jedem Punkt wählt, was am besten passt. Allein geht es auch: Hör dir die Aufnahme zuerst ganz an.',
+        )}
       </p>
       {recording && (
         <div className="recorder">
@@ -30,7 +32,7 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
       )}
       {speakingChecklist.map((criterion) => (
         <fieldset key={criterion.id}>
-          <legend>{criterion.title}</legend>
+          <legend>{tc(criterion.title)}</legend>
           {criterion.levels.map((text, index) => (
             <label key={text}>
               <input
@@ -39,13 +41,13 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
                 checked={points[criterion.id] === checklistPoints[index]}
                 onChange={() => setPoints({ ...points, [criterion.id]: checklistPoints[index] })}
               />
-              {text}
+              {tc(text)}
             </label>
           ))}
         </fieldset>
       ))}
       <button className="primary" type="button" disabled={!speakingChecklist.every((criterion) => criterion.id in points)} onClick={() => onSave(points)}>
-        Checkliste speichern
+        {t('Checkliste speichern')}
       </button>
     </>
   )
@@ -62,16 +64,14 @@ export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () 
   const last = index === prompt.debate.length - 1
   return (
     <section className="turn" key={index}>
-      <p className="meta">
-        Frage {index + 1} von {prompt.debate.length}
-      </p>
+      <p className="meta">{t('Frage {number} von {total}', { number: index + 1, total: prompt.debate.length })}</p>
       <div className="row">
         <PlayButton player={player} id={question} lines={[{ voice: 'julie', text: question }]}>
-          Frage hören
+          {t('Frage hören')}
         </PlayButton>
         {!shown && (
           <button className="quiet" type="button" onClick={() => setShown(true)}>
-            Text zeigen
+            {t('Text zeigen')}
           </button>
         )}
       </div>
@@ -81,7 +81,7 @@ export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () 
         </p>
       )}
       <PlayerError player={player} />
-      <Recorder key={question} label="Antworten" reference={prompt.id} limit={180} />
+      <Recorder key={question} label={t('Antworten')} reference={prompt.id} limit={180} />
       <div className="row end">
         <button
           type="button"
@@ -92,7 +92,7 @@ export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () 
             else setIndex(index + 1)
           }}
         >
-          {last ? 'Debatte beenden' : 'Nächste Frage'}
+          {last ? t('Debatte beenden') : t('Nächste Frage')}
         </button>
       </div>
     </section>
@@ -101,7 +101,9 @@ export function Debate({ prompt, onDone }: { prompt: SpeakingPrompt; onDone: () 
 
 export function Notes({ id, placeholder }: { id: string; placeholder: string }) {
   const { drafts } = useStore()
-  return <textarea rows={6} lang="fr" aria-label="Notizen" placeholder={placeholder} value={drafts[id] ?? ''} onChange={(event) => setDraft(id, event.target.value)} />
+  return (
+    <textarea rows={6} lang="fr" aria-label={t('Notizen')} placeholder={placeholder} value={drafts[id] ?? ''} onChange={(event) => setDraft(id, event.target.value)} />
+  )
 }
 
 export function PhraseHelp({ use }: { use: 'writing' | 'speaking' }) {
@@ -110,11 +112,11 @@ export function PhraseHelp({ use }: { use: 'writing' | 'speaking' }) {
   const group = groups.find((entry) => entry.id === open)
   return (
     <details>
-      <summary>Wendungen</summary>
+      <summary>{t('Wendungen')}</summary>
       <div className="chips">
         {groups.map((entry) => (
           <button key={entry.id} type="button" aria-pressed={entry.id === open} onClick={() => setOpen(entry.id === open ? '' : entry.id)}>
-            {entry.title}
+            {tc(entry.title)}
           </button>
         ))}
       </div>
@@ -123,7 +125,7 @@ export function PhraseHelp({ use }: { use: 'writing' | 'speaking' }) {
           {group.phrases.map((phrase) => (
             <li key={phrase.fr}>
               <span lang="fr">{phrase.fr}</span>
-              <span>{phrase.de}</span>
+              <span lang="de">{phrase.de}</span>
             </li>
           ))}
         </ul>
@@ -145,16 +147,17 @@ So gehst du vor:
 1. Bitte mich zuerst, meinen Standpunkt in zwei Minuten vorzustellen. Unterbrich mich nicht.
 2. Stelle mir danach zehn Minuten lang immer nur eine kurze Frage oder einen Einwand aufs Mal. Widersprich mir höflich, bitte um Beispiele und hake nach, wenn ich ausweiche.
 3. Korrigiere mich während des Gesprächs nicht. Wenn ich ein Wort nicht finde, warte oder frage auf Französisch nach.
-4. Wenn ich «Terminé» sage, wechsle ins Deutsche: Nenne zwei Dinge, die gut waren, und die drei wichtigsten Fehler mit der richtigen Form.`
+4. Wenn ich «Terminé» sage, ${language() === 'fr' ? 'bleib bei einfachem Französisch' : 'wechsle ins Deutsche'}: Nenne zwei Dinge, die gut waren, und die drei wichtigsten Fehler mit der richtigen Form.`
 
 export function ClaudeDebate({ prompt }: { prompt: SpeakingPrompt }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   return (
     <section className="panel">
-      <h3>Mit Claude weiterdebattieren</h3>
+      <h3>{t('Mit Claude weiterdebattieren')}</h3>
       <p>
-        In der Claude-App kannst du ein echtes Gespräch führen. Kopiere den Auftrag, füge ihn in einen neuen Chat ein und schalte dort das Mikrofon für den Sprachmodus
-        ein.
+        {t(
+          'In der Claude-App kannst du ein echtes Gespräch führen. Kopiere den Auftrag, füge ihn in einen neuen Chat ein und schalte dort das Mikrofon für den Sprachmodus ein.',
+        )}
       </p>
       <div className="row">
         <button
@@ -166,13 +169,13 @@ export function ClaudeDebate({ prompt }: { prompt: SpeakingPrompt }) {
             )
           }
         >
-          {state === 'copied' ? 'Kopiert' : 'Auftrag kopieren'}
+          {state === 'copied' ? t('Kopiert') : t('Auftrag kopieren')}
         </button>
         <a href="https://claude.ai/new" target="_blank" rel="noreferrer">
-          claude.ai öffnen
+          {t('claude.ai öffnen')}
         </a>
       </div>
-      {state === 'failed' && <p role="alert">Kopieren ist in diesem Browser nicht erlaubt.</p>}
+      {state === 'failed' && <p role="alert">{t('Kopieren ist in diesem Browser nicht erlaubt.')}</p>}
     </section>
   )
 }
@@ -202,7 +205,7 @@ export function Ideas({ prompt }: { prompt: SpeakingPrompt }) {
       )}
       {prompt.plan && (
         <>
-          <h3>Möglicher Plan</h3>
+          <h3>{t('Möglicher Plan')}</h3>
           <ol lang="fr">
             {prompt.plan.map((part) => (
               <li key={part}>{part}</li>
@@ -214,7 +217,7 @@ export function Ideas({ prompt }: { prompt: SpeakingPrompt }) {
   )
 }
 
-const talkStages = ['Vorbereiten', 'Vortragen', 'Debattieren', 'Auswerten'] as const
+const talkStages: Text[] = ['Vorbereiten', 'Vortragen', 'Debattieren', 'Auswerten']
 
 export function TalkRun({ id }: { id: string }) {
   const prompt = allSpeaking.find((entry) => entry.id === id)
@@ -223,7 +226,7 @@ export function TalkRun({ id }: { id: string }) {
   const [finished, setFinished] = useState(false)
   const [points, setPoints] = useState<Record<string, number> | null>(null)
   const [talk, setTalk] = useState<Recording | null>(null)
-  if (!prompt) return <p>Dieses Thema gibt es nicht.</p>
+  if (!prompt) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
     scrollTo(0, 0)
@@ -231,8 +234,8 @@ export function TalkRun({ id }: { id: string }) {
 
   if (finished) {
     return (
-      <Done start={start} title={points ? `${sumPoints(points)} von 25 Punkten` : 'Thema abgeschlossen'} back="ueben/sprechen">
-        <p className="lead">Halte denselben Vortrag morgen noch einmal. Beim zweiten Mal fliesst er spürbar besser.</p>
+      <Done start={start} title={points ? t('{points} von 25 Punkten', { points: sumPoints(points) }) : t('Thema abgeschlossen')} back="ueben/sprechen">
+        <p className="lead">{t('Halte denselben Vortrag morgen noch einmal. Beim zweiten Mal fliesst er spürbar besser.')}</p>
         <ClaudeDebate prompt={prompt} />
       </Done>
     )
@@ -240,12 +243,12 @@ export function TalkRun({ id }: { id: string }) {
 
   return (
     <>
-      <Back to="ueben/sprechen">Sprechen</Back>
+      <Back to="ueben/sprechen">{t('Sprechen')}</Back>
       <h1 lang="fr">{prompt.title}</h1>
       <ol className="stages">
         {talkStages.map((title, index) => (
           <li key={title} aria-current={index === saved.stage ? 'step' : undefined} className={index < saved.stage ? 'past' : ''}>
-            {title}
+            {t(title)}
           </li>
         ))}
       </ol>
@@ -263,41 +266,43 @@ export function TalkRun({ id }: { id: string }) {
             <div className="choices">
               <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 10 }))}>
                 <Tile icon={Timer} tone="sun" />
-                <strong>10 Minuten vorbereiten</strong>
-                <span>Für den Alltag. Du lernst, schnell einen Plan zu machen.</span>
+                <strong>{t('10 Minuten vorbereiten')}</strong>
+                <span>{t('Für den Alltag. Du lernst, schnell einen Plan zu machen.')}</span>
               </button>
               <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 30 }))}>
                 <Tile icon={GraduationCap} tone="speaking" />
-                <strong>30 Minuten vorbereiten</strong>
-                <span>Wie in der Prüfung.</span>
+                <strong>{t('30 Minuten vorbereiten')}</strong>
+                <span>{t('Wie in der Prüfung.')}</span>
               </button>
             </div>
           )}
           <p>
-            Welche Frage steckt im Text? Notiere deinen Standpunkt, zwei bis drei Argumente mit je einem Beispiel und einen Schluss. Nur Stichwörter, keine ganzen Sätze.
+            {t(
+              'Welche Frage steckt im Text? Notiere deinen Standpunkt, zwei bis drei Argumente mit je einem Beispiel und einen Schluss. Nur Stichwörter, keine ganzen Sätze.',
+            )}
           </p>
           <Notes id={`n-${prompt.id}`} placeholder="Problématique, arguments, exemples, conclusion" />
           <PhraseHelp use="speaking" />
           <button className="primary" type="button" onClick={() => stage(1)}>
-            Zum Vortrag
+            {t('Zum Vortrag')}
           </button>
         </>
       )}
       {saved.stage === 1 && (
         <>
-          <p>Sprich fünf bis sieben Minuten. Am Anfang sind auch drei Minuten gut. Benutze nur deine Stichwörter.</p>
+          <p>{t('Sprich fünf bis sieben Minuten. Am Anfang sind auch drei Minuten gut. Benutze nur deine Stichwörter.')}</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} keep onDone={setTalk} />
+          <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={420} keep onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
-              Zur Debatte
+              {t('Zur Debatte')}
             </button>
           </div>
         </>
       )}
       {saved.stage === 2 && (
         <>
-          <p>Höre die Frage, antworte sofort und bleib nicht bei einem Satz: Meinung, Grund, Beispiel.</p>
+          <p>{t('Höre die Frage, antworte sofort und bleib nicht bei einem Satz: Meinung, Grund, Beispiel.')}</p>
           <Debate
             prompt={prompt}
             onDone={() => {
@@ -309,10 +314,10 @@ export function TalkRun({ id }: { id: string }) {
       )}
       {saved.stage === 3 && (
         <>
-          <h2>Ideen zum Vergleichen</h2>
-          <p>Welche Argumente hattest du auch? Nimm ein neues in deinen nächsten Vortrag auf.</p>
+          <h2>{t('Ideen zum Vergleichen')}</h2>
+          <p>{t('Welche Argumente hattest du auch? Nimm ein neues in deinen nächsten Vortrag auf.')}</p>
           <Ideas prompt={prompt} />
-          <h2>Checkliste</h2>
+          <h2>{t('Checkliste')}</h2>
           <Checklist
             recording={talk}
             name={prompt.id}
@@ -333,7 +338,7 @@ export function TalkRun({ id }: { id: string }) {
               scrollTo(0, 0)
             }}
           >
-            Ohne Bewertung abschliessen
+            {t('Ohne Bewertung abschliessen')}
           </button>
         </>
       )}
@@ -358,8 +363,8 @@ export function WheelRun() {
 
   if (round === rounds.length) {
     return (
-      <Done start={start} title="Dreimal erzählt">
-        <p className="lead">Dieselbe Geschichte in immer kürzerer Zeit: So wird aus Suchen Sprechen.</p>
+      <Done start={start} title={t('Dreimal erzählt')}>
+        <p className="lead">{t('Dieselbe Geschichte in immer kürzerer Zeit: So wird aus Suchen Sprechen.')}</p>
         <button
           type="button"
           onClick={() => {
@@ -367,7 +372,7 @@ export function WheelRun() {
             setRound(-1)
           }}
         >
-          Noch ein Thema
+          {t('Noch ein Thema')}
         </button>
       </Done>
     )
@@ -375,21 +380,21 @@ export function WheelRun() {
 
   return (
     <>
-      <Back to="ueben/sprechen">Sprechen</Back>
-      <h1>Sprechrad</h1>
+      <Back to="ueben/sprechen">{t('Sprechen')}</Back>
+      <h1>{t('Sprechrad')}</h1>
       <p className="says" lang="fr">
         {topic.fr}
       </p>
-      <p className="hint">{topic.de}</p>
       <PlayButton player={player} id={topic.id} lines={[{ voice: voiceFor(topic.fr), text: topic.fr }]}>
-        Anhören
+        {t('Anhören')}
       </PlayButton>
       <PlayerError player={player} />
       {round < 0 ? (
         <>
           <p>
-            Du erzählst dreimal dasselbe: zuerst zwei Minuten, dann eineinhalb, dann eine. Versuche jedes Mal, alles Wichtige unterzubringen. Notiere vorher höchstens
-            fünf Wörter.
+            {t(
+              'Du erzählst dreimal dasselbe: zuerst zwei Minuten, dann eineinhalb, dann eine. Versuche jedes Mal, alles Wichtige unterzubringen. Notiere vorher höchstens fünf Wörter.',
+            )}
           </p>
           <div className="row">
             <button
@@ -400,19 +405,17 @@ export function WheelRun() {
                 setRound(0)
               }}
             >
-              Los
+              {t('Los')}
             </button>
             <button type="button" onClick={() => setOffset(offset + 1)}>
-              Anderes Thema
+              {t('Anderes Thema')}
             </button>
           </div>
         </>
       ) : (
         <section className="turn">
-          <h2>
-            Runde {round + 1}: {rounds[round]} Sekunden
-          </h2>
-          <Recorder key={`${topic.id}-${round}`} label="Erzählen" reference={topic.id} limit={rounds[round]} onDone={() => setSpoken(true)} />
+          <h2>{t('Runde {number}: {value} Sekunden', { number: round + 1, value: rounds[round] })}</h2>
+          <Recorder key={`${topic.id}-${round}`} label={t('Erzählen')} reference={topic.id} limit={rounds[round]} onDone={() => setSpoken(true)} />
           {spoken && (
             <div className="row end">
               <button
@@ -424,7 +427,7 @@ export function WheelRun() {
                   setRound(round + 1)
                 }}
               >
-                {round === rounds.length - 1 ? 'Abschliessen' : 'Nächste Runde'}
+                {round === rounds.length - 1 ? t('Abschliessen') : t('Nächste Runde')}
               </button>
             </div>
           )}
@@ -451,12 +454,10 @@ function PairQuiz({ pairs, onDone }: { pairs: [string, string][]; onDone: (corre
   const say = (side: number) => void player.play(`${index}-${side}`, [{ voice: task.voice, text: task.pair[side] }])
   return (
     <section className="turn">
-      <p className="meta">
-        Wort {index + 1} von {tasks.length}
-      </p>
+      <p className="meta">{t('Wort {number} von {total}', { number: index + 1, total: tasks.length })}</p>
       <button className="primary" type="button" onClick={() => say(task.side)}>
         <Play aria-hidden="true" />
-        Wort hören
+        {t('Wort hören')}
       </button>
       <PlayerError player={player} />
       <div className="options">
@@ -478,7 +479,9 @@ function PairQuiz({ pairs, onDone }: { pairs: [string, string][]; onDone: (corre
       </div>
       {given !== null && (
         <>
-          <p className="hint">{given === task.side ? 'Richtig gehört.' : `Es war «${task.pair[task.side]}».`} Tippe auf beide Wörter und vergleiche.</p>
+          <p className="hint">
+            {given === task.side ? t('Richtig gehört.') : t('Es war «{value}».', { value: task.pair[task.side] })} {t('Tippe auf beide Wörter und vergleiche.')}
+          </p>
           <button
             className="primary"
             type="button"
@@ -489,7 +492,7 @@ function PairQuiz({ pairs, onDone }: { pairs: [string, string][]; onDone: (corre
               setGiven(null)
             }}
           >
-            Weiter
+            {t('Weiter')}
           </button>
         </>
       )}
@@ -504,16 +507,20 @@ export function SoundRun({ id }: { id: string }) {
   const [stage, setStage] = useState<'tip' | 'quiz' | 'shadow' | 'done'>('tip')
   const [index, setIndex] = useState(0)
   const [quiz, setQuiz] = useState<{ correct: number; total: number } | null>(null)
-  if (!unit) return <p>Diese Einheit gibt es nicht.</p>
+  if (!unit) return <p>{t('Diese Einheit gibt es nicht.')}</p>
   const sentence = unit.sentences[index]
   const line = [{ voice: voiceFor(sentence), text: sentence }]
 
   if (stage === 'done') {
     return (
-      <Done start={start} title="Aussprache geübt" back="ueben/sprechen">
+      <Done start={start} title={t('Aussprache geübt')} back="ueben/sprechen">
         {quiz && (
           <p className="lead">
-            {quiz.correct} von {quiz.total} Wörtern richtig gehört und {unit.sentences.length} Sätze nachgesprochen.
+            {t('{correct} von {total} Wörtern richtig gehört und {count} Sätze nachgesprochen.', {
+              correct: quiz.correct,
+              total: quiz.total,
+              count: unit.sentences.length,
+            })}
           </p>
         )}
       </Done>
@@ -521,11 +528,11 @@ export function SoundRun({ id }: { id: string }) {
   }
   return (
     <>
-      <Back to="ueben/sprechen">Sprechen</Back>
-      <h1>{unit.title}</h1>
+      <Back to="ueben/sprechen">{t('Sprechen')}</Back>
+      <h1>{tc(unit.title)}</h1>
       {stage === 'tip' && (
         <>
-          <p>{unit.tip}</p>
+          <p>{tc(unit.tip)}</p>
           {unit.pairs.length > 0 && (
             <ul className="pairs" lang="fr">
               {unit.pairs.map((pair) => (
@@ -546,7 +553,7 @@ export function SoundRun({ id }: { id: string }) {
               setStage(unit.pairs.length ? 'quiz' : 'shadow')
             }}
           >
-            {unit.pairs.length ? 'Was hörst du?' : 'Nachsprechen'}
+            {unit.pairs.length ? t('Was hörst du?') : t('Nachsprechen')}
           </button>
         </>
       )}
@@ -561,23 +568,21 @@ export function SoundRun({ id }: { id: string }) {
       )}
       {stage === 'shadow' && (
         <section className="turn">
-          <p className="meta">
-            Satz {index + 1} von {unit.sentences.length}
-          </p>
+          <p className="meta">{t('Satz {number} von {total}', { number: index + 1, total: unit.sentences.length })}</p>
           <p className="says" lang="fr">
             {sentence}
           </p>
           <div className="row">
             <PlayButton player={player} id="normal" lines={line}>
-              Vorsprechen
+              {t('Vorsprechen')}
             </PlayButton>
             <PlayButton player={player} id="slow" lines={line} rate={0.75}>
-              Langsam
+              {t('Langsam')}
             </PlayButton>
           </div>
           <PlayerError player={player} />
-          <p className="hint">Sprich mit, bis Tempo und Melodie passen. Nimm dich dann auf und vergleiche.</p>
-          <Recorder key={sentence} label="Nachsprechen" reference={unit.id} limit={30} />
+          <p className="hint">{t('Sprich mit, bis Tempo und Melodie passen. Nimm dich dann auf und vergleiche.')}</p>
+          <Recorder key={sentence} label={t('Nachsprechen')} reference={unit.id} limit={30} />
           <div className="row end">
             <button
               type="button"
@@ -589,7 +594,7 @@ export function SoundRun({ id }: { id: string }) {
                 scrollTo(0, 0)
               }}
             >
-              {index < unit.sentences.length - 1 ? 'Nächster Satz' : 'Abschliessen'}
+              {index < unit.sentences.length - 1 ? t('Nächster Satz') : t('Abschliessen')}
             </button>
           </div>
         </section>
@@ -605,29 +610,29 @@ export function PhraseList({ id }: { id: string }) {
   const player = usePlayer()
   const group = phraseGroups.find((entry) => entry.id === id)
   const [open, setOpen] = useState<string[]>([])
-  if (!group) return <p>Diese Wendungen gibt es nicht.</p>
+  if (!group) return <p>{t('Diese Wendungen gibt es nicht.')}</p>
   const fresh = group.phrases.filter((phrase) => !own.some((entry) => entry.fr === phrase.fr && !entry.hidden))
   return (
     <>
-      <Back to="ueben/sprechen">Sprechen</Back>
-      <h1>{group.title}</h1>
-      <p className="lead">Lies das Deutsche, sag die Wendung laut auf Französisch und decke sie erst dann auf.</p>
+      <Back to="ueben/sprechen">{t('Sprechen')}</Back>
+      <h1>{tc(group.title)}</h1>
+      <p className="lead">{t('Lies das Deutsche, sag die Wendung laut auf Französisch und decke sie erst dann auf.')}</p>
       <ul className="reveal">
         {group.phrases.map((phrase) => (
           <li key={phrase.fr}>
-            <span>{phrase.de}</span>
+            <span lang="de">{phrase.de}</span>
             {open.includes(phrase.fr) ? (
               <>
                 <span lang="fr">{phrase.fr}</span>
                 {!/[…/]/.test(phrase.fr) && (
                   <PlayButton player={player} id={phrase.fr} lines={[{ voice: voiceFor(phrase.fr), text: phrase.fr }]}>
-                    Anhören
+                    {t('Anhören')}
                   </PlayButton>
                 )}
               </>
             ) : (
               <button type="button" onClick={() => setOpen([...open, phrase.fr])}>
-                Aufdecken
+                {t('Aufdecken')}
               </button>
             )}
           </li>
@@ -635,7 +640,7 @@ export function PhraseList({ id }: { id: string }) {
       </ul>
       <PlayerError player={player} />
       <button className="primary" type="button" disabled={fresh.length === 0} onClick={() => addOwn(fresh)}>
-        {fresh.length ? `${fresh.length} Wendungen als Karten lernen` : 'Alle sind in deinen Karten'}
+        {fresh.length ? t('{total} Wendungen als Karten lernen', { total: fresh.length }) : t('Alle sind in deinen Karten')}
       </button>
     </>
   )

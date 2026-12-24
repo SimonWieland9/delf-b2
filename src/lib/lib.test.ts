@@ -47,11 +47,36 @@ describe('Einstufung', () => {
   }
 
   it('erkennt das simulierte Niveau', () => {
-    expect(grammarLevel(grammarTopics, run(() => true))).toBe('C1')
-    expect(grammarLevel(grammarTopics, run((level) => level !== 'C1'))).toBe('B2')
-    expect(grammarLevel(grammarTopics, run((level) => level === 'A2' || level === 'B1'))).toBe('B1')
-    expect(grammarLevel(grammarTopics, run((level) => level === 'A2'))).toBe('A2')
-    expect(grammarLevel(grammarTopics, run(() => false))).toBe('A1')
+    expect(
+      grammarLevel(
+        grammarTopics,
+        run(() => true),
+      ),
+    ).toBe('C1')
+    expect(
+      grammarLevel(
+        grammarTopics,
+        run((level) => level !== 'C1'),
+      ),
+    ).toBe('B2')
+    expect(
+      grammarLevel(
+        grammarTopics,
+        run((level) => level === 'A2' || level === 'B1'),
+      ),
+    ).toBe('B1')
+    expect(
+      grammarLevel(
+        grammarTopics,
+        run((level) => level === 'A2'),
+      ),
+    ).toBe('A2')
+    expect(
+      grammarLevel(
+        grammarTopics,
+        run(() => false),
+      ),
+    ).toBe('A1')
   })
   it('stellt höchstens drei Aufgaben pro Thema', () => {
     expect(run(() => true).length).toBeLessThanOrEqual(36)

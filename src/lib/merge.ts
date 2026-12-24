@@ -52,9 +52,7 @@ export function mergeStates(local: State, remote: State): State {
 export function sameState(a: State, b: State): boolean {
   const stable = (state: State) =>
     JSON.stringify(state, (_, value: unknown) =>
-      value && typeof value === 'object' && !Array.isArray(value)
-        ? Object.fromEntries(Object.entries(value).sort(([x], [y]) => (x < y ? -1 : 1)))
-        : value,
+      value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([x], [y]) => (x < y ? -1 : 1))) : value,
     )
   return stable(a) === stable(b)
 }

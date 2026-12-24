@@ -1,10 +1,11 @@
 import { ArrowLeft, Check, Mic, Play, Plus, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { t } from '../i18n'
 import { missions } from '../content/missions'
 import { stations } from '../content/route'
 import { stopAudio } from '../lib/audio'
 import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
-import { isDone, storedPlan } from '../lib/plan'
+import { isDone, stepTitle, storedPlan } from '../lib/plan'
 import { areas, Confetti, Count, type AreaId } from './look'
 import { useRoute } from '../lib/route'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
@@ -26,10 +27,10 @@ export function PageHead({ area, children }: { area: AreaId; children?: ReactNod
   const { title, icon: Icon, tone } = areas[area]
   return (
     <>
-      <Back to="ueben">Üben</Back>
+      <Back to="ueben">{t('Üben')}</Back>
       <header className={`page-head tone-${tone}`}>
         <Icon aria-hidden="true" />
-        <h1>{title}</h1>
+        <h1>{t(title)}</h1>
         {children && <p>{children}</p>}
       </header>
     </>
@@ -42,7 +43,7 @@ export function PlayButton({ player, id, lines, rate = 1, children }: { player: 
   const playing = player.active === id
   return (
     <button type="button" className={playing ? 'play playing' : 'play'} onClick={() => (playing ? player.stop() : void player.play(id, lines, rate))}>
-      {playing ? <Equalizer /> : <Play aria-hidden="true" />} {playing ? 'Stopp' : children}
+      {playing ? <Equalizer /> : <Play aria-hidden="true" />} {playing ? t('Stopp') : children}
     </button>
   )
 }
@@ -69,9 +70,9 @@ export function PlayerError({ player }: { player: Player }) {
 export function Playback({ recording, name }: { recording: Recording; name: string }) {
   return (
     <>
-      <audio controls src={recording.url} aria-label="Deine Aufnahme" />
+      <audio controls src={recording.url} aria-label={t('Deine Aufnahme')} />
       <a href={recording.url} download={`aufnahme-${name}.${recording.extension}`}>
-        Aufnahme sichern
+        {t('Aufnahme sichern')}
       </a>
     </>
   )
@@ -142,12 +143,17 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
   /** Schreibt die Zeit gut. False, wenn kaum gesprochen wurde. */
   function credit(spoken: number): boolean {
     if (spoken < 2) {
-      setMessage('Ich habe fast nichts gehört. Sprich näher am Mikrofon.')
+      setMessage(t('Ich habe fast nichts gehört. Sprich näher am Mikrofon.'))
       return false
     }
     const now = new Date()
     logResult('speaking', 1, 1, { kind: 'speech', ref: reference, seconds: spoken }, now)
-    setMessage(`${clock(spoken)} gesprochen, +${Math.round(kilometres({ at: '', skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds: spoken }))} km`)
+    setMessage(
+      t('{time} gesprochen, +{points} km', {
+        time: clock(spoken),
+        points: Math.round(kilometres({ at: '', skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds: spoken })),
+      }),
+    )
     return true
   }
 
@@ -173,14 +179,14 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
           <span className="mic" aria-hidden="true">
             <Mic />
           </span>
-          {recording ? 'Nochmals sprechen' : label}
+          {recording ? t('Nochmals sprechen') : label}
         </button>
       ) : (
         <button className="record live" type="button" onClick={() => void stop()}>
           <span className="mic" style={{ '--level': mode === 'mic' ? level : 0.5 } as CSSProperties} aria-hidden="true">
             <Square />
           </span>
-          Fertig <time>{limit ? clock(Math.max(0, limit - seconds)) : clock(seconds)}</time>
+          {t('Fertig')} <time>{limit ? clock(Math.max(0, limit - seconds)) : clock(seconds)}</time>
         </button>
       )}
       {recording && mode === 'idle' && <Playback recording={recording} name={reference} />}
@@ -191,7 +197,7 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
       )}
       {denied && mode === 'idle' && (
         <div className="notice" role="alert">
-          <p>Kein Zugriff auf das Mikrofon. Erlaube ihn in den Einstellungen des Browsers, dann kannst du dich selbst hören.</p>
+          <p>{t('Kein Zugriff auf das Mikrofon. Erlaube ihn in den Einstellungen des Browsers, dann kannst du dich selbst hören.')}</p>
           <button
             type="button"
             onClick={() => {
@@ -199,7 +205,7 @@ export function Recorder({ label, reference, limit, keep, onDone }: RecorderProp
               setMode('clock')
             }}
           >
-            Ohne Aufnahme laut sprechen
+            {t('Ohne Aufnahme laut sprechen')}
           </button>
         </div>
       )}
@@ -249,14 +255,14 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
           <strong>
             +<Count value={gained} /> km
           </strong>
-          {upcoming && now.open < stations.length && ` Noch ${upcoming.km - now.km} km bis ${upcoming.mission.city}.`}
+          {upcoming && now.open < stations.length && ' ' + t('Noch {value} km bis {city}.', { value: upcoming.km - now.km, city: upcoming.mission.city })}
         </p>
       )}
       {now.open > start.open && (
         <p className="unlock">
           <Thumb />
           <span>
-            Neue Station offen: <a href={`#/reise/${missions[now.open - 1].id}`}>{missions[now.open - 1].city}</a>
+            {t('Neue Station offen:')} <a href={`#/reise/${missions[now.open - 1].id}`}>{missions[now.open - 1].city}</a>
           </span>
         </p>
       )}
@@ -264,18 +270,18 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
         <p className="unlock" key={badge.id}>
           <Cherries />
           <span>
-            Neues Abzeichen: <strong lang="fr">{badge.title}</strong>. {badge.text}.
+            {t('Neues Abzeichen:')} <strong lang="fr">{badge.title}</strong>. {t(badge.text)}.
           </span>
         </p>
       ))}
       <div className="row">
         {next && (
           <a className="button primary" href={`#/${next.href}`}>
-            Weiter: {next.title}
+            {t('Weiter: {title}', { title: stepTitle(next) })}
           </a>
         )}
         <a className={next ? 'button' : 'button primary'} href={`#/${back ?? 'heute'}`}>
-          {back ? 'Weiter üben' : 'Zur Übersicht'}
+          {back ? t('Weiter üben') : t('Zur Übersicht')}
         </a>
       </div>
     </section>
@@ -292,17 +298,17 @@ export function Glosses({ words }: { words: Gloss[] }) {
         {words.map((word) => (
           <li key={word.fr}>
             <span lang="fr">{word.fr}</span>
-            <span>{word.de}</span>
-            <button type="button" disabled={!fresh.includes(word)} onClick={() => addOwn([word])} aria-label={`${word.fr} merken`}>
+            <span lang="de">{word.de}</span>
+            <button type="button" disabled={!fresh.includes(word)} onClick={() => addOwn([word])} aria-label={t('{fr} merken', { fr: word.fr })}>
               {fresh.includes(word) ? <Plus aria-hidden="true" /> : <Check aria-hidden="true" />}
-              {fresh.includes(word) ? 'Merken' : 'Gemerkt'}
+              {fresh.includes(word) ? t('Merken') : t('Gemerkt')}
             </button>
           </li>
         ))}
       </ul>
       {fresh.length > 1 && (
         <button type="button" onClick={() => addOwn(fresh)}>
-          Alle {fresh.length} merken
+          {t('Alle {total} merken', { total: fresh.length })}
         </button>
       )}
     </>
@@ -325,8 +331,8 @@ export function Countdown({ since, minutes, onEnd }: { since: number; minutes: n
     onEnd?.()
   }, [left, onEnd])
   return (
-    <p className={left < 300 ? 'clock low' : 'clock'} role="timer" aria-label="Verbleibende Zeit">
-      {left ? clock(left) : 'Zeit ist um'}
+    <p className={left < 300 ? 'clock low' : 'clock'} role="timer" aria-label={t('Verbleibende Zeit')}>
+      {left ? clock(left) : t('Zeit ist um')}
     </p>
   )
 }
@@ -334,7 +340,7 @@ export function Countdown({ since, minutes, onEnd }: { since: number; minutes: n
 export function Restart({ onRestart }: { onRestart: () => void }) {
   return (
     <button className="quiet" type="button" onClick={onRestart}>
-      Abbrechen und später neu beginnen
+      {t('Abbrechen und später neu beginnen')}
     </button>
   )
 }

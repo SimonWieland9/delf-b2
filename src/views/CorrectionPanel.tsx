@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../i18n'
 import { getAsk } from '../lib/ai'
 import { correctionPrompt, criteria, mistakeTypes, parseCorrection, totalPoints, type Correction } from '../lib/correction'
 
@@ -22,7 +23,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
     try {
       onCorrected(parseCorrection(raw, text))
     } catch (cause) {
-      setError(`${(cause as Error).message} Dein Text ist gespeichert, versuche es noch einmal.`)
+      setError(t('{message} Dein Text ist gespeichert, versuche es noch einmal.', { message: (cause as Error).message }))
     }
   }
 
@@ -34,7 +35,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
     try {
       accept(await ask(correctionPrompt(task, text), controller.current.signal))
     } catch {
-      if (!controller.current.signal.aborted) setError('Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.')
+      if (!controller.current.signal.aborted) setError(t('Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.'))
     } finally {
       setBusy(false)
     }
@@ -45,7 +46,7 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
       await navigator.clipboard.writeText(correctionPrompt(task, text))
       setCopied(true)
     } catch {
-      setError('Kopieren ist in diesem Browser nicht erlaubt.')
+      setError(t('Kopieren ist in diesem Browser nicht erlaubt.'))
     }
   }
 
@@ -53,33 +54,33 @@ export function CorrectionRequest({ task, text, onCorrected }: RequestProps) {
     <section className="panel">
       {ask ? (
         <button className="primary" type="button" disabled={busy} onClick={() => void request()}>
-          {busy ? 'Claude liest deinen Text …' : 'Korrigieren lassen'}
+          {busy ? t('Claude liest deinen Text …') : t('Korrigieren lassen')}
         </button>
       ) : (
         <>
-          <h3>Korrektur mit der Claude-App</h3>
+          <h3>{t('Korrektur mit der Claude-App')}</h3>
           <ol>
             <li>
               <button type="button" onClick={() => void copy()}>
-                {copied ? 'Kopiert' : 'Text mit Auftrag kopieren'}
+                {copied ? t('Kopiert') : t('Text mit Auftrag kopieren')}
               </button>
             </li>
             <li>
-              In einem neuen Chat auf{' '}
+              {t('In einem neuen Chat auf')}{' '}
               <a href="https://claude.ai/new" target="_blank" rel="noreferrer">
                 claude.ai
               </a>{' '}
-              einfügen und absenden.
+              {t('einfügen und absenden.')}
             </li>
             <li>
               <label>
-                Die ganze Antwort hier einfügen:
+                {t('Die ganze Antwort hier einfügen:')}
                 <textarea rows={4} value={answer} onChange={(event) => setAnswer(event.target.value)} />
               </label>
             </li>
           </ol>
           <button className="primary" type="button" disabled={!answer.trim()} onClick={() => accept(answer)}>
-            Korrektur übernehmen
+            {t('Korrektur übernehmen')}
           </button>
         </>
       )}
@@ -96,14 +97,14 @@ export function CorrectionView({ correction, showSolutions }: { correction: Corr
   return (
     <section className="correction">
       <h3>
-        {totalPoints(correction)} von 25 Punkten <small>geschätzt</small>
+        {t('{points} von 25 Punkten', { points: totalPoints(correction) })} <small>{t('geschätzt')}</small>
       </h3>
       <ul className="criteria">
         {correction.criteria.map((entry) => (
           <li key={entry.id}>
             <span className="score">{entry.points}</span>
             <div>
-              <strong>{criteria.find((criterion) => criterion.id === entry.id)?.title}</strong>
+              <strong>{t(criteria.find((criterion) => criterion.id === entry.id)!.title)}</strong>
               <p>{entry.reason}</p>
             </div>
           </li>
@@ -111,17 +112,17 @@ export function CorrectionView({ correction, showSolutions }: { correction: Corr
       </ul>
       {correction.strength && (
         <p>
-          <strong>Gelungen:</strong> {correction.strength}
+          <strong>{t('Gelungen:')}</strong> {correction.strength}
         </p>
       )}
       {correction.next && (
         <p>
-          <strong>Als Nächstes:</strong> {correction.next}
+          <strong>{t('Als Nächstes:')}</strong> {correction.next}
         </p>
       )}
       {correction.mistakes.length > 0 && (
         <>
-          <h3>{correction.mistakes.length === 1 ? 'Ein Fehler' : `${correction.mistakes.length} Fehler`}</h3>
+          <h3>{t('Ein Fehler | {n} Fehler', { n: correction.mistakes.length })}</h3>
           <ul className="mistakes">
             {correction.mistakes.map((mistake, index) => (
               <li key={index}>
@@ -135,7 +136,7 @@ export function CorrectionView({ correction, showSolutions }: { correction: Corr
                   )}
                 </span>
                 <p>
-                  {mistakeTypes[mistake.type]}. {mistake.rule}
+                  {t(mistakeTypes[mistake.type])}. {mistake.rule}
                 </p>
               </li>
             ))}

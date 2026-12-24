@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import known from '../content/audio.json'
 import { audioKey, voiceFor } from './audio-key'
 import type { Line, VoiceId } from './types'
@@ -30,10 +31,10 @@ function playUrl(url: string, rate: number): Promise<void> {
   const element = player!
   return new Promise((resolve, reject) => {
     element.onended = () => resolve()
-    element.onerror = () => reject(new Error('Der Ton lässt sich nicht abspielen.'))
+    element.onerror = () => reject(new Error(t('Der Ton lässt sich nicht abspielen.')))
     // Vor dem Ende meldet der Browser auch eine Pause. Sonst hat die Seite gestoppt oder ein Anruf unterbrochen;
     // das unterscheidet der Aufrufer.
-    element.onpause = () => element.ended || reject(new Error('Der Ton wurde unterbrochen. Spiele ihn noch einmal ab.'))
+    element.onpause = () => element.ended || reject(new Error(t('Der Ton wurde unterbrochen. Spiele ihn noch einmal ab.')))
     element.src = url
     element.playbackRate = rate
     element.play().catch(reject)
@@ -42,7 +43,7 @@ function playUrl(url: string, rate: number): Promise<void> {
 
 /** Ersatz über die Gerätestimme, falls eine Datei fehlt oder das Netz weg ist. */
 async function speakWithDevice(text: string, rate: number): Promise<void> {
-  if (!('speechSynthesis' in window)) throw new Error('Kein Ton verfügbar.')
+  if (!('speechSynthesis' in window)) throw new Error(t('Kein Ton verfügbar.'))
   // Manche Browser laden ihre Stimmen erst nach der ersten Anfrage.
   if (speechSynthesis.getVoices().length === 0) {
     await Promise.race([new Promise((resolve) => speechSynthesis.addEventListener('voiceschanged', resolve, { once: true })), pause(1000)])
@@ -52,12 +53,12 @@ async function speakWithDevice(text: string, rate: number): Promise<void> {
     utterance.lang = 'fr-FR'
     utterance.voice = speechSynthesis.getVoices().find((voice) => voice.lang.toLowerCase().startsWith('fr')) ?? null
     if (!utterance.voice) {
-      reject(new Error('Der Ton ist gerade nicht erreichbar. Prüfe die Internetverbindung.'))
+      reject(new Error(t('Der Ton ist gerade nicht erreichbar. Prüfe die Internetverbindung.')))
       return
     }
     utterance.rate = rate
     utterance.onend = () => resolve()
-    utterance.onerror = () => reject(new Error('Der Ton lässt sich nicht abspielen.'))
+    utterance.onerror = () => reject(new Error(t('Der Ton lässt sich nicht abspielen.')))
     speechSynthesis.speak(utterance)
   })
 }

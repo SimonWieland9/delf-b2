@@ -1,10 +1,11 @@
 import { Check, ChevronRight, GraduationCap, Layers, Mic, Play, Target } from 'lucide-react'
 import { useState } from 'react'
+import { t, type Text } from '../i18n'
 import { mockExams } from '../content'
 import { stations } from '../content/route'
 import { mockResult } from '../lib/forecast'
 import { dayKey, goalsOf, learningDays, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
-import { currentPhase, isDone, mockDates, storedPlan, todaysPlan, type Budget } from '../lib/plan'
+import { currentPhase, isDone, mockDates, stepTitle, storedPlan, todaysPlan, type Budget } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { clock } from '../lib/use'
@@ -15,19 +16,25 @@ import { Meter, stepLook, Tile } from './look'
 import { sections } from './Placement'
 import { daysToExam } from './Progress'
 
-const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
 function Goals() {
   const { log } = useStore()
   const today = dayKey(new Date())
   const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today))
   const list = [
-    { title: 'Karten', icon: Layers, tone: 'sun', goal: goals.cards, text: `${goals.cards.value} von ${goals.cards.target}` },
-    { title: 'Prüfungsteil', icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? 'gemacht' : 'eine Übung' },
-    { title: 'Sprechen', icon: Mic, tone: 'speaking', goal: goals.speech, text: `${clock(goals.speech.value)} von ${clock(goals.speech.target)}` },
+    { title: t('Karten'), icon: Layers, tone: 'sun', goal: goals.cards, text: t('{value} von {target}', { value: goals.cards.value, target: goals.cards.target }) },
+    { title: t('Prüfungsteil'), icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? t('gemacht') : t('eine Übung') },
+    {
+      title: t('Sprechen'),
+      icon: Mic,
+      tone: 'speaking',
+      goal: goals.speech,
+      text: t('{time} von {target}', { time: clock(goals.speech.value), target: clock(goals.speech.target) }),
+    },
   ]
   return (
-    <ul className="goals" aria-label="Tagesziele">
+    <ul className="goals" aria-label={t('Tagesziele')}>
       {list.map(({ title, icon: Icon, tone, goal, text }) => {
         const share = Math.min(1, goal.value / goal.target)
         return (
@@ -57,22 +64,22 @@ function Week() {
   const streak = weekStreak(log, now)
   return (
     <section className="panel">
-      <h2>Deine Woche</h2>
-      <ol className="week" aria-label="Lerntage dieser Woche">
+      <h2>{t('Deine Woche')}</h2>
+      <ol className="week" aria-label={t('Lerntage dieser Woche')}>
         {week.map((key, index) => (
           <li
             key={key}
             className={`${days.has(key) ? 'on' : ''} ${key === dayKey(now) ? 'today' : ''}`}
-            aria-label={`${weekdays[index]}${days.has(key) ? ', gelernt' : ''}`}
+            aria-label={`${t(weekdays[index])}${days.has(key) ? t(', gelernt') : ''}`}
           >
             <span>{days.has(key) && <Cherries />}</span>
-            {weekdays[index]}
+            {t(weekdays[index])}
           </li>
         ))}
       </ol>
       <p className="hint">
-        {count >= weeklyDays ? 'Wochenziel erreicht' : `${count} von ${weeklyDays} Lerntagen, jeder bringt dir Kirschen`}
-        {streak > 1 && `, ${streak} Wochen in Folge`}
+        {count >= weeklyDays ? t('Wochenziel erreicht') : t('{count} von {weeklyDays} Lerntagen, jeder bringt dir Kirschen', { count, weeklyDays })}
+        {streak > 1 && t(', {n} Wochen in Folge', { n: streak })}
       </p>
     </section>
   )
@@ -98,21 +105,19 @@ export function Today() {
     <>
       <Scene id={station.mission.id} className="hero">
         <div className="hero-text">
-          <p className="countdown">
-            Noch {days} {days === 1 ? 'Tag' : 'Tage'} bis zur Prüfung
-          </p>
-          <h1>{next ? started ? 'Weiter geht’s' : <span lang="fr">Bonjour !</span> : 'Für heute geschafft'}</h1>
-          <p>{next ? currentPhase(now).title + '.' : 'Morgen wartet, was dein Gedächtnis dann braucht.'}</p>
+          <p className="countdown">{t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days })}</p>
+          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour !</span> : t('Für heute geschafft')}</h1>
+          <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
             {tested === 0 && !started && (
               <a className="button primary" href="#/einstufung">
-                Einstufung beginnen
+                {t('Einstufung beginnen')}
               </a>
             )}
             {next && (
               <a className={tested === 0 && !started ? 'button' : 'button primary'} href={`#/${next.href}`}>
                 <Play aria-hidden="true" />
-                {started ? 'Weitermachen' : 'Heutige Einheit starten'}
+                {started ? t('Weitermachen') : t('Heutige Einheit starten')}
               </a>
             )}
           </div>
@@ -125,8 +130,12 @@ export function Today() {
             <a className="panel callout" href="#/einstufung">
               <Tile icon={Target} tone="sun" />
               <span>
-                <strong>{tested === 0 ? 'Zuerst: Wo stehst du?' : 'Einstufung fortsetzen'}</strong>
-                <span>{tested === 0 ? 'Acht kurze Teile. Danach passt dein Tagesplan genau zu dir.' : `${tested} von ${sections.length} Teilen erledigt`}</span>
+                <strong>{tested === 0 ? t('Zuerst: Wo stehst du?') : t('Einstufung fortsetzen')}</strong>
+                <span>
+                  {tested === 0
+                    ? t('Acht kurze Teile. Danach passt dein Tagesplan genau zu dir.')
+                    : t('{tested} von {total} Teilen erledigt', { tested, total: sections.length })}
+                </span>
                 {tested > 0 && <Meter share={tested / sections.length} />}
               </span>
               <ChevronRight aria-hidden="true" />
@@ -134,11 +143,11 @@ export function Today() {
           )}
           <section className="panel">
             <div className="row spread">
-              <h2>Dein Plan für heute</h2>
-              <div className="segments" role="group" aria-label="Dauer">
+              <h2>{t('Dein Plan für heute')}</h2>
+              <div className="segments" role="group" aria-label={t('Dauer')}>
                 {([20, 45, 90] as const).map((value) => (
                   <button key={value} type="button" aria-pressed={budget === value} onClick={() => setBudget(value)}>
-                    {value} Min.
+                    {t('{value} Min.', { value })}
                   </button>
                 ))}
               </div>
@@ -151,8 +160,8 @@ export function Today() {
                   <li key={step.kind} className={done ? 'past' : step === next ? 'next' : ''}>
                     <a href={`#/${step.href}`}>
                       <Tile icon={done ? Check : icon} tone={tone} />
-                      <strong>{step.title}</strong>
-                      <span>{done ? 'Erledigt' : `${step.minutes} Min.`}</span>
+                      <strong>{stepTitle(step)}</strong>
+                      <span>{done ? t('Erledigt') : t('{minutes} Min.', { minutes: step.minutes })}</span>
                     </a>
                   </li>
                 )
@@ -161,24 +170,28 @@ export function Today() {
           </section>
           {exam && (
             <section className="panel">
-              <h2>Zeit für Probeprüfung {exam.number}</h2>
-              <p>Vier Teile, am besten am selben Wochenende. {mock!.target ? `Richtwert: ${mock!.target} Punkte.` : 'Das Ergebnis zeigt, wo du stehst.'}</p>
+              <h2>{t('Zeit für Probeprüfung {number}', { number: exam.number })}</h2>
+              <p>
+                {t('Vier Teile, am besten am selben Wochenende.')}{' '}
+                {mock!.target ? t('Richtwert: {target} Punkte.', { target: mock!.target }) : t('Das Ergebnis zeigt, wo du stehst.')}
+              </p>
               <a className="button" href={`#/pruefung/${exam.number}`}>
-                Zur Probeprüfung
+                {t('Zur Probeprüfung')}
               </a>
             </section>
           )}
         </div>
         <div>
           <section className="panel">
-            <h2>Tagesziele</h2>
+            <h2>{t('Tagesziele')}</h2>
             <Goals />
           </section>
           <Week />
           <JourneyStrip />
           {sync === 'signed-out' && (
             <p className="hint">
-              <a href="#/stand">Anmelden</a>, damit dein Lernstand auf Handy und Laptop gleich ist.
+              <a href="#/stand">{t('Anmelden')}</a>
+              {t(', damit dein Lernstand auf Handy und Laptop gleich ist.')}
             </p>
           )}
         </div>

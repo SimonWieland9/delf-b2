@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { locale, type Text } from '../i18n'
 import type { Step } from '../lib/plan'
 import type { Skill } from '../lib/types'
 import { Cherries, Dog } from '../scenes/Friends'
@@ -25,7 +26,7 @@ import { Cherries, Dog } from '../scenes/Friends'
 export type Tone = 'listening' | 'reading' | 'writing' | 'speaking' | 'sun' | 'plain'
 
 interface Area {
-  title: string
+  title: Text
   icon: LucideIcon
   tone: Tone
 }
@@ -93,7 +94,7 @@ export function Count({ value }: { value: number }) {
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [value])
-  return <>{shown.toLocaleString('de-CH')}</>
+  return <>{shown.toLocaleString(locale())}</>
 }
 
 /** Balken, der beim Erscheinen auf seinen Wert wächst */

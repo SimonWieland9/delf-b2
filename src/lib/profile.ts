@@ -1,10 +1,11 @@
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { writingPoints } from './correction'
 import { grammarLevel, topicStatus, vocabLevel, type Answered } from './placement'
+import { t, type Text } from '../i18n'
 import type { State } from './store'
 import type { GrammarTopic, Skill } from './types'
 
-export const skillLabels: Record<Skill, string> = {
+export const skillLabels: Record<Skill, Text> = {
   vocab: 'Wortschatz',
   grammar: 'Grammatik',
   spelling: 'Rechtschreibung',
@@ -56,31 +57,46 @@ export function buildProfile(state: State): ProfileEntry[] {
   const profile: ProfileEntry[] = []
   if (placement.vocab) {
     const { known, falseAlarms } = placement.vocab
-    profile.push({ skill: 'vocab', level: vocabLevel(known, falseAlarms), rough: falseAlarms > 0.3, detail: falseAlarms > 0.3 ? 'Mehrere erfundene Wörter als bekannt markiert' : `${Math.round(known.B2 * 100)} % der B2-Wörter bekannt` })
+    profile.push({
+      skill: 'vocab',
+      level: vocabLevel(known, falseAlarms),
+      rough: falseAlarms > 0.3,
+      detail: falseAlarms > 0.3 ? t('Mehrere erfundene Wörter als bekannt markiert') : t('{share} % der B2-Wörter bekannt', { share: Math.round(known.B2 * 100) }),
+    })
   }
   if (placement.grammar) {
     const answered = placementAnswers(state)
     const safe = testedTopics.filter((topic) => topicStatus(topic.id, answered) === 'sicher').length
-    profile.push({ skill: 'grammar', level: grammarLevel(testedTopics, answered), rough: false, detail: `${safe} von ${testedTopics.length} Themen sicher` })
+    profile.push({
+      skill: 'grammar',
+      level: grammarLevel(testedTopics, answered),
+      rough: false,
+      detail: t('{safe} von {total} Themen sicher', { safe, total: testedTopics.length }),
+    })
   }
   if (placement.spelling) {
     const { accuracy } = placement.spelling
-    profile.push({ skill: 'spelling', level: accuracy >= 0.97 ? 'C1' : accuracy >= 0.9 ? 'B2' : accuracy >= 0.75 ? 'B1' : 'A2', rough: false, detail: `${Math.round(accuracy * 100)} % richtig geschrieben` })
+    profile.push({
+      skill: 'spelling',
+      level: accuracy >= 0.97 ? 'C1' : accuracy >= 0.9 ? 'B2' : accuracy >= 0.75 ? 'B1' : 'A2',
+      rough: false,
+      detail: t('{share} % richtig geschrieben', { share: Math.round(accuracy * 100) }),
+    })
   }
   for (const skill of ['reading', 'listening'] as const) {
     const result = placement[skill]
     if (!result) continue
     const { level, right, total } = fromTexts(result.correct)
-    profile.push({ skill, level, rough: true, detail: `${right} von ${total} Fragen richtig` })
+    profile.push({ skill, level, rough: true, detail: t('{right} von {total} Fragen richtig', { right, total }) })
   }
   const writing = state.writings.find((entry) => entry.id === placement.writing?.writingId)
   const points = writing && writingPoints(writing)
   if (points !== undefined) {
-    profile.push({ skill: 'writing', level: fromPoints(points), rough: true, detail: `${points} von 25 Punkten, geschätzt` })
+    profile.push({ skill: 'writing', level: fromPoints(points), rough: true, detail: t('{points} von 25 Punkten, geschätzt', { points }) })
   }
   if (placement.speaking) {
     const points = Object.values(placement.speaking.points).reduce((sum, value) => sum + value, 0)
-    profile.push({ skill: 'speaking', level: fromPoints(points), rough: true, detail: `${points} von 25 Punkten nach Checkliste` })
+    profile.push({ skill: 'speaking', level: fromPoints(points), rough: true, detail: t('{points} von 25 Punkten nach Checkliste', { points }) })
   }
   return profile
 }
@@ -92,10 +108,8 @@ export function buildProfile(state: State): ProfileEntry[] {
 export function topicsByNeed(state: State, group?: GrammarTopic['group']): string[] {
   const answered = placementAnswers(state)
   const rank = { unbekannt: 0, unsicher: 1, sicher: 2 }
-  const lapses = (topicId: string) =>
-    Object.values(state.cards).filter((stored) => stored.id.startsWith(`g:${topicId}-`) && stored.card.lapses > 0).length
-  const base = (topic: GrammarTopic) =>
-    !answered.length ? 0 : testedTopics.includes(topic) ? rank[topicStatus(topic.id, answered)] : 1.5
+  const lapses = (topicId: string) => Object.values(state.cards).filter((stored) => stored.id.startsWith(`g:${topicId}-`) && stored.card.lapses > 0).length
+  const base = (topic: GrammarTopic) => (!answered.length ? 0 : testedTopics.includes(topic) ? rank[topicStatus(topic.id, answered)] : 1.5)
   return grammarTopics
     .filter((topic) => topic.group === group)
     .map((topic, index) => ({ id: topic.id, index, need: base(topic) - lapses(topic.id) / 4 }))

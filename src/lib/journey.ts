@@ -1,5 +1,6 @@
 import { stations } from '../content/route'
 import { mockResult } from './forecast'
+import type { Text } from '../i18n'
 import type { LogEntry, State } from './store'
 
 /**
@@ -114,7 +115,7 @@ export function weekStreak(log: LogEntry[], now = new Date()): number {
 export interface Badge {
   id: string
   title: string
-  text: string
+  text: Text
   value: number
   target: number
 }
@@ -139,11 +140,29 @@ export function badges(state: State, now = new Date()): Badge[] {
     { id: 'week-3', title: 'Sur les rails', text: 'Drei Wochen in Folge mit fünf Lerntagen', value: weekStreak(log, now), target: 3 },
     { id: 'texts', title: 'Belle plume', text: 'Fünf Texte abgegeben', value: count('text'), target: 5 },
     { id: 'revision', title: 'Cent fois sur le métier', text: 'Drei Texte selbst überarbeitet', value: count('revision'), target: 3 },
-    { id: 'ear', title: 'Oreille fine', text: 'Eine Hörübung mit mindestens 80 %', value: Math.round(best((entry) => entry.kind === 'exercise' && entry.skill === 'listening') * 100), target: 80 },
-    { id: 'reader', title: 'Fin limier', text: 'Eine Leseübung mit mindestens 80 %', value: Math.round(best((entry) => entry.kind === 'exercise' && entry.skill === 'reading') * 100), target: 80 },
+    {
+      id: 'ear',
+      title: 'Oreille fine',
+      text: 'Eine Hörübung mit mindestens 80 %',
+      value: Math.round(best((entry) => entry.kind === 'exercise' && entry.skill === 'listening') * 100),
+      target: 80,
+    },
+    {
+      id: 'reader',
+      title: 'Fin limier',
+      text: 'Eine Leseübung mit mindestens 80 %',
+      value: Math.round(best((entry) => entry.kind === 'exercise' && entry.skill === 'reading') * 100),
+      target: 80,
+    },
     { id: 'memory', title: 'Mémoire d’éléphant', text: 'Hundert Karten gefestigt', value: strong, target: 100 },
     { id: 'dictation', title: 'Zéro faute', text: 'Ein Diktat mit mindestens 98 %', value: Math.round(best((entry) => entry.kind === 'dictation') * 100), target: 98 },
-    { id: 'mock', title: 'Soixante-quinze', text: '75 Punkte in einer Probeprüfung', value: Math.max(0, ...['mock-1', 'mock-2', 'mock-3'].map((id) => mockResult(state, id).total ?? 0)), target: 75 },
+    {
+      id: 'mock',
+      title: 'Soixante-quinze',
+      text: '75 Punkte in einer Probeprüfung',
+      value: Math.max(0, ...['mock-1', 'mock-2', 'mock-3'].map((id) => mockResult(state, id).total ?? 0)),
+      target: 75,
+    },
   ]
 }
 

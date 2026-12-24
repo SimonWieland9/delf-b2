@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { t } from '../i18n'
 import { voiceFor } from '../lib/audio-key'
 import { compareDictation, dictationAccuracy, spellingErrorLabels, type DictationToken, type SpellingError } from '../lib/dictation'
 import type { Dictation } from '../lib/types'
@@ -38,15 +39,13 @@ export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDo
 
   return (
     <section>
-      <p className="meta">
-        Satz {index + 1} von {dictation.sentences.length}
-      </p>
+      <p className="meta">{t('Satz {number} von {total}', { number: index + 1, total: dictation.sentences.length })}</p>
       <div className="row">
         <PlayButton player={player} id="normal" lines={line}>
-          Satz anhören
+          {t('Satz anhören')}
         </PlayButton>
         <PlayButton player={player} id="slow" lines={line} rate={0.7}>
-          Langsam
+          {t('Langsam')}
         </PlayButton>
       </div>
       <PlayerError player={player} />
@@ -54,7 +53,7 @@ export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDo
         ref={field}
         rows={3}
         lang="fr"
-        aria-label={`Satz ${index + 1} schreiben`}
+        aria-label={t('Satz {number} schreiben', { number: index + 1 })}
         autoCapitalize="sentences"
         autoComplete="off"
         autoCorrect="off"
@@ -66,11 +65,11 @@ export function DictationRun({ dictation, onDone }: { dictation: Dictation; onDo
       <div className="row">
         {index > 0 && (
           <button type="button" onClick={() => move(index - 1)}>
-            Zurück
+            {t('Zurück')}
           </button>
         )}
         <button className="primary" type="button" onClick={() => (last ? finish() : move(index + 1))}>
-          {last ? 'Auswerten' : 'Nächster Satz'}
+          {last ? t('Auswerten') : t('Nächster Satz')}
         </button>
       </div>
     </section>
@@ -81,7 +80,7 @@ export function DictationReview({ result }: { result: DictationResult }) {
   const kinds = Object.entries(result.errors) as [SpellingError, number][]
   return (
     <section>
-      <h3>{Math.round(result.accuracy * 100)} % richtig</h3>
+      <h3>{t('{points} % richtig', { points: Math.round(result.accuracy * 100) })}</h3>
       <p className="corrected" lang="fr">
         {result.tokens.map((token, index) => (
           <span key={index}>
@@ -100,9 +99,7 @@ export function DictationReview({ result }: { result: DictationResult }) {
       {kinds.length > 0 && (
         <ul className="plain">
           {kinds.map(([kind, count]) => (
-            <li key={kind}>
-              {spellingErrorLabels[kind]}: {count}
-            </li>
+            <li key={kind}>{t('{kind}: {count}', { kind: t(spellingErrorLabels[kind]), count })}</li>
           ))}
         </ul>
       )}

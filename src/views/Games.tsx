@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { t, tc } from '../i18n'
 import { errorHunts } from '../content/hunt'
 import { allVocab } from '../content/vocab'
 import { modelTexts } from '../content/writing'
@@ -42,8 +43,8 @@ export function HuntRun() {
 
   if (!hunt) {
     return (
-      <Done start={start} title={`${points} von ${hunts.length * 2} Punkten`} back="ueben" cheer={points >= hunts.length}>
-        <p className="lead">Genau so liest du in der Prüfung deinen eigenen Text durch: Wort für Wort, auf der Jagd nach Fehlern.</p>
+      <Done start={start} title={t('{points} von {value} Punkten', { points, value: hunts.length * 2 })} back="ueben" cheer={points >= hunts.length}>
+        <p className="lead">{t('Genau so liest du in der Prüfung deinen eigenen Text durch: Wort für Wort, auf der Jagd nach Fehlern.')}</p>
       </Done>
     )
   }
@@ -51,18 +52,16 @@ export function HuntRun() {
   const right = checked && checkAnswer(value, [hunt.right]) === 'correct'
   return (
     <>
-      <Back to="ueben">Üben</Back>
-      <h1>Fehlerjagd</h1>
-      <p className="meta">
-        Satz {index + 1} von {hunts.length}, {points} {points === 1 ? 'Punkt' : 'Punkte'}
-      </p>
+      <Back to="ueben">{t('Üben')}</Back>
+      <h1>{t('Fehlerjagd')}</h1>
+      <p className="meta">{t('Satz {number} von {total}, {n} Punkt | Satz {number} von {total}, {n} Punkte', { number: index + 1, total: hunts.length, n: points })}</p>
       <section className="panel">
         <p>
           {tapped === null
-            ? 'Ein Wort ist falsch. Tippe es an.'
+            ? t('Ein Wort ist falsch. Tippe es an.')
             : found
-              ? 'Gefunden. Wie heisst es richtig?'
-              : 'Das war es nicht. Der Fehler ist markiert. Wie heisst es richtig?'}
+              ? t('Gefunden. Wie heisst es richtig?')
+              : t('Das war es nicht. Der Fehler ist markiert. Wie heisst es richtig?')}
         </p>
         <p className="prompt hunt" lang="fr">
           {parts.map((part, position) =>
@@ -95,7 +94,7 @@ export function HuntRun() {
           >
             <input
               autoFocus
-              aria-label="Richtige Form"
+              aria-label={t('Richtige Form')}
               lang="fr"
               autoCapitalize="none"
               autoComplete="off"
@@ -106,7 +105,7 @@ export function HuntRun() {
             />
             <AccentKeys onInsert={(letter) => setValue(value + letter)} />
             <button className="primary" disabled={!value.trim()}>
-              Prüfen
+              {t('Prüfen')}
             </button>
           </form>
         )}
@@ -114,12 +113,12 @@ export function HuntRun() {
           <div className={`feedback ${right ? 'correct' : ''}`} role="status">
             {right && <Thumb />}
             <p>
-              <strong>{right ? 'Richtig.' : 'Noch nicht.'}</strong>{' '}
+              <strong>{right ? t('Richtig.') : t('Noch nicht.')}</strong>{' '}
               <span lang="fr">
                 <del>{hunt.wrong}</del> <ins>{hunt.right}</ins>
               </span>
             </p>
-            <p>{hunt.rule}</p>
+            <p>{tc(hunt.rule)}</p>
             <button
               className="primary"
               type="button"
@@ -132,7 +131,7 @@ export function HuntRun() {
                 setChecked(false)
               }}
             >
-              Weiter
+              {t('Weiter')}
             </button>
           </div>
         )}
@@ -175,20 +174,20 @@ export function BlitzRun() {
 
   if (over) {
     return (
-      <Done start={start} title={`${score.correct} Wörter in einer Minute`} back="ueben">
-        <p className="lead">{score.correct > best ? 'Neuer Rekord.' : `Dein Rekord: ${best}.`}</p>
+      <Done start={start} title={t('{correct} Wörter in einer Minute', { correct: score.correct })} back="ueben">
+        <p className="lead">{score.correct > best ? t('Neuer Rekord.') : t('Dein Rekord: {best}.', { best })}</p>
       </Done>
     )
   }
   if (!startedAt) {
     return (
       <>
-        <Back to="ueben">Üben</Back>
-        <h1>Blitzrunde</h1>
-        <p className="lead">Eine Minute, so viele Wörter wie möglich. Wer Wörter schnell erkennt, hat beim Hören und Lesen den Kopf frei.</p>
-        {best > 0 && <p>Dein Rekord: {best} Wörter</p>}
+        <Back to="ueben">{t('Üben')}</Back>
+        <h1>{t('Blitzrunde')}</h1>
+        <p className="lead">{t('Eine Minute, so viele Wörter wie möglich. Wer Wörter schnell erkennt, hat beim Hören und Lesen den Kopf frei.')}</p>
+        {best > 0 && <p>{t('Dein Rekord: {best} Wörter', { best })}</p>}
         <button className="primary" type="button" onClick={() => setStartedAt(Date.now())}>
-          Los
+          {t('Los')}
         </button>
       </>
     )
@@ -199,9 +198,9 @@ export function BlitzRun() {
         <span style={{ inlineSize: `${(left / blitzSeconds) * 100}%` }} />
       </div>
       <p className="meta" role="timer">
-        {left} Sekunden, {score.correct} richtig
+        {t('{left} Sekunden, {correct} richtig', { left, correct: score.correct })}
       </p>
-      <p className="prompt" key={index}>
+      <p className="prompt" key={index} lang="de">
         {word.de}
       </p>
       <div className="options">
@@ -253,13 +252,17 @@ export function OrderRun() {
   if (checked) {
     return (
       <>
-        <Done start={start} title={correct === body.length ? 'Alles am richtigen Ort' : `${correct} von ${body.length} am richtigen Ort`} back="ueben/schreiben" />
-        <h2>So ist der Text aufgebaut</h2>
+        <Done
+          start={start}
+          title={correct === body.length ? t('Alles am richtigen Ort') : t('{correct} von {total} am richtigen Ort', { correct, total: body.length })}
+          back="ueben/schreiben"
+        />
+        <h2>{t('So ist der Text aufgebaut')}</h2>
         <div className="model-text">
           {model.paragraphs.map((paragraph) => (
             <div key={paragraph.text}>
               <p lang="fr">{paragraph.text}</p>
-              <p className="note">{paragraph.note}</p>
+              <p className="note">{tc(paragraph.note)}</p>
             </div>
           ))}
         </div>
@@ -268,9 +271,9 @@ export function OrderRun() {
   }
   return (
     <>
-      <Back to="ueben/schreiben">Schreiben</Back>
-      <h1>Text ordnen</h1>
-      <p className="lead">{model.title}. Tippe die Absätze in der richtigen Reihenfolge an. Achte auf Verbindungswörter und Rückverweise.</p>
+      <Back to="ueben/schreiben">{t('Schreiben')}</Back>
+      <h1>{t('Text ordnen')}</h1>
+      <p className="lead">{t('{title}. Tippe die Absätze in der richtigen Reihenfolge an. Achte auf Verbindungswörter und Rückverweise.', { title: model.title })}</p>
       <ol className="order" lang="fr">
         {mixed.map((paragraph) => {
           const position = chosen.indexOf(paragraph)
@@ -289,9 +292,7 @@ export function OrderRun() {
         })}
       </ol>
       <div className="submit">
-        <span>
-          {chosen.length} von {mixed.length} gewählt
-        </span>
+        <span>{t('{total} von {count} gewählt', { total: chosen.length, count: mixed.length })}</span>
         <button
           className="primary"
           type="button"
@@ -302,7 +303,7 @@ export function OrderRun() {
             scrollTo(0, 0)
           }}
         >
-          Prüfen
+          {t('Prüfen')}
         </button>
       </div>
     </>

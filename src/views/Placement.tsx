@@ -1,5 +1,6 @@
 import { Smile } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { t, type Text } from '../i18n'
 import { grammarTopics } from '../content/grammar'
 import { placementDictation, placementTexts, speakingPrompts, writingPrompts } from '../content/texts'
 import { wordCheck } from '../content/vocab'
@@ -20,7 +21,7 @@ import { Editor, saveWriting, WritingDetail } from './Writing'
 
 type SectionId = keyof PlacementResult
 
-export const sections: { id: SectionId; title: string; minutes: number }[] = [
+export const sections: { id: SectionId; title: Text; minutes: number }[] = [
   { id: 'self', title: 'Selbsteinschätzung', minutes: 5 },
   { id: 'vocab', title: 'Wortschatz', minutes: 10 },
   { id: 'grammar', title: 'Grammatik', minutes: 15 },
@@ -41,7 +42,7 @@ function SelfRating({ onDone }: { onDone: () => void }) {
   const [confidence, setConfidence] = useState<Partial<Record<Skill, number>>>({})
   const [minutes, setMinutes] = useState(90)
   const skills = Object.keys(skillLabels) as Skill[]
-  const words = ['sehr unsicher', 'eher unsicher', 'eher sicher', 'sehr sicher']
+  const words = [t('sehr unsicher'), t('eher unsicher'), t('eher sicher'), t('sehr sicher')]
   return (
     <form
       onSubmit={(event) => {
@@ -50,10 +51,10 @@ function SelfRating({ onDone }: { onDone: () => void }) {
         onDone()
       }}
     >
-      <p>Wie sicher fühlst du dich auf Französisch?</p>
+      <p>{t('Wie sicher fühlst du dich auf Französisch?')}</p>
       {skills.map((skill) => (
         <fieldset key={skill} className="inline">
-          <legend>{skillLabels[skill]}</legend>
+          <legend>{t(skillLabels[skill])}</legend>
           {words.map((word, index) => (
             <label key={word}>
               <input type="radio" required name={skill} checked={confidence[skill] === index} onChange={() => setConfidence({ ...confidence, [skill]: index })} />
@@ -63,10 +64,10 @@ function SelfRating({ onDone }: { onDone: () => void }) {
         </fieldset>
       ))}
       <label>
-        Wie viele Minuten kannst du an einem normalen Tag lernen?
+        {t('Wie viele Minuten kannst du an einem normalen Tag lernen?')}
         <input type="number" min={10} max={300} step={5} required value={minutes} onChange={(event) => setMinutes(Number(event.target.value))} />
       </label>
-      <button className="primary">Speichern</button>
+      <button className="primary">{t('Speichern')}</button>
     </form>
   )
 }
@@ -91,7 +92,7 @@ function WordCheck({ onDone }: { onDone: () => void }) {
   }
   return (
     <>
-      <p>Tippe alle Wörter an, die du übersetzen könntest. Einige Wörter gibt es nicht. Rate also nicht.</p>
+      <p>{t('Tippe alle Wörter an, die du übersetzen könntest. Einige Wörter gibt es nicht. Rate also nicht.')}</p>
       <div className="words" lang="fr">
         {words.map(({ word }) => (
           <button
@@ -111,7 +112,7 @@ function WordCheck({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <button className="primary" type="button" onClick={finish}>
-        Fertig
+        {t('Fertig')}
       </button>
     </>
   )
@@ -144,7 +145,7 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
 
   return (
     <section className="exercise">
-      <p className="meta">Aufgabe {answered.length + 1}, höchstens 36</p>
+      <p className="meta">{t('Aufgabe {number}, höchstens 36', { number: answered.length + 1 })}</p>
       <Prompt text={item.prompt} filled={value} />
       {item.options ? (
         <div className="options">
@@ -164,7 +165,7 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
           <input
             key={item.id}
             autoFocus
-            aria-label="Antwort"
+            aria-label={t('Antwort')}
             lang="fr"
             autoCapitalize="none"
             autoComplete="off"
@@ -175,12 +176,12 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
           />
           <AccentKeys onInsert={(letter) => setValue(value + letter)} />
           <button className="primary" disabled={!value.trim()}>
-            Weiter
+            {t('Weiter')}
           </button>
         </form>
       )}
       <button className="quiet" type="button" onClick={() => answer('')}>
-        Weiss ich nicht
+        {t('Weiss ich nicht')}
       </button>
     </section>
   )
@@ -202,7 +203,7 @@ function Listen({ exercise }: { exercise: TextExercise }) {
           if (!(await player.play(exercise.id, [{ voice: voiceFor(exercise.text), text: exercise.text }]))) setLeft(left)
         }}
       >
-        {playing ? 'Läuft …' : left === 0 ? 'Keine Durchgänge mehr' : `Anhören, noch ${left}-mal`}
+        {playing ? t('Läuft …') : left === 0 ? t('Keine Durchgänge mehr') : t('Anhören, noch {left}-mal', { left })}
       </button>
       <PlayerError player={player} />
     </>
@@ -232,9 +233,7 @@ function TextTest({ skill, onDone }: { skill: 'reading' | 'listening'; onDone: (
 
   return (
     <section key={exercise.id}>
-      <p className="meta">
-        Text {index + 1} von {exercises.length}
-      </p>
+      <p className="meta">{t('Text {number} von {total}', { number: index + 1, total: exercises.length })}</p>
       <h2 lang="fr">{exercise.title}</h2>
       {skill === 'reading' ? (
         <div className="reading" lang="fr">
@@ -244,7 +243,7 @@ function TextTest({ skill, onDone }: { skill: 'reading' | 'listening'; onDone: (
         </div>
       ) : (
         <>
-          <p>Lies zuerst die Fragen. Der Ton stoppt nicht, wie in der Prüfung.</p>
+          <p>{t('Lies zuerst die Fragen. Der Ton stoppt nicht, wie in der Prüfung.')}</p>
           <Listen exercise={exercise} />
         </>
       )}
@@ -260,7 +259,7 @@ function TextTest({ skill, onDone }: { skill: 'reading' | 'listening'; onDone: (
         </fieldset>
       ))}
       <button className="primary" type="button" disabled={exercise.questions.some((question) => !(question.id in choices))} onClick={finish}>
-        {index + 1 < exercises.length ? 'Nächster Text' : 'Fertig'}
+        {index + 1 < exercises.length ? t('Nächster Text') : t('Fertig')}
       </button>
     </section>
   )
@@ -275,12 +274,12 @@ function SpeakingTest({ onDone }: { onDone: (points: Record<string, number>) => 
       <p className="task" lang="fr">
         {prompt.text}
       </p>
-      <h3>1. Vortragen</h3>
-      <p>Bereite dich kurz vor und sprich dann etwa drei Minuten. Nenne deinen Standpunkt, Argumente und Beispiele.</p>
-      <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={300} />
-      <h3>2. Fragen beantworten</h3>
-      {asked ? <p className="hint">Alle Fragen beantwortet.</p> : <Debate prompt={prompt} onDone={() => setAsked(true)} />}
-      <h3>3. Checkliste</h3>
+      <h3>{t('1. Vortragen')}</h3>
+      <p>{t('Bereite dich kurz vor und sprich dann etwa drei Minuten. Nenne deinen Standpunkt, Argumente und Beispiele.')}</p>
+      <Recorder label={t('Vortrag aufnehmen')} reference={prompt.id} limit={300} />
+      <h3>{t('2. Fragen beantworten')}</h3>
+      {asked ? <p className="hint">{t('Alle Fragen beantwortet.')}</p> : <Debate prompt={prompt} onDone={() => setAsked(true)} />}
+      <h3>{t('3. Checkliste')}</h3>
       <Checklist onSave={onDone} />
     </section>
   )
@@ -293,7 +292,7 @@ function WritingTest() {
   if (writing) return <WritingDetail writing={writing} prompt={prompt} />
   return (
     <>
-      <p>Schreib ohne Wörterbuch und ohne Hilfe, sonst stimmt das Ergebnis nicht.</p>
+      <p>{t('Schreib ohne Wörterbuch und ohne Hilfe, sonst stimmt das Ergebnis nicht.')}</p>
       <Editor prompt={prompt} withHelp={false} onSubmit={(text) => save('writing', { writingId: saveWriting(prompt.id, text), at: now() })} />
     </>
   )
@@ -338,9 +337,9 @@ export function Placement() {
     return (
       <>
         <button className="back" type="button" onClick={close}>
-          Alle Teile
+          {t('Alle Teile')}
         </button>
-        <h1>{sections.find((section) => section.id === open)?.title}</h1>
+        <h1>{t(sections.find((section) => section.id === open)!.title)}</h1>
         {bodies[open]}
       </>
     )
@@ -349,23 +348,25 @@ export function Placement() {
   const done = sections.filter((section) => placement[section.id]).length
   return (
     <>
-      <h1>Einstufung</h1>
-      <p className="lead">Acht Teile, zusammen gut zwei Stunden. Du kannst sie auf mehrere Tage verteilen. Einen angefangenen Teil solltest du am Stück fertig machen.</p>
+      <h1>{t('Einstufung')}</h1>
+      <p className="lead">
+        {t('Acht Teile, zusammen gut zwei Stunden. Du kannst sie auf mehrere Tage verteilen. Einen angefangenen Teil solltest du am Stück fertig machen.')}
+      </p>
       <ol className="list">
         {sections.map((section) => (
           <li key={section.id}>
             <button type="button" onClick={() => setOpen(section.id)}>
               <Tile {...(section.id === 'self' ? { icon: Smile, tone: 'sun' } : skillLook[section.id])} />
-              <strong>{section.title}</strong>
-              <span>{section.minutes} Minuten</span>
-              {placement[section.id] && <em>Erledigt</em>}
+              <strong>{t(section.title)}</strong>
+              <span>{t('{minutes} Minuten', { minutes: section.minutes })}</span>
+              {placement[section.id] && <em>{t('Erledigt')}</em>}
             </button>
           </li>
         ))}
       </ol>
       {done > 1 && (
         <a className="button primary" href="#/stand">
-          Profil ansehen
+          {t('Profil ansehen')}
         </a>
       )}
     </>

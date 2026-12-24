@@ -65,6 +65,10 @@
 .exam-parts a:hover .lucide { rotate: -4deg; scale: 1.1; }
 .exam-parts strong { font-family: var(--display); font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
 .exam-parts span { font-size: 0.93rem; }
+@media (max-width: 30rem) {
+  .exam-parts:lang(fr) strong { font-size: 1.18rem; }
+  .exam-parts:lang(fr) .lucide { inline-size: 3.4rem; block-size: 3.4rem; }
+}
 .exam-parts .meter { margin-block-start: 0.6rem; background: rgb(255 255 255 / 0.28); }
 .exam-parts .meter > span { background: #ffffff; }
 .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }

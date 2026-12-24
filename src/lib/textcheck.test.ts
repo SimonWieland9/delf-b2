@@ -18,7 +18,11 @@ describe('Sofort-Check', () => {
     expect(hints('Malgré que il pleut, je espère que ça va.')).toEqual(['Malgré que', 'que', 'je'])
     expect(hints('Il y a beaucoup des problèmes dans la problème.')).toHaveLength(2)
     expect(hints('S’il pourrait, il viendrait. Et si on ferait autrement ?')).toHaveLength(2)
-    expect(hints('Si on améliorait les transports, ce serait mieux. Je ne sais pas si je pourrais venir. Pourrais-je obtenir une réponse ? En plus des cours, je hais attendre.')).toEqual([])
+    expect(
+      hints(
+        'Si on améliorait les transports, ce serait mieux. Je ne sais pas si je pourrais venir. Pourrais-je obtenir une réponse ? En plus des cours, je hais attendre.',
+      ),
+    ).toEqual([])
     expect(hints('Bien qu’il soit tard. Pour que je peux venir.')).toEqual(['Pour que je peux'])
   })
   it('meldet in fehlerfreien Texten nichts', () => {

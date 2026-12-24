@@ -1,3 +1,4 @@
+import type { Text } from '../i18n'
 import { normalize, stripAccents } from './answer'
 
 export type SpellingError = 'accent' | 'agreement' | 'verb' | 'missing' | 'extra' | 'other'
@@ -8,7 +9,7 @@ export interface DictationToken {
   error?: SpellingError
 }
 
-export const spellingErrorLabels: Record<SpellingError, string> = {
+export const spellingErrorLabels: Record<SpellingError, Text> = {
   accent: 'Akzente',
   agreement: 'Angleichung (e, s)',
   verb: 'Verbformen',

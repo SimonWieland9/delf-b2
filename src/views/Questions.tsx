@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t, tc } from '../i18n'
 import type { Question } from '../lib/types'
 
 export type Answers = Record<string, number>
@@ -40,7 +41,7 @@ export function Questions({ group, questions, answers, onAnswer, extra, from = 1
         {!onAnswer && (
           <div className={given === question.answer ? 'explain ok' : 'explain'}>
             <p>
-              <strong>{given === question.answer ? 'Richtig.' : given === undefined ? 'Nicht beantwortet.' : 'Falsch.'}</strong> {question.explain}
+              <strong>{given === question.answer ? t('Richtig.') : given === undefined ? t('Nicht beantwortet.') : t('Falsch.')}</strong> {tc(question.explain ?? '')}
             </p>
             {extra?.(question)}
           </div>

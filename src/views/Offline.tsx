@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 import { allListening } from '../content'
 import { missions } from '../content/missions'
 import { prefetch } from '../lib/audio'
@@ -32,17 +33,18 @@ export function Offline() {
 
   return (
     <section className="panel">
-      <h2>Als App und unterwegs</h2>
+      <h2>{t('Als App und unterwegs')}</h2>
       <p>
-        Lege die Seite auf den Startbildschirm: auf dem iPhone über «Teilen» und «Zum Home-Bildschirm», auf Android über das Menü und «App installieren». Einmal geöffnet,
-        läuft sie auch ohne Netz.
+        {t(
+          'Lege die Seite auf den Startbildschirm: auf dem iPhone über «Teilen» und «Zum Home-Bildschirm», auf Android über das Menü und «App installieren». Einmal geöffnet, läuft sie auch ohne Netz.',
+        )}
       </p>
-      <p>Lade Hörtexte und Reiseszenen im WLAN herunter, dann hast du sie auch im Zug.</p>
+      <p>{t('Lade Hörtexte und Reiseszenen im WLAN herunter, dann hast du sie auch im Zug.')}</p>
       <div className="row">
         <button type="button" disabled={running} onClick={() => void load()}>
-          {running ? `${progress.done} von ${progress.total} geladen` : progress && !failed ? 'Alles geladen' : 'Ton herunterladen'}
+          {running ? t('{done} von {total} geladen', { done: progress.done, total: progress.total }) : progress && !failed ? t('Alles geladen') : t('Ton herunterladen')}
         </button>
-        {failed && <span role="alert">Das Laden wurde unterbrochen. Versuche es noch einmal.</span>}
+        {failed && <span role="alert">{t('Das Laden wurde unterbrochen. Versuche es noch einmal.')}</span>}
       </div>
     </section>
   )

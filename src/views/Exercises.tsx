@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { t, tc } from '../i18n'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { allVocab } from '../content/vocab'
 import { checkAnswer, type AnswerResult } from '../lib/answer'
@@ -16,7 +17,10 @@ export interface Exercise {
   label: string
   /** Satz mit ___ an der Stelle der Antwort */
   prompt: string
+  /** deutsche Bedeutung */
   hint?: string
+  /** die falsche Fassung aus dem Fehlerheft */
+  written?: string
   answers: string[]
   options?: string[]
   explanation: string
@@ -56,7 +60,7 @@ export function toExercise(cardId: string): Exercise | null {
           skill: error.source,
           label: 'Aus deinem Fehlerheft',
           prompt: '___',
-          hint: `So hast du es geschrieben: «${error.wrong}». Schreib es richtig.`,
+          written: error.wrong,
           answers: [error.right],
           explanation: error.rule,
         }
@@ -98,7 +102,7 @@ export function insertAt(field: HTMLInputElement | HTMLTextAreaElement | null, v
 
 export function AccentKeys({ onInsert }: { onInsert: (letter: string) => void }) {
   return (
-    <div className="accents" role="group" aria-label="Sonderzeichen einfügen">
+    <div className="accents" role="group" aria-label={t('Sonderzeichen einfügen')}>
       {accents.map((letter) => (
         <button key={letter} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => onInsert(letter)}>
           {letter}
@@ -188,13 +192,18 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
 
   return (
     <section className="exercise" aria-live="polite">
-      <div className="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={position}>
+      <div className="bar" role="progressbar" aria-label={t('Fortschritt')} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={position}>
         <span style={{ inlineSize: `${(position / queue.length) * 100}%` }} />
       </div>
       <div className="card" key={position}>
-        <p className="meta">{isRepeat ? `${exercise.label}, zweiter Versuch` : exercise.label}</p>
+        <p className="meta">{isRepeat ? t('{label}, zweiter Versuch', { label: tc(exercise.label) }) : tc(exercise.label)}</p>
         <Prompt text={exercise.prompt} filled={value} state={result ?? undefined} />
-        {exercise.hint && <p className="hint">{exercise.hint}</p>}
+        {exercise.hint && (
+          <p className="hint" lang="de">
+            {exercise.hint}
+          </p>
+        )}
+        {exercise.written && <p className="hint">{t('So hast du es geschrieben: «{wrong}». Schreib es richtig.', { wrong: exercise.written })}</p>}
 
         {exercise.options ? (
           <div className="options">
@@ -220,7 +229,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
           >
             <input
               ref={input}
-              aria-label="Antwort"
+              aria-label={t('Antwort')}
               lang="fr"
               autoCapitalize="none"
               autoComplete="off"
@@ -234,7 +243,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
             {!result && (
               <div className="row">
                 <button className="primary" disabled={!value.trim()}>
-                  Prüfen
+                  {t('Prüfen')}
                 </button>
                 {!helped && !exercise.cardId.startsWith('e:') && (
                   <button
@@ -245,12 +254,13 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
                       input.current?.focus()
                     }}
                   >
-                    Tipp
+                    {t('Tipp')}
                   </button>
                 )}
                 {helped && (
                   <span className="hint">
-                    Beginnt mit «<span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
+                    {t('Beginnt mit «')}
+                    <span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
                   </span>
                 )}
               </div>
@@ -264,23 +274,23 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
             <p>
               <strong>
                 {result === 'correct'
-                  ? 'Richtig.'
+                  ? t('Richtig.')
                   : result === 'accent'
                     ? exercise.cardId.startsWith('o:')
-                      ? 'Fast: Achte auf Akzente und Artikel.'
-                      : 'Fast: Achte auf die Akzente.'
-                    : 'Noch nicht.'}
+                      ? t('Fast: Achte auf Akzente und Artikel.')
+                      : t('Fast: Achte auf die Akzente.')
+                    : t('Noch nicht.')}
               </strong>{' '}
               {result !== 'correct' && <span lang="fr">{solution}</span>}
             </p>
-            <p>{exercise.explanation}</p>
+            <p>{tc(exercise.explanation)}</p>
             <div className="row">
               <button ref={next} className="primary" type="button" onClick={advance}>
-                Weiter
+                {t('Weiter')}
               </button>
               {!/[…/]/.test(solution) && (
                 <PlayButton player={player} id="solution" lines={[{ voice: voiceFor(solution), text: solution }]}>
-                  Anhören
+                  {t('Anhören')}
                 </PlayButton>
               )}
             </div>

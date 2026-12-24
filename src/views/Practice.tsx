@@ -1,5 +1,6 @@
 import { Mic, Repeat2, Search, Zap } from 'lucide-react'
 import { useState } from 'react'
+import { locale, t, tc } from '../i18n'
 import { allWriting, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
@@ -8,7 +9,7 @@ import { dictations } from '../content/texts'
 import { vocabThemes } from '../content/vocab'
 import { modelTexts, phraseGroups } from '../content/writing'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
-import { examStep, isDone, remaining, speakingStep, storedPlan } from '../lib/plan'
+import { examStep, isDone, remaining, speakingStep, stepTitle, storedPlan } from '../lib/plan'
 import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '../lib/store'
 import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
@@ -37,7 +38,7 @@ export function PracticeHub() {
         ['exercise', 'assisted'],
       ),
       total: trainingListening.length,
-      unit: 'Übungen',
+      unit: '{done} von {total} Übungen',
     },
     {
       id: 'lesen',
@@ -47,7 +48,7 @@ export function PracticeHub() {
         ['exercise', 'assisted'],
       ),
       total: trainingReading.length,
-      unit: 'Übungen',
+      unit: '{done} von {total} Übungen',
     },
     {
       id: 'schreiben',
@@ -57,7 +58,7 @@ export function PracticeHub() {
         ['text'],
       ),
       total: trainingWriting.length,
-      unit: 'Themen',
+      unit: '{done} von {total} Themen',
     },
     {
       id: 'sprechen',
@@ -67,49 +68,50 @@ export function PracticeHub() {
         ['talk'],
       ),
       total: trainingSpeaking.length,
-      unit: 'Themen',
+      unit: '{done} von {total} Themen',
     },
   ] as const
   const basics = [
-    { id: 'grammatik', text: `${started('g:')} Aufgaben begonnen` },
-    { id: 'wortschatz', text: `${started('v:')} von 360 Wörtern begonnen` },
-    { id: 'rechtschreibung', text: `Regeln und ${dictations.length} Diktate` },
+    { id: 'grammatik', text: t('{started} Aufgaben begonnen', { started: started('g:') }) },
+    { id: 'wortschatz', text: t('{started} von 360 Wörtern begonnen', { started: started('v:') }) },
+    { id: 'rechtschreibung', text: t('Regeln und {total} Diktate', { total: dictations.length }) },
     {
       id: 'lektionen',
-      text: `${doneCount(
-        log,
-        lessons.map((entry) => entry.id),
-        ['lesson'],
-      )} von ${lessons.length} Lektionen gelesen`,
+      text: t('{done} von {total} Lektionen gelesen', {
+        done: doneCount(
+          log,
+          lessons.map((entry) => entry.id),
+          ['lesson'],
+        ),
+        total: lessons.length,
+      }),
     },
-    { id: 'karten', text: `${own.filter((word) => !word.hidden).length} gesammelt` },
-    { id: 'fehler', text: `${errors.length} ${errors.length === 1 ? 'Eintrag' : 'Einträge'}` },
+    { id: 'karten', text: t('{total} gesammelt', { total: own.filter((word) => !word.hidden).length }) },
+    { id: 'fehler', text: t('{n} Eintrag | {n} Einträge', { n: errors.length }) },
   ] as const
   const games = [
-    { href: 'blitz', icon: Zap, title: 'Blitzrunde', text: 'Wörter erkennen, 60 Sekunden' },
-    { href: 'jagd', icon: Search, title: 'Fehlerjagd', text: 'Finde das falsche Wort' },
-    { href: 'rad', icon: Repeat2, title: 'Sprechrad', text: 'Dreimal erzählen, immer schneller' },
+    { href: 'blitz', icon: Zap, title: t('Blitzrunde'), text: t('Wörter erkennen, 60 Sekunden') },
+    { href: 'jagd', icon: Search, title: t('Fehlerjagd'), text: t('Finde das falsche Wort') },
+    { href: 'rad', icon: Repeat2, title: t('Sprechrad'), text: t('Dreimal erzählen, immer schneller') },
   ]
   return (
     <>
-      <h1>Üben</h1>
-      <h2>Die vier Prüfungsteile</h2>
+      <h1>{t('Üben')}</h1>
+      <h2>{t('Die vier Prüfungsteile')}</h2>
       <div className="exam-parts">
         {exams.map(({ id, done, total, unit }) => {
           const { title, icon: Icon, tone } = areas[id]
           return (
             <a key={id} className={`tone-${tone}`} href={`#/ueben/${id}`}>
               <Icon aria-hidden="true" />
-              <strong>{title}</strong>
-              <span>
-                {done} von {total} {unit}
-              </span>
+              <strong>{t(title)}</strong>
+              <span>{t(unit, { done, total })}</span>
               <Meter share={done / total} />
             </a>
           )
         })}
       </div>
-      <h2>Zwischendurch spielen</h2>
+      <h2>{t('Zwischendurch spielen')}</h2>
       <div className="games">
         {games.map(({ href, icon: Icon, title, text }) => (
           <a key={href} href={`#/ueben/${href}`}>
@@ -119,12 +121,12 @@ export function PracticeHub() {
           </a>
         ))}
       </div>
-      <h2>Grundlagen und Sammlungen</h2>
+      <h2>{t('Grundlagen und Sammlungen')}</h2>
       <div className="tiles">
         {basics.map(({ id, text }) => (
           <a key={id} href={`#/ueben/${id}`}>
             <Tile icon={areas[id].icon} tone="plain" />
-            <strong>{areas[id].title}</strong>
+            <strong>{t(areas[id].title)}</strong>
             <span>{text}</span>
           </a>
         ))}
@@ -147,12 +149,8 @@ function ExerciseList({ entries, path }: { entries: { id: string; title: string;
           <li key={entry.id}>
             <a href={`#/ueben/${path}/${entry.id}`}>
               <strong lang="fr">{entry.title}</strong>
-              <span>{entry.theme}</span>
-              {last && (
-                <em>
-                  {last.correct} von {last.total}
-                </em>
-              )}
+              <span>{tc(entry.theme)}</span>
+              {last && <em>{t('{correct} von {total}', { correct: last.correct, total: last.total })}</em>}
             </a>
           </li>
         )
@@ -174,15 +172,15 @@ export function ListeningList() {
   return (
     <>
       <PageHead area="hoeren" />
-      <h2>Lange Dokumente</h2>
+      <h2>{t('Lange Dokumente')}</h2>
       <ExerciseList path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'long')} />
-      <h2>Drei kurze Dokumente</h2>
+      <h2>{t('Drei kurze Dokumente')}</h2>
       <ExerciseList path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'short')} />
-      <h2>Echtes Radio und Fernsehen</h2>
-      <p>Zehn Minuten am Tag gewöhnen dein Ohr an echtes Tempo und echte Stimmen.</p>
+      <h2>{t('Echtes Radio und Fernsehen')}</h2>
+      <p>{t('Zehn Minuten am Tag gewöhnen dein Ohr an echtes Tempo und echte Stimmen.')}</p>
       <ul className="list">
-        <External href="https://francaisfacile.rfi.fr" title="RFI Français facile" text="Nachrichten in einfachem Französisch, mit Text" />
-        <External href="https://apprendre.tv5monde.com/fr/exercices/b2-avance" title="TV5MONDE Apprendre" text="Videos mit Übungen auf B2" />
+        <External href="https://francaisfacile.rfi.fr" title="RFI Français facile" text={t('Nachrichten in einfachem Französisch, mit Text')} />
+        <External href="https://apprendre.tv5monde.com/fr/exercices/b2-avance" title="TV5MONDE Apprendre" text={t('Videos mit Übungen auf B2')} />
       </ul>
     </>
   )
@@ -192,9 +190,9 @@ export function ReadingList() {
   return (
     <>
       <PageHead area="lesen" />
-      <h2>Artikel mit Fragen</h2>
+      <h2>{t('Artikel mit Fragen')}</h2>
       <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'text')} />
-      <h2>Meinungen zuordnen</h2>
+      <h2>{t('Meinungen zuordnen')}</h2>
       <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'opinions')} />
     </>
   )
@@ -204,16 +202,16 @@ export function SpeakingList() {
   const state = useStore()
   const { log } = state
   const times = (id: string, kind: LogEntry['kind']) => log.filter((entry) => entry.kind === kind && entry.ref === id).length
-  const mark = (count: number) => (count ? <em>{count === 1 ? 'Einmal gemacht' : `${count}-mal gemacht`}</em> : null)
+  const mark = (count: number) => (count ? <em>{t('Einmal gemacht | {n}-mal gemacht', { n: count })}</em> : null)
   const next = speakingStep(state)
   return (
     <>
-      <PageHead area="sprechen">Jeden Tag fünf Minuten laut, das bringt mehr als eine Stunde am Sonntag.</PageHead>
+      <PageHead area="sprechen">{t('Jeden Tag fünf Minuten laut, das bringt mehr als eine Stunde am Sonntag.')}</PageHead>
       <a className="button primary" href={`#/${next.href}`}>
         <Mic aria-hidden="true" />
-        Jetzt fünf Minuten sprechen
+        {t('Jetzt fünf Minuten sprechen')}
       </a>
-      <h2>Vortrag und Debatte</h2>
+      <h2>{t('Vortrag und Debatte')}</h2>
       <ul className="list">
         {trainingSpeaking.map((prompt) => (
           <li key={prompt.id}>
@@ -224,24 +222,24 @@ export function SpeakingList() {
           </li>
         ))}
       </ul>
-      <h2>Aussprache</h2>
+      <h2>{t('Aussprache')}</h2>
       <ul className="list">
         {pronunciation.map((unit) => (
           <li key={unit.id}>
             <a href={`#/ueben/aussprache/${unit.id}`}>
-              <strong>{unit.title}</strong>
+              <strong>{tc(unit.title)}</strong>
               {mark(times(unit.id, 'sound'))}
             </a>
           </li>
         ))}
       </ul>
-      <h2>Wendungen</h2>
+      <h2>{t('Wendungen')}</h2>
       <ul className="list">
         {phraseGroups.map((group) => (
           <li key={group.id}>
             <a href={`#/ueben/wendungen/${group.id}`}>
-              <strong>{group.title}</strong>
-              <span>{group.phrases.length} Wendungen</span>
+              <strong>{tc(group.title)}</strong>
+              <span>{t('{total} Wendungen', { total: group.phrases.length })}</span>
             </a>
           </li>
         ))}
@@ -257,7 +255,7 @@ export function WritingList() {
       <PageHead area="schreiben" />
       {state.writings.length > 0 && (
         <>
-          <h2>Deine Texte</h2>
+          <h2>{t('Deine Texte')}</h2>
           <ul className="list">
             {state.writings.map((writing) => {
               const prompt = allWriting.find((entry) => entry.id === writing.promptId)
@@ -265,9 +263,9 @@ export function WritingList() {
                 prompt && (
                   <li key={writing.id}>
                     <a href={`#/ueben/text/${writing.id}`}>
-                      <strong>{prompt.title}</strong>
-                      <span>{new Date(writing.at).toLocaleDateString('de-CH')}</span>
-                      <em>{writingStatus(writing)}</em>
+                      <strong lang="fr">{prompt.title}</strong>
+                      <span>{new Date(writing.at).toLocaleDateString(locale())}</span>
+                      <em className="below">{writingStatus(writing)}</em>
                     </a>
                   </li>
                 )
@@ -276,31 +274,31 @@ export function WritingList() {
           </ul>
         </>
       )}
-      <h2>Themen</h2>
+      <h2>{t('Themen')}</h2>
       <ul className="list">
         {trainingWriting.map((prompt) => (
           <li key={prompt.id}>
             <a href={`#/ueben/schreiben/${prompt.id}`}>
-              <strong>{prompt.title}</strong>
-              <span>{typeLabels[prompt.type]}</span>
-              {state.drafts[prompt.id] && <em>Entwurf vorhanden</em>}
+              <strong lang="fr">{prompt.title}</strong>
+              <span>{t(typeLabels[prompt.type])}</span>
+              {state.drafts[prompt.id] && <em>{t('Entwurf vorhanden')}</em>}
             </a>
           </li>
         ))}
       </ul>
-      <h2>Aufbau lernen</h2>
+      <h2>{t('Aufbau lernen')}</h2>
       <ul className="list">
         <li>
           <a href="#/ueben/ordnen">
-            <strong>Text ordnen</strong>
-            <span>Bring die Absätze eines guten Textes in die richtige Reihenfolge</span>
+            <strong>{t('Text ordnen')}</strong>
+            <span>{t('Bring die Absätze eines guten Textes in die richtige Reihenfolge')}</span>
           </a>
         </li>
         {modelTexts.map((model) => (
           <li key={model.id}>
             <a href={`#/ueben/muster/${model.id}`}>
-              <strong>{model.title}</strong>
-              <span>Mustertext, {typeLabels[model.type]}</span>
+              <strong lang="fr">{model.title}</strong>
+              <span>{t('Mustertext, {type}', { type: t(typeLabels[model.type]) })}</span>
             </a>
           </li>
         ))}
@@ -322,9 +320,9 @@ function TopicList({ group }: { group?: 'spelling' }) {
           return (
             <li key={topic.id}>
               <a href={`#/ueben/grammatik/${topic.id}`}>
-                <strong>{topic.title}</strong>
+                <strong>{tc(topic.title)}</strong>
                 <span>
-                  {items.filter((item) => cards[`g:${item.id}`]).length} von {items.length} begonnen
+                  {items.filter((item) => cards[`g:${item.id}`]).length} {t('von {total} begonnen', { total: items.length })}
                 </span>
                 <Meter share={items.filter((item) => cards[`g:${item.id}`]).length / items.length} />
               </a>
@@ -349,9 +347,9 @@ export function SpellingList() {
   return (
     <>
       <PageHead area="rechtschreibung" />
-      <h2>Regeln</h2>
+      <h2>{t('Regeln')}</h2>
       <TopicList group="spelling" />
-      <h2>Diktate</h2>
+      <h2>{t('Diktate')}</h2>
       <ul className="list">
         {dictations.map((dictation) => {
           const last = log.findLast((entry) => entry.kind === 'dictation' && entry.ref === dictation.id)
@@ -360,7 +358,7 @@ export function SpellingList() {
               <a href={`#/ueben/diktat/${dictation.id}`}>
                 <strong lang="fr">{dictation.title}</strong>
                 <span>{dictation.level}</span>
-                {last && <em>{last.correct} % richtig</em>}
+                {last && <em>{t('{correct} % richtig', { correct: last.correct })}</em>}
               </a>
             </li>
           )
@@ -379,9 +377,9 @@ export function VocabList() {
         {vocabThemes.map((theme) => (
           <li key={theme.id}>
             <a href={`#/ueben/wortschatz/${theme.id}`}>
-              <strong>{theme.title}</strong>
+              <strong>{tc(theme.title)}</strong>
               <span>
-                {theme.items.filter((item) => cards[`v:${item.id}`]).length} von {theme.items.length} begonnen
+                {theme.items.filter((item) => cards[`v:${item.id}`]).length} {t('von {total} begonnen', { total: theme.items.length })}
               </span>
               <Meter share={theme.items.filter((item) => cards[`v:${item.id}`]).length / theme.items.length} />
             </a>
@@ -401,11 +399,11 @@ function CardSession({ ids, back }: { ids: string[]; back?: string }) {
     return (
       <Done
         start={start}
-        title={summary ? `${summary.correct} von ${summary.total} richtig` : 'Schon erledigt'}
+        title={summary ? t('{correct} von {total} richtig', { correct: summary.correct, total: summary.total }) : t('Schon erledigt')}
         back={back}
         cheer={!summary || summary.correct * 2 >= summary.total}
       >
-        <p className="lead">Jede Karte kommt wieder, kurz bevor du sie vergisst.</p>
+        <p className="lead">{t('Jede Karte kommt wieder, kurz bevor du sie vergisst.')}</p>
       </Done>
     )
   }
@@ -424,15 +422,15 @@ function Rule({ id, onStart }: { id: string; onStart: () => void }) {
   const topic = grammarTopics.find((entry) => entry.id === id)!
   return (
     <>
-      <h1>{topic.title}</h1>
-      <p>{topic.rule}</p>
+      <h1>{tc(topic.title)}</h1>
+      <p>{tc(topic.rule)}</p>
       <ul className="examples" lang="fr">
         {topic.examples.map((example) => (
           <li key={example}>{example}</li>
         ))}
       </ul>
       <button className="primary" type="button" onClick={onStart}>
-        Üben
+        {t('Üben')}
       </button>
     </>
   )
@@ -448,11 +446,11 @@ export function GrammarRun({ id }: { id: string }) {
   const { cards } = useStore()
   const [started, setStarted] = useState(false)
   const topic = grammarTopics.find((entry) => entry.id === id)
-  if (!topic) return <p>Dieses Thema gibt es nicht.</p>
+  if (!topic) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   const back = topic.group ? 'ueben/rechtschreibung' : 'ueben/grammatik'
   return (
     <>
-      <Back to={back}>{topic.group ? 'Rechtschreibung' : 'Grammatik'}</Back>
+      <Back to={back}>{topic.group ? t('Rechtschreibung') : t('Grammatik')}</Back>
       {started ? (
         <CardSession
           back={back}
@@ -471,10 +469,10 @@ export function GrammarRun({ id }: { id: string }) {
 export function VocabRun({ id }: { id: string }) {
   const { cards } = useStore()
   const theme = vocabThemes.find((entry) => entry.id === id)
-  if (!theme) return <p>Dieses Thema gibt es nicht.</p>
+  if (!theme) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   return (
     <>
-      <Back to="ueben/wortschatz">Wortschatz</Back>
+      <Back to="ueben/wortschatz">{t('Wortschatz')}</Back>
       <CardSession
         back="ueben/wortschatz"
         ids={pickCards(
@@ -494,12 +492,12 @@ export function PlanCards({ kind }: { kind: 'review' | 'new' }) {
   if (!step)
     return (
       <p>
-        Für heute ist nichts geplant. Zurück zur <a href="#/heute">Übersicht</a>.
+        {t('Für heute ist nichts geplant. Zurück zur')} <a href="#/heute">{t('Übersicht')}</a>.
       </p>
     )
   return (
     <>
-      <Back to="heute">Heute</Back>
+      <Back to="heute">{t('Heute')}</Back>
       {started ? <CardSession ids={isDone(step, state) ? [] : remaining(step, state)} /> : <Rule id={step.topic!} onStart={() => setStarted(true)} />}
     </>
   )
@@ -534,7 +532,7 @@ export function DictationPage({ id }: { id: string }) {
   const dictation: Dictation | undefined = dictations.find((entry) => entry.id === id)
   const start = useStart()
   const [result, setResult] = useState<DictationResult | null>(null)
-  if (!dictation) return <p>Dieses Diktat gibt es nicht.</p>
+  if (!dictation) return <p>{t('Dieses Diktat gibt es nicht.')}</p>
   if (result) {
     return (
       <Done start={start} title={dictation.title} back="ueben/rechtschreibung">
@@ -544,7 +542,7 @@ export function DictationPage({ id }: { id: string }) {
   }
   return (
     <>
-      <Back to="ueben/rechtschreibung">Rechtschreibung</Back>
+      <Back to="ueben/rechtschreibung">{t('Rechtschreibung')}</Back>
       <h1 lang="fr">{dictation.title}</h1>
       <DictationRun
         dictation={dictation}
@@ -569,7 +567,7 @@ export function OwnCards() {
   const words = own.filter((word) => !word.hidden)
   return (
     <>
-      <PageHead area="karten">Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.</PageHead>
+      <PageHead area="karten">{t('Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.')}</PageHead>
       <form
         className="panel"
         onSubmit={(event) => {
@@ -580,31 +578,31 @@ export function OwnCards() {
         }}
       >
         <label>
-          Französisch
+          {t('Französisch')}
           <input lang="fr" autoCapitalize="none" value={fr} onChange={(event) => setFr(event.target.value)} />
         </label>
         <label>
-          Deutsch
-          <input value={de} onChange={(event) => setDe(event.target.value)} />
+          {t('Deutsch')}
+          <input lang="de" value={de} onChange={(event) => setDe(event.target.value)} />
         </label>
         <div className="row">
           <button className="primary" disabled={!fr.trim() || !de.trim()}>
-            Karte hinzufügen
+            {t('Karte hinzufügen')}
           </button>
         </div>
       </form>
-      {words.length === 0 && <Empty>Noch keine Karten. In jeder Hör- und Leseübung kannst du Wörter mit einem Tippen mitnehmen.</Empty>}
+      {words.length === 0 && <Empty>{t('Noch keine Karten. In jeder Hör- und Leseübung kannst du Wörter mit einem Tippen mitnehmen.')}</Empty>}
       <ul className="glosses">
         {words.map((word) => (
           <li key={word.id}>
             <span lang="fr">{word.fr}</span>
-            <span>{word.de}</span>
+            <span lang="de">{word.de}</span>
             <button
               type="button"
-              aria-label={`${word.fr} entfernen`}
+              aria-label={t('{fr} entfernen', { fr: word.fr })}
               onClick={() => update((current) => ({ ...current, own: current.own.map((entry) => (entry.id === word.id ? { ...entry, hidden: true } : entry)) }))}
             >
-              Entfernen
+              {t('Entfernen')}
             </button>
           </li>
         ))}
@@ -619,14 +617,14 @@ export function LessonList() {
   const { log } = useStore()
   return (
     <>
-      <PageHead area="lektionen">Kurze Lektionen dazu, wie die Prüfung funktioniert und wofür es Punkte gibt.</PageHead>
+      <PageHead area="lektionen">{t('Kurze Lektionen dazu, wie die Prüfung funktioniert und wofür es Punkte gibt.')}</PageHead>
       <ul className="list">
         {lessons.map((lesson) => (
           <li key={lesson.id}>
             <a href={`#/ueben/lektion/${lesson.id}`}>
-              <strong>{lesson.title}</strong>
-              <span>{lesson.minutes} Min.</span>
-              {log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id) && <em>Gelesen</em>}
+              <strong>{tc(lesson.title)}</strong>
+              <span>{t('{minutes} Min.', { minutes: lesson.minutes })}</span>
+              {log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id) && <em>{t('Gelesen')}</em>}
             </a>
           </li>
         ))}
@@ -640,14 +638,14 @@ export function LessonPage({ id }: { id: string }) {
   const start = useStart()
   const lesson = lessons.find((entry) => entry.id === id)
   const [done, setDone] = useState(false)
-  if (!lesson) return <p>Diese Lektion gibt es nicht.</p>
+  if (!lesson) return <p>{t('Diese Lektion gibt es nicht.')}</p>
   const target = lesson.skill === 'exam' ? null : examStep(state, lesson.skill === 'speaking' ? 'talk' : lesson.skill)
   if (done) {
     return (
-      <Done start={start} title="Gelesen, jetzt anwenden" back="ueben/lektionen">
+      <Done start={start} title={t('Gelesen, jetzt anwenden')} back="ueben/lektionen">
         {target && (
           <p className="lead">
-            Passt dazu: <a href={`#/${target.href}`}>{target.title}</a>
+            {t('Passt dazu:')} <a href={`#/${target.href}`}>{stepTitle(target)}</a>
           </p>
         )}
       </Done>
@@ -655,15 +653,15 @@ export function LessonPage({ id }: { id: string }) {
   }
   return (
     <>
-      <Back to="ueben/lektionen">Prüfungswissen</Back>
-      <h1>{lesson.title}</h1>
-      <p className="lead">{lesson.intro}</p>
+      <Back to="ueben/lektionen">{t('Prüfungswissen')}</Back>
+      <h1>{tc(lesson.title)}</h1>
+      <p className="lead">{tc(lesson.intro)}</p>
       {lesson.sections.map((section) => (
         <section key={section.title}>
-          <h2>{section.title}</h2>
+          <h2>{tc(section.title)}</h2>
           <ul className="plain">
             {section.points.map((point) => (
-              <li key={point}>{point}</li>
+              <li key={point}>{tc(point)}</li>
             ))}
           </ul>
         </section>
@@ -678,7 +676,7 @@ export function LessonPage({ id }: { id: string }) {
           scrollTo(0, 0)
         }}
       >
-        Verstanden
+        {t('Verstanden')}
       </button>
     </>
   )

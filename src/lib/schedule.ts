@@ -16,9 +16,7 @@ export function newCard(id: string, now = new Date()): StoredCard {
 
 export function review(stored: StoredCard, grade: Grade, now = new Date()): StoredCard {
   const daysLeft = Math.floor((examDate.getTime() - day - now.getTime()) / day)
-  const scheduler = fsrs(
-    generatorParameters({ request_retention: 0.9, enable_fuzz: false, maximum_interval: Math.max(1, daysLeft > 0 ? daysLeft : 365) }),
-  )
+  const scheduler = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: false, maximum_interval: Math.max(1, daysLeft > 0 ? daysLeft : 365) }))
   return { ...stored, card: scheduler.next(stored.card, now, grade).card }
 }
 
@@ -29,9 +27,7 @@ export function revive(stored: StoredCard): StoredCard {
 }
 
 export function dueCards(cards: StoredCard[], now = new Date()): StoredCard[] {
-  return cards
-    .filter((stored) => stored.card.due.getTime() <= now.getTime())
-    .sort((a, b) => a.card.due.getTime() - b.card.due.getTime())
+  return cards.filter((stored) => stored.card.due.getTime() <= now.getTime()).sort((a, b) => a.card.due.getTime() - b.card.due.getTime())
 }
 
 export { Rating }

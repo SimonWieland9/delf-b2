@@ -1,3 +1,4 @@
+import type { Text } from '../i18n'
 import { countWords } from './correction'
 
 export interface Finding {
@@ -5,7 +6,7 @@ export interface Finding {
   start: number
   end: number
   text: string
-  hint: string
+  hint: Text
   suggestion?: string
 }
 
@@ -13,18 +14,27 @@ export interface TextCheck {
   words: number
   paragraphs: number
   connectors: string[]
-  missing: string[]
+  missing: Text[]
   repeated: { word: string; count: number }[]
   findings: Finding[]
 }
 
-const connectorGroups: { purpose: string; words: string[] }[] = [
-  { purpose: 'aufzählen', words: ['tout d’abord', 'd’abord', 'premièrement', 'ensuite', 'de plus', 'par ailleurs', 'en outre', 'enfin', 'en premier lieu', 'd’une part', 'd’autre part'] },
+const connectorGroups: { purpose: Text; words: string[] }[] = [
+  {
+    purpose: 'aufzählen',
+    words: ['tout d’abord', 'd’abord', 'premièrement', 'ensuite', 'de plus', 'par ailleurs', 'en outre', 'enfin', 'en premier lieu', 'd’une part', 'd’autre part'],
+  },
   { purpose: 'begründen', words: ['parce que', 'car', 'puisque', 'étant donné', 'en effet', 'grâce à', 'à cause de', 'en raison de'] },
   { purpose: 'Folgen zeigen', words: ['donc', 'c’est pourquoi', 'par conséquent', 'ainsi', 'de sorte que', 'si bien que', 'voilà pourquoi'] },
-  { purpose: 'einräumen und widersprechen', words: ['cependant', 'toutefois', 'pourtant', 'néanmoins', 'en revanche', 'certes', 'bien que', 'malgré', 'même si', 'or', 'au contraire', 'il est vrai que'] },
+  {
+    purpose: 'einräumen und widersprechen',
+    words: ['cependant', 'toutefois', 'pourtant', 'néanmoins', 'en revanche', 'certes', 'bien que', 'malgré', 'même si', 'or', 'au contraire', 'il est vrai que'],
+  },
   { purpose: 'Beispiele geben', words: ['par exemple', 'notamment', 'ainsi', 'c’est le cas', 'prenons', 'comme'] },
-  { purpose: 'abschliessen', words: ['en conclusion', 'pour conclure', 'en somme', 'en définitive', 'finalement', 'pour toutes ces raisons', 'en résumé', 'tout bien réfléchi'] },
+  {
+    purpose: 'abschliessen',
+    words: ['en conclusion', 'pour conclure', 'en somme', 'en définitive', 'finalement', 'pour toutes ces raisons', 'en résumé', 'tout bien réfléchi'],
+  },
 ]
 
 // Nur am Anfang eines Bedingungssatzes, denn «je ne sais pas si je pourrais» ist richtig. Der Stamm
@@ -33,29 +43,54 @@ const siConditionnel =
   /(?<=(?:^|[.!?:,;«\n]|(?<!\p{L})(?:[Ee]t|[Mm]ais|[Cc]ar|[Dd]onc)) ?)(?:[Ss]i (?:j’|je |tu |elle |on |nous |vous |elles )|[Ss](?:i |’)ils? )(?:\p{L}+er|aur|fer|ir|pourr|devr|voudr|faudr|\p{L}*viendr|\p{L}*tiendr|saur|verr|\p{L}*cevr|vaudr|\p{L}*prendr|\p{L}*mettr|finir|choisir|réussir|partir|sortir|dir)(?:ais|ait|ions|iez|aient)(?!\p{L})/gu
 
 /** Sichere Muster: Was hier anschlägt, ist fast immer falsch. */
-const patterns: { find: RegExp; hint: string; suggestion?: (match: RegExpMatchArray) => string }[] = [
+const patterns: { find: RegExp; hint: Text; suggestion?: (match: RegExpMatchArray) => string }[] = [
   { find: siConditionnel, hint: 'Nach «si» (wenn) steht kein conditionnel. Richtig: si + imparfait.' },
   { find: /(?<!\p{L})[Mm]algré que(?!\p{L})/gu, hint: '«Malgré» steht vor einem Nomen. Vor einem Satz: «bien que» + subjonctif.', suggestion: () => 'bien que' },
   { find: /(?<!\p{L})plus (?:bon|bonne|bons|bonnes)(?!\p{L})/gu, hint: 'Die Steigerung von «bon» ist «meilleur».', suggestion: () => 'meilleur(e)(s)' },
   { find: /(?<![\p{L}-])[Jj]e (?=[aeiouéèê]\p{L}*|h(?:abit|ésit))/gu, hint: '«Je» wird vor Vokal zu «j’».', suggestion: () => 'j’' },
   { find: /(?<!\p{L})[Ss]i ils?(?!\p{L})/gu, hint: '«Si il» wird zu «s’il».', suggestion: (match) => `s’${match[0].slice(3)}` },
-  { find: /(?<!\p{L})(?!la une)(?:que|de|ne|le|la|se|me|te) (?=(?:il|ils|elle|elles|on|un|une|en|avoir|être|environnement|école|argent|eau|avenir|éducation|enfant|enfants)(?!\p{L}))/gu, hint: 'Vor Vokal fehlt der Apostroph: qu’, d’, n’, l’, s’.', suggestion: (match) => `${match[0].trim().replace(/[ea]$/, '')}’` },
-  { find: /(?<!\p{L})de les?(?= \p{L}+(?:s|x)(?!\p{L}))/gu, hint: '«De + les» wird zu «des», «de + le» zu «du».', suggestion: (match) => (match[0] === 'de les' ? 'des' : 'du') },
+  {
+    find: /(?<!\p{L})(?!la une)(?:que|de|ne|le|la|se|me|te) (?=(?:il|ils|elle|elles|on|un|une|en|avoir|être|environnement|école|argent|eau|avenir|éducation|enfant|enfants)(?!\p{L}))/gu,
+    hint: 'Vor Vokal fehlt der Apostroph: qu’, d’, n’, l’, s’.',
+    suggestion: (match) => `${match[0].trim().replace(/[ea]$/, '')}’`,
+  },
+  {
+    find: /(?<!\p{L})de les?(?= \p{L}+(?:s|x)(?!\p{L}))/gu,
+    hint: '«De + les» wird zu «des», «de + le» zu «du».',
+    suggestion: (match) => (match[0] === 'de les' ? 'des' : 'du'),
+  },
   { find: /(?<!\p{L})à les(?!\p{L})/gu, hint: '«À + les» wird zu «aux».', suggestion: () => 'aux' },
   { find: /(?<!\p{L})(?:beaucoup|trop|peu|assez) des (?=\p{L}+s(?!\p{L}))/gu, hint: 'Nach Mengenangaben steht «de», nicht «des».' },
-  { find: /(?<!\p{L})(?:[Aa]vant de|[Aa]fin de|peut|peux|veut|veux|doit|dois|devons|faut|va|vais|allons) \p{L}+é(?!\p{L})/gu, hint: 'Hier steht der Infinitiv, also -er statt -é.' },
+  {
+    find: /(?<!\p{L})(?:[Aa]vant de|[Aa]fin de|peut|peux|veut|veux|doit|dois|devons|faut|va|vais|allons) \p{L}+é(?!\p{L})/gu,
+    hint: 'Hier steht der Infinitiv, also -er statt -é.',
+  },
   { find: /(?<!\p{L})(?:il|elle|on) ont(?!\p{L})/gu, hint: 'Einzahl: «il a», «elle a», «on a».', suggestion: (match) => match[0].replace('ont', 'a') },
-  { find: /(?<!\p{L})(?:dans|sur|avec|pour) (?:cette|ma|ta|sa) (?:problème|système|programme|avantage|exemple|manque|chômage|moment)(?!\p{L})/gu, hint: 'Dieses Nomen ist männlich: «ce», «mon», «un».' },
-  { find: /(?<!\p{L})(?:une|la|cette) (?:problème|système|programme|avantage|exemple|manque|chômage|silence|groupe|musée|lycée)(?!\p{L})/gu, hint: 'Dieses Nomen ist männlich.' },
-  { find: /(?<!\p{L})(?:un|le|ce) (?:solution|question|société|décision|ville|manière|idée|image|page|plage|fois|façon|opinion|situation|qualité)(?!\p{L})/gu, hint: 'Dieses Nomen ist weiblich.' },
+  {
+    find: /(?<!\p{L})(?:dans|sur|avec|pour) (?:cette|ma|ta|sa) (?:problème|système|programme|avantage|exemple|manque|chômage|moment)(?!\p{L})/gu,
+    hint: 'Dieses Nomen ist männlich: «ce», «mon», «un».',
+  },
+  {
+    find: /(?<!\p{L})(?:une|la|cette) (?:problème|système|programme|avantage|exemple|manque|chômage|silence|groupe|musée|lycée)(?!\p{L})/gu,
+    hint: 'Dieses Nomen ist männlich.',
+  },
+  {
+    find: /(?<!\p{L})(?:un|le|ce) (?:solution|question|société|décision|ville|manière|idée|image|page|plage|fois|façon|opinion|situation|qualité)(?!\p{L})/gu,
+    hint: 'Dieses Nomen ist weiblich.',
+  },
   { find: /(?<!\p{L})après que (?:je|tu|il|elle|on|nous|vous|ils|elles) (?:soit|soient|ait|aient|sois|aies)(?!\p{L})/gu, hint: 'Nach «après que» steht der Indikativ.' },
-  { find: /(?<!\p{L})(?:[Bb]ien que|[Pp]our que|[Aa]vant que|[Qq]uoique|[Aa]fin que) (?:je|tu|il|elle|on|nous|vous|ils|elles|c’) ?(?:est|sont|suis|es|a|ont|ai|as|avons|avez|peut|peux|peuvent|fait|fais|font|va|vais|vont|sait|sais|savent)(?!\p{L})/gu, hint: 'Nach dieser Konjunktion steht der subjonctif.' },
+  {
+    find: /(?<!\p{L})(?:[Bb]ien que|[Pp]our que|[Aa]vant que|[Qq]uoique|[Aa]fin que) (?:je|tu|il|elle|on|nous|vous|ils|elles|c’) ?(?:est|sont|suis|es|a|ont|ai|as|avons|avez|peut|peux|peuvent|fait|fais|font|va|vais|vont|sait|sais|savent)(?!\p{L})/gu,
+    hint: 'Nach dieser Konjunktion steht der subjonctif.',
+  },
   { find: /(?<!\p{L})(?!nous |vous )(\p{L}{3,}) \1(?!\p{L})/gu, hint: 'Wort doppelt geschrieben.' },
 ]
 
 /** Alltägliche Wörter, deren Wiederholung nicht stört. */
 const common = new Set(
-  'le la les un une des de du au aux à et ou où mais donc car ni ne pas plus que qui dont ce cet cette ces il elle ils elles on nous vous je tu me te se lui leur leurs mon ma mes ton ta tes son sa ses notre nos votre vos est sont été être avoir ont avait était a ai avons avez dans sur sous avec sans pour par en y si comme très bien tout tous toute toutes aussi même fait faire peut peuvent faut plus moins entre cela ça c’est n’est qu’il qu’elle qu’on d’une d’un l’on j’ai s’il quand'.split(' '),
+  'le la les un une des de du au aux à et ou où mais donc car ni ne pas plus que qui dont ce cet cette ces il elle ils elles on nous vous je tu me te se lui leur leurs mon ma mes ton ta tes son sa ses notre nos votre vos est sont été être avoir ont avait était a ai avons avez dans sur sous avec sans pour par en y si comme très bien tout tous toute toutes aussi même fait faire peut peuvent faut plus moins entre cela ça c’est n’est qu’il qu’elle qu’on d’une d’un l’on j’ai s’il quand'.split(
+    ' ',
+  ),
 )
 
 export function checkText(raw: string): TextCheck {
@@ -140,7 +175,8 @@ export function suggest(list: string, word: string): string[] {
     .slice(0, 3)
 }
 
-const isKnown = (list: string, word: string) => contains(list, word) || contains(list, word.toLowerCase()) || contains(list, word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+const isKnown = (list: string, word: string) =>
+  contains(list, word) || contains(list, word.toLowerCase()) || contains(list, word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
 
 export async function checkSpelling(raw: string): Promise<Finding[]> {
   const list = await loadDictionary()
@@ -153,7 +189,9 @@ export async function checkSpelling(raw: string): Promise<Finding[]> {
     seen.add(full)
     // Elision und angehängte Pronomen abtrennen: qu'elle, d'abord, a-t-elle, donnez-moi.
     if (isKnown(list, full)) continue
-    const bare = full.replace(/^(?:[ldnmtscj]|qu|jusqu|lorsqu|puisqu|quoiqu)'/i, '').replace(/(?:-t)?-(?:je|tu|il|elle|on|nous|vous|ils|elles|moi|toi|lui|leur|le|la|les|y|en|ce|ci|là|même|mêmes)$/i, '')
+    const bare = full
+      .replace(/^(?:[ldnmtscj]|qu|jusqu|lorsqu|puisqu|quoiqu)'/i, '')
+      .replace(/(?:-t)?-(?:je|tu|il|elle|on|nous|vous|ils|elles|moi|toi|lui|leur|le|la|les|y|en|ce|ci|là|même|mêmes)$/i, '')
     if (!bare || isKnown(list, bare)) continue
     if (bare.split('-').every((part) => isKnown(list, part))) continue
     // Eigennamen mitten im Satz nicht anstreichen.
