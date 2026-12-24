@@ -2,16 +2,18 @@ import type { ListeningExercise, ReadingExercise, SpeakingPrompt, WritingPrompt 
 import { speakingTraining as examSpeaking, writingTraining as examWriting } from './exam-tasks'
 import { listening as exams } from './listening/exams'
 import { listening as long } from './listening/long'
+import { listening as moreListening } from './listening/more'
 import { listening as short } from './listening/short'
 import { reading as examReading } from './reading/exams'
+import { reading as moreReading } from './reading/more'
 import { reading as opinions } from './reading/opinions'
 import { reading as texts } from './reading/texts'
 import { speakingTraining } from './speaking'
 import { speakingPrompts, writingPrompts } from './texts'
 import { writingTraining } from './writing'
 
-export const allListening: ListeningExercise[] = [...long, ...short, ...exams]
-export const allReading: ReadingExercise[] = [...texts, ...opinions, ...examReading]
+export const allListening: ListeningExercise[] = [...long, ...short, ...moreListening, ...exams]
+export const allReading: ReadingExercise[] = [...texts, ...opinions, ...moreReading, ...examReading]
 export const allSpeaking: SpeakingPrompt[] = [...speakingTraining, ...speakingPrompts, ...examSpeaking]
 export const allWriting: WritingPrompt[] = [...writingPrompts, ...writingTraining, ...examWriting]
 

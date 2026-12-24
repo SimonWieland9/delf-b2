@@ -1,4 +1,5 @@
 import { exams } from './fr-exams'
+import { more } from './fr-more'
 import { grammarContent } from './fr-grammar'
 import { learnContent } from './fr-learn'
 
@@ -1570,4 +1571,5 @@ export const content: Record<string, string> = {
   'Debatte: höflich widersprechen': 'Débat : contredire poliment',
   'Sich korrigieren und umschreiben': 'Se corriger et reformuler',
   ...exams,
+  ...more,
 }
