@@ -1,12 +1,11 @@
-import { useState } from 'react'
-import { locale, t, tc, type Text } from '../i18n'
-import { grammarTopics } from '../content/grammar'
+import { useEffect, useState } from 'react'
+import { locale, t, type Text } from '../i18n'
+import { lastBackup } from '../lib/backup'
 import { forecast, goalPoints } from '../lib/forecast'
 import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
 import { mergeStates } from '../lib/merge'
-import { topicStatus } from '../lib/placement'
 import { currentPhase, phases, weekCounts, type ExamKind } from '../lib/plan'
-import { buildProfile, placementAnswers, scale, skillLabels, topicsByNeed } from '../lib/profile'
+import { buildProfile, scale, skillLabels } from '../lib/profile'
 import { examDate } from '../lib/schedule'
 import { getState, parseState, update, useStore } from '../lib/store'
 import type { Skill } from '../lib/types'
@@ -14,6 +13,9 @@ import { Cherries } from '../scenes/Friends'
 import { Account } from './Account'
 import { skillLook } from './look'
 import { Offline } from './Offline'
+import { Reminders } from './Reminders'
+import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
+import { download } from './ui'
 
 export const daysToExam = (now = new Date()) => Math.max(0, Math.ceil((examDate.getTime() - now.getTime()) / 86_400_000))
 
@@ -147,18 +149,11 @@ function Voice() {
 export function Progress() {
   const state = useStore()
   const [message, setMessage] = useState('')
+  const [backup, setBackup] = useState('')
+  useEffect(() => void lastBackup().then((found) => found && setBackup(found.day)), [])
   const profile = buildProfile(state)
-  const answered = placementAnswers(state)
-  const gaps = topicsByNeed(state).slice(0, 5)
 
-  function exportState() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(getState())], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `delf-b2-${new Date().toISOString().slice(0, 10)}.json`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  const exportState = () => download(`delf-b2-${dayKey(new Date())}.json`, 'application/json', JSON.stringify(getState()))
 
   async function importState(file: File | undefined) {
     if (!file) return
@@ -181,6 +176,7 @@ export function Progress() {
       <div className="board even">
         <div>
           <Forecast />
+          <WeekReview />
           <Voice />
           <section className="panel">
             <h2>{t('Niveau je Bereich')}</h2>
@@ -207,20 +203,14 @@ export function Progress() {
                 {profile.length ? t('Einstufung fortsetzen') : t('Einstufung beginnen')}
               </a>
             )}
-            {answered.length > 0 && (
-              <>
-                <h3>{t('Daran arbeitest du zuerst')}</h3>
-                <ol className="plain">
-                  {gaps.map((id) => (
-                    <li key={id}>{t('{topic}: {status}', { topic: tc(grammarTopics.find((topic) => topic.id === id)!.title), status: t(topicStatus(id, answered)) })}</li>
-                  ))}
-                </ol>
-              </>
-            )}
           </section>
         </div>
         <div>
           <Roadmap />
+          <TopicMap />
+          <MistakeReview />
+          <DueReview />
+          <Reminders />
           <Account />
           <Offline />
           <section className="panel">
@@ -244,6 +234,11 @@ export function Progress() {
               </label>
             </div>
             {message && <p role="status">{message}</p>}
+            {backup && (
+              <p className="hint">
+                {t('Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.', { date: formatDay(new Date(`${backup}T12:00`)) })}
+              </p>
+            )}
           </section>
         </div>
       </div>

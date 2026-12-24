@@ -11,7 +11,7 @@ import { BlitzRun, HuntRun, OrderRun } from './views/Games'
 import { Journey, MissionRun } from './views/Journey'
 import { ListeningRun } from './views/Listening'
 import { Mock, MockList } from './views/Mock'
-import { Notebook } from './views/Notebook'
+import { MistakeRun, Notebook } from './views/Notebook'
 import { Placement } from './views/Placement'
 import {
   DictationPage,
@@ -35,6 +35,7 @@ import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
+import { WeakRun } from './views/Weak'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
 const pages: { id: string; label: Text; icon: LucideIcon }[] = [
@@ -63,6 +64,8 @@ const practice: Record<string, (id: string) => ReactNode> = {
   diktat: (id) => <DictationPage id={id} />,
   karten: () => <OwnCards />,
   fehler: () => <Notebook />,
+  schwach: () => <WeakRun />,
+  fehlerrunde: () => <MistakeRun />,
   jagd: () => <HuntRun />,
   blitz: () => <BlitzRun />,
   lektionen: () => <LessonList />,
@@ -98,6 +101,7 @@ const parents: Record<string, string> = {
   muster: 'schreiben',
   ordnen: 'schreiben',
   diktat: 'rechtschreibung',
+  fehlerrunde: 'fehler',
   lektion: 'lektionen',
 }
 
@@ -108,7 +112,7 @@ function exitOf([page, first, second]: string[]): string | null {
   if (page === 'pruefung') return second ? `pruefung/${first}` : null
   if (page !== 'ueben' || !first) return null
   if (parents[first]) return `ueben/${parents[first]}`
-  if (first === 'jagd' || first === 'blitz') return 'ueben'
+  if (first === 'jagd' || first === 'blitz' || first === 'schwach') return 'ueben'
   return second ? `ueben/${first}` : null
 }
 

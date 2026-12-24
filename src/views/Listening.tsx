@@ -7,7 +7,7 @@ import type { ListeningDoc, ListeningExercise } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
-import { Back, Done, Equalizer, Glosses, PlayButton, PlayerError, Restart, useStart } from './ui'
+import { Back, Done, Equalizer, Glosses, PlayButton, PlayerError, Restart, SubmitButton, useStart } from './ui'
 
 export const speakers: Record<string, Text> = { claire: 'Frau 1', julie: 'Frau 2', marc: 'Mann 1', paul: 'Mann 2' }
 
@@ -87,18 +87,17 @@ export function ListeningSheet({ exercise, strict, name, onCancel, onSubmit }: S
       <PlayerError player={player} />
       <div className="submit">
         <span>{t('{answered} von {total} beantwortet', { answered, total })}</span>
-        <button
-          className="primary"
-          type="button"
+        <SubmitButton
+          open={total - answered}
           disabled={answered === 0}
-          onClick={() => {
+          onSubmit={() => {
             player.stop()
             clear()
             onSubmit(saved.answers)
           }}
         >
           {t('Abgeben')}
-        </button>
+        </SubmitButton>
       </div>
       {onCancel && (
         <Restart

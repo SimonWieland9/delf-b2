@@ -17,7 +17,7 @@ import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
 import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
 import { SpeechReview, usePassages } from './Transcript'
-import { Back, Countdown, Done, Recorder, Restart, useStart } from './ui'
+import { Back, Countdown, Done, Recorder, Restart, SubmitButton, useStart } from './ui'
 import { Editor, saveWriting } from './Writing'
 
 const slugs: Record<Part, string> = { listening: 'hoeren', reading: 'lesen', writing: 'schreiben', speaking: 'sprechen' }
@@ -243,9 +243,9 @@ function ReadingPart({ exam }: { exam: MockExam }) {
       />
       <div className="submit">
         <span>{t('{total} von 19 beantwortet', { total: Object.keys(saved.answers).length })}</span>
-        <button className="primary" type="button" onClick={submit}>
+        <SubmitButton open={exam.reading.reduce((sum, entry) => sum + entry.questions.length, 0) - Object.keys(saved.answers).length} onSubmit={submit}>
           {t('Lesen abgeben')}
-        </button>
+        </SubmitButton>
       </div>
       <Restart onRestart={() => setSaved({ since: 0, tab: 0, answers: {} })} />
     </>

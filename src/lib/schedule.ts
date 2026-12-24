@@ -20,6 +20,9 @@ export function review(stored: StoredCard, grade: Grade, now = new Date()): Stor
   return { ...stored, card: scheduler.next(stored.card, now, grade).card }
 }
 
+/** Wahrscheinlichkeit, dass die Karte jetzt noch sitzt */
+export const retrievability = (stored: StoredCard, now = new Date()) => fsrs().get_retrievability(stored.card, now, false)
+
 /** Nach dem Laden aus JSON sind Daten Zeichenketten. */
 export function revive(stored: StoredCard): StoredCard {
   const { due, last_review: last } = stored.card

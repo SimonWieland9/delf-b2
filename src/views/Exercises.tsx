@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { t, tc } from '../i18n'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { allVocab } from '../content/vocab'
-import { checkAnswer, type AnswerResult } from '../lib/answer'
+import { checkAnswer, isTypo, type AnswerResult } from '../lib/answer'
+import { hasAudio } from '../lib/audio'
 import { complete, voiceFor } from '../lib/audio-key'
 import { Rating } from '../lib/schedule'
-import { addErrors, gradeCard, getState, logCard } from '../lib/store'
+import { addErrors, forgiveTypo, gradeCard, getState, logCard, type State } from '../lib/store'
 import type { Skill } from '../lib/types'
-import { usePlayer } from '../lib/use'
+import { readLocal, usePlayer, writeLocal } from '../lib/use'
 import { Thumb } from '../scenes/Friends'
 import { PlayButton, PlayerError } from './ui'
 
@@ -132,20 +133,43 @@ export function Prompt({ text, filled, state }: { text: string; filled?: string;
   )
 }
 
+const solutionOf = ({ prompt, answers }: Exercise) => (prompt === '___' ? answers[0] : complete(prompt, answers[0]))
+
+const silentKey = 'delf-b2-ohne-hoerkarten'
+
+/** Jede dritte Wiederholung eines Wortes kommt als Hörkarte: Satz hören, Wort schreiben. Das übt Ohr und Schreibweise zugleich. */
+function byEar({ cardId, options, ...exercise }: Exercise): boolean {
+  const card = getState().cards[cardId]?.card
+  if (!cardId.startsWith('v:') || options || !card || card.reps % 3 !== 2 || readLocal(silentKey)) return false
+  const solution = solutionOf({ cardId, ...exercise })
+  return hasAudio(voiceFor(solution), solution)
+}
+
+/** So oft kommt eine Karte in einer Sitzung höchstens dran. */
+const maxTries = 3
+
 interface Props {
   cardIds: string[]
   onDone: (summary: { correct: number; total: number }) => void
 }
 
-/** Abfrage: erst antworten, dann erklären. Falsches kommt am Ende noch einmal. */
+/** Abfrage: erst antworten, dann erklären. Falsches kommt am Ende wieder, bis es einmal sitzt. */
 export function ExerciseRun({ cardIds, onDone }: Props) {
-  const first = useMemo(() => cardIds.flatMap((id) => toExercise(id) ?? []), [cardIds])
+  const first = useMemo(
+    () =>
+      cardIds.flatMap((id) => {
+        const exercise = toExercise(id)
+        return exercise ? [{ ...exercise, ear: byEar(exercise) }] : []
+      }),
+    [cardIds],
+  )
   const [queue, setQueue] = useState(first)
   const [position, setPosition] = useState(0)
   const [value, setValue] = useState('')
   const [result, setResult] = useState<AnswerResult | null>(null)
   const [correct, setCorrect] = useState(0)
   const [helped, setHelped] = useState(false)
+  const [before, setBefore] = useState<State | null>(null)
   const player = usePlayer()
   const input = useRef<HTMLInputElement>(null)
   const next = useRef<HTMLButtonElement>(null)
@@ -158,6 +182,24 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
     else input.current?.focus()
   }, [position, result])
 
+  // Am Laptop reichen die Ziffern, um eine Antwort zu wählen.
+  useEffect(() => {
+    const choose = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const option = exercise?.options?.[Number(event.key) - 1]
+      if (option && !result) submit(option)
+    }
+    addEventListener('keydown', choose)
+    return () => removeEventListener('keydown', choose)
+  })
+
+  const { play } = player
+  const spokenSentence = exercise?.ear && !isRepeat ? solutionOf(exercise) : ''
+  useEffect(() => {
+    // Beim ersten Mal kann der Browser den Ton verweigern. Der Knopf bleibt.
+    if (spokenSentence) void play('solution', [{ voice: voiceFor(spokenSentence), text: spokenSentence }])
+  }, [spokenSentence, play])
+
   if (!exercise) return null
 
   function submit(given: string) {
@@ -165,14 +207,15 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
     const outcome = grade(exercise, given)
     setValue(given)
     setResult(outcome)
+    setBefore(getState())
     if (!isRepeat) {
       gradeCard(exercise.cardId, outcome === 'wrong' ? Rating.Again : outcome === 'accent' || helped ? Rating.Hard : Rating.Good)
       logCard(exercise.skill, outcome !== 'wrong')
       if (outcome !== 'wrong') setCorrect((count) => count + 1)
     }
-    if (outcome === 'wrong' && !isRepeat) {
-      setQueue((current) => [...current, exercise])
-      if (/^[gv]:/.test(exercise.cardId)) {
+    if (outcome === 'wrong') {
+      setQueue((current) => (current.filter((entry) => entry.cardId === exercise.cardId).length < maxTries ? [...current, exercise] : current))
+      if (!isRepeat && /^[gv]:/.test(exercise.cardId)) {
         addErrors([
           {
             source: exercise.skill === 'vocab' ? 'vocab' : 'grammar',
@@ -197,7 +240,17 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
     setResult(null)
   }
 
-  const solution = exercise.prompt === '___' ? exercise.answers[0] : complete(exercise.prompt, exercise.answers[0])
+  const solution = solutionOf(exercise)
+  const listening = exercise.ear && !isRepeat
+  // Bei Grammatik ist der eine Buchstabe oft gerade die Frage, deshalb nur bei Wörtern.
+  const typo = result === 'wrong' && !isRepeat && before && /^[vo]:/.test(exercise.cardId) && isTypo(value, exercise.answers[0])
+
+  function forgive() {
+    forgiveTypo(before!, exercise.cardId, exercise.skill)
+    setQueue((current) => current.slice(0, -1))
+    setCorrect((count) => count + 1)
+    setResult('accent')
+  }
 
   return (
     <section className="exercise" aria-live="polite">
@@ -205,9 +258,28 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
         <span style={{ inlineSize: `${(position / queue.length) * 100}%` }} />
       </div>
       <div className="card" key={position}>
-        <p className="meta">{isRepeat ? t('{label}, zweiter Versuch', { label: tc(exercise.label) }) : tc(exercise.label)}</p>
+        <p className="meta">{isRepeat ? t('{label}, noch einmal', { label: tc(exercise.label) }) : tc(exercise.label)}</p>
+        {listening && !result && (
+          <div className="row ear">
+            <PlayButton player={player} id="solution" lines={[{ voice: voiceFor(solution), text: solution }]}>
+              {t('Satz hören')}
+            </PlayButton>
+            <span className="hint">{t('Hör zu und schreib das fehlende Wort.')}</span>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                player.stop()
+                writeLocal(silentKey, '1')
+                setQueue((current) => current.map((entry) => ({ ...entry, ear: false })))
+              }}
+            >
+              {t('Lieber ohne Ton')}
+            </button>
+          </div>
+        )}
         <Prompt text={exercise.prompt} filled={value} state={result ?? undefined} />
-        {exercise.hint && (
+        {exercise.hint && (!listening || result) && (
           <p className="hint" lang="de">
             {exercise.hint}
           </p>
@@ -216,7 +288,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
 
         {exercise.options ? (
           <div className="options">
-            {exercise.options.map((option) => (
+            {exercise.options.map((option, index) => (
               <button
                 key={option}
                 type="button"
@@ -225,6 +297,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
                 className={result ? (exercise.answers.includes(option) ? 'right' : option === value ? 'wrong' : '') : ''}
                 onClick={() => submit(option)}
               >
+                <kbd aria-hidden="true">{index + 1}</kbd>
                 {option}
               </button>
             ))}
@@ -284,11 +357,13 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
               <strong>
                 {result === 'correct'
                   ? t('Richtig.')
-                  : result === 'accent'
-                    ? exercise.cardId.startsWith('o:')
-                      ? t('Fast: Achte auf Akzente und Artikel.')
-                      : t('Fast: Achte auf die Akzente.')
-                    : t('Noch nicht.')}
+                  : result === 'accent' && before && !isRepeat && isTypo(value, exercise.answers[0]) && grade(exercise, value) === 'wrong'
+                    ? t('Gut, nur vertippt.')
+                    : result === 'accent'
+                      ? exercise.cardId.startsWith('o:')
+                        ? t('Fast: Achte auf Akzente und Artikel.')
+                        : t('Fast: Achte auf die Akzente.')
+                      : t('Noch nicht.')}
               </strong>{' '}
               {result !== 'correct' && <span lang="fr">{solution.replace(/’ /g, '’')}</span>}
             </p>
@@ -297,6 +372,11 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
               <button ref={next} className="primary" type="button" onClick={advance}>
                 {t('Weiter')}
               </button>
+              {typo && (
+                <button type="button" onClick={forgive}>
+                  {t('Nur vertippt')}
+                </button>
+              )}
               {!/[…/]/.test(solution) && (
                 <PlayButton player={player} id="solution" lines={[{ voice: voiceFor(solution), text: solution }]}>
                   {t('Anhören')}

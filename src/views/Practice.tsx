@@ -1,5 +1,5 @@
-import { Mic, Repeat2, Search, Zap } from 'lucide-react'
-import { useState } from 'react'
+import { HeartPulse, Mic, Repeat2, Search, Zap } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { locale, t, tc } from '../i18n'
 import { allWriting, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
@@ -87,9 +87,10 @@ export function PracticeHub() {
       }),
     },
     { id: 'karten', text: t('{total} gesammelt', { total: own.filter((word) => !word.hidden).length }) },
-    { id: 'fehler', text: t('{n} Eintrag | {n} Einträge', { n: errors.length }) },
+    { id: 'fehler', text: t('{n} Eintrag | {n} Einträge', { n: errors.filter((entry) => !entry.hidden).length }) },
   ] as const
   const games = [
+    { href: 'schwach', icon: HeartPulse, title: t('Wackelkandidaten'), text: t('Karten, die noch nicht sitzen') },
     { href: 'blitz', icon: Zap, title: t('Blitzrunde'), text: t('Wörter erkennen, 60 Sekunden') },
     { href: 'jagd', icon: Search, title: t('Fehlerjagd'), text: t('Finde das falsche Wort') },
     { href: 'rad', icon: Repeat2, title: t('Sprechrad'), text: t('Dreimal erzählen, immer schneller') },
@@ -391,10 +392,11 @@ export function VocabList() {
 }
 
 /** Kartenabfrage mit Abschluss. Die Auswahl steht beim Öffnen fest. */
-function CardSession({ ids, back }: { ids: string[]; back?: string }) {
+export function CardSession({ ids, back, empty }: { ids: string[]; back?: string; empty?: ReactNode }) {
   const start = useStart()
   const [cardIds] = useState(ids)
   const [summary, setSummary] = useState<{ correct: number; total: number } | null>(null)
+  if (empty && cardIds.length === 0) return empty
   if (summary || cardIds.length === 0) {
     return (
       <Done

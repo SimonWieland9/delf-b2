@@ -18,6 +18,17 @@ export function stripAccents(value: string): string {
     .replace(/æ/g, 'ae')
 }
 
+/** Genau ein Buchstabe falsch, zu viel, zu wenig oder zwei vertauscht */
+export function isTypo(given: string, answer: string): boolean {
+  const [a, b] = [normalize(given), normalize(answer)]
+  if (b.length < 5 || a === b || Math.abs(a.length - b.length) > 1) return false
+  let start = 0
+  while (start < a.length && a[start] === b[start]) start++
+  const [restA, restB] = [a.slice(start), b.slice(start)]
+  if (restA.slice(1) === restB.slice(1) || restA === restB.slice(1) || restA.slice(1) === restB) return true
+  return restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2)
+}
+
 export type AnswerResult = 'correct' | 'accent' | 'wrong'
 
 export function checkAnswer(given: string, accepted: string[]): AnswerResult {

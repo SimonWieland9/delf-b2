@@ -89,7 +89,6 @@ export const ui = {
   '{value} Min.': '{value} min',
   '{part}: {done} von {total}': '{part} : {done} sur {total}',
   '{kind}: {count}': '{kind} : {count}',
-  '{topic}: {status}': '{topic} : {status}',
 
   // Heute
   'Einstufung beginnen': 'Commencer le test de niveau',
@@ -208,7 +207,6 @@ export const ui = {
   Verstanden: 'J’ai compris',
 
   // Karten
-  '{label}, zweiter Versuch': '{label}, deuxième essai',
   'Eigene Karte': 'Ma carte',
   'Aus deinem Fehlerheft': 'De ton carnet d’erreurs',
   'So hast du es geschrieben: «{wrong}». Schreib es richtig.': 'Tu as écrit : « {wrong} ». Corrige.',
@@ -665,7 +663,6 @@ export const ui = {
   'Niveau je Bereich': 'Niveau par domaine',
   'Noch nicht getestet': 'Pas encore testé',
   ', noch unsicher': ', encore incertain',
-  'Daran arbeitest du zuerst': 'Tes priorités',
   sicher: 'acquis',
   unsicher: 'fragile',
   unbekannt: 'à apprendre',

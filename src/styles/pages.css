@@ -214,3 +214,51 @@
   .columns-chart small { font-size: 0.72rem; }
   .stop { inline-size: 0.95rem; block-size: 0.95rem; }
 }
+
+/* Heute: Tauschen, Rückblick */
+.plan li:has(.swap) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.plan .swap { min-block-size: 2.75rem; inline-size: 2.75rem; padding: 0; border-color: transparent; background: none; color: var(--soft); box-shadow: none; }
+.plan .swap:hover { color: var(--brand); }
+.plan .swap:active .lucide { rotate: 180deg; transition: rotate 0.3s var(--ease); }
+.silent { display: flex; margin-block-start: 0.6rem; font-weight: 500; font-size: 0.95rem; text-align: start; }
+.summary .figures { margin-block: 0.5rem 1.2rem; }
+
+/* Stand: Auswertung */
+.weeks { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.weeks :is(th, td) { padding: 0.55rem 0; border-block-end: 1px solid var(--line); font-weight: 400; text-align: end; }
+.weeks tbody tr:last-child > * { border: 0; }
+.weeks tbody th { text-align: start; }
+.weeks thead th { color: var(--soft); font-size: 0.9rem; }
+.weeks td + td { font-weight: 700; }
+.topic-map { list-style: none; padding: 0; margin: 0.8rem 0; }
+.topic-map a { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; align-items: center; padding: 0.7rem 0; border-block-end: 1px solid var(--line); color: inherit; text-decoration: none; }
+.topic-map a:hover strong { color: var(--brand); }
+.topic-map strong { font-weight: 600; line-height: 1.3; }
+.topic-map .hint { grid-column: 1 / -1; font-size: 0.87rem; }
+.status { padding: 0.15rem 0.7rem; border-radius: 1rem; background: var(--ground); color: var(--soft); font-size: 0.87rem; font-weight: 600; white-space: nowrap; }
+.status.weak { background: var(--wrong-wash); color: var(--wrong); }
+.status.growing { background: var(--sun-wash); color: light-dark(#7a4f00, #ffd36a); }
+.status.strong { background: var(--right-wash); color: var(--right); }
+.stack { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 0.5rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+.stack .strong { background: var(--right); }
+.stack .growing { background: var(--sun); }
+.stack .weak { background: var(--wrong); }
+.bars { list-style: none; padding: 0; margin: 0; }
+.bars li { display: grid; grid-template-columns: 9rem 1fr 1.5rem 6.5rem; gap: 0.8rem; align-items: center; min-block-size: 2.75rem; }
+.bars strong { text-align: end; font-variant-numeric: tabular-nums; }
+.bar-line { block-size: 0.6rem; }
+.bar-line i { display: block; block-size: 100%; border-radius: 1rem; background: var(--wrong); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; margin-block-end: 0.8rem; }
+
+/* Garderobe */
+.wardrobe { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.8rem; }
+.wardrobe button { display: grid; justify-items: center; align-content: start; gap: 0.1rem; padding: 1.5rem 0.6rem 0.9rem; border-radius: 1.4rem; text-align: center; line-height: 1.3; }
+.wardrobe .dog { inline-size: 5rem; margin-block-end: 0.5rem; }
+.wardrobe span { color: var(--soft); font-weight: 400; font-size: 0.87rem; }
+.wardrobe [aria-pressed='true'] { border-color: var(--brand); background: var(--brand-wash); }
+.wardrobe :disabled .dog { filter: grayscale(1); opacity: 0.55; }
+.wardrobe :disabled .dog * { animation: none; }
+@media (width < 40rem) {
+  .bars li { grid-template-columns: 1fr 1.5rem auto; }
+  .bar-line { grid-column: 1 / -1; grid-row: 2; }
+}

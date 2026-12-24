@@ -35,6 +35,8 @@ export function mergeStates(local: State, remote: State): State {
   const log = new Map(remote.log.map((entry) => [logKey(entry), entry]))
   for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
+  const settings = newer(local.settings?.at, remote.settings?.at) ? local.settings : remote.settings
+
   return {
     // Felder, die diese Fassung der Seite noch nicht kennt, bleiben erhalten.
     ...remote,
@@ -48,6 +50,7 @@ export function mergeStates(local: State, remote: State): State {
     draftTimes,
     log: [...log.values()].sort((a, b) => a.at.localeCompare(b.at) || logKey(a).localeCompare(logKey(b))),
     own: mergeById(local.own, remote.own),
+    ...(settings && { settings }),
   }
 }
 

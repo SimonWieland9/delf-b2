@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react'
+import { useStore } from '../lib/store'
+import { worn, type OutfitId } from '../lib/wardrobe'
+
 /** Kirschen, Daumen, Pfote und die Hündin Cerise. Farben in friends.css. */
 
 export function Cherries({ className = '' }: { className?: string }) {
@@ -34,8 +38,80 @@ export function Paw({ className = '' }: { className?: string }) {
   )
 }
 
-/** Cerise, die Hündin mit dem roten Halstuch. Sie reist mit. */
-export function Dog({ mood = 'sit', className = '' }: { mood?: 'sit' | 'happy' | 'sleep'; className?: string }) {
+/** Was Cerise auf dem Kopf trägt. Gezeichnet auf dem Kopf der sitzenden Hündin. */
+const wear: Record<OutfitId, ReactNode> = {
+  schleife: (
+    <g className="red">
+      <path d="M78 20Q62 6 62 20T78 20zM78 20Q94 6 96 19T78 20z" />
+      <circle className="red-dark" cx="78" cy="20" r="4.5" />
+    </g>
+  ),
+  beret: (
+    <g className="red">
+      <path d="M26 26Q20 4 58 3T98 22Q92 32 60 26T26 26z" />
+      <path className="red-dark" d="M58 4q0-5 4-6q2 3 0 6zM30 25Q60 18 92 25Q92 30 60 27T30 28z" />
+    </g>
+  ),
+  brille: (
+    <g className="black">
+      <path d="M34 39h23q1 17-11 17T34 39zM63 39h23q0 17-12 17T63 39z" />
+      <path className="line" d="M56 42q4-3 8 0M34 41l-7-3M86 41l7-3" />
+      <path className="glint" d="M39 43l5 0l-4 7zM68 43l5 0l-4 7z" />
+    </g>
+  ),
+  kopfhoerer: (
+    <g className="violet">
+      <path className="band" d="M20 46Q20 6 60 6T100 46" />
+      <rect x="12" y="38" width="16" height="24" rx="7" />
+      <rect x="92" y="38" width="16" height="24" rx="7" />
+    </g>
+  ),
+  kirschen: (
+    <g className="red">
+      <path className="stem" d="M16 64q-4 6-6 14M16 64q4 6 6 14M104 64q-4 6-6 14M104 64q4 6 6 14" />
+      <circle cx="9" cy="81" r="5" />
+      <circle cx="23" cy="81" r="5" />
+      <circle cx="97" cy="81" r="5" />
+      <circle cx="111" cy="81" r="5" />
+    </g>
+  ),
+  blumen: (
+    <g>
+      <path className="stem" d="M28 28Q60 8 92 28" />
+      {[
+        [30, 26, 'red'],
+        [44, 19, 'gold'],
+        [60, 16, 'violet'],
+        [76, 19, 'gold'],
+        [90, 26, 'red'],
+      ].map(([x, y, tone]) => (
+        <g key={x} className={tone as string} transform={`translate(${x} ${y})`}>
+          <path d="M0-7q5 0 4 4q5 0 3 5q-2 4-5 2q-1 4-4 3t-3-3q-4 1-5-3t4-4q-1-4 6-4z" />
+          <circle className="heart" r="2.2" />
+        </g>
+      ))}
+    </g>
+  ),
+  krone: (
+    <g className="gold">
+      <path d="M36 22L32 0L46 10L60-4L74 10L88 0L84 22Q60 14 36 22z" />
+      <path className="gems" d="M48 14l3 3l-3 3l-3-3zM60 11l3 3l-3 3l-3-3zM72 14l3 3l-3 3l-3-3z" />
+    </g>
+  ),
+  doktorhut: (
+    <g className="black">
+      <path d="M38 12v12q22-9 44 0V12z" />
+      <path d="M60-6L102 8L60 20L18 8z" />
+      <path className="tassel" d="M60 7L94 12v14" />
+      <circle className="gold" cx="94" cy="28" r="4" />
+    </g>
+  ),
+}
+
+/** Cerise, die Hündin mit dem roten Halstuch. Sie reist mit. Ohne Angabe trägt sie, was in den Einstellungen gewählt ist. */
+export function Dog({ mood = 'sit', className = '', outfit }: { mood?: 'sit' | 'happy' | 'sleep'; className?: string; outfit?: OutfitId }) {
+  const chosen = worn(useStore())
+  const wearing = outfit ?? chosen
   if (mood === 'sleep') {
     return (
       <svg className={`dog sleep ${className}`} viewBox="0 0 160 110" aria-hidden="true">
@@ -58,7 +134,7 @@ export function Dog({ mood = 'sit', className = '' }: { mood?: 'sit' | 'happy' |
     )
   }
   return (
-    <svg className={`dog ${mood} ${className}`} viewBox="0 0 120 150" aria-hidden="true">
+    <svg className={`dog ${mood} ${className}`} viewBox="0 0 120 150" overflow="visible" aria-hidden="true">
       <ellipse className="ground" cx="60" cy="143" rx="42" ry="6" />
       <path className="tail" d="M88 126Q112 122 110 96Q109 86 103 88Q99 90 101 98Q102 110 84 112z" />
       <path className="fur" d="M36 88Q24 118 28 142H92Q96 118 84 88z" />
@@ -87,6 +163,7 @@ export function Dog({ mood = 'sit', className = '' }: { mood?: 'sit' | 'happy' |
         {mood === 'happy' && <path className="tongue" d="M53 73h14v8q0 8-7 8t-7-8z" />}
         <path className="line" d="M60 64v6M48 70q6 7 12 0q6 7 12 0" />
         <path className="nose" d="M52 59q8-5 16 0q0 7-8 8q-8-1-8-8z" />
+        {wearing && <g className="wear">{wear[wearing]}</g>}
       </g>
     </svg>
   )

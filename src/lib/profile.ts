@@ -1,6 +1,7 @@
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { writingPoints } from './correction'
 import { grammarLevel, topicStatus, vocabLevel, type Answered } from './placement'
+import { topicMastery } from './mastery'
 import { t, type Text } from '../i18n'
 import type { State } from './store'
 import type { GrammarTopic, Skill } from './types'
@@ -109,7 +110,14 @@ export function topicsByNeed(state: State, group?: GrammarTopic['group']): strin
   const answered = placementAnswers(state)
   const rank = { unbekannt: 0, unsicher: 1, sicher: 2 }
   const lapses = (topicId: string) => Object.values(state.cards).filter((stored) => stored.id.startsWith(`g:${topicId}-`) && stored.card.lapses > 0).length
-  const base = (topic: GrammarTopic) => (!answered.length ? 0 : testedTopics.includes(topic) ? rank[topicStatus(topic.id, answered)] : 1.5)
+  // Sobald genug geübt ist, zählt der Stand der Karten und nicht mehr der Test vom Anfang.
+  const learned = new Map(topicMastery(state).map((entry) => [entry.id, entry]))
+  const standing = { neu: 0, wacklig: 0, 'im Aufbau': 1, sicher: 2 }
+  const base = (topic: GrammarTopic) => {
+    const mastery = learned.get(topic.id)!
+    return mastery.started >= 6 ? standing[mastery.status] : fromTest(topic)
+  }
+  const fromTest = (topic: GrammarTopic) => (!answered.length ? 0 : testedTopics.includes(topic) ? rank[topicStatus(topic.id, answered)] : 1.5)
   return grammarTopics
     .filter((topic) => topic.group === group)
     .map((topic, index) => ({ id: topic.id, index, need: base(topic) - lapses(topic.id) / 4 }))

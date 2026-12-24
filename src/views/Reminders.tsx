@@ -1,0 +1,58 @@
+import { CalendarPlus } from 'lucide-react'
+import { useState } from 'react'
+import { t } from '../i18n'
+import { calendarFile, googleLink } from '../lib/calendar'
+import { storedPlan } from '../lib/plan'
+import { setSettings, useStore } from '../lib/store'
+import { readLocal, writeLocal } from '../lib/use'
+import { download } from './ui'
+
+const timeKey = 'delf-b2-lernzeit'
+
+/** Lernzeit und Prüfungstermine für den eigenen Kalender. Er erinnert auch, wenn die Seite zu ist. */
+export function Reminders() {
+  const { settings, placement } = useStore()
+  const [time, setTime] = useState(() => readLocal(timeKey) ?? '18:30')
+  const minutes = storedPlan()?.budget ?? placement.self?.minutes ?? 45
+  return (
+    <section className="panel">
+      <h2>{t('Termine und Erinnerung')}</h2>
+      <p>{t('Dein Kalender erinnert dich jeden Tag ans Lernen, an die Probeprüfungen und an die Prüfung. Eine feste Zeit hilft mehr als gute Vorsätze.')}</p>
+      <div className="fields">
+        <label>
+          {t('Tägliche Lernzeit')}
+          <input
+            type="time"
+            required
+            value={time}
+            onChange={(event) => {
+              if (!event.target.value) return
+              setTime(event.target.value)
+              writeLocal(timeKey, event.target.value)
+            }}
+          />
+        </label>
+        <label>
+          {t('Mündliche Prüfung')}
+          <input
+            type="date"
+            min="2027-03-01"
+            max="2027-03-31"
+            value={settings?.oral ?? ''}
+            onChange={(event) => setSettings({ oral: event.target.value || undefined })}
+          />
+        </label>
+      </div>
+      <div className="row">
+        <button type="button" onClick={() => download('delf-b2.ics', 'text/calendar', calendarFile(time, minutes, settings?.oral))}>
+          <CalendarPlus aria-hidden="true" />
+          {t('Kalenderdatei laden')}
+        </button>
+        <a className="button" href={googleLink(time, minutes)} target="_blank" rel="noreferrer">
+          {t('Lernzeit in Google Kalender')}
+        </a>
+      </div>
+      <p className="hint">{t('Die Datei öffnest du mit dem Kalender auf iPhone, Mac oder PC. Der Google Kalender auf dem Handy übernimmt nur die Lernzeit.')}</p>
+    </section>
+  )
+}

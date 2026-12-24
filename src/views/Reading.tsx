@@ -7,7 +7,7 @@ import type { ReadingExercise } from '../lib/types'
 import { useSaved } from '../lib/use'
 import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
-import { Back, Countdown, Done, Glosses, Restart, useStart } from './ui'
+import { Back, Countdown, Done, Glosses, Restart, SubmitButton, useStart } from './ui'
 
 /** Hebt Belegstellen im Text hervor. */
 function Marked({ text, marks }: { text: string; marks: string[] }) {
@@ -124,11 +124,10 @@ export function ReadingRun({ id }: { id: string }) {
           />
           <div className="submit">
             <span>{t('{answered} von {total} beantwortet', { answered, total })}</span>
-            <button
-              className="primary"
-              type="button"
+            <SubmitButton
+              open={total - answered}
               disabled={answered === 0}
-              onClick={() => {
+              onSubmit={() => {
                 logResult('reading', countCorrect([exercise], saved.answers), total, { kind: saved.mode === 'exam' ? 'exercise' : 'assisted', ref: exercise.id })
                 clear()
                 setSubmitted(saved.answers)
@@ -136,7 +135,7 @@ export function ReadingRun({ id }: { id: string }) {
               }}
             >
               {t('Abgeben')}
-            </button>
+            </SubmitButton>
           </div>
           <Restart onRestart={() => setSaved({ mode: null, since: 0, answers: {} })} />
         </>

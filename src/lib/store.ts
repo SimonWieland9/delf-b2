@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
-import { newCard, revive, review, type StoredCard } from './schedule'
+import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
 import type { Level, Skill } from './types'
 
@@ -14,6 +14,8 @@ export interface ErrorEntry {
   rule: string
   /** eigener Beispielsatz der Lernenden */
   example?: string
+  /** aus dem Heft genommen */
+  hidden?: true
 }
 
 export interface Writing {
@@ -81,6 +83,15 @@ export interface PlacementResult {
   speaking?: { points: Record<string, number>; at: string }
 }
 
+/** Persönliche Angaben. Beim Abgleich gilt die zuletzt geänderte Fassung. */
+export interface Settings {
+  at: string
+  /** Tag der mündlichen Prüfung, «JJJJ-MM-TT» */
+  oral?: string
+  /** was Cerise trägt */
+  outfit?: string
+}
+
 export interface State {
   version: 1
   cards: Record<string, StoredCard>
@@ -92,6 +103,7 @@ export interface State {
   draftTimes: Record<string, string>
   log: LogEntry[]
   own: OwnWord[]
+  settings?: Settings
 }
 
 export const emptyState = (): State => ({
@@ -190,6 +202,10 @@ export function setDraft(promptId: string, text: string, now = new Date()) {
   }))
 }
 
+export function setSettings(change: Partial<Omit<Settings, 'at'>>, now = new Date()) {
+  update((current) => ({ ...current, settings: { ...current.settings, ...change, at: now.toISOString() } }))
+}
+
 export const getState = () => state
 export const hasSaveFailed = () => saveFailed
 
@@ -230,7 +246,7 @@ export function logCard(skill: Skill, correct: boolean, now = new Date()) {
 export function addErrors(entries: Omit<ErrorEntry, 'id' | 'at'>[], now = new Date()) {
   update((current) => {
     const fresh = entries
-      .filter((entry) => !current.errors.some((known) => known.wrong === entry.wrong && known.right === entry.right))
+      .filter((entry) => !current.errors.some((known) => !known.hidden && known.wrong === entry.wrong && known.right === entry.right))
       .map((entry) => ({ ...entry, id: crypto.randomUUID(), at: now.toISOString() }))
     // Fehler aus Karten kommen über die Karte selbst wieder. Fehler aus eigenen Texten brauchen eine eigene.
     const cards = fresh
@@ -240,6 +256,26 @@ export function addErrors(entries: Omit<ErrorEntry, 'id' | 'at'>[], now = new Da
       ...current,
       errors: [...fresh, ...current.errors],
       cards: { ...current.cards, ...Object.fromEntries(cards.map((card) => [card.id, card])) },
+    }
+  })
+}
+
+/** Nimmt einen Fehler aus dem Heft. Er bleibt markiert gespeichert, sonst brächte ihn der Abgleich zurück. */
+export function hideError(id: string) {
+  update((current) => ({ ...current, errors: current.errors.map((entry) => (entry.id === id ? { ...entry, hidden: true } : entry)) }))
+}
+
+/** Die letzte Antwort war nur ein Tippfehler: Die Karte zählt als mühsam gewusst, nicht als vergessen. */
+export function forgiveTypo(before: State, cardId: string, skill: Skill, now = new Date()) {
+  update((current) => {
+    const known = new Set(before.errors.map((entry) => entry.id))
+    const index = current.log.findLastIndex((entry) => !entry.kind && entry.skill === skill)
+    const entry = current.log[index]
+    return {
+      ...current,
+      cards: { ...current.cards, [cardId]: review(before.cards[cardId] ?? newCard(cardId, now), Rating.Hard, now) },
+      errors: current.errors.map((error) => (known.has(error.id) ? error : { ...error, hidden: true })),
+      log: entry ? current.log.with(index, { ...entry, correct: Math.min(entry.total, entry.correct + 1) }) : current.log,
     }
   })
 }

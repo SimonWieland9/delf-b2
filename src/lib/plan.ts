@@ -8,7 +8,8 @@ import { t, tc, type Text } from '../i18n'
 import { forecastPart, type Part } from './forecast'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { buildProfile, scale, topicsByNeed } from './profile'
-import { dueCards } from './schedule'
+import { recentAccuracy } from './mastery'
+import { dueCards, examDate } from './schedule'
 import type { LogEntry, State } from './store'
 import { writeLocal } from './use'
 import type { ListeningExercise, ReadingExercise } from './types'
@@ -18,7 +19,7 @@ export type Budget = 20 | 45 | 90
 export type ExamKind = 'listening' | 'reading' | 'writing' | 'talk' | 'dictation'
 
 export interface Step {
-  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel'
+  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel' | 'hunt'
   minutes: number
   href: string
   /** Kennung der Übung, bei Karten leer */
@@ -47,6 +48,8 @@ export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
       return t('Diktat: {title}', { title: titleIn(dictations) })
     case 'mission':
       return t('Reise nach {city}', { city: stations.find((station) => station.mission.id === ref)?.mission.city ?? '' })
+    case 'hunt':
+      return t('Fehlerjagd: Finde das falsche Wort')
     case 'sound':
       return t('Aussprache und Nachsprechen')
     case 'wheel':
@@ -110,8 +113,30 @@ const limits: Record<Budget, { review: number; grammar: number; vocab: number }>
   90: { review: 60, grammar: 8, vocab: 10 },
 }
 
-/** Gelöschte eigene Karten bleiben im Lernstand, werden aber nicht mehr abgefragt. */
-const isHidden = (cardId: string, state: State) => cardId.startsWith('o:') && state.own.some((word) => word.hidden && word.id === cardId.slice(2))
+/** Entfernte eigene Karten und Fehler bleiben im Lernstand, werden aber nicht mehr abgefragt. */
+const isHidden = (cardId: string, state: State) =>
+  /^[oe]:/.test(cardId) && (cardId.startsWith('o:') ? state.own : state.errors).some((entry) => entry.hidden && entry.id === cardId.slice(2))
+
+/** In der letzten Woche kommt nichts Neues mehr dazu, es wird nur noch gefestigt. */
+export const lastNewDay = new Date(2027, 2, 13)
+
+/**
+ * Wie viele neue Karten heute sinnvoll sind. Reicht das übliche Mass bis zur Prüfung nicht für alle Inhalte,
+ * steigt es um höchstens die Hälfte. Sitzt zu wenig, wird es halbiert.
+ */
+export function newCardLimits(state: State, budget: Budget, now = new Date()): { grammar: number; vocab: number } {
+  if (now >= lastNewDay) return { grammar: 0, vocab: 0 }
+  const { grammar, vocab } = limits[budget]
+  // Gerechnet mit fünf Lerntagen pro Woche.
+  const days = Math.max(1, ((lastNewDay.getTime() - now.getTime()) / 86_400_000) * (5 / 7))
+  const pace = (usual: number, left: number) => Math.min(Math.ceil(usual * 1.5), Math.max(usual, Math.ceil(left / days)))
+  const wanted = {
+    grammar: pace(grammar, allGrammarItems.filter((item) => !item.placement && !state.cards[`g:${item.id}`]).length),
+    vocab: pace(vocab, allVocab.filter((item) => !state.cards[`v:${item.id}`]).length),
+  }
+  if ((recentAccuracy(state, now) ?? 1) >= 0.7) return wanted
+  return { grammar: Math.ceil(grammar / 2), vocab: Math.ceil(vocab / 2) }
+}
 
 /** Mischt die Bereiche, statt sie blockweise abzufragen. */
 export function interleave<T>(...lists: T[][]): T[] {
@@ -158,6 +183,8 @@ export function weekCounts(log: LogEntry[], now = new Date()): Record<ExamKind, 
 
 /** Prüfungsteile nach Dringlichkeit: grösster Rückstand der Woche, bei Gleichstand der schwächere Teil. */
 export function examOrder(state: State, now = new Date()): ExamKind[] {
+  // Nach der schriftlichen Prüfung zählt nur noch die mündliche.
+  if (now > examDate) return ['talk']
   const { weekly } = currentPhase(now)
   const counts = weekCounts(state.log, now)
   const profile = buildProfile(state)
@@ -230,7 +257,10 @@ export function speakingStep(state: State, now = new Date()): Step {
   return { kind: 'wheel', minutes: 8, href: 'ueben/rad' }
 }
 
-export function buildPlan(state: State, budget: Budget, now = new Date()): Step[] {
+const huntStep: Step = { kind: 'hunt', minutes: 6, href: 'ueben/jagd' }
+
+/** `quiet`: Heute ist lautes Sprechen nicht möglich, etwa im Zug. */
+export function buildPlan(state: State, budget: Budget, now = new Date(), quiet = false): Step[] {
   const limit = limits[budget]
   const due = dueCards(Object.values(state.cards), now)
     .filter((stored) => !isHidden(stored.id, state))
@@ -247,7 +277,8 @@ export function buildPlan(state: State, budget: Budget, now = new Date()): Step[
   }
   // Viele fällige Karten gehen vor: Neues erst, wenn der Rückstand klein ist.
   if (due.length < limit.review) {
-    const fresh = nextNewCards(state, limit.grammar, limit.vocab)
+    const { grammar, vocab } = newCardLimits(state, budget, now)
+    const fresh = nextNewCards(state, grammar, vocab)
     if (fresh.cardIds.length) {
       steps.push({ kind: 'new', minutes: budget === 90 ? 12 : 7, href: 'heute/neu', ...fresh })
     }
@@ -256,10 +287,12 @@ export function buildPlan(state: State, budget: Budget, now = new Date()): Step[
     budget === 20
       ? []
       : examOrder(state, now)
+          .filter((kind) => !quiet || kind !== 'talk')
           .slice(0, budget === 90 ? 2 : 1)
           .map((kind) => examStep(state, kind))
   steps.push(...parts)
-  if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
+  if (quiet) steps.push(huntStep)
+  else if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
   return steps
 }
 
@@ -291,6 +324,9 @@ interface DayPlan {
   day: string
   budget: Budget
   steps: Step[]
+  quiet?: boolean
+  /** Etwas wurde getauscht: Der Plan folgt nicht mehr dem Abgleich. */
+  fixed?: boolean
 }
 
 export function storedPlan(now = new Date()): DayPlan | null {
@@ -302,22 +338,49 @@ export function storedPlan(now = new Date()): DayPlan | null {
   }
 }
 
-export function todaysPlan(state: State, budget: Budget, now = new Date()): Step[] {
+const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'hunt'
+const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
+
+function storePlan(plan: DayPlan) {
+  const next = JSON.stringify(plan)
+  if (next !== localStorage.getItem(key)) writeLocal(key, next)
+}
+
+export const canSwap = (step: Step) => !isCards(step) && step.kind !== 'hunt'
+
+/** Ersetzt einen Schritt durch den nächsten sinnvollen: denselben Bereich mit anderem Inhalt gibt es unter «Üben». */
+export function swapStep(state: State, step: Step, now = new Date()) {
+  const plan = storedPlan(now)
+  if (!plan) return
+  const kinds = plan.steps.map((entry) => entry.kind)
+  let next: Step | undefined
+  if (isSpoken(step)) {
+    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), { kind: 'wheel', minutes: 8, href: 'ueben/rad' }, huntStep]
+    const position = choices.findIndex((entry) => entry.kind === step.kind)
+    next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
+  } else {
+    // Reihum durch die Prüfungsteile, damit mehrmaliges Tauschen alle anbietet.
+    const order = examOrder(state, now).filter((kind) => !plan.quiet || kind !== 'talk')
+    const position = order.indexOf(step.kind as ExamKind)
+    const kind = [...order.slice(position + 1), ...order.slice(0, position)].find((entry) => !kinds.includes(entry))
+    next = kind && examStep(state, kind)
+  }
+  if (next) storePlan({ ...plan, fixed: true, steps: plan.steps.map((entry) => (entry.kind === step.kind ? next : entry)) })
+}
+
+export function todaysPlan(state: State, budget: Budget, now = new Date(), quiet = false): Step[] {
   const stored = storedPlan(now)
   const started = stored?.steps.some((step) => isDone(step, state, now) || (step.cardIds && remaining(step, state, now).length < step.cardIds.length))
   // Solange nichts angefangen ist, darf der Plan noch dem Abgleich mit dem anderen Gerät folgen.
-  if (stored && started && stored.budget === budget) return stored.steps
+  if (stored && (started || stored.fixed) && stored.budget === budget && (stored.quiet ?? false) === quiet) return stored.steps
   const done = started ? stored!.steps.filter((step) => isDone(step, state, now)) : []
-  const spoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel'
-  const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
-  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !spoken(step)).length
-  const fresh = buildPlan(state, budget, now).filter((step) => {
+  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step)).length
+  const fresh = buildPlan(state, budget, now, quiet).filter((step) => {
     if (isCards(step)) return !done.some((entry) => entry.kind === step.kind)
-    if (spoken(step)) return !done.some(spoken)
+    if (isSpoken(step)) return !done.some(isSpoken)
     return !done.some((entry) => entry.kind === step.kind) && parts-- > 0
   })
   const steps = [...done, ...fresh]
-  const next = JSON.stringify({ day: dayKey(now), budget, steps } satisfies DayPlan)
-  if (next !== localStorage.getItem(key)) writeLocal(key, next)
+  storePlan({ day: dayKey(now), budget, steps, quiet })
   return steps
 }

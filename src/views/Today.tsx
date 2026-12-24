@@ -1,11 +1,13 @@
-import { Check, ChevronRight, GraduationCap, Layers, Mic, Play, Target } from 'lucide-react'
-import { useState } from 'react'
+import { Check, ChevronRight, GraduationCap, HeartPulse, Layers, Mic, Play, RefreshCw, Search, Smartphone, Target, Volume2, VolumeX } from 'lucide-react'
+import { useReducer, useState } from 'react'
 import { t, type Text } from '../i18n'
 import { mockExams } from '../content'
 import { stations } from '../content/route'
 import { mockResult } from '../lib/forecast'
-import { dayKey, goalsOf, learningDays, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
-import { currentPhase, isDone, mockDates, stepTitle, storedPlan, todaysPlan, type Budget } from '../lib/plan'
+import { dueForecast, weakCards } from '../lib/mastery'
+import { examDate } from '../lib/schedule'
+import { dayKey, goalsOf, learningDays, kilometres, spokenSeconds, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
+import { canSwap, currentPhase, isDone, mockDates, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { clock } from '../lib/use'
@@ -85,12 +87,72 @@ function Week() {
   )
 }
 
+/** Rückblick, sobald alle Schritte erledigt sind */
+function Summary() {
+  const state = useStore()
+  const today = dayKey(new Date())
+  const entries = state.log.filter((entry) => dayKey(entry.at) === today)
+  const cards = entries.filter((entry) => !entry.kind)
+  const total = cards.reduce((sum, entry) => sum + entry.total, 0)
+  const correct = cards.reduce((sum, entry) => sum + entry.correct, 0)
+  const [rest, tomorrow] = dueForecast(state, 2)
+  const weak = weakCards(state, 15).length
+  const figures = [
+    { label: t('Karten richtig'), value: `${correct}/${total}` },
+    { label: t('laut gesprochen'), value: clock(spokenSeconds(entries)) },
+    { label: t('Kilometer'), value: `+${Math.round(entries.reduce((sum, entry) => sum + kilometres(entry), 0))}` },
+  ]
+  return (
+    <section className="panel summary">
+      <h2>{t('Das war heute')}</h2>
+      <dl className="figures">
+        {figures.map(({ label, value }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{t('Morgen wartet {n} Karte zum Wiederholen. | Morgen warten {n} Karten zum Wiederholen.', { n: rest + tomorrow })}</p>
+      <p>
+        <strong>{t('Noch Lust?')}</strong> {t('Freiwillig und kurz:')}
+      </p>
+      <div className="row">
+        {weak > 0 && (
+          <a className="button" href="#/ueben/schwach">
+            <HeartPulse aria-hidden="true" />
+            {t('Wackelkandidaten')}
+          </a>
+        )}
+        <a className="button" href="#/ueben/jagd">
+          <Search aria-hidden="true" />
+          {t('Fehlerjagd')}
+        </a>
+        <a className="button" href="#/ueben/rad">
+          <Mic aria-hidden="true" />
+          {t('Sprechrad')}
+        </a>
+      </div>
+    </section>
+  )
+}
+
+const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+
+/** Tage bis zur mündlichen Prüfung, solange sie bevorsteht */
+function daysToOral(oral: string | undefined, now: Date): number | null {
+  const days = oral ? Math.round((new Date(`${oral}T00:00`).getTime() - dayStart(now).getTime()) / 86_400_000) : -1
+  return days >= 0 ? days : null
+}
+
 export function Today() {
   const state = useStore()
   const sync = useSync()
   const minutes = state.placement.self?.minutes ?? 45
   const [budget, setBudget] = useState<Budget>(() => storedPlan()?.budget ?? (minutes >= 75 ? 90 : minutes >= 35 ? 45 : 20))
-  const plan = todaysPlan(state, budget)
+  const [quiet, setQuiet] = useState(() => storedPlan()?.quiet ?? false)
+  const [, redraw] = useReducer((count: number) => count + 1, 0)
+  const plan = todaysPlan(state, budget, new Date(), quiet)
   const tested = sections.filter((section) => state.placement[section.id]).length
   const next = plan.find((step) => !isDone(step, state))
   const started = plan.some((step) => isDone(step, state))
@@ -99,13 +161,23 @@ export function Today() {
   const mock = mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
   const exam = mockExams.find((entry) => entry.id === mock?.id)
   const days = daysToExam()
+  const oral = daysToOral(state.settings?.oral, now)
+  const written = now.getTime() < examDate.getTime() + 86_400_000
   const station = stations[openStations(state.log) - 1]
 
   return (
     <>
       <Scene id={station.mission.id} className="hero">
         <div className="hero-text">
-          <p className="countdown">{t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days })}</p>
+          <p className="countdown">
+            {written ? t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days }) : t('Der schriftliche Teil ist geschafft')}
+            {oral !== null && (
+              <>
+                <br />
+                {t('Mündlich in {n} Tag | Mündlich in {n} Tagen', { n: oral })}
+              </>
+            )}
+          </p>
           <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour&nbsp;!</span> : t('Für heute geschafft')}</h1>
           <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
@@ -141,6 +213,7 @@ export function Today() {
               <ChevronRight aria-hidden="true" />
             </a>
           )}
+          {!next && started && <Summary />}
           <section className="panel">
             <div className="row spread">
               <h2>{t('Dein Plan für heute')}</h2>
@@ -163,10 +236,30 @@ export function Today() {
                       <strong>{stepTitle(step)}</strong>
                       <span>{done ? t('Erledigt') : t('{minutes} Min.', { minutes: step.minutes })}</span>
                     </a>
+                    {!done && canSwap(step) && (
+                      <button
+                        type="button"
+                        className="swap"
+                        aria-label={t('{title} tauschen', { title: stepTitle(step) })}
+                        title={t('Etwas anderes vorschlagen')}
+                        onClick={() => {
+                          swapStep(state, step)
+                          redraw()
+                        }}
+                      >
+                        <RefreshCw aria-hidden="true" />
+                      </button>
+                    )}
                   </li>
                 )
               })}
             </ol>
+            {next && (
+              <button type="button" className="quiet silent" aria-pressed={quiet} onClick={() => setQuiet(!quiet)}>
+                {quiet ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+                {quiet ? t('Heute doch laut sprechen') : t('Heute kann ich nicht laut sprechen')}
+              </button>
+            )}
           </section>
           {exam && (
             <section className="panel">
@@ -188,12 +281,24 @@ export function Today() {
           </section>
           <Week />
           <JourneyStrip />
-          {sync === 'signed-out' && (
-            <p className="hint">
-              <a href="#/stand">{t('Anmelden')}</a>
-              {t(', damit dein Lernstand auf Handy und Laptop gleich ist.')}
-            </p>
-          )}
+          {sync === 'signed-out' &&
+            (learningDays(state.log).size >= 2 ? (
+              <a className="panel callout" href="#/stand">
+                <Tile icon={Smartphone} tone="listening" />
+                <span>
+                  <strong>{t('Sichere deinen Lernstand')}</strong>
+                  <span>
+                    {t('Er liegt nur auf diesem Gerät. Manche Browser löschen ihn, wenn du die Seite eine Woche nicht öffnest. Melde dich an, dann bleibt er erhalten.')}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" />
+              </a>
+            ) : (
+              <p className="hint">
+                <a href="#/stand">{t('Anmelden')}</a>
+                {t(', damit dein Lernstand auf Handy und Laptop gleich ist.')}
+              </p>
+            ))}
         </div>
       </div>
     </>

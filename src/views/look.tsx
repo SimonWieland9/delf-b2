@@ -11,6 +11,7 @@ import {
   PenLine,
   Repeat2,
   Ruler,
+  Search,
   Sparkles,
   SpellCheck,
   Stamp as StampIcon,
@@ -57,6 +58,7 @@ export const stepLook: Record<Step['kind'], { icon: LucideIcon; tone: Tone }> = 
   mission: { icon: StampIcon, tone: 'speaking' },
   sound: { icon: AudioLines, tone: 'speaking' },
   wheel: { icon: Repeat2, tone: 'speaking' },
+  hunt: { icon: Search, tone: 'sun' },
 }
 
 export const skillLook: Record<Skill, { icon: LucideIcon; tone: Tone }> = {

@@ -262,6 +262,37 @@ export function Recorder({ label, reference, limit, keep, speech, onDone }: Reco
   )
 }
 
+// Abgabe ---------------------------------------------------------------------
+
+/** Sind noch Fragen offen, fragt der Knopf einmal nach. */
+export function SubmitButton({ open, disabled, onSubmit, children }: { open: number; disabled?: boolean; onSubmit: () => void; children: ReactNode }) {
+  const [asked, setAsked] = useState(false)
+  useEffect(() => setAsked(false), [open])
+  return (
+    <>
+      <button className="primary" type="button" disabled={disabled} onClick={() => (open > 0 && !asked ? setAsked(true) : onSubmit())}>
+        {asked ? t('Trotzdem abgeben') : children}
+      </button>
+      {asked && (
+        <p className="ask" role="alert">
+          {t('{n} Frage ist noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also. | {n} Fragen sind noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also.', {
+            n: open,
+          })}
+        </p>
+      )}
+    </>
+  )
+}
+
+export function download(name: string, type: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
 // Abschluss ------------------------------------------------------------------
 
 export interface Snapshot {
