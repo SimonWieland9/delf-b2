@@ -210,6 +210,266 @@ je vous prie d’agréer|mit freundlichen Grüssen (Briefschluss)|Je vous prie d
 force est de constater que|man muss feststellen, dass|{Force} est de constater que rien n’a changé.
 `,
   },
+  {
+    id: 'logement',
+    title: 'Wohnen',
+    lines: `
+un locataire|ein Mieter|Le {locataire} paie son loyer au début du mois.
+un propriétaire|ein Eigentümer, Vermieter|Le {propriétaire} refuse de refaire la salle de bains.
+déménager|umziehen, die Wohnung wechseln|Nous allons {déménager} dans un appartement plus grand.
+emménager|einziehen|Ils viennent d’{emménager} au troisième étage.
+un bail|ein Mietvertrag|Avant de signer le {bail}, lis bien chaque page.
+les charges|die Nebenkosten|Les {charges} comprennent l’eau et le chauffage.
+une caution|eine Mietkaution|Il faut verser une {caution} de deux mois de loyer.
+une colocation|eine Wohngemeinschaft|Elle vit en {colocation} avec trois étudiantes.
+un immeuble|ein Mehrfamilienhaus|Notre {immeuble} compte douze appartements.
+meublé|möbliert|Je cherche un studio {meublé} pour six mois.
+un quartier animé|ein belebtes Quartier|Le soir, c’est un quartier très {animé}.
+isoler|dämmen, isolieren|Il faudrait {isoler} le toit pour garder la chaleur.
+le chauffage|die Heizung|Le {chauffage} est en panne et il fait douze degrés.
+une fuite d’eau|ein Wasserleck|Une {fuite} d’eau a abîmé le plafond.
+un bricoleur|ein Heimwerker|Mon voisin est un bon {bricoleur} : il répare tout.
+spacieux|geräumig|Le salon est {spacieux} et très clair.
+à l’étroit|beengt|Avec trois enfants, ils vivent à l’{étroit}.
+un agent immobilier|ein Immobilienmakler|L’agent {immobilier} nous a fait visiter la maison.
+une résidence secondaire|eine Zweitwohnung|Leur {résidence} secondaire reste vide dix mois par an.
+rénover|renovieren|Ils ont mis un an à {rénover} cette vieille ferme.
+`,
+  },
+  {
+    id: 'science',
+    title: 'Wissenschaft und Technik',
+    lines: `
+un chercheur|ein Forscher|Ce {chercheur} étudie le sommeil des baleines.
+la recherche|die Forschung|La {recherche} médicale a besoin d’argent public.
+une découverte|eine Entdeckung|Cette {découverte} a changé la médecine.
+un essai clinique|eine klinische Studie|Le médicament fait l’objet d’un essai {clinique}.
+une preuve|ein Beweis|Il n’existe aucune {preuve} scientifique de cet effet.
+mettre au point|entwickeln, zur Reife bringen|Les ingénieurs ont mis au {point} une batterie plus légère.
+un logiciel|eine Software|Ce {logiciel} corrige les fautes en temps réel.
+un outil|ein Werkzeug|Le microscope reste un {outil} indispensable.
+une avancée|ein Fortschritt, ein Schritt vorwärts|Cette opération représente une {avancée} majeure.
+une expérience|ein Experiment|Les élèves réalisent une {expérience} de chimie.
+un échantillon|eine Probe, Stichprobe|On a analysé un {échantillon} d’eau du lac.
+une hypothèse|eine Hypothese|Les résultats confirment notre {hypothèse}.
+un brevet|ein Patent|Elle a déposé un {brevet} pour son invention.
+un appareil|ein Gerät|Débranche l’{appareil} avant de le nettoyer.
+une panne|ein Ausfall, eine Panne|Une {panne} d’électricité a plongé le village dans le noir.
+numérique|digital|La transition {numérique} touche tous les métiers.
+performant|leistungsfähig|Cet ordinateur est cher, mais très {performant}.
+un utilisateur|ein Benutzer|L’{utilisateur} peut modifier ses réglages.
+une fusée|eine Rakete|La {fusée} a décollé à l’aube.
+remplacer|ersetzen|Les robots ne vont pas {remplacer} les infirmières.
+`,
+  },
+  {
+    id: 'culture',
+    title: 'Kultur und Freizeit',
+    lines: `
+une exposition|eine Ausstellung|L’{exposition} réunit soixante photographies.
+un chef-d’œuvre|ein Meisterwerk|Ce tableau est considéré comme un {chef-d’œuvre}.
+une œuvre|ein (Kunst-)Werk|L’artiste a mis trois ans à terminer cette {œuvre}.
+le patrimoine|das Kulturerbe|Ce vieux pont fait partie du {patrimoine} de la région.
+un spectacle|eine Aufführung, eine Show|Le {spectacle} commence à vingt heures.
+un roman policier|ein Krimi|Chaque été, je lis un roman {policier} sur la plage.
+un scénario|ein Drehbuch|Deux sœurs ont écrit le {scénario} du film.
+un réalisateur|ein Filmregisseur|Le {réalisateur} tourne son prochain film en Belgique.
+la mise en scène|die Inszenierung|La mise en {scène} de cette pièce est audacieuse.
+les loisirs|die Freizeitbeschäftigungen|Avec son nouveau travail, elle a peu de temps pour ses {loisirs}.
+se distraire|sich ablenken, sich vergnügen|Le dimanche, il joue aux échecs pour se {distraire}.
+la lecture|das Lesen|La {lecture} avant de dormir calme les enfants.
+un amateur|ein Liebhaber (einer Sache)|Mon oncle est un grand {amateur} de jazz.
+une séance|eine Kinovorstellung; eine Sitzung|On va à la {séance} de dix-huit heures ?
+sous-titré|mit Untertiteln|Je préfère les films en version originale {sous-titrée}.
+captivant|fesselnd|Ce documentaire est si {captivant} que j’ai oublié l’heure.
+une récompense|eine Auszeichnung, Belohnung|Ce court métrage a reçu une {récompense} au festival.
+une randonnée|eine Wanderung|Nous avons fait une {randonnée} de trois heures dans le Jura.
+un divertissement|eine Unterhaltung, ein Zeitvertreib|Pour lui, le cinéma est un simple {divertissement}.
+applaudir|applaudieren|Le public s’est levé pour {applaudir} les comédiens.
+`,
+  },
+  {
+    id: 'voyage',
+    title: 'Reisen',
+    lines: `
+un séjour|ein Aufenthalt|Nous avons passé un {séjour} inoubliable en Gaspésie.
+une correspondance|ein Anschluss (Zug, Flug)|À cause du retard, j’ai raté ma {correspondance} à Lyon.
+un vol direct|ein Direktflug|Y a-t-il un {vol} direct pour Dakar ?
+le décalage horaire|die Zeitverschiebung|Je dors mal à cause du {décalage} horaire.
+le dépaysement|der Tapetenwechsel|Pas besoin d’aller loin pour trouver le {dépaysement}.
+hors saison|ausserhalb der Saison|{Hors} saison, les hôtels coûtent deux fois moins cher.
+un itinéraire|eine Route|Elle a préparé un {itinéraire} qui évite les autoroutes.
+faire escale|einen Zwischenhalt machen|L’avion fait {escale} à Casablanca.
+l’hébergement|die Unterkunft|Le prix comprend le transport et l’{hébergement}.
+une auberge de jeunesse|eine Jugendherberge|On a dormi dans une {auberge} de jeunesse au bord du lac.
+à l’étranger|im Ausland|Il n’a jamais vécu à l’{étranger}.
+un billet aller-retour|ein Retourbillett|Je voudrais un billet aller-{retour} pour Bruxelles.
+annuler|stornieren, absagen|Vous pouvez {annuler} votre réservation jusqu’à la veille.
+s’égarer|sich verirren|Sans carte, on risque de s’{égarer} dans la vieille ville.
+une destination|ein Reiseziel|Le Portugal reste une {destination} très appréciée.
+les bagages|das Gepäck|Nos {bagages} sont arrivés deux jours après nous.
+la douane|der Zoll|On a fouillé notre voiture à la {douane}.
+le tourisme de masse|der Massentourismus|Le tourisme de {masse} fait fuir les habitants.
+découvrir|entdecken, kennenlernen|J’aimerais {découvrir} la cuisine réunionnaise.
+en plein air|im Freien|Le petit déjeuner est servi en plein {air}.
+`,
+  },
+  {
+    id: 'argent',
+    title: 'Geld und Wirtschaft',
+    lines: `
+un prêt|ein Darlehen|La banque lui a accordé un {prêt} sur vingt ans.
+s’endetter|sich verschulden|Il a dû s’{endetter} pour acheter sa maison.
+une dette|eine Schuld (Geld)|Elle a enfin remboursé sa dernière {dette}.
+rembourser|zurückzahlen|Tu peux me {rembourser} la semaine prochaine.
+épargner|sparen, Geld zurücklegen|Chaque mois, elle arrive à {épargner} deux cents francs.
+les impôts|die Steuern|Il remplit sa déclaration d’{impôts} au dernier moment.
+une hausse|ein Anstieg|La {hausse} des prix de l’énergie inquiète les ménages.
+une baisse|ein Rückgang|La {baisse} des ventes inquiète la direction.
+dépenser|ausgeben|J’essaie de ne pas {dépenser} plus que je ne gagne.
+le chiffre d’affaires|der Umsatz|Le chiffre d’{affaires} de la librairie a progressé.
+un bénéfice|ein Gewinn|L’entreprise a réalisé un {bénéfice} pour la première fois.
+la croissance|das Wachstum|La {croissance} économique ralentit.
+la concurrence|die Konkurrenz|Les petits magasins souffrent de la {concurrence} en ligne.
+un investissement|eine Investition|L’achat de ces machines est un {investissement} à long terme.
+une facture|eine Rechnung|N’oublie pas de régler la {facture} d’électricité.
+faire faillite|Konkurs gehen|Faute de clients, le restaurant a fait {faillite}.
+un budget serré|ein knappes Budget|Avec un budget {serré}, on apprend vite à cuisiner.
+gratuit|kostenlos|L’entrée est {gratuite} pour les moins de douze ans.
+une subvention|eine Subvention|Sans {subvention} de la ville, le théâtre devra fermer.
+coûteux|kostspielig|Les travaux sont plus {coûteux} que prévu.
+`,
+  },
+  {
+    id: 'politique',
+    title: 'Politik und Recht',
+    lines: `
+une élection|eine Wahl (politisch)|L’{élection} du maire aura lieu en mars.
+voter|abstimmen, wählen|À dix-huit ans, on peut enfin {voter}.
+un député|ein Abgeordneter|Le {député} a posé une question au gouvernement.
+un parti|eine Partei|Elle a quitté son {parti} après vingt ans.
+une manifestation|eine Demonstration|La {manifestation} a réuni des milliers de personnes dans la rue.
+la campagne électorale|der Wahlkampf|La {campagne} électorale commence en janvier.
+une mesure|eine Massnahme|Le gouvernement a annoncé une {mesure} impopulaire.
+mettre en œuvre|umsetzen|La commune doit mettre en {œuvre} la réforme avant l’été.
+entrer en vigueur|in Kraft treten|Le nouveau règlement entre en {vigueur} le 1er mai.
+un tribunal|ein Gericht (Justiz)|Le {tribunal} a donné raison aux locataires.
+un avocat|ein Anwalt|Son {avocat} lui conseille de se taire.
+porter plainte|Anzeige erstatten|Elle a décidé de porter {plainte} pour vol.
+un témoin|ein Zeuge|Un {témoin} affirme avoir vu la voiture.
+les droits de l’homme|die Menschenrechte|Cette organisation défend les {droits} de l’homme.
+l’État|der Staat|L’{État} finance une partie des travaux.
+interdire|verbieten|La commune veut {interdire} les feux d’artifice.
+autoriser|erlauben, bewilligen|Le maire refuse d’{autoriser} le concert.
+coupable|schuldig|Le tribunal l’a déclaré {coupable}.
+dénoncer|anprangern|L’association veut {dénoncer} ces abus.
+un compromis|ein Kompromiss|Après des heures de débat, ils ont trouvé un {compromis}.
+`,
+  },
+  {
+    id: 'emotions',
+    title: 'Gefühle und Charakter',
+    lines: `
+la fierté|der Stolz|Elle parle de son fils avec {fierté}.
+avoir honte de|sich schämen für|Il ne faut pas avoir {honte} de ses erreurs.
+déçu|enttäuscht|Il est {déçu} de ne pas avoir été choisi.
+soulagé|erleichtert|Elle est {soulagée} : les examens sont terminés.
+se mettre en colère|wütend werden|Mon père s’est mis en {colère} pour un rien.
+jaloux|eifersüchtig|Le grand frère est {jaloux} du bébé.
+têtu|stur|Il est {têtu} comme une mule.
+bavard|gesprächig, schwatzhaft|Mon coiffeur est si {bavard} que je connais toutes les nouvelles du quartier.
+maladroit|ungeschickt|Qu’il est {maladroit} ! Il a encore cassé un verre.
+généreux|grosszügig|Notre oncle est {généreux} : il nous a prêté sa maison.
+méfiant|misstrauisch|Depuis cette arnaque, elle est devenue {méfiante}.
+bouleversé|erschüttert, tief bewegt|Il est sorti {bouleversé} de ce film.
+s’inquiéter|sich Sorgen machen|Ne t’{inquiète} pas, tout ira bien.
+s’ennuyer|sich langweilen|Les enfants commencent à s’{ennuyer} pendant les discours.
+avoir le trac|Lampenfieber haben|Avant chaque concert, elle a le {trac}.
+la confiance|das Vertrauen|Il faut du temps pour gagner la {confiance} des autres.
+éprouver|empfinden|On peut {éprouver} de la joie et de la peur en même temps.
+supporter|ertragen|Je ne peux plus {supporter} ce bruit.
+étonnant|erstaunlich|Il est {étonnant} qu’elle n’ait rien dit.
+le chagrin|der Kummer|Elle a mis des mois à oublier son {chagrin} d’amour.
+`,
+  },
+  {
+    id: 'famille',
+    title: 'Familie und Zusammenleben',
+    lines: `
+un couple|ein Paar|Ce {couple} vient de fêter ses cinquante ans de mariage.
+les beaux-parents|die Schwiegereltern|Mon mari et moi passons Noël chez mes {beaux-parents}.
+une famille recomposée|eine Patchworkfamilie|Dans une famille {recomposée}, chacun doit trouver sa place.
+élever|aufziehen, grossziehen|Elle a dû {élever} seule ses trois enfants.
+l’éducation|die Erziehung|Ils ne sont pas d’accord sur l’{éducation} de leur fils.
+un proche|ein Angehöriger|Il est difficile de perdre un {proche}.
+s’entendre avec|sich verstehen mit|Elle a du mal à s’{entendre} avec sa belle-mère.
+se disputer|sich streiten|Ils ont tendance à se {disputer} pour des détails.
+se réconcilier|sich versöhnen|Après des années de silence, les deux frères ont fini par se {réconcilier}.
+la garde alternée|die alternierende Obhut|Depuis le divorce, les parents pratiquent la {garde} alternée.
+les tâches ménagères|die Hausarbeiten|Chez eux, tout le monde participe aux {tâches} ménagères.
+un congé parental|ein Elternurlaub|Il a pris un {congé} parental de trois mois.
+célibataire|ledig, Single|À quarante ans, elle est {célibataire} et très heureuse.
+s’occuper de|sich kümmern um|Qui va s’{occuper} du chien pendant les vacances ?
+une crèche|eine Kinderkrippe|Ils cherchent une place en {crèche} pour leur fille.
+fixer des limites|Grenzen setzen|Les parents doivent parfois fixer des {limites}.
+les retrouvailles|das Wiedersehen|Les {retrouvailles} à la gare ont été émouvantes.
+le fossé entre les générations|die Kluft zwischen den Generationen|Internet a creusé le {fossé} entre les générations.
+rendre service|einen Gefallen tun|Notre voisine est toujours prête à rendre {service}.
+l’aîné|der Älteste (von Geschwistern)|Il est l’{aîné} de quatre enfants.
+`,
+  },
+  {
+    id: 'verbes',
+    title: 'Starke Verben statt faire, dire, mettre',
+    lines: `
+effectuer|durchführen (statt faire)|Les techniciens vont {effectuer} un contrôle.
+commettre|begehen (statt faire une erreur)|Tout le monde peut {commettre} une erreur.
+exercer|ausüben (statt faire un métier)|Elle a cessé d’{exercer} son métier d’infirmière.
+pratiquer|betreiben (statt faire du sport)|Il est conseillé de {pratiquer} une activité physique.
+rédiger|verfassen (statt faire une lettre)|Je dois {rédiger} une lettre de motivation.
+établir|erstellen (statt faire une liste)|Commençons par {établir} une liste des priorités.
+accomplir|vollbringen (statt faire)|Les bénévoles ont {accompli} un travail remarquable.
+parcourir|zurücklegen (statt faire des kilomètres)|Ils ont dû {parcourir} vingt kilomètres à pied.
+affirmer|behaupten, versichern (statt dire)|On ne peut pas {affirmer} cela sans vérifier.
+avouer|gestehen (statt dire)|Il a fini par {avouer} son erreur.
+révéler|enthüllen (statt dire)|Elle a promis de ne pas {révéler} le secret.
+prétendre|fälschlich behaupten (statt dire)|Comment peut-il {prétendre} qu’il n’était pas au courant ?
+exprimer|ausdrücken (statt dire)|J’ai du mal à {exprimer} mes sentiments.
+signaler|melden (statt dire)|Merci de {signaler} tout problème à l’accueil.
+préciser|genauer angeben (statt dire)|Pourriez-vous {préciser} l’heure de votre arrivée ?
+enfiler|überziehen (statt mettre un vêtement)|Attends, je dois {enfiler} un pull.
+installer|aufstellen, einrichten (statt mettre)|On va {installer} la table dans le jardin.
+consacrer|widmen (statt mettre du temps)|Elle veut {consacrer} plus de temps à la musique.
+susciter|hervorrufen (statt faire)|Ce projet risque de {susciter} de vives réactions.
+accorder|gewähren (statt donner)|Le directeur a refusé de m’{accorder} un jour de congé.
+`,
+  },
+  {
+    id: 'idiomes',
+    title: 'Redewendungen',
+    lines: `
+donner un coup de main|helfen, mit anpacken|Tu peux me donner un coup de {main} pour le déménagement ?
+avoir d’autres chats à fouetter|Wichtigeres zu tun haben|Laisse-moi tranquille, j’ai d’autres {chats} à fouetter.
+tomber dans les pommes|ohnmächtig werden|Il faisait si chaud qu’elle est tombée dans les {pommes}.
+poser un lapin à quelqu’un|jemanden versetzen|Je l’ai attendu une heure : il m’a posé un {lapin}.
+coûter les yeux de la tête|ein Vermögen kosten|Ce canapé m’a coûté les {yeux} de la tête.
+avoir le cafard|niedergeschlagen sein|En novembre, quand il pleut, j’ai souvent le {cafard}.
+couper les cheveux en quatre|Haarspalterei betreiben|Arrête de couper les {cheveux} en quatre et décide-toi.
+mettre les pieds dans le plat|ins Fettnäpfchen treten|En parlant de son ex, j’ai mis les {pieds} dans le plat.
+ça vaut le coup|es lohnt sich|L’entrée est chère, mais ça vaut le {coup}.
+en avoir marre|genug haben, es satthaben|J’en ai {marre} d’attendre ce bus.
+avoir un faible pour|eine Schwäche haben für|J’ai un {faible} pour le chocolat noir.
+tourner autour du pot|um den heissen Brei herumreden|Arrête de tourner autour du {pot} : que veux-tu ?
+passer une nuit blanche|eine schlaflose Nacht verbringen|J’ai passé une nuit {blanche} à finir mon rapport.
+être dans la lune|mit den Gedanken woanders sein|Excuse-moi, j’étais dans la {lune} : tu disais ?
+ne pas être sorti de l’auberge|noch lange nicht über den Berg sein|Avec tous ces papiers à remplir, on n’est pas sortis de l’{auberge}.
+le coup de foudre|die Liebe auf den ersten Blick|Entre eux, ça a été le coup de {foudre}.
+faire d’une pierre deux coups|zwei Fliegen mit einer Klappe schlagen|À vélo, je fais d’une {pierre} deux coups : du sport et des économies.
+tenir au courant|auf dem Laufenden halten|Appelle-moi ce soir et tiens-moi au {courant}.
+être sur la même longueur d’onde|auf der gleichen Wellenlänge sein|Avec ma cheffe, on est sur la même longueur d’{onde}.
+avoir la pêche|voller Energie sein|Après dix heures de sommeil, j’ai la {pêche} !
+`,
+  },
 ]
 
 export const vocabThemes: VocabTheme[] = sources.map(({ id, title, lines }) => ({

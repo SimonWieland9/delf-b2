@@ -5,12 +5,32 @@ import { dictations, placementDictation, placementTexts, speakingPrompts, writin
 import { allVocab, vocabThemes } from './vocab'
 
 describe('Grammatik', () => {
-  it('hat zwölf Themen mit je einer Einstufungsaufgabe pro Niveau', () => {
-    expect(grammarTopics).toHaveLength(12)
-    for (const topic of grammarTopics) {
+  const placementTopics = grammarTopics.slice(0, 12)
+  const laterTopics = grammarTopics.slice(12)
+  const exercises = (topic: (typeof grammarTopics)[number]) => topic.items.filter((item) => !item.placement)
+
+  it('hat in den zwölf ersten Themen je eine Einstufungsaufgabe pro Niveau und mindestens 16 Übungsaufgaben', () => {
+    for (const topic of placementTopics) {
       expect(topic.items.filter((item) => item.placement).map((item) => item.level), topic.id).toEqual(['A2', 'B1', 'B2', 'C1'])
-      expect(topic.items.filter((item) => !item.placement), topic.id).toHaveLength(8)
+      expect(exercises(topic).length, topic.id).toBeGreaterThanOrEqual(16)
     }
+  })
+
+  it('hat in den weiteren Themen nur Übungsaufgaben: mindestens 14, bei der Rechtschreibung mindestens 18', () => {
+    expect(laterTopics.map((topic) => topic.id)).toEqual(['temps', 'logique', 'relief', 'verbes', 'homo', 'fin', 'acc'])
+    for (const topic of laterTopics) {
+      expect(exercises(topic), topic.id).toHaveLength(topic.items.length)
+      expect(topic.items.length, topic.id).toBeGreaterThanOrEqual(topic.group === 'spelling' ? 18 : 14)
+    }
+  })
+
+  it('kennzeichnet genau die Rechtschreibthemen', () => {
+    expect(grammarTopics.filter((topic) => topic.group === 'spelling').map((topic) => topic.id)).toEqual(['homo', 'fin', 'acc'])
+  })
+
+  it('wiederholt keinen Satz und keine Themenkennung', () => {
+    expect(new Set(allGrammarItems.map((item) => normalize(item.prompt))).size).toBe(allGrammarItems.length)
+    expect(new Set(grammarTopics.map((topic) => topic.id)).size).toBe(grammarTopics.length)
   })
 
   it.each(allGrammarItems.map((item) => [item.id, item] as const))('%s ist vollständig', (_, item) => {
@@ -25,8 +45,8 @@ describe('Grammatik', () => {
 })
 
 describe('Wortschatz', () => {
-  it('hat acht Themen mit je zwanzig Wörtern und einer Lücke im Satz', () => {
-    expect(vocabThemes).toHaveLength(8)
+  it('hat achtzehn Themen mit je zwanzig Wörtern und einer Lücke im Satz', () => {
+    expect(vocabThemes).toHaveLength(18)
     for (const theme of vocabThemes) expect(theme.items, theme.id).toHaveLength(20)
     for (const item of allVocab) {
       expect(item.gap, item.fr).toBeTruthy()
