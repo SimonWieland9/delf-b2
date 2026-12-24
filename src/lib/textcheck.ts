@@ -27,17 +27,22 @@ const connectorGroups: { purpose: string; words: string[] }[] = [
   { purpose: 'abschliessen', words: ['en conclusion', 'pour conclure', 'en somme', 'en définitive', 'finalement', 'pour toutes ces raisons', 'en résumé', 'tout bien réfléchi'] },
 ]
 
+// Nur am Anfang eines Bedingungssatzes, denn «je ne sais pas si je pourrais» ist richtig. Der Stamm
+// unterscheidet das conditionnel vom imparfait der Verben auf -rer und -rir: «améliorerait», aber «améliorait».
+const siConditionnel =
+  /(?<=(?:^|[.!?:,;«\n]|(?<!\p{L})(?:[Ee]t|[Mm]ais|[Cc]ar|[Dd]onc)) ?)(?:[Ss]i (?:j’|je |tu |elle |on |nous |vous |elles )|[Ss](?:i |’)ils? )(?:\p{L}+er|aur|fer|ir|pourr|devr|voudr|faudr|\p{L}*viendr|\p{L}*tiendr|saur|verr|\p{L}*cevr|vaudr|\p{L}*prendr|\p{L}*mettr|finir|choisir|réussir|partir|sortir|dir)(?:ais|ait|ions|iez|aient)(?!\p{L})/gu
+
 /** Sichere Muster: Was hier anschlägt, ist fast immer falsch. */
 const patterns: { find: RegExp; hint: string; suggestion?: (match: RegExpMatchArray) => string }[] = [
-  { find: /(?<!\p{L})[Ss]i (?:j’|je |tu |il |elle |on |nous |vous |ils |elles )\p{L}*(?:rais|rait|rions|riez|raient)(?!\p{L})/gu, hint: 'Nach «si» (wenn) steht kein conditionnel. Richtig: si + imparfait.' },
+  { find: siConditionnel, hint: 'Nach «si» (wenn) steht kein conditionnel. Richtig: si + imparfait.' },
   { find: /(?<!\p{L})[Mm]algré que(?!\p{L})/gu, hint: '«Malgré» steht vor einem Nomen. Vor einem Satz: «bien que» + subjonctif.', suggestion: () => 'bien que' },
   { find: /(?<!\p{L})plus (?:bon|bonne|bons|bonnes)(?!\p{L})/gu, hint: 'Die Steigerung von «bon» ist «meilleur».', suggestion: () => 'meilleur(e)(s)' },
-  { find: /(?<!\p{L})[Jj]e (?=[aeiouéèêh]\p{L}*)/gu, hint: '«Je» wird vor Vokal zu «j’».', suggestion: () => 'j’' },
+  { find: /(?<![\p{L}-])[Jj]e (?=[aeiouéèê]\p{L}*|h(?:abit|ésit))/gu, hint: '«Je» wird vor Vokal zu «j’».', suggestion: () => 'j’' },
   { find: /(?<!\p{L})[Ss]i ils?(?!\p{L})/gu, hint: '«Si il» wird zu «s’il».', suggestion: (match) => `s’${match[0].slice(3)}` },
   { find: /(?<!\p{L})(?!la une)(?:que|de|ne|le|la|se|me|te) (?=(?:il|ils|elle|elles|on|un|une|en|avoir|être|environnement|école|argent|eau|avenir|éducation|enfant|enfants)(?!\p{L}))/gu, hint: 'Vor Vokal fehlt der Apostroph: qu’, d’, n’, l’, s’.', suggestion: (match) => `${match[0].trim().replace(/[ea]$/, '')}’` },
   { find: /(?<!\p{L})de les?(?= \p{L}+(?:s|x)(?!\p{L}))/gu, hint: '«De + les» wird zu «des», «de + le» zu «du».', suggestion: (match) => (match[0] === 'de les' ? 'des' : 'du') },
   { find: /(?<!\p{L})à les(?!\p{L})/gu, hint: '«À + les» wird zu «aux».', suggestion: () => 'aux' },
-  { find: /(?<!\p{L})(?:beaucoup|trop|peu|assez|plus|moins) des (?=\p{L}+s(?!\p{L}))/gu, hint: 'Nach Mengenangaben steht «de», nicht «des».' },
+  { find: /(?<!\p{L})(?:beaucoup|trop|peu|assez) des (?=\p{L}+s(?!\p{L}))/gu, hint: 'Nach Mengenangaben steht «de», nicht «des».' },
   { find: /(?<!\p{L})(?:[Aa]vant de|[Aa]fin de|peut|peux|veut|veux|doit|dois|devons|faut|va|vais|allons) \p{L}+é(?!\p{L})/gu, hint: 'Hier steht der Infinitiv, also -er statt -é.' },
   { find: /(?<!\p{L})(?:il|elle|on) ont(?!\p{L})/gu, hint: 'Einzahl: «il a», «elle a», «on a».', suggestion: (match) => match[0].replace('ont', 'a') },
   { find: /(?<!\p{L})(?:dans|sur|avec|pour) (?:cette|ma|ta|sa) (?:problème|système|programme|avantage|exemple|manque|chômage|moment)(?!\p{L})/gu, hint: 'Dieses Nomen ist männlich: «ce», «mon», «un».' },
@@ -86,7 +91,7 @@ export function checkText(raw: string): TextCheck {
 let dictionary: Promise<string> | null = null
 
 const loadDictionary = () =>
-  (dictionary ??= fetch(`${import.meta.env.BASE_URL}data/fr.txt`)
+  (dictionary ??= fetch(`${import.meta.env.BASE_URL}data/fr-1.txt`)
     .then((response) => {
       if (!response.ok) throw new Error('Wörterbuch nicht erreichbar')
       return response.text()

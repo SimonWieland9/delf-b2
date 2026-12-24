@@ -3,6 +3,8 @@ export interface Recording {
   /** Sekunden, in denen wirklich gesprochen wurde */
   spoken: number
   length: number
+  /** Dateiendung passend zum Format des Browsers */
+  extension: string
 }
 
 export interface ActiveRecording {
@@ -23,6 +25,8 @@ export async function startRecording(): Promise<ActiveRecording> {
   recorder.ondataavailable = (event) => chunks.push(event.data)
 
   const context = new AudioContext()
+  // Auf dem iPhone beginnt die Messung sonst angehalten.
+  void context.resume()
   const analyser = context.createAnalyser()
   analyser.fftSize = 1024
   context.createMediaStreamSource(stream).connect(analyser)
@@ -31,7 +35,9 @@ export async function startRecording(): Promise<ActiveRecording> {
   let floor = 0.01
   let spokenTicks = 0
   let quietTicks = 99
+  let measured = false
   const tick = setInterval(() => {
+    measured ||= context.state === 'running'
     analyser.getFloatTimeDomainData(samples)
     current = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length)
     // Das Grundrauschen passt sich langsam nach oben und schnell nach unten an.
@@ -60,10 +66,13 @@ export async function startRecording(): Promise<ActiveRecording> {
       new Promise((resolve) => {
         recorder.onstop = () => {
           release()
+          const length = Math.round((Date.now() - started) / 1000)
           resolve({
             url: URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })),
-            spoken: Math.round(spokenTicks / 10),
-            length: Math.round((Date.now() - started) / 1000),
+            // Ohne Messung zählt die halbe Zeit, wie beim Sprechen ohne Mikrofon.
+            spoken: measured ? Math.min(length, Math.round(spokenTicks / 10)) : Math.round(length / 2),
+            length,
+            extension: /mp4|aac/.test(recorder.mimeType) ? 'm4a' : /ogg/.test(recorder.mimeType) ? 'ogg' : 'webm',
           })
         }
         recorder.stop()

@@ -257,7 +257,12 @@ export function WritingRun({ id }: { id: string }) {
       <p className="meta">{typeLabels[prompt.type]}</p>
       <h1>{prompt.title}</h1>
       {since ? (
-        <Countdown since={since} minutes={60} />
+        <>
+          <Countdown since={since} minutes={60} />
+          <button className="quiet" type="button" onClick={() => setSince(0)}>
+            Uhr ausschalten, mit Hilfen weiterschreiben
+          </button>
+        </>
       ) : (
         <button type="button" onClick={() => setSince(Date.now())}>
           Mit Prüfungszeit schreiben: 60 Minuten

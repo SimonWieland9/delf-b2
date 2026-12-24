@@ -145,6 +145,9 @@ export function MissionRun({ id }: { id: string }) {
       return (
         <Done start={start} title="Noch kein Stempel" back="reise">
           <p className="lead">Den Stempel gibt es, wenn du mindestens {enough} der {mission.turns.length} Antworten laut sprichst.</p>
+          <button className="primary" type="button" onClick={() => setRun({ index: -1, said: 0 })}>
+            Noch einmal versuchen
+          </button>
         </Done>
       )
     }

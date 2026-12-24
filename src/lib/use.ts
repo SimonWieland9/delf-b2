@@ -43,14 +43,25 @@ export function useSeconds(running: boolean): number {
   useEffect(() => {
     if (!running) return
     const started = Date.now()
-    setSeconds(0)
     const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 250)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      setSeconds(0)
+    }
   }, [running])
   return seconds
 }
 
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+
+/** Der Zwischenstand ist entbehrlich: Bei vollem Speicher geht es ohne ihn weiter. */
+export function writeLocal(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Den Lernstand selbst meldet der Store als nicht gespeichert.
+  }
+}
 
 /** Zwischenstand einer laufenden Übung auf diesem Gerät. Übersteht ein Neuladen. */
 export function useSaved<T>(name: string, initial: T): [T, (value: T | ((current: T) => T)) => void, () => void] {
@@ -65,7 +76,8 @@ export function useSaved<T>(name: string, initial: T): [T, (value: T | ((current
   })
   const cleared = useRef(false)
   useEffect(() => {
-    if (!cleared.current) localStorage.setItem(key, JSON.stringify(value))
+    if (!cleared.current) writeLocal(key, JSON.stringify(value))
+    cleared.current = false
   }, [key, value])
   const clear = useCallback(() => {
     cleared.current = true

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { missions } from '../content/missions'
 import { stations } from '../content/route'
+import { stopAudio } from '../lib/audio'
 import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
 import { isDone, storedPlan } from '../lib/plan'
+import { useRoute } from '../lib/route'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
 import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
@@ -37,17 +39,31 @@ export function PlayerError({ player }: { player: Player }) {
 
 // Aufnahme -------------------------------------------------------------------
 
+export function Playback({ recording, name }: { recording: Recording; name: string }) {
+  return (
+    <>
+      <audio controls src={recording.url} aria-label="Deine Aufnahme" />
+      <a href={recording.url} download={`aufnahme-${name}.${recording.extension}`}>
+        Aufnahme sichern
+      </a>
+    </>
+  )
+}
+
 interface RecorderProps {
   label: string
   /** Kennung der Übung für das Protokoll */
   reference: string
   /** Sekunden, nach denen die Aufnahme von selbst endet */
   limit?: number
+  /** Die Aufnahme wird nach dem Verlassen noch gebraucht */
+  keep?: boolean
+  /** nur wenn wirklich gesprochen wurde */
   onDone?: (recording: Recording | null) => void
 }
 
 /** Nimmt auf, spielt ab und schreibt die gesprochene Zeit gut. Ohne Mikrofon zählt eine Uhr die halbe Zeit. */
-export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
+export function Recorder({ label, reference, limit, keep, onDone }: RecorderProps) {
   const [mode, setMode] = useState<'idle' | 'mic' | 'clock'>('idle')
   const [recording, setRecording] = useState<Recording | null>(null)
   const [message, setMessage] = useState('')
@@ -56,9 +72,17 @@ export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
   const active = useRef<ActiveRecording | null>(null)
   const seconds = useSeconds(mode !== 'idle')
   const stopping = useRef(false)
+  const pending = useRef(false)
+  const gone = useRef(false)
 
-  useEffect(() => () => active.current?.cancel(), [])
-  useEffect(() => () => void (recording && URL.revokeObjectURL(recording.url)), [recording])
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true
+      active.current?.cancel()
+    }
+  }, [])
+  useEffect(() => () => void (recording && !keep && URL.revokeObjectURL(recording.url)), [recording, keep])
   useEffect(() => {
     if (mode !== 'mic') return
     const timer = setInterval(() => setLevel(active.current?.level() ?? 0), 100)
@@ -69,24 +93,35 @@ export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
   })
 
   async function start() {
+    if (pending.current) return
+    pending.current = true
     setMessage('')
     stopping.current = false
+    // Sonst nimmt das Mikrofon die Stimme aus dem Lautsprecher auf.
+    stopAudio()
     try {
-      active.current = await startRecording()
+      const started = await startRecording()
+      // Die Erlaubnis kann erst kommen, wenn die Übung schon verlassen ist.
+      if (gone.current) return started.cancel()
+      active.current = started
       setMode('mic')
     } catch {
       setDenied(true)
+    } finally {
+      pending.current = false
     }
   }
 
-  function credit(spoken: number) {
+  /** Schreibt die Zeit gut. False, wenn kaum gesprochen wurde. */
+  function credit(spoken: number): boolean {
     if (spoken < 2) {
       setMessage('Ich habe fast nichts gehört. Sprich näher am Mikrofon.')
-      return
+      return false
     }
     const now = new Date()
     logResult('speaking', 1, 1, { kind: 'speech', ref: reference, seconds: spoken }, now)
     setMessage(`${clock(spoken)} gesprochen, +${Math.round(kilometres({ at: '', skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds: spoken }))} km`)
+    return true
   }
 
   async function stop() {
@@ -94,16 +129,14 @@ export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
     stopping.current = true
     if (mode === 'clock') {
       setMode('idle')
-      credit(Math.round(seconds / 2))
-      onDone?.(null)
+      if (credit(Math.round(seconds / 2))) onDone?.(null)
       return
     }
     const result = await active.current!.stop()
     active.current = null
     setMode('idle')
     setRecording(result)
-    credit(result.spoken)
-    onDone?.(result)
+    if (credit(result.spoken)) onDone?.(result)
   }
 
   return (
@@ -118,14 +151,7 @@ export function Recorder({ label, reference, limit, onDone }: RecorderProps) {
           Fertig <time>{limit ? clock(Math.max(0, limit - seconds)) : clock(seconds)}</time>
         </button>
       )}
-      {recording && mode === 'idle' && (
-        <>
-          <audio controls src={recording.url} aria-label="Deine Aufnahme" />
-          <a href={recording.url} download="aufnahme-delf">
-            Aufnahme sichern
-          </a>
-        </>
-      )}
+      {recording && mode === 'idle' && <Playback recording={recording} name={reference} />}
       {message && (
         <p className="hint" role="status">
           {message}
@@ -170,7 +196,8 @@ export function Done({ start, title, back, children }: { start: Snapshot; title:
   const now = snapshot()
   const gained = now.km - start.km
   const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
-  const next = storedPlan()?.steps.find((step) => !isDone(step, state))
+  const route = useRoute().join('/')
+  const next = storedPlan()?.steps.find((step) => !isDone(step, state) && step.href !== route)
   const upcoming = stations.find((station) => station.km > now.km)
   return (
     <section className="done">
@@ -209,7 +236,7 @@ export function Done({ start, title, back, children }: { start: Snapshot; title:
 /** Wörter aus einem Text, mit einem Tippen in die eigenen Karten */
 export function Glosses({ words }: { words: Gloss[] }) {
   const { own } = useStore()
-  const fresh = words.filter((word) => !own.some((entry) => entry.fr === word.fr))
+  const fresh = words.filter((word) => !own.some((entry) => entry.fr === word.fr && !entry.hidden))
   return (
     <>
       <ul className="glosses">
@@ -236,7 +263,8 @@ export function Glosses({ words }: { words: Gloss[] }) {
 export function Countdown({ since, minutes, onEnd }: { since: number; minutes: number; onEnd?: () => void }) {
   const [now, setNow] = useState(Date.now)
   const left = Math.max(0, minutes * 60 - Math.floor((now - since) / 1000))
-  const ended = useRef(false)
+  // Wer erst nach Ablauf zurückkommt, soll selbst entscheiden.
+  const ended = useRef(left === 0)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(timer)
@@ -250,5 +278,13 @@ export function Countdown({ since, minutes, onEnd }: { since: number; minutes: n
     <p className={left < 300 ? 'clock low' : 'clock'} role="timer" aria-label="Verbleibende Zeit">
       {left ? clock(left) : 'Zeit ist um'}
     </p>
+  )
+}
+
+export function Restart({ onRestart }: { onRestart: () => void }) {
+  return (
+    <button className="quiet" type="button" onClick={onRestart}>
+      Abbrechen und später neu beginnen
+    </button>
   )
 }

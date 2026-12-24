@@ -5,13 +5,14 @@ import { mockDates } from '../lib/plan'
 import { skillLabels } from '../lib/profile'
 import { go } from '../lib/route'
 import { logResult, useStore } from '../lib/store'
+import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { useSaved } from '../lib/use'
 import { ListeningReview, ListeningSheet } from './Listening'
 import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
 import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
-import { Back, Countdown, Done, Recorder, useStart } from './ui'
+import { Back, Countdown, Done, Recorder, Restart, useStart } from './ui'
 import { Editor, saveWriting } from './Writing'
 
 const slugs: Record<Part, string> = { listening: 'hoeren', reading: 'lesen', writing: 'schreiben', speaking: 'sprechen' }
@@ -45,7 +46,7 @@ export function MockList() {
                     ? `${format(result.total)} Punkte`
                     : done
                       ? `${done} von 4 Teilen`
-                      : `Vorschlag: ${plan.date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}, Richtwert ${plan.target} Punkte`}
+                      : `Vorschlag: ${plan.date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}, ${plan.target ? `Richtwert ${plan.target} Punkte` : 'zum Einschätzen, ohne Richtwert'}`}
                 </span>
               </a>
             </li>
@@ -58,7 +59,7 @@ export function MockList() {
             rel="noreferrer"
           >
             <strong>Offizielle Beispielprüfungen</strong>
-            <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März</span>
+            <span>PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte</span>
           </a>
         </li>
       </ul>
@@ -213,6 +214,7 @@ function ReadingPart({ exam }: { exam: MockExam }) {
           Lesen abgeben
         </button>
       </div>
+      <Restart onRestart={() => setSaved({ since: 0, tab: 0, answers: {} })} />
     </>
   )
 }
@@ -235,6 +237,7 @@ function WritingPart({ exam }: { exam: MockExam }) {
     <>
       <h1>Schreiben</h1>
       <Countdown since={since} minutes={60} />
+      <Restart onRestart={() => setSince(0)} />
       <Editor
         prompt={exam.writing}
         withHelp={false}
@@ -251,6 +254,7 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
   const start = useStart()
   const [saved, setSaved, clear] = useSaved<{ topic: string; since: number; stage: number }>(`${exam.id}-sprechen`, { topic: '', since: 0, stage: 0 })
   const [points, setPoints] = useState<number | null>(null)
+  const [talk, setTalk] = useState<Recording | null>(null)
   const prompt = exam.speaking.find((entry) => entry.id === saved.topic)
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
@@ -290,13 +294,15 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
           <button className="primary" type="button" onClick={() => stage(1)}>
             Bereit zum Vortrag
           </button>
+          <br />
+          <Restart onRestart={() => setSaved({ topic: '', since: 0, stage: 0 })} />
         </>
       )}
       {saved.stage === 1 && (
         <>
           <p>Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} />
+          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} keep onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
               Zur Debatte
@@ -309,6 +315,8 @@ function SpeakingPart({ exam }: { exam: MockExam }) {
         <>
           <h2>Checkliste</h2>
           <Checklist
+            recording={talk}
+            name={prompt.id}
             onSave={(value) => {
               logResult('speaking', sumPoints(value), 25, { kind: 'mock', ref: exam.id })
               clear()

@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockExams } from '../content'
 import { allGrammarItems } from '../content/grammar'
 import { stations } from '../content/route'
 import { allVocab } from '../content/vocab'
 import { forecast, forecastPart, mockResult } from './forecast'
 import { goalsOf, learningDays, openStations, reached, totalKilometres, weekStreak } from './journey'
-import { buildPlan, currentPhase, examOrder, examStep, interleave, isDone, remaining, speakingStep } from './plan'
+import { buildPlan, currentPhase, examOrder, examStep, interleave, isDone, remaining, speakingStep, todaysPlan, type Step } from './plan'
 import { newCard, Rating, review } from './schedule'
 import { emptyState, type LogEntry, type State } from './store'
 
@@ -113,5 +113,37 @@ describe('Prognose', () => {
     const writings = [{ id: 'x', promptId: exam.writing.id, at: at(4), text: '', self: { a: 5, b: 5 } }]
     expect(mockResult(state(log), exam.id).total).toBeUndefined()
     expect(mockResult(state(log, { writings }), exam.id)).toMatchObject({ total: 58, passed: false })
+  })
+})
+
+describe('todaysPlan', () => {
+  const store = new Map<string, string>()
+  beforeEach(() => {
+    store.clear()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value) })
+  })
+  const doneLog = (steps: Step[]): LogEntry[] =>
+    steps.filter((step) => step.ref).map((step, index) => ({
+      at: new Date(now.getTime() + index).toISOString(),
+      skill: step.kind === 'mission' ? 'speaking' : 'listening',
+      correct: 1,
+      total: 1,
+      kind: step.kind === 'listening' ? 'exercise' : (step.kind as LogEntry['kind']),
+      ref: step.ref,
+    }))
+
+  it('folgt dem Abgleich, bis etwas angefangen ist, und bleibt dann stehen', () => {
+    expect(todaysPlan(state([]), 45, now).some((step) => step.kind === 'review')).toBe(false)
+    const cards = { 'v:x': newCard('v:x', new Date(2027, 0, 1)) }
+    const plan = todaysPlan(state([], { cards }), 45, now)
+    expect(plan[0].kind).toBe('review')
+    const log = doneLog(plan)
+    expect(todaysPlan(state(log, { cards }), 45, now)).toEqual(plan)
+  })
+  it('lädt nach dem Wechsel der Dauer nichts nach, was schon erledigt ist', () => {
+    const log = doneLog(todaysPlan(state([]), 45, now))
+    expect(log).toHaveLength(2)
+    expect(todaysPlan(state(log), 90, now)).toHaveLength(4)
+    expect(todaysPlan(state(log), 45, now)).toHaveLength(3)
   })
 })

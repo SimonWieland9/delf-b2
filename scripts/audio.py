@@ -51,7 +51,9 @@ for number, entry in enumerate(entries):
     if path.exists():
         continue
     make, speaker, pitch = voices[entry["voice"]]
-    engine = engines.setdefault(make, make())
+    if make not in engines:
+        engines[make] = make()
+    engine = engines[make]
     spoken = entry["text"].replace("’", "'").replace("…", ", ").replace("«", "").replace("»", "")
     audio = engine.generate(spoken, sid=speaker, speed=0.85 if entry["group"] == "word" else 1.0)
     samples = np.array(audio.samples, dtype=np.float32)

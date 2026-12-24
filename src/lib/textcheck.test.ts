@@ -7,7 +7,7 @@ import { modelTexts } from '../content/writing'
 import { pieces } from '../views/Games'
 import { checkSpelling, checkText, contains, suggest } from './textcheck'
 
-const list = readFileSync('public/data/fr.txt', 'utf8')
+const list = readFileSync('public/data/fr-1.txt', 'utf8')
 const hints = (text: string) => checkText(text).findings.map((finding) => finding.text)
 
 describe('Sofort-Check', () => {
@@ -17,6 +17,8 @@ describe('Sofort-Check', () => {
     expect(hints('Si j’aurais le temps, je viendrais.')).toEqual(['Si j’aurais'])
     expect(hints('Malgré que il pleut, je espère que ça va.')).toEqual(['Malgré que', 'que', 'je'])
     expect(hints('Il y a beaucoup des problèmes dans la problème.')).toHaveLength(2)
+    expect(hints('S’il pourrait, il viendrait. Et si on ferait autrement ?')).toHaveLength(2)
+    expect(hints('Si on améliorait les transports, ce serait mieux. Je ne sais pas si je pourrais venir. Pourrais-je obtenir une réponse ? En plus des cours, je hais attendre.')).toEqual([])
     expect(hints('Bien qu’il soit tard. Pour que je peux venir.')).toEqual(['Pour que je peux'])
   })
   it('meldet in fehlerfreien Texten nichts', () => {

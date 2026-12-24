@@ -9,6 +9,7 @@ import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { dueCards } from './schedule'
 import type { LogEntry, State } from './store'
+import { writeLocal } from './use'
 import type { ListeningExercise, ReadingExercise } from './types'
 
 export type Budget = 20 | 45 | 90
@@ -46,11 +47,11 @@ export const phases: Phase[] = [
 
 export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
 
-/** Probeprüfungen mit Richtwert. Die vierte ist das offizielle Muster zum Ausdrucken. */
-export const mockDates: { id: string; date: Date; target: number }[] = [
-  { id: 'mock-1', date: new Date(2027, 0, 3), target: 60 },
-  { id: 'mock-2', date: new Date(2027, 0, 31), target: 68 },
-  { id: 'mock-3', date: new Date(2027, 1, 21), target: 75 },
+/** Probeprüfungen mit Richtwert. Die erste ist eine Standortbestimmung, die vierte das offizielle Muster zum Ausdrucken. */
+export const mockDates: { id: string; date: Date; target?: number }[] = [
+  { id: 'mock-1', date: new Date(2027, 0, 3) },
+  { id: 'mock-2', date: new Date(2027, 0, 31), target: 60 },
+  { id: 'mock-3', date: new Date(2027, 1, 21), target: 68 },
 ]
 
 // Karten ---------------------------------------------------------------------
@@ -224,7 +225,8 @@ export function remaining(step: Step, state: State, now = new Date()): string[] 
   return (step.cardIds ?? []).filter((id) => {
     if (isHidden(id, state)) return false
     const last = state.cards[id]?.card.last_review
-    return step.kind === 'new' ? !state.cards[id] : state.cards[id] && (!last || dayKey(last) !== today)
+    // Auf dem anderen Gerät Wiederholtes ist nicht mehr fällig.
+    return step.kind === 'new' ? !state.cards[id] : state.cards[id] && (!last || (dayKey(last) !== today && state.cards[id].card.due <= now))
   })
 }
 
@@ -248,12 +250,21 @@ export function storedPlan(now = new Date()): DayPlan | null {
 }
 
 export function todaysPlan(state: State, budget: Budget, now = new Date()): Step[] {
-  const day = dayKey(now)
   const stored = storedPlan(now)
-  if (stored?.budget === budget) return stored.steps
-  const done = stored?.steps.filter((step) => isDone(step, state, now)) ?? []
-  const fresh = buildPlan(state, budget, now).filter((step) => !done.some((entry) => entry.kind === step.kind))
+  const started = stored?.steps.some((step) => isDone(step, state, now) || (step.cardIds && remaining(step, state, now).length < step.cardIds.length))
+  // Solange nichts angefangen ist, darf der Plan noch dem Abgleich mit dem anderen Gerät folgen.
+  if (stored && started && stored.budget === budget) return stored.steps
+  const done = started ? stored!.steps.filter((step) => isDone(step, state, now)) : []
+  const spoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel'
+  const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
+  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !spoken(step)).length
+  const fresh = buildPlan(state, budget, now).filter((step) => {
+    if (isCards(step)) return !done.some((entry) => entry.kind === step.kind)
+    if (spoken(step)) return !done.some(spoken)
+    return !done.some((entry) => entry.kind === step.kind) && parts-- > 0
+  })
   const steps = [...done, ...fresh]
-  localStorage.setItem(key, JSON.stringify({ day, budget, steps } satisfies DayPlan))
+  const next = JSON.stringify({ day: dayKey(now), budget, steps } satisfies DayPlan)
+  if (next !== localStorage.getItem(key)) writeLocal(key, next)
   return steps
 }

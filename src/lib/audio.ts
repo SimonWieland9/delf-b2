@@ -31,8 +31,9 @@ function playUrl(url: string, rate: number): Promise<void> {
   return new Promise((resolve, reject) => {
     element.onended = () => resolve()
     element.onerror = () => reject(new Error('Der Ton lässt sich nicht abspielen.'))
-    // Wird während des Abspielens gestoppt, endet das Warten hier.
-    element.onpause = () => resolve()
+    // Vor dem Ende meldet der Browser auch eine Pause. Sonst hat die Seite gestoppt oder ein Anruf unterbrochen;
+    // das unterscheidet der Aufrufer.
+    element.onpause = () => element.ended || reject(new Error('Der Ton wurde unterbrochen. Spiele ihn noch einmal ab.'))
     element.src = url
     element.playbackRate = rate
     element.play().catch(reject)
@@ -40,8 +41,12 @@ function playUrl(url: string, rate: number): Promise<void> {
 }
 
 /** Ersatz über die Gerätestimme, falls eine Datei fehlt oder das Netz weg ist. */
-function speakWithDevice(text: string, rate: number): Promise<void> {
-  if (!('speechSynthesis' in window)) return Promise.reject(new Error('Kein Ton verfügbar.'))
+async function speakWithDevice(text: string, rate: number): Promise<void> {
+  if (!('speechSynthesis' in window)) throw new Error('Kein Ton verfügbar.')
+  // Manche Browser laden ihre Stimmen erst nach der ersten Anfrage.
+  if (speechSynthesis.getVoices().length === 0) {
+    await Promise.race([new Promise((resolve) => speechSynthesis.addEventListener('voiceschanged', resolve, { once: true })), pause(1000)])
+  }
   return new Promise((resolve, reject) => {
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'fr-FR'
@@ -52,7 +57,7 @@ function speakWithDevice(text: string, rate: number): Promise<void> {
     }
     utterance.rate = rate
     utterance.onend = () => resolve()
-    utterance.onerror = () => resolve()
+    utterance.onerror = () => reject(new Error('Der Ton lässt sich nicht abspielen.'))
     speechSynthesis.speak(utterance)
   })
 }

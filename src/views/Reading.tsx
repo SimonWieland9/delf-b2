@@ -4,7 +4,7 @@ import { logResult } from '../lib/store'
 import type { ReadingExercise } from '../lib/types'
 import { useSaved } from '../lib/use'
 import { countCorrect, Questions, type Answers } from './Questions'
-import { Back, Countdown, Done, Glosses, useStart } from './ui'
+import { Back, Countdown, Done, Glosses, Restart, useStart } from './ui'
 
 /** Hebt Belegstellen im Text hervor. */
 function Marked({ text, marks }: { text: string; marks: string[] }) {
@@ -128,6 +128,7 @@ export function ReadingRun({ id }: { id: string }) {
               Abgeben
             </button>
           </div>
+          <Restart onRestart={() => setSaved({ mode: null, since: 0, answers: {} })} />
         </>
       ) : (
         <>

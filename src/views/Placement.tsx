@@ -7,12 +7,12 @@ import { stopAudio } from '../lib/audio'
 import { voiceFor } from '../lib/audio-key'
 import { nextPlacementItem, type Answered } from '../lib/placement'
 import { skillLabels } from '../lib/profile'
-import { update, useStore, type PlacementResult } from '../lib/store'
+import { logResult, update, useStore, type PlacementResult } from '../lib/store'
 import type { Level, Skill, TextExercise } from '../lib/types'
 import { usePlayer } from '../lib/use'
 import { DictationRun } from './DictationRun'
 import { AccentKeys, Prompt } from './Exercises'
-import { Checklist, Debate } from './Speaking'
+import { Checklist, Debate, sumPoints } from './Speaking'
 import { PlayerError, Recorder } from './ui'
 import { Editor, saveWriting, WritingDetail } from './Writing'
 
@@ -313,6 +313,7 @@ export function Placement() {
         <SpeakingTest
           onDone={(points) => {
             save('speaking', { points, at: now() })
+            logResult('speaking', sumPoints(points), 25, { kind: 'checklist', ref: 's-placement' })
             close()
           }}
         />

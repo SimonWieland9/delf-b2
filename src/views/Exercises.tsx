@@ -53,10 +53,12 @@ const article = /^(?:l’|(?:le|la|les|un|une|des) )/
 /** Bei Karten mit Auswahl zählt nur die genaue Wahl, denn dort ist der Akzent oft die Frage. */
 export function grade(exercise: Exercise, given: string): AnswerResult {
   if (exercise.options) return exercise.answers.includes(given) ? 'correct' : 'wrong'
-  if (!exercise.cardId.startsWith('o:') && !exercise.cardId.startsWith('e:')) return checkAnswer(given, exercise.answers)
+  // Im Fehlerheft ist der Akzent oft gerade der Fehler.
+  if (exercise.cardId.startsWith('e:')) return checkAnswer(given, exercise.answers) === 'correct' ? 'correct' : 'wrong'
+  if (!exercise.cardId.startsWith('o:')) return checkAnswer(given, exercise.answers)
   const answers = exercise.answers.map(loose)
   const result = checkAnswer(loose(given), answers)
-  if (result !== 'wrong' || !exercise.cardId.startsWith('o:')) return result
+  if (result !== 'wrong') return result
   return checkAnswer(loose(given), answers.map((answer) => answer.replace(article, ''))) === 'wrong' ? 'wrong' : 'accent'
 }
 

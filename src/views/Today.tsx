@@ -105,7 +105,7 @@ export function Today() {
       {exam && (
         <section className="panel">
           <h2>Zeit für Probeprüfung {exam.number}</h2>
-          <p>Vier Teile, am besten am selben Wochenende. Richtwert: {mock!.target} Punkte.</p>
+          <p>Vier Teile, am besten am selben Wochenende. {mock!.target ? `Richtwert: ${mock!.target} Punkte.` : 'Das Ergebnis zeigt, wo du stehst.'}</p>
           <a className="button" href={`#/pruefung/${exam.number}`}>
             Zur Probeprüfung
           </a>

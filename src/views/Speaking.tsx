@@ -6,13 +6,14 @@ import { wheelTopics } from '../content/wheel'
 import { phraseGroups } from '../content/writing'
 import { voiceFor } from '../lib/audio-key'
 import { addOwn, logResult, setDraft, useStore } from '../lib/store'
+import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
-import { Back, Countdown, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
+import { Back, Countdown, Done, PlayButton, Playback, PlayerError, Recorder, Restart, useStart } from './ui'
 
 // Bausteine ------------------------------------------------------------------
 
-export function Checklist({ onSave }: { onSave: (points: Record<string, number>) => void }) {
+export function Checklist({ onSave, recording, name = '' }: { onSave: (points: Record<string, number>) => void; recording?: Recording | null; name?: string }) {
   const [points, setPoints] = useState<Record<string, number>>({})
   return (
     <>
@@ -20,6 +21,11 @@ export function Checklist({ onSave }: { onSave: (points: Record<string, number>)
         Am genauesten ist es, wenn jemand mit gutem Französisch zuhört und bei jedem Punkt wählt, was am besten passt. Allein geht es auch: Hör dir die
         Aufnahme zuerst ganz an.
       </p>
+      {recording && (
+        <div className="recorder">
+          <Playback recording={recording} name={name} />
+        </div>
+      )}
       {speakingChecklist.map((criterion) => (
         <fieldset key={criterion.id}>
           <legend>{criterion.title}</legend>
@@ -204,6 +210,7 @@ export function TalkRun({ id }: { id: string }) {
   const [saved, setSaved, clear] = useSaved<{ stage: number; since: number; minutes: number }>(`thema-${id}`, { stage: 0, since: 0, minutes: 0 })
   const [finished, setFinished] = useState(false)
   const [points, setPoints] = useState<Record<string, number> | null>(null)
+  const [talk, setTalk] = useState<Recording | null>(null)
   if (!prompt) return <p>Dieses Thema gibt es nicht.</p>
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
@@ -230,6 +237,7 @@ export function TalkRun({ id }: { id: string }) {
           </li>
         ))}
       </ol>
+      {saved.since > 0 && saved.stage < 3 && <Restart onRestart={() => setSaved({ stage: 0, since: 0, minutes: 0 })} />}
       {saved.stage < 2 && (
         <p className="task" lang="fr">
           {prompt.text}
@@ -263,7 +271,7 @@ export function TalkRun({ id }: { id: string }) {
         <>
           <p>Sprich fünf bis sieben Minuten. Am Anfang sind auch drei Minuten gut. Benutze nur deine Stichwörter.</p>
           <Notes id={`n-${prompt.id}`} placeholder="" />
-          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} />
+          <Recorder label="Vortrag aufnehmen" reference={prompt.id} limit={420} keep onDone={setTalk} />
           <div className="row end">
             <button className="primary" type="button" onClick={() => stage(2)}>
               Zur Debatte
@@ -290,6 +298,8 @@ export function TalkRun({ id }: { id: string }) {
           <Ideas prompt={prompt} />
           <h2>Checkliste</h2>
           <Checklist
+            recording={talk}
+            name={prompt.id}
             onSave={(value) => {
               logResult('speaking', sumPoints(value), 25, { kind: 'checklist', ref: prompt.id })
               clear()
@@ -576,7 +586,7 @@ export function PhraseList({ id }: { id: string }) {
   const group = phraseGroups.find((entry) => entry.id === id)
   const [open, setOpen] = useState<string[]>([])
   if (!group) return <p>Diese Wendungen gibt es nicht.</p>
-  const fresh = group.phrases.filter((phrase) => !own.some((entry) => entry.fr === phrase.fr))
+  const fresh = group.phrases.filter((phrase) => !own.some((entry) => entry.fr === phrase.fr && !entry.hidden))
   return (
     <>
       <Back to="ueben/sprechen">Sprechen</Back>

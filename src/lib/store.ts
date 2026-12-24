@@ -124,12 +124,21 @@ export const localStorageAdapter: Storage = {
   },
 }
 
+/** Die erste Fassung schrieb Diktate und Bewertungen ohne Art ins Protokoll. */
+function withKind(entry: LogEntry): LogEntry {
+  if (entry.kind) return entry
+  if (entry.skill === 'spelling' && entry.total === 100) return { ...entry, kind: 'dictation' }
+  if ((entry.skill === 'writing' || entry.skill === 'speaking') && entry.total === 25) return { ...entry, kind: 'checklist' }
+  return entry
+}
+
 export function parseState(raw: string): State {
   const data = JSON.parse(raw) as State
   if (data.version !== 1 || typeof data.cards !== 'object') throw new Error('Unbekanntes Format')
   return {
     ...emptyState(),
     ...data,
+    log: (data.log ?? []).map(withKind),
     cards: Object.fromEntries(Object.entries(data.cards).map(([id, card]) => [id, revive(card)])),
   }
 }
@@ -227,7 +236,7 @@ export function addErrors(entries: Omit<ErrorEntry, 'id' | 'at'>[], now = new Da
 export function addOwn(entries: { fr: string; de: string }[], now = new Date()) {
   update((current) => {
     const fresh = entries
-      .filter((entry) => !current.own.some((known) => known.fr === entry.fr))
+      .filter((entry) => !current.own.some((known) => known.fr === entry.fr && !known.hidden))
       .map((entry) => ({ fr: entry.fr, de: entry.de, id: crypto.randomUUID(), at: now.toISOString() }))
     return {
       ...current,

@@ -4,7 +4,7 @@ import { logResult } from '../lib/store'
 import type { ListeningDoc, ListeningExercise } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
 import { countCorrect, Questions, type Answers } from './Questions'
-import { Back, Done, Glosses, PlayButton, PlayerError, useStart } from './ui'
+import { Back, Done, Glosses, PlayButton, PlayerError, Restart, useStart } from './ui'
 
 export const speakers: Record<string, string> = { claire: 'Frau 1', julie: 'Frau 2', marc: 'Mann 1', paul: 'Mann 2' }
 
@@ -13,10 +13,12 @@ interface SheetProps {
   /** wie in der Prüfung: normale Geschwindigkeit, begrenzte Durchgänge */
   strict: boolean
   name: string
+  /** fehlt in der Probeprüfung */
+  onCancel?: () => void
   onSubmit: (answers: Answers) => void
 }
 
-export function ListeningSheet({ exercise, strict, name, onSubmit }: SheetProps) {
+export function ListeningSheet({ exercise, strict, name, onCancel, onSubmit }: SheetProps) {
   const [saved, setSaved, clear] = useSaved<{ answers: Answers; plays: Record<string, number> }>(name, { answers: {}, plays: {} })
   const [slow, setSlow] = useState(!strict)
   const player = usePlayer()
@@ -87,6 +89,15 @@ export function ListeningSheet({ exercise, strict, name, onSubmit }: SheetProps)
           Abgeben
         </button>
       </div>
+      {onCancel && (
+        <Restart
+          onRestart={() => {
+            player.stop()
+            clear()
+            onCancel()
+          }}
+        />
+      )}
     </>
   )
 }
@@ -176,6 +187,7 @@ export function ListeningRun({ id }: { id: string }) {
           exercise={exercise}
           strict={mode === 'exam'}
           name={`${exercise.id}-${mode}`}
+          onCancel={() => setMode(null)}
           onSubmit={(given) => {
             logResult('listening', countCorrect(exercise.docs, given), total, { kind: mode === 'exam' ? 'exercise' : 'assisted', ref: exercise.id })
             setAnswers(given)
