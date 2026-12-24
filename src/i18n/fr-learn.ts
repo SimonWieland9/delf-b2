@@ -1,4 +1,4 @@
-/** Französische Fassung der Zeitenregeln und der Fragen in den Lektionen. */
+/** Französische Fassung der Zeitenregeln und der Fragen in den Lektionen, dazu Regeln der Fehlerjagd. */
 export const learnContent: Record<string, string> = {
   'Oft wechselt der Stamm bei «nous» und «vous»: je viens, nous venons. Lerne die Formen mit je, nous und ils zusammen.':
     'Le radical change souvent avec « nous » et « vous » : je viens, nous venons. Apprends ensemble les formes de je, nous et ils.',
@@ -99,4 +99,48 @@ export const learnContent: Record<string, string> = {
     'Après « certes » vient la concession, après « mais » l’opinion. Seule l’opinion compte.',
   Dafür: 'Pour',
   Dagegen: 'Contre',
+  'Es heisst «permettre à quelqu’un de faire quelque chose».':
+    'On dit « permettre à quelqu’un de faire quelque chose ».',
+  '«Renoncer» verlangt «à»: renoncer à un projet, renoncer à construire.':
+    '« Renoncer » demande « à » : renoncer à un projet, renoncer à construire.',
+  '«Influence» ist weiblich, also braucht das Adjektiv die weibliche Form.':
+    '« Influence » est féminin, l’adjectif prend donc la forme féminine.',
+  'Das Pronomen richtet sich nach «le problème», nicht nach «la pollution».':
+    'Le pronom reprend « le problème », et non « la pollution ».',
+  'Nach verneintem «croire que» steht in der Regel der Subjonctif.':
+    'Après « croire que » à la forme négative, on emploie en général le subjonctif.',
+  'Nach «espérer que» steht der Indikativ, hier das Futur.':
+    'Après « espérer que », on emploie l’indicatif, ici le futur.',
+  'Nach «chaque» steht immer die Einzahl.':
+    'Après « chaque », le nom est toujours au singulier.',
+  'Im Plural heisst es «certains …, d’autres …», mit s.':
+    'Au pluriel, on écrit « certains …, d’autres … », avec un s.',
+  '«Magasin» ist männlich, darum steht im Plural «ceux».':
+    '« Magasin » est masculin, on emploie donc « ceux » au pluriel.',
+  'Vor dem Verb fehlt das Subjekt, darum «ce qui»: ce qui me choque.':
+    'Il manque le sujet devant le verbe, il faut donc « ce qui » : ce qui me choque.',
+  'Zu «gentil» gehört das unregelmässige Adverb «gentiment».':
+    'L’adverbe de « gentil » est irrégulier : « gentiment ».',
+  'Aus «-ant» wird beim Adverb «-amment»: constant, constamment.':
+    'Les adjectifs en « -ant » donnent des adverbes en « -amment » : constant, constamment.',
+  'Das Nomen zu «augmenter» heisst «l’augmentation».':
+    'Le nom formé sur « augmenter » est « l’augmentation ».',
+  'Das Nomen zu «développer» endet auf «-ment»: le développement.':
+    'Le nom formé sur « développer » se termine par « -ment » : le développement.',
+  'Vor weiblichen Ländernamen steht «en»: en Suisse, en France.':
+    'Devant un nom de pays féminin, on emploie « en » : en Suisse, en France.',
+  '«Canada» ist männlich, darum «au Canada».':
+    '« Canada » est masculin, on dit donc « au Canada ».',
+  'Nach «faire» steht der Infinitiv: faire réparer quelque chose.':
+    'Après « faire », on met l’infinitif : faire réparer quelque chose.',
+  'Nach «laisser» steht der Infinitiv: laisser quelqu’un décider.':
+    'Après « laisser », on met l’infinitif : laisser quelqu’un décider.',
+  'Im formellen Brief bleibst du durchgehend bei «vous», also «votre».':
+    'Dans une lettre formelle, on garde « vous » du début à la fin, donc « votre ».',
+  'Nomen auf «-al» bilden den Plural meist auf «-aux»: un journal, des journaux.':
+    'Les noms en « -al » font le plus souvent leur pluriel en « -aux » : un journal, des journaux.',
+  'Der Plural von «travail» ist «travaux».':
+    'Le pluriel de « travail » est « travaux ».',
+  '«Réseau» ist männlich, der Plural von «social» heisst «sociaux».':
+    '« Réseau » est masculin, et le pluriel de « social » est « sociaux ».',
 }
