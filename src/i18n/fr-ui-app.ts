@@ -52,7 +52,6 @@ export const app = {
   // Stand
   'Was sitzt': 'Tes acquis',
   Überblick: 'Vue d’ensemble',
-  'Geräte und Termine': 'Appareils et dates',
   'Deine Woche im Vergleich': 'Ta semaine en comparaison',
   'Letzte Woche': 'Semaine passée',
   Lerntage: 'Jours d’étude',
@@ -71,6 +70,29 @@ export const app = {
   'Regel üben': 'Revoir la règle',
   'Wiederholungen der nächsten Tage': 'Révisions des prochains jours',
   'Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.': 'En plus, le site garde chaque jour d’étude une copie sur cet appareil. Dernière copie : {date}.',
+
+  // Profil
+  'Profil, angemeldet': 'Profil, connectée',
+  'Profil, nicht angemeldet': 'Profil, non connectée',
+  Profil: 'Profil',
+  Angemeldet: 'Connectée',
+  'Dein Konto': 'Ton compte',
+  'Angemeldet als': 'Connectée avec',
+  'Angemeldet als {email}': 'Connectée avec {email}',
+  'Bitte neu anmelden': 'Reconnecte-toi',
+  'Die Anmeldung von {email} ist abgelaufen. Der Lernstand auf diesem Gerät ist noch da.': 'La connexion de {email} a expiré. Les progrès sur cet appareil sont toujours là.',
+  'Dein letzter Stand ist noch nicht hochgeladen. Er bleibt auf diesem Gerät und wird abgeglichen, sobald du dich hier wieder anmeldest.':
+    'Tes derniers progrès ne sont pas encore envoyés. Ils restent sur cet appareil et seront synchronisés dès que tu te reconnecteras ici.',
+  'Trotzdem abmelden': 'Me déconnecter quand même',
+  'Angemeldet bleiben': 'Rester connectée',
+  'Der Speicher des Browsers ist voll. Es wurde nichts verändert.': 'La mémoire du navigateur est pleine. Rien n’a été modifié.',
+  'Wem gehört dieser Lernstand?': 'À qui sont ces progrès ?',
+  'Auf diesem Gerät wurde schon ohne Anmeldung gelernt. Hast du das gelernt?': 'Quelqu’un a déjà étudié sur cet appareil sans se connecter. C’était toi ?',
+  'Ja, in mein Konto übernehmen': 'Oui, les ajouter à mon compte',
+  'Nein, getrennt lassen': 'Non, les laisser à part',
+  'Getrennt heisst: Er bleibt unverändert auf dem Gerät und ist nach dem Abmelden wieder da.': 'À part : ils restent tels quels sur l’appareil et réapparaissent après la déconnexion.',
+  'Nach dem Abmelden ist die Seite leer, damit sich jemand anderes anmelden kann. Bei deiner nächsten Anmeldung ist alles wieder da.':
+    'Après la déconnexion, le site est vide pour que quelqu’un d’autre puisse se connecter. Tu retrouveras tout à ta prochaine connexion.',
 
   // Termine
   'Termine und Erinnerung': 'Dates et rappels',

@@ -1,8 +1,9 @@
 import { t } from '../i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
+import { changeOwner, getOwner, ownerChanged, shelve } from './account'
 import { mergeStates, sameState } from './merge'
-import { getState, onUpdate, parseState, replaceState } from './store'
+import { closeStore, getState, isEmptyState, onUpdate, parseState, replaceState } from './store'
 
 const url: string = import.meta.env.VITE_SUPABASE_URL ?? ''
 const publishableKey: string = import.meta.env.VITE_SUPABASE_KEY ?? ''
@@ -12,8 +13,10 @@ export type SyncStatus = 'off' | 'signed-out' | 'syncing' | 'synced' | 'failed'
 let client: SupabaseClient | null = null
 let status: SyncStatus = 'off'
 let signedIn = false
-let running = false
+let running: Promise<void> | null = null
 let again = false
+/** Beim Abmelden bleibt die Anzeige stehen, bis die Seite neu lädt. */
+let leaving = false
 let timer: ReturnType<typeof setTimeout> | undefined
 const listeners = new Set<() => void>()
 
@@ -32,12 +35,13 @@ export function useSync(): SyncStatus {
   )
 }
 
-async function exchange(db: SupabaseClient): Promise<void> {
+/** `user` steht in jeder Abfrage: Meldet sich in einem anderen Fenster jemand anderes an, lehnt der Server ab, statt zu mischen. */
+async function exchange(db: SupabaseClient, user: string): Promise<void> {
   // Schreibt das andere Gerät gleichzeitig, passt die Revision nicht: neu lesen und erneut versuchen.
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await db.from('learning_state').select('state, revision').maybeSingle()
+    const { data, error } = await db.from('learning_state').select('state, revision').eq('user_id', user).maybeSingle()
     if (error) throw error
-    if (!signedIn) return
+    if (!signedIn || ownerChanged()) return
 
     const remote = data ? parseState(JSON.stringify(data.state)) : null
     const merged = remote ? mergeStates(getState(), remote) : getState()
@@ -48,12 +52,13 @@ async function exchange(db: SupabaseClient): Promise<void> {
       const saved = await db
         .from('learning_state')
         .update({ state: merged, revision: data.revision + 1, updated_at: new Date().toISOString() })
+        .eq('user_id', user)
         .eq('revision', data.revision)
         .select('revision')
       if (saved.error) throw saved.error
       if (saved.data.length > 0) return
     } else {
-      const saved = await db.from('learning_state').insert({ state: merged })
+      const saved = await db.from('learning_state').insert({ user_id: user, state: merged })
       if (!saved.error) return
       if (saved.error.code !== '23505') throw saved.error
     }
@@ -61,26 +66,34 @@ async function exchange(db: SupabaseClient): Promise<void> {
   throw new Error(t('Der Lernstand ändert sich gerade auf einem anderen Gerät.'))
 }
 
-export async function syncNow(): Promise<void> {
-  if (!client || !signedIn) return
-  clearTimeout(timer)
-  if (running) {
-    again = true
-    return
-  }
-  running = true
+async function run(db: SupabaseClient, user: string) {
   setStatus('syncing')
   try {
     do {
       again = false
-      await exchange(client)
+      await exchange(db, user)
     } while (again && signedIn)
     if (signedIn) setStatus('synced')
   } catch {
     if (signedIn) setStatus('failed')
-  } finally {
-    running = false
   }
+}
+
+/** Endet erst, wenn auch ein schon laufender Abgleich fertig ist. */
+export async function syncNow(): Promise<void> {
+  const user = getOwner()?.id
+  if (!client || !signedIn || !user) return
+  clearTimeout(timer)
+  if (running) again = true
+  else running = run(client, user).finally(() => (running = null))
+  return running
+}
+
+/** Ab hier gehört der Speicher einer anderen Person, deshalb beginnt die Seite von vorn. */
+function startOver() {
+  signedIn = false
+  closeStore()
+  location.reload()
 }
 
 /** Lädt die Bibliothek erst nach dem Start, damit die Seite nicht darauf wartet. */
@@ -89,10 +102,21 @@ export async function startSync() {
   const { createClient } = await import('@supabase/supabase-js')
   client = createClient(url, publishableKey)
   setStatus('signed-out')
-  client.auth.onAuthStateChange((_, session) => {
+  client.auth.onAuthStateChange((event, session) => {
+    if (leaving) return
     const before = signedIn
-    signedIn = session !== null
-    if (!signedIn) setStatus('signed-out')
+    const user = session?.user
+    signedIn = user !== undefined && user.id === getOwner()?.id
+    if (user && !signedIn) {
+      // Beim Start kann das nur ein unterbrochener Wechsel sein. Sonst regelt es signIn, auch für andere Fenster.
+      if (event !== 'INITIAL_SESSION') return
+      try {
+        changeOwner({ id: user.id, email: user.email ?? '' }, isEmptyState(getState()) && !getOwner())
+        startOver()
+      } catch {
+        setStatus('signed-out')
+      }
+    } else if (!signedIn) setStatus('signed-out')
     // Supabase sperrt den Client während dieses Rückrufs, deshalb erst danach abgleichen.
     else if (!before) setTimeout(() => void syncNow())
   })
@@ -104,14 +128,46 @@ export async function startSync() {
   addEventListener('online', () => void syncNow())
 }
 
-export async function signIn(email: string, password: string): Promise<string | null> {
+/** Liegt auf dem Gerät ein Lernstand ohne Konto, muss die Person sagen, ob er ihr gehört. */
+export const hasGuestState = () => !getOwner() && !isEmptyState(getState())
+
+/** `carry`: Der Lernstand ohne Konto kommt ins Konto. Sonst bleibt er für sich und ist nach dem Abmelden wieder da. */
+export async function signIn(email: string, password: string, carry: boolean): Promise<string | null> {
   if (!client) return t('Der Abgleich ist nicht eingerichtet.')
-  const { error } = await client.auth.signInWithPassword({ email, password })
-  if (!error) return null
-  return error.code === 'invalid_credentials' ? t('E-Mail oder Passwort stimmt nicht.') : t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
+  const { data, error } = await client.auth.signInWithPassword({ email, password })
+  if (error)
+    return error.code === 'invalid_credentials' ? t('E-Mail oder Passwort stimmt nicht.') : t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
+  if (data.user.id === getOwner()?.id) return null
+  try {
+    changeOwner({ id: data.user.id, email: data.user.email ?? email }, !getOwner() && (carry || isEmptyState(getState())))
+  } catch {
+    await client.auth.signOut({ scope: 'local' })
+    return t('Der Speicher des Browsers ist voll. Es wurde nichts verändert.')
+  }
+  startOver()
+  return null
 }
 
-export async function signOut() {
-  await syncNow()
-  await client?.auth.signOut({ scope: 'local' })
+/**
+ * Meldet ab und legt den Lernstand weg. Liefert «unsynced», wenn etwas noch nicht hochgeladen ist.
+ * Mit `force` geht es trotzdem, der Rest wird bei der nächsten Anmeldung auf diesem Gerät abgeglichen.
+ */
+export async function signOut(force = false): Promise<'unsynced' | 'full' | null> {
+  if (!client) return null
+  if (!force) {
+    await syncNow()
+    if (status !== 'synced') return 'unsynced'
+  }
+  try {
+    shelve()
+  } catch {
+    return 'full'
+  }
+  leaving = true
+  signedIn = false
+  // Das Gerät ist sofort abgemeldet, nur die Meldung an den Server kann ohne Netz hängen.
+  await Promise.race([client.auth.signOut({ scope: 'local' }), new Promise((resolve) => setTimeout(resolve, 3000))]).catch(() => undefined)
+  changeOwner(null)
+  startOver()
+  return null
 }

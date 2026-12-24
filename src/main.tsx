@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { loadLanguage } from './i18n'
+import { initOwner, ownerChanged } from './lib/account'
 import { backUp, keepStorage, lastBackup } from './lib/backup'
 import { getState, initStore, localStorageAdapter } from './lib/store'
 import { watchOtherTabs } from './lib/tabs'
@@ -29,7 +30,12 @@ const root = createRoot(document.getElementById('root')!)
 
 function readable(): boolean {
   try {
-    initStore(localStorageAdapter)
+    initOwner()
+    initStore({
+      ...localStorageAdapter,
+      // Hat im anderen Fenster die Person gewechselt, gehört der Speicher nicht mehr hierher.
+      save: (state) => ownerChanged() || localStorageAdapter.save(state),
+    })
     return true
   } catch {
     return false

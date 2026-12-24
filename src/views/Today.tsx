@@ -291,7 +291,7 @@ export function Today() {
           <JourneyStrip />
           {sync === 'signed-out' &&
             (learningDays(state.log).size >= 2 ? (
-              <a className="panel callout" href="#/stand/geraete">
+              <a className="panel callout" href="#/profil">
                 <Tile icon={Smartphone} tone="listening" />
                 <span>
                   <strong>{t('Sichere deinen Lernstand')}</strong>
@@ -303,7 +303,7 @@ export function Today() {
               </a>
             ) : (
               <p className="hint">
-                <a href="#/stand/geraete">{t('Anmelden')}</a>
+                <a href="#/profil">{t('Anmelden')}</a>
                 {t(', damit dein Lernstand auf Handy und Laptop gleich ist.')}
               </p>
             ))}

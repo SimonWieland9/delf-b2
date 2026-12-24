@@ -187,6 +187,15 @@ export function initStore(adapter: Storage) {
   storage = adapter
 }
 
+/** Ab jetzt schreibt diese Seite nichts mehr, weil der Speicher einer anderen Person gehört. */
+export function closeStore() {
+  storage = null
+}
+
+export const isEmptyState = (state: State) =>
+  [state.log, state.errors, state.writings, state.own, state.purse].every((list) => list.length === 0) &&
+  [state.cards, state.placement, state.drafts].every((entries) => Object.keys(entries).length === 0)
+
 /** Übernimmt einen Stand, ohne einen neuen Abgleich auszulösen. Ohne `write` steht er schon im Speicher. */
 export function replaceState(next: State, write = true) {
   state = next
