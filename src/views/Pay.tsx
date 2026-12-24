@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
+import { lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
@@ -80,6 +81,8 @@ const offers: { title: Text; hrefs: string[] }[] = [
   { title: 'Sprechwerkstatt', hrefs: workshop('sprechen') },
   { title: 'Aussprache', hrefs: at('aussprache', pronunciation) },
   { title: 'Sprechrad', hrefs: ['ueben/rad'] },
+  { title: 'Situation im Alltag', hrefs: [`leben/${lifeScenes[0].id}`] },
+  { title: 'Spaziergang mit Cerise', hrefs: ['leben/balade'] },
   { title: 'Szene auf der Reise', hrefs: [`reise/${missions[0].id}`] },
   { title: 'Grammatik', hrefs: at('grammatik', grammarTopics) },
   { title: 'Wortschatz', hrefs: at('wortschatz', vocabThemes) },

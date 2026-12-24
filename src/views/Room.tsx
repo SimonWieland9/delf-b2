@@ -1,12 +1,14 @@
-import { Bone, Check, Lock, MapPin, PawPrint, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
+import { Bone, Check, Footprints, Lock, MapPin, PawPrint, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { dailyMeal, foods, garmentById, garments, toys, type Garment, type Slot } from '../content/boutique'
+import { illnessNames } from '../content/life'
 import { stations } from '../content/route'
 import { locale, spaced, t, type Text } from '../i18n'
 import { eyeColors, figures, hairColors, hairStyles, lookOf, putOn, skins, startLook, type FigureId, type HairId, type Look } from '../lib/avatar'
 import { breedOf, breeds, choose, dogEyes, dogOf, scarves, type DogLook } from '../lib/dog'
 import { learningDays, openStations } from '../lib/journey'
-import { balance, buy, canBuy, dailyLeft, dogItem, dogMood, feed, happiness, incomeOf, isOpen, owns, play, reward, stock, type DogMood } from '../lib/purse'
+import { dogMood, happiness, healthOf, poseOf, wouldOvereat } from '../lib/cerise'
+import { balance, buy, canBuy, cuddle, dailyLeft, dogItem, feed, incomeOf, isOpen, owns, play, reward, stock } from '../lib/purse'
 import { addOwn, setAvatar, setDog, setSettings, useStore } from '../lib/store'
 import { outfits, unlocked, worn, type OutfitId } from '../lib/wardrobe'
 import { Avatar, cropOf, type AvatarMood } from '../scenes/Avatar'
@@ -15,6 +17,7 @@ import { Scene } from '../scenes/Scene'
 import { Heart, Treat } from '../scenes/Treats'
 import { Confetti, Meter } from './look'
 import { PayTable } from './Pay'
+import { dogWords, Wellbeing } from './Wellbeing'
 
 /** Kirschen mit Anzahl */
 export const Price = ({ value }: { value: number }) => (
@@ -54,25 +57,20 @@ const Hearts = () => (
   </span>
 )
 
-const dogWords: Record<DogMood, Text> = {
-  super: 'Cerise ist überglücklich',
-  gut: 'Cerise ist zufrieden',
-  hunger: 'Cerise hätte gern einen Snack',
-}
-
 function Stage({ scene, look, outfit, dogLook, action, onPet, children }: { scene: string; look: Look; outfit?: OutfitId; dogLook?: DogLook; action: (Action & { run: number }) | null; onPet?: () => void; children?: ReactNode }) {
-  const level = happiness(useStore())
+  const state = useStore()
+  const { recovering } = healthOf(state)
   const kind = action?.kind
   const item = action && 'item' in action ? action.item : ''
   const mood: AvatarMood = kind === 'bought' ? 'jubelt' : kind === 'dressed' ? 'winkt' : kind === 'throw' || kind === 'fetch' ? 'wirft' : kind === 'love' ? 'jubelt' : 'ruhig'
-  const dog = kind === 'feed' ? 'eat' : kind || dogMood(level) === 'super' ? 'happy' : 'sit'
+  const dog = kind === 'feed' ? 'eat' : kind ? 'happy' : poseOf(dogMood(state))
   return (
     <Scene id={scene} className={`stage ${kind ?? ''}`}>
       <div className="actors">
         <Avatar key={kind === 'dressed' || kind === 'bought' ? action?.run : 'figur'} look={look} mood={mood} />
         {item && kind !== 'feed' && <Treat key={action?.run} id={item} className={kind} />}
         <button type="button" className="pet" disabled={!onPet} aria-label={t('Cerise streicheln')} onClick={onPet}>
-          <Dog mood={dog} outfit={outfit} look={dogLook} />
+          <Dog mood={dog} outfit={outfit} look={dogLook} cone={!!recovering && recovering !== 'ventre'} />
           {kind === 'feed' && <Treat key={action?.run} id={item} className="bowl" />}
           {(kind === 'love' || kind === 'fetch') && <Hearts key={action?.run} />}
         </button>
@@ -414,10 +412,13 @@ function Earnings() {
 function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
   const state = useStore()
   const cherries = balance(state)
-  const level = happiness(state)
   const daily = dailyLeft(state)
+  // Vorsicht statt Verbot: Beim ersten Tippen warnt der Knopf, beim zweiten frisst sie trotzdem.
+  const [warned, setWarned] = useState('')
 
   function give(item: string) {
+    if (warned !== item && wouldOvereat(state, item)) return setWarned(item)
+    setWarned('')
     if (!feed(item)) return
     if (bowls.has(item)) show([{ kind: 'feed', item }, 2800], [{ kind: 'love' }, 2000])
     else show([{ kind: 'throw', item }, 900], [{ kind: 'love' }, 2200])
@@ -430,19 +431,29 @@ function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
   return (
     <>
       <section className="panel mood">
-        <h2>{t(dogWords[dogMood(level)])}</h2>
-        <Meter share={level / 100} label={t('Laune von Cerise')} />
-        <p className="hint">{t('Futter, Spiele und jeder Lerntag heben ihre Laune. Streicheln darfst du sie immer, tippe sie einfach an.')}</p>
+        <Wellbeing />
         <button type="button" className={daily ? 'primary' : ''} disabled={!daily} onClick={() => give(dailyMeal.id)}>
           <Treat id={dailyMeal.id} />
           {daily ? t('Tagesportion geben, gratis') : t('Tagesportion ist gegeben')}
         </button>
+        {!healthOf(state).ill && (
+          <a className="button" href="#/leben/balade">
+            <Footprints aria-hidden="true" />
+            {t('Spazieren gehen')}
+          </a>
+        )}
+        <p className="hint">{t('Streicheln darfst du sie immer, tippe sie einfach an.')}</p>
         <p>
           <a href="#/zimmer/aussehen/cerise">{t('Rasse und Fell von Cerise ändern')}</a>
         </p>
       </section>
       <section>
         <h2>{t('Futter')}</h2>
+        {warned && (
+          <p className="notice" role="alert">
+            {t('Sie hat gerade viel gefressen. Noch mehr, und ihr wird schlecht. Tippe noch einmal, wenn du es trotzdem geben willst.')}
+          </p>
+        )}
         <ul className="goods">
           {foods.map((food) => {
             const left = stock(state, food.id)
@@ -653,7 +664,10 @@ export function Room({ tab, place }: { tab: string; place: string }) {
           look={tried}
           outfit={choice?.outfit}
           action={action}
-          onPet={() => show([{ kind: 'love' }, 1800])}
+          onPet={() => {
+            cuddle()
+            show([{ kind: 'love' }, 1800])
+          }}
         >
           <p className="wallet" role="status" aria-label={t('Dein Guthaben')}>
             <span key={balance(state)}>
@@ -672,6 +686,10 @@ export function Room({ tab, place }: { tab: string; place: string }) {
               {t(label)}
             </a>
           ))}
+          <a className="button" href="#/leben">
+            <PawPrint aria-hidden="true" />
+            {t('Alltag')}
+          </a>
         </div>
         {tab === 'kleider' ? (
           <>
@@ -733,15 +751,18 @@ export function Room({ tab, place }: { tab: string; place: string }) {
 export function RoomCard() {
   const state = useStore()
   const level = happiness(state)
+  const { ill } = healthOf(state)
   const made = !!state.avatar
   return (
-    <a className="panel callout room-card" href="#/zimmer">
-      {made ? <Avatar view="face" /> : <Dog />}
+    <a className="panel callout room-card" href={ill && made ? '#/leben' : '#/zimmer'}>
+      {ill && made ? <Dog mood="sick" /> : made ? <Avatar view="face" /> : <Dog />}
       <span>
-        <strong>{made ? t(dogWords[dogMood(level)]) : t('Mach dir deine eigene Figur')}</strong>
+        <strong>{made ? t(dogWords[dogMood(state)]) : t('Mach dir deine eigene Figur')}</strong>
         <span>
           {made
-            ? dailyLeft(state)
+            ? ill
+              ? `${t(illnessNames[ill].text)}.`
+              : dailyLeft(state)
               ? t('Ihre Tagesportion wartet noch auf dich.')
               : t('Du hast {n} Kirsche. | Du hast {n} Kirschen.', { n: balance(state) })
             : t('Sie reist mit Cerise. Mit Lernen verdienst du Kirschen für neue Kleider und Futter.')}

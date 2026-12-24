@@ -10,6 +10,8 @@ import { balance } from './lib/purse'
 import { Cherries } from './scenes/Friends'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
 import { Journey, MissionRun } from './views/Journey'
+import { Life } from './views/Life'
+import { LifeRun, WalkRun } from './views/LifeRun'
 import { ListeningRun } from './views/Listening'
 import { Mock, MockList } from './views/Mock'
 import { MistakeRun, Notebook } from './views/Notebook'
@@ -85,6 +87,8 @@ function view([page, first = '', second = '']: string[]): ReactNode {
       return practice[first]?.(second) ?? <PracticeHub />
     case 'reise':
       return first ? <MissionRun id={first} /> : <Journey />
+    case 'leben':
+      return first === 'balade' ? <WalkRun /> : first ? <LifeRun id={first} /> : <Life />
     case 'pruefung':
       return first ? <Mock number={first} part={second} /> : <MockList />
     case 'stand':
@@ -122,7 +126,7 @@ const parents: Record<string, string> = {
 /** Während einer Übung tritt die Navigation zurück. Liefert, wohin das Schliessen führt, sonst null. */
 function exitOf([page, first, second]: string[]): string | null {
   if (page === 'einstufung') return 'heute'
-  if (page === 'heute' || page === 'reise') return first ? page : null
+  if (page === 'heute' || page === 'reise' || page === 'leben') return first ? page : null
   if (page === 'pruefung') return second ? `pruefung/${first}` : null
   if (page !== 'ueben' || !first) return null
   const list = atelierExit(first, second)

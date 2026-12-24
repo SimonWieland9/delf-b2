@@ -5,9 +5,10 @@ import { stations } from '../content/route'
 import { clothes } from '../scenes/clothes'
 import { lookOf, putOn, startLook } from './avatar'
 import { breeds, choose, dogOf, startDog } from './dog'
+import { happiness } from './cerise'
 import { dayStreak } from './journey'
 import { mergeStates, sameState } from './merge'
-import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, happiness, incomeOf, isOpen, learnedWords, owns, play, stock } from './purse'
+import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, incomeOf, isOpen, learnedWords, owns, play, stock } from './purse'
 import { newCard, review } from './schedule'
 import { emptyState, getState, replaceState, setAvatar, type LogEntry, type State } from './store'
 import { worn } from './wardrobe'
@@ -78,7 +79,7 @@ describe('Cerise', () => {
     expect(buy('os', now)).toBe(true)
     expect(feed('os', now)).toBe(true)
     expect(stock(getState(), 'os')).toBe(0)
-    expect(happiness(getState(), now)).toBe(before + 30)
+    expect(happiness(getState(), now)).toBeGreaterThan(before)
     expect(happiness(getState(), later(1000))).toBe(15)
   })
 

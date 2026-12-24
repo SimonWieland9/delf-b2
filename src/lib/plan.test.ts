@@ -5,7 +5,7 @@ import { stations } from '../content/route'
 import { allVocab } from '../content/vocab'
 import { forecast, forecastPart, mockResult } from './forecast'
 import { goalsOf, learningDays, openStations, reached, totalKilometres, weekStreak } from './journey'
-import { buildPlan, currentPhase, examOrder, examStep, interleave, isDone, remaining, speakingStep, todaysPlan, type Step } from './plan'
+import { buildPlan, currentPhase, examOrder, examStep, interleave, isDone, lifeStep, remaining, speakingStep, todaysPlan, type Step } from './plan'
 import { newCard, Rating, review } from './schedule'
 import { emptyState, type LogEntry, type State } from './store'
 
@@ -16,11 +16,11 @@ const speech = (when: string, seconds: number): LogEntry => ({ at: when, skill: 
 
 describe('Tagesplan', () => {
   it('mischt Neues, Prüfungsteile und Sprechen', () => {
-    expect(buildPlan(state([]), 20, now).map((step) => step.kind)).toEqual(['new', 'mission'])
+    expect(buildPlan(state([]), 20, now).map((step) => step.kind)).toEqual(['new', 'life'])
     const long = buildPlan(state([]), 90, now)
     expect(long[0].kind).toBe('new')
     expect(long.at(-1)!.kind).toBe('mission')
-    expect(long).toHaveLength(5)
+    expect(long).toHaveLength(6)
     expect(long.filter((step) => step.kind === 'atelier')).toHaveLength(1)
   })
   it('plant bei wenig Zeit die Schreibwerkstatt nur jeden zweiten Tag ein', () => {
@@ -41,7 +41,17 @@ describe('Tagesplan', () => {
   })
   it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
     const cards = Object.fromEntries(allVocab.slice(0, 40).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
-    expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'mission'])
+    expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'life'])
+  })
+  it('hat jeden Tag eine Situation aus dem Alltag und bei wenig Zeit trotzdem jeden zweiten Tag Sprechen', () => {
+    for (const budget of [20, 45, 90] as const) expect(buildPlan(state([]), budget, now).filter((step) => step.kind === 'life')).toHaveLength(1)
+    const lived = { skill: 'speaking', correct: 3, total: 4, kind: 'life', ref: 'a-1' } as const
+    expect(buildPlan(state([{ at: at(5), ...lived }]), 20, now).at(-1)!.kind).not.toBe('life')
+    expect(buildPlan(state([{ at: at(5), ...lived }, { at: at(5), skill: 'speaking', correct: 1, total: 1, kind: 'mission', ref: 'm-1' }]), 20, now).at(-1)!.kind).toBe('life')
+  })
+  it('schlägt auf Wunsch eine andere Situation vor', () => {
+    const { ref } = lifeStep(state([]), now)
+    expect(lifeStep(state([]), now, ref).ref).not.toBe(ref)
   })
   it('wählt den Prüfungsteil mit dem grössten Rückstand der Woche', () => {
     const log: LogEntry[] = [
@@ -168,8 +178,8 @@ describe('todaysPlan', () => {
   })
   it('lädt nach dem Wechsel der Dauer nichts nach, was schon erledigt ist', () => {
     const log = doneLog(todaysPlan(state([]), 45, now))
-    expect(log.map((entry) => entry.kind)).toEqual(['exercise', 'atelier', 'mission'])
-    expect(todaysPlan(state(log), 90, now)).toHaveLength(5)
-    expect(todaysPlan(state(log), 45, now)).toHaveLength(4)
+    expect(log.map((entry) => entry.kind)).toEqual(['exercise', 'atelier', 'life', 'mission'])
+    expect(todaysPlan(state(log), 90, now)).toHaveLength(6)
+    expect(todaysPlan(state(log), 45, now)).toHaveLength(5)
   })
 })

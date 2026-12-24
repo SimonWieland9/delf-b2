@@ -44,6 +44,18 @@
 @keyframes breath { to { transform: scaleY(1.03); } }
 @keyframes float { from { transform: translateY(6px); opacity: 0; } 50% { opacity: 1; } to { transform: translateY(-6px); opacity: 0; } }
 
+/* Traurig, krank, in Behandlung */
+.dog:is(.sad, .sick) .tail { animation-duration: 4s; }
+.dog:is(.sad, .sick) .head { transform-origin: 60px 88px; transform: translateY(5px) rotate(-3deg); }
+.dog.sick .head { animation: shiver 0.28s linear infinite alternate; }
+.dog .thermometer { fill: none; stroke: #ffffff; stroke-width: 5; stroke-linecap: round; }
+.dog .mercury { fill: none; stroke: #e0303c; stroke-width: 2; stroke-linecap: round; }
+.dog .ice { fill: light-dark(#7fc4ee, #5aa3d6); }
+.dog .ice-cubes { fill: rgb(255 255 255 / 0.75); }
+.dog .cone { fill: light-dark(rgb(214 232 250 / 0.95), rgb(150 170 215 / 0.9)); }
+.dog .cone.front { fill: light-dark(rgb(196 218 244 / 0.72), rgb(170 190 235 / 0.6)); }
+@keyframes shiver { from { transform: translate(-0.7px, 5px) rotate(-3deg); } to { transform: translate(0.7px, 5px) rotate(-3deg); } }
+
 /* Garderobe von Cerise */
 .wear .red { fill: #d0123f; }
 .wear .red-dark { fill: #a50c31; }

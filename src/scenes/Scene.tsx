@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { landmarks, moods } from './landmarks'
+import { placeMoods, places } from './places'
 
 const Cloud = ({ x, y, size = 1, className }: { x: number; y: number; size?: number; className: string }) => (
   <g className={className}>
@@ -8,11 +9,11 @@ const Cloud = ({ x, y, size = 1, className }: { x: number; y: number; size?: num
 )
 
 /**
- * Gezeichneter Ort der Reise. Die Farben kommen aus der Stimmung des Ortes, nachts aus deren dunkler Fassung.
+ * Gezeichneter Ort der Reise oder des Alltags. Die Farben kommen aus der Stimmung des Ortes, nachts aus deren dunkler Fassung.
  * Der Himmel ist der Hintergrund des umgebenden Elements.
  */
 export function Scene({ id, className = '', children }: { id: string; className?: string; children?: ReactNode }) {
-  const mood = moods[id] ?? 'mer'
+  const mood = { ...moods, ...placeMoods }[id] ?? 'mer'
   return (
     <div className={`scene ${mood} ${className}`}>
       <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -23,7 +24,7 @@ export function Scene({ id, className = '', children }: { id: string; className?
         <Cloud x={272} y={34} size={0.7} className="drift late" />
         <Cloud x={-190} y={46} size={1.2} className="drift late" />
         <Cloud x={470} y={58} className="drift" />
-        {landmarks[id]}
+        {{ ...landmarks, ...places }[id]}
       </svg>
       {children}
     </div>

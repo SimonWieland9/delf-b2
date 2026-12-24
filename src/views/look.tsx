@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   Mic,
   NotebookPen,
+  PawPrint,
   PenLine,
   Repeat2,
   Ruler,
@@ -65,6 +66,7 @@ export const stepLook: Record<Step['kind'], { icon: LucideIcon; tone: Tone }> = 
   atelier: { icon: Blocks, tone: 'writing' },
   oral: { icon: MessagesSquare, tone: 'speaking' },
   hunt: { icon: Search, tone: 'sun' },
+  life: { icon: PawPrint, tone: 'speaking' },
 }
 
 export const skillLook: Record<Skill, { icon: LucideIcon; tone: Tone }> = {

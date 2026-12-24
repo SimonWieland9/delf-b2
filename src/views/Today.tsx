@@ -3,6 +3,7 @@ import { useReducer, useState } from 'react'
 import { t, type Text } from '../i18n'
 import { mockExams } from '../content'
 import { stations } from '../content/route'
+import { healthOf } from '../lib/cerise'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
 import { examDate } from '../lib/schedule'
@@ -208,7 +209,7 @@ export function Today() {
             )}
           </div>
         </div>
-        <Dog mood={next ? (started ? 'happy' : 'sit') : 'sleep'} />
+        <Dog mood={healthOf(state).ill ? 'sick' : next ? (started ? 'happy' : 'sit') : 'sleep'} />
         {state.avatar && <Avatar mood={next ? 'ruhig' : 'winkt'} />}
       </Scene>
       <div className="board">

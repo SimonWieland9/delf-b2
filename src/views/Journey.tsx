@@ -5,11 +5,13 @@ import {
   Feather,
   Globe,
   GraduationCap,
+  House,
   Lock,
   Luggage,
   Megaphone,
   MessageCircle,
   Mic,
+  PawPrint,
   PenLine,
   Search,
   SpellCheck,
@@ -93,6 +95,8 @@ const medals: Record<string, LucideIcon> = {
   memory: Brain,
   dictation: SpellCheck,
   mock: GraduationCap,
+  life: House,
+  walk: PawPrint,
 }
 
 const formatDay = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })

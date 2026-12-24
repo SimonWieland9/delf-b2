@@ -59,3 +59,16 @@
 @keyframes bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(2px) rotate(2deg); } }
 @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
 @keyframes rise { from { transform: translateY(60px); } }
+
+/* Innenräume der Alltagssituationen */
+.scene.innen { --outside: light-dark(#a9dcf5, #1d2a5c); --far: light-dark(#7ea6d8, #2b3d74); --mid: light-dark(#4aa58a, #2a6463); --near: light-dark(#2b7c6c, #173c47); background: var(--wall); }
+.scene.minze { --wall: light-dark(#d3efe6, #24424a); --floor: light-dark(#a8cfc4, #1a3139); }
+.scene.puder { --wall: light-dark(#fbe0dc, #46304d); --floor: light-dark(#dcb3ad, #33233b); }
+.scene.honig { --wall: light-dark(#ffecc4, #443752); --floor: light-dark(#dcb77e, #33293f); }
+.scene.nebel { --wall: light-dark(#dfe9f7, #2c3558); --floor: light-dark(#b3c3dc, #202845); }
+.scene.innen :is(.sun, .cloud) { display: none; }
+.scene .floor { fill: var(--floor); }
+.scene .skirting { fill: var(--white); }
+.scene .outside { fill: var(--outside); }
+.scene .board { fill: light-dark(#2f6f5b, #1f4b41); }
+.scene .chalk { fill: none; stroke: rgb(255 255 255 / 0.8); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

@@ -16,6 +16,7 @@ import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
 import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
+import { LifeCard } from './Life'
 import { GroupPay, Pay } from './Pay'
 import { Back, Done, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
@@ -124,6 +125,7 @@ export function PracticeHub() {
           )
         })}
       </div>
+      <LifeCard />
       <h2>{t('Zwischendurch spielen')}</h2>
       <div className="games">
         {games.map(({ href, icon: Icon, title, text }) => (

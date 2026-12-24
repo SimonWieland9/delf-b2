@@ -67,6 +67,9 @@ export type LogKind =
   /** Werkstatt: kurze Übungen zum Schreiben und zum Sprechen */
   | 'atelier'
   | 'oral'
+  /** Situation aus dem Alltag und Begegnungen beim Spaziergang */
+  | 'life'
+  | 'walk'
 
 export interface LogEntry {
   at: string
@@ -98,6 +101,8 @@ export interface Settings {
   oral?: string
   /** was Cerise trägt */
   outfit?: string
+  /** Beruf in den Alltagssituationen, siehe content/life */
+  job?: string
 }
 
 export interface State {

@@ -120,7 +120,7 @@ export interface Food {
   fr: string
   de: string
   price: number
-  /** Punkte auf der Anzeige von Cerise */
+  /** Punkte auf dem Balken «Hunger» von Cerise */
   joy: number
   /** Kommt in den Napf, sonst wird es geworfen und aufgefangen. */
   bowl?: true
@@ -128,7 +128,7 @@ export interface Food {
 }
 
 /** Die Tagesportion gibt es einmal am Tag umsonst, damit Cerise nie von den Kirschen abhängt. */
-export const dailyMeal = { id: 'napf', joy: 25 }
+export const dailyMeal = { id: 'napf', joy: 45 }
 
 export const foods: Food[] = [
   { id: 'carotte', fr: 'la carotte', de: 'die Karotte', price: 5, joy: 10, note: 'Une carotte crue, ça croque et c’est léger.' },
