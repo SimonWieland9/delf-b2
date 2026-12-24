@@ -1,11 +1,12 @@
 import type { GrammarItem, GrammarTopic, Level } from '../lib/types'
+import { moreGrammar } from './grammar-more'
 
 /**
  * Eigene Übungen, keine offiziellen Prüfungsaufgaben.
  * Zeilenformat: Niveau | Satz mit ___ | richtige Antworten (;) | Auswahl (;), leer = tippen | Erklärung
  * Ein * vor dem Niveau markiert Aufgaben, die nur im Einstufungstest vorkommen.
  */
-interface Source extends Omit<GrammarTopic, 'items'> {
+export interface Source extends Omit<GrammarTopic, 'items' | 'extra'> {
   lines: string
 }
 
@@ -561,8 +562,18 @@ function parse(topicId: string, lines: string): GrammarItem[] {
     })
 }
 
-export const grammarTopics: GrammarTopic[] = sources.map(({ lines, ...topic }) => ({
+/** Reihenfolge beim Lernen, Wichtiges zuerst. Die Karten hängen an der Kennung des Themas, nicht an dieser Liste. */
+const order =
+  'subj cond pron rel passe disc accord conn prep part neg nom constr genre mode temps logique reform nominal relief registre indef demo adv verbes lieu causatif homo fin acc pluriel'.split(' ')
+
+/** Wer nur wenig Zeit hat, kommt ohne diese Themen aus. */
+const extras = ['relief', 'registre', 'indef', 'demo', 'adv', 'verbes', 'lieu', 'causatif', 'pluriel']
+
+const position = (id: string) => order.indexOf(id) + 1 || order.length + 1
+
+export const grammarTopics: GrammarTopic[] = [...sources, ...moreGrammar].sort((a, b) => position(a.id) - position(b.id)).map(({ lines, ...topic }) => ({
   ...topic,
+  extra: extras.includes(topic.id),
   items: parse(topic.id, lines),
 }))
 

@@ -6,6 +6,7 @@ import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { writingRubric } from '../content/rubric'
 import { placementTexts, speakingChecklist } from '../content/texts'
+import { theory } from '../content/theory'
 import { vocabThemes } from '../content/vocab'
 import { modelTexts, phraseGroups } from '../content/writing'
 
@@ -15,6 +16,7 @@ export const germanContent = {
     ...grammarTopics.flatMap(({ title, rule }) => [title, rule]),
     ...allGrammarItems.map(({ explanation }) => explanation),
     ...errorHunts.map(({ rule }) => rule),
+    ...Object.values(theory).flatMap((steps) => steps.flatMap(({ title, rule }) => [title, rule])),
   ],
   exercises: [
     ...allListening.flatMap(({ theme, docs }) => [theme, ...docs.flatMap(({ questions }) => questions.map(({ explain }) => explain))]),

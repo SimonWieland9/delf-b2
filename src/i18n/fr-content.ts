@@ -1,5 +1,8 @@
+import { grammarContent } from './fr-grammar'
+
 /** Französische Fassung der deutschen Texte in `src/content`. Ein Test prüft, dass keine fehlt. */
 export const content: Record<string, string> = {
+  ...grammarContent,
   Subjonctif: 'Subjonctif',
   'Der Subjonctif steht nach Wille, Gefühl, Zweifel, Notwendigkeit und nach Konjunktionen wie «bien que», «pour que», «avant que», «à condition que». Nach «après que», «penser que» (bejaht) und «espérer que» steht der Indikativ. Haben beide Satzteile dasselbe Subjekt, nimmt man den Infinitiv.':
     'Le subjonctif s’emploie après la volonté, le sentiment, le doute, la nécessité et après des conjonctions comme « bien que », « pour que », « avant que », « à condition que ». Après « après que », « penser que » (à la forme affirmative) et « espérer que », on met l’indicatif. Si les deux parties de la phrase ont le même sujet, on utilise l’infinitif.',

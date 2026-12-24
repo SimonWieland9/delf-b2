@@ -20,7 +20,20 @@ export interface GrammarTopic {
   examples: string[]
   /** Rechtschreibthemen stehen im eigenen Bereich und zählen nicht zur Einstufung der Grammatik. */
   group?: 'spelling'
+  /** Kommt am Schluss der Lernreihenfolge und bestimmt das Tempo nicht mit */
+  extra: boolean
   items: GrammarItem[]
+}
+
+/** Ein Schritt der Theorie: Beispiele ansehen, Frage beantworten, Regel lesen. */
+export interface TheoryStep {
+  title: string
+  /** *Sternchen* heben die Stelle hervor, auf die es ankommt. */
+  examples: { fr: string; de: string }[]
+  prompt: string
+  options: string[]
+  answer: string
+  rule: string
 }
 
 export interface VocabItem {
@@ -37,6 +50,8 @@ export interface VocabItem {
 export interface VocabTheme {
   id: string
   title: string
+  /** Kommt am Schluss der Lernreihenfolge und bestimmt das Tempo nicht mit */
+  extra: boolean
   items: VocabItem[]
 }
 

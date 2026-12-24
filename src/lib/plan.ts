@@ -120,8 +120,14 @@ const isHidden = (cardId: string, state: State) =>
 /** In der letzten Woche kommt nichts Neues mehr dazu, es wird nur noch gefestigt. */
 export const lastNewDay = new Date(2027, 2, 13)
 
+/** Karten der Themen, die bis zur Prüfung drankommen sollen. Der Rest ist Zugabe und treibt das Tempo nicht an. */
+const coreCards = [
+  ...grammarTopics.filter((topic) => !topic.extra).flatMap((topic) => topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`)),
+  ...vocabThemes.filter((theme) => !theme.extra).flatMap((theme) => theme.items.map((item) => `v:${item.id}`)),
+]
+
 /**
- * Wie viele neue Karten heute sinnvoll sind. Reicht das übliche Mass bis zur Prüfung nicht für alle Inhalte,
+ * Wie viele neue Karten heute sinnvoll sind. Reicht das übliche Mass bis zur Prüfung nicht für das Wichtige,
  * steigt es um höchstens die Hälfte. Sitzt zu wenig, wird es halbiert.
  */
 export function newCardLimits(state: State, budget: Budget, now = new Date()): { grammar: number; vocab: number } {
@@ -131,8 +137,8 @@ export function newCardLimits(state: State, budget: Budget, now = new Date()): {
   const days = Math.max(1, ((lastNewDay.getTime() - now.getTime()) / 86_400_000) * (5 / 7))
   const pace = (usual: number, left: number) => Math.min(Math.ceil(usual * 1.5), Math.max(usual, Math.ceil(left / days)))
   const wanted = {
-    grammar: pace(grammar, allGrammarItems.filter((item) => !item.placement && !state.cards[`g:${item.id}`]).length),
-    vocab: pace(vocab, allVocab.filter((item) => !state.cards[`v:${item.id}`]).length),
+    grammar: pace(grammar, coreCards.filter((id) => id.startsWith('g:') && !state.cards[id]).length),
+    vocab: pace(vocab, coreCards.filter((id) => id.startsWith('v:') && !state.cards[id]).length),
   }
   if ((recentAccuracy(state, now) ?? 1) >= 0.7) return wanted
   return { grammar: Math.ceil(grammar / 2), vocab: Math.ceil(vocab / 2) }

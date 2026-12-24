@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { normalize } from '../lib/answer'
 import { allGrammarItems, grammarTopics } from './grammar'
+import { theory } from './theory'
 import { dictations, placementDictation, placementTexts, speakingPrompts, writingPrompts } from './texts'
 import { allVocab, vocabThemes } from './vocab'
 
 describe('Grammatik', () => {
-  const placementTopics = grammarTopics.slice(0, 12)
-  const laterTopics = grammarTopics.slice(12)
+  const placementTopics = grammarTopics.filter((topic) => topic.items.some((item) => item.placement))
+  const laterTopics = grammarTopics.filter((topic) => !placementTopics.includes(topic))
   const exercises = (topic: (typeof grammarTopics)[number]) => topic.items.filter((item) => !item.placement)
 
   it('hat in den zwölf ersten Themen je eine Einstufungsaufgabe pro Niveau und mindestens 16 Übungsaufgaben', () => {
+    expect(grammarTopics.slice(0, 12)).toEqual(placementTopics)
+    expect(placementTopics).toHaveLength(12)
     for (const topic of placementTopics) {
       expect(topic.items.filter((item) => item.placement).map((item) => item.level), topic.id).toEqual(['A2', 'B1', 'B2', 'C1'])
       expect(exercises(topic).length, topic.id).toBeGreaterThanOrEqual(16)
@@ -17,7 +20,6 @@ describe('Grammatik', () => {
   })
 
   it('hat in den weiteren Themen nur Übungsaufgaben: mindestens 14, bei der Rechtschreibung mindestens 18', () => {
-    expect(laterTopics.map((topic) => topic.id)).toEqual(['temps', 'logique', 'relief', 'verbes', 'homo', 'fin', 'acc'])
     for (const topic of laterTopics) {
       expect(exercises(topic), topic.id).toHaveLength(topic.items.length)
       expect(topic.items.length, topic.id).toBeGreaterThanOrEqual(topic.group === 'spelling' ? 18 : 14)
@@ -25,7 +27,7 @@ describe('Grammatik', () => {
   })
 
   it('kennzeichnet genau die Rechtschreibthemen', () => {
-    expect(grammarTopics.filter((topic) => topic.group === 'spelling').map((topic) => topic.id)).toEqual(['homo', 'fin', 'acc'])
+    expect(grammarTopics.filter((topic) => topic.group === 'spelling').map((topic) => topic.id)).toEqual(['homo', 'fin', 'acc', 'pluriel'])
   })
 
   it('wiederholt keinen Satz und keine Themenkennung', () => {
@@ -44,10 +46,24 @@ describe('Grammatik', () => {
   })
 })
 
+describe('Theorie', () => {
+  it('führt in jedes Thema in Schritten mit Frage ein', () => {
+    expect(Object.keys(theory).sort()).toEqual(grammarTopics.map((topic) => topic.id).sort())
+    for (const [id, steps] of Object.entries(theory)) {
+      expect(steps.length, id).toBeGreaterThanOrEqual(3)
+      for (const step of steps) {
+        expect(step.prompt.split('___'), step.title).toHaveLength(2)
+        expect(new Set(step.options).size, step.title).toBe(step.options.length)
+        expect(step.options, step.title).toContain(step.answer)
+        for (const { fr } of step.examples) expect(fr.split('*').length % 2, fr).toBe(1)
+      }
+    }
+  })
+})
+
 describe('Wortschatz', () => {
-  it('hat achtzehn Themen mit je zwanzig Wörtern und einer Lücke im Satz', () => {
-    expect(vocabThemes).toHaveLength(18)
-    for (const theme of vocabThemes) expect(theme.items, theme.id).toHaveLength(20)
+  it('hat in jedem Thema mindestens zwanzig Wörter und eine Lücke im Satz', () => {
+    for (const theme of vocabThemes) expect(theme.items.length, theme.id).toBeGreaterThanOrEqual(20)
     for (const item of allVocab) {
       expect(item.gap, item.fr).toBeTruthy()
       expect(item.sentence.split('___'), item.fr).toHaveLength(2)

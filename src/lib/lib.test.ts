@@ -49,31 +49,31 @@ describe('Einstufung', () => {
   it('erkennt das simulierte Niveau', () => {
     expect(
       grammarLevel(
-        grammarTopics,
+        grammarTopics.filter((topic) => topic.items.some((item) => item.placement)),
         run(() => true),
       ),
     ).toBe('C1')
     expect(
       grammarLevel(
-        grammarTopics,
+        grammarTopics.filter((topic) => topic.items.some((item) => item.placement)),
         run((level) => level !== 'C1'),
       ),
     ).toBe('B2')
     expect(
       grammarLevel(
-        grammarTopics,
+        grammarTopics.filter((topic) => topic.items.some((item) => item.placement)),
         run((level) => level === 'A2' || level === 'B1'),
       ),
     ).toBe('B1')
     expect(
       grammarLevel(
-        grammarTopics,
+        grammarTopics.filter((topic) => topic.items.some((item) => item.placement)),
         run((level) => level === 'A2'),
       ),
     ).toBe('A2')
     expect(
       grammarLevel(
-        grammarTopics,
+        grammarTopics.filter((topic) => topic.items.some((item) => item.placement)),
         run(() => false),
       ),
     ).toBe('A1')
