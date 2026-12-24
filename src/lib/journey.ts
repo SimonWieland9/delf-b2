@@ -86,7 +86,7 @@ export function goalsOf(entries: LogEntry[]): Goals {
 
 export const reached = (goals: Goals) => Object.values(goals).filter((goal) => goal.value >= goal.target).length
 
-function byDay(log: LogEntry[]): Map<string, LogEntry[]> {
+export function byDay(log: LogEntry[]): Map<string, LogEntry[]> {
   const days = new Map<string, LogEntry[]>()
   for (const entry of log) {
     const key = dayKey(entry.at)

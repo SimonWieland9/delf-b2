@@ -11,8 +11,10 @@ import { useRoute } from '../lib/route'
 import { canRecognize, setWantsRecognition, sharesMicrophone, startRecognition, wantsRecognition, type ActiveRecognition } from '../lib/recognition'
 import { countWords } from '../lib/correction'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
+import { affordable, earnedCherries } from '../lib/purse'
 import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
+import { Avatar } from '../scenes/Avatar'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
 import { TranscriptField, type SpeechSlot } from './Transcript'
 import { clock, useSeconds, type usePlayer } from '../lib/use'
@@ -297,6 +299,7 @@ export function download(name: string, type: string, content: string) {
 
 export interface Snapshot {
   km: number
+  cherries: number
   open: number
   badges: string[]
 }
@@ -305,6 +308,7 @@ const snapshot = (): Snapshot => {
   const state = getState()
   return {
     km: totalKilometres(state.log),
+    cherries: earnedCherries(state),
     open: openStations(state.log),
     badges: badges(state)
       .filter(earned)
@@ -320,6 +324,9 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   const state = useStore()
   const now = snapshot()
   const gained = now.km - start.km
+  const picked = now.cherries - start.cherries
+  // Das schönste Stück, das neu in Reichweite ist
+  const treat = picked > 0 ? affordable(state).toSorted((a, b) => b.price - a.price)[0] : undefined
   const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
   const route = useRoute().join('/')
   const next = storedPlan()?.steps.find((step) => !isDone(step, state) && step.href !== route)
@@ -327,7 +334,14 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   return (
     <section className="done">
       {((cheer && gained > 0) || fresh.length > 0) && <Confetti />}
-      <Dog mood={cheer ? 'happy' : 'sit'} />
+      {state.avatar ? (
+        <div className="couple">
+          <Avatar mood={cheer ? 'jubelt' : 'ruhig'} />
+          <Dog mood={cheer ? 'happy' : 'sit'} />
+        </div>
+      ) : (
+        <Dog mood={cheer ? 'happy' : 'sit'} />
+      )}
       <h1 tabIndex={-1}>{title}</h1>
       {children}
       {gained > 0 && (
@@ -336,6 +350,16 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
             +<Count value={gained} /> km
           </strong>
           {upcoming && now.open < stations.length && ' ' + t('Noch {value} km bis {city}.', { value: upcoming.km - now.km, city: upcoming.mission.city })}
+        </p>
+      )}
+      {picked > 0 && (
+        <p className="unlock">
+          <Cherries />
+          <span>
+            <strong>{t('+{n} Kirsche | +{n} Kirschen', { n: picked })}.</strong>
+            {treat && ' ' + t('Du kannst dir {item} leisten.', { item: treat.fr })}{' '}
+            <a href={treat?.station ? `#/zimmer/laden/${treat.station}` : '#/zimmer/laden'}>{t('Zur Boutique')}</a>
+          </span>
         </p>
       )}
       {now.open > start.open && (

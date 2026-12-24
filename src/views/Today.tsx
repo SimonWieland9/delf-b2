@@ -12,11 +12,13 @@ import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { clock } from '../lib/use'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
+import { Avatar } from '../scenes/Avatar'
 import { Scene } from '../scenes/Scene'
 import { JourneyStrip } from './Journey'
 import { Meter, stepLook, Tile } from './look'
 import { sections } from './Placement'
 import { daysToExam } from './Progress'
+import { RoomCard } from './Room'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
@@ -178,7 +180,7 @@ export function Today() {
               </>
             )}
           </p>
-          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour&nbsp;!</span> : t('Für heute geschafft')}</h1>
+          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour{state.avatar?.name && ` ${state.avatar.name}`}&nbsp;!</span> : t('Für heute geschafft')}</h1>
           <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
             {tested === 0 && !started && (
@@ -195,6 +197,7 @@ export function Today() {
           </div>
         </div>
         <Dog mood={next ? (started ? 'happy' : 'sit') : 'sleep'} />
+        {state.avatar && <Avatar mood={next ? 'ruhig' : 'winkt'} />}
       </Scene>
       <div className="board">
         <div>
@@ -279,6 +282,7 @@ export function Today() {
             <h2>{t('Tagesziele')}</h2>
             <Goals />
           </section>
+          <RoomCard />
           <Week />
           <JourneyStrip />
           {sync === 'signed-out' &&

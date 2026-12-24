@@ -6,6 +6,7 @@ import { totalKilometres } from './lib/journey'
 import { useRoute } from './lib/route'
 import { useDay, useNewVersion } from './lib/version'
 import { hasSaveFailed, useStore } from './lib/store'
+import { balance } from './lib/purse'
 import { Cherries } from './scenes/Friends'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
 import { Journey, MissionRun } from './views/Journey'
@@ -32,6 +33,7 @@ import { daysToExam, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
+import { Price, Room } from './views/Room'
 import { Today } from './views/Today'
 import { WeakRun } from './views/Weak'
 import { DiceRun, FormsRun, TimeRun, VerbHub, VerbPage } from './views/Verbs'
@@ -86,6 +88,8 @@ function view([page, first = '', second = '']: string[]): ReactNode {
       return first ? <Mock number={first} part={second} /> : <MockList />
     case 'stand':
       return <Progress tab={first} />
+    case 'zimmer':
+      return <Room tab={first} place={second} />
     case 'einstufung':
       return <Placement />
     default:
@@ -128,9 +132,12 @@ function exitOf([page, first, second]: string[]): string | null {
 export function App() {
   const route = useRoute()
   const path = route.join('/')
-  const { log } = useStore()
+  const state = useStore()
+  const { log } = state
+  const cherries = balance(state)
   const exit = exitOf(route)
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
+  const room = route[0] === 'zimmer'
   const days = daysToExam()
   const chosen = useLanguage()
   const today = useDay()
@@ -144,12 +151,18 @@ export function App() {
   }, [chosen])
 
   return (
-    <div className={`app ${exit ? 'focus' : ''} ${overview ? 'overview' : ''}`}>
+    <div className={`app ${exit ? 'focus' : ''} ${overview || room ? 'overview' : ''}`}>
       <header className="side">
         <a className="brand" href="#/heute">
           <Cherries />
           <span>
             DELF <b>B2</b>
+          </span>
+        </a>
+        <a className="purse" href="#/zimmer" aria-current={room ? 'page' : undefined}>
+          <em>{t('Mein Zimmer')}</em>
+          <span key={cherries}>
+            <Price value={cherries} />
           </span>
         </a>
         <div className="language" role="group" aria-label="Sprache, langue">
@@ -195,7 +208,7 @@ export function App() {
             </button>
           </p>
         )}
-        <main key={overview ? `${path} ${today}` : route[0] === 'stand' ? 'stand' : path}>
+        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room ? route[0] : path}>
           <Guard>{view(route)}</Guard>
         </main>
       </div>

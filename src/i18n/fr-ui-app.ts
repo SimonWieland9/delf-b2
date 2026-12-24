@@ -94,7 +94,6 @@ export const app = {
   // Garderobe
   'Cerises Garderobe': 'La garde-robe de Cerise',
   'Noch {n} Lerntag bis zum nächsten Stück. | Noch {n} Lerntage bis zum nächsten Stück.': 'Encore {n} jour d’étude avant la prochaine pièce. | Encore {n} jours d’étude avant la prochaine pièce.',
-  'Cerise hat alles, was ein Hund braucht.': 'Cerise a tout ce qu’il faut à un chien.',
   'Trägt sie gerade': 'Elle le porte',
   Anziehen: 'Mettre',
   'ab {n} Lerntagen': 'dès {n} jours d’étude',

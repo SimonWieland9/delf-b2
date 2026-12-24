@@ -1,3 +1,4 @@
+import type { Purchase } from './purse'
 import type { LogEntry, PlacementResult, State } from './store'
 
 const newer = (a: string | undefined, b: string | undefined) => (a ?? '') >= (b ?? '')
@@ -5,6 +6,21 @@ const newer = (a: string | undefined, b: string | undefined) => (a ?? '') >= (b 
 function mergeById<T extends { id: string; at: string }>(local: T[], remote: T[]): T[] {
   const merged = new Map(remote.map((entry) => [entry.id, entry]))
   for (const entry of local) merged.set(entry.id, { ...merged.get(entry.id), ...entry })
+  return [...merged.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
+}
+
+/** Dasselbe auf zwei Geräten gekauft: Es zählt der frühere Kauf, und gefüttert bleibt gefüttert. */
+function mergePurse(local: Purchase[], remote: Purchase[]): Purchase[] {
+  const merged = new Map(remote.map((entry) => [entry.id, entry]))
+  for (const entry of local) {
+    const other = merged.get(entry.id)
+    if (!other) merged.set(entry.id, entry)
+    else {
+      const first = other.at < entry.at || (other.at === entry.at && other.price <= entry.price) ? other : entry
+      const used = [entry.used, other.used].filter((time) => time !== undefined).sort()[0]
+      merged.set(entry.id, used ? { ...first, used } : first)
+    }
+  }
   return [...merged.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
 }
 
@@ -35,6 +51,7 @@ export function mergeStates(local: State, remote: State): State {
   const log = new Map(remote.log.map((entry) => [logKey(entry), entry]))
   for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
+  const avatar = newer(local.avatar?.at, remote.avatar?.at) ? local.avatar : remote.avatar
   const settings = newer(local.settings?.at, remote.settings?.at) ? local.settings : remote.settings
 
   return {
@@ -51,6 +68,8 @@ export function mergeStates(local: State, remote: State): State {
     log: [...log.values()].sort((a, b) => a.at.localeCompare(b.at) || logKey(a).localeCompare(logKey(b))),
     own: mergeById(local.own, remote.own),
     ...(settings && { settings }),
+    purse: mergePurse(local.purse, remote.purse),
+    ...(avatar && { avatar }),
   }
 }
 
