@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { speakDecks } from '../../content/atelier/cards'
 import { t, tc } from '../../i18n'
+import { perDeck } from '../../lib/rounds'
 import { getState, logResult } from '../../lib/store'
 import { usePlayer } from '../../lib/use'
 import { SpeechReview, usePassages } from '../Transcript'
 import { Done, PlayButton, PlayerError, Recorder, useStart } from '../ui'
 import { listOf, UnitHead, Unknown } from './parts'
-
-const perRound = 5
 
 /** Die Karten, zu denen am seltensten gesprochen wurde */
 function pick(deckId: string): string[] {
@@ -17,7 +16,7 @@ function pick(deckId: string): string[] {
   return (deck?.cards ?? [])
     .map(({ id }) => ({ id, times: times(id) }))
     .sort((a, b) => a.times - b.times)
-    .slice(0, perRound)
+    .slice(0, perDeck)
     .map(({ id }) => id)
 }
 

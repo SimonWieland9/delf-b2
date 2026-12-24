@@ -10,15 +10,24 @@ import { allVocab, vocabThemes } from '../content/vocab'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
 import { verbs } from '../lib/conjugation'
 import { examStep, isDone, remaining, stepTitle, storedPlan } from '../lib/plan'
+import { pickCards } from '../lib/rounds'
 import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '../lib/store'
 import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
 import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
+import { GroupPay, Pay } from './Pay'
 import { Back, Done, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
 
 // Übersicht ------------------------------------------------------------------
+
+const hrefs = {
+  hoeren: trainingListening.map(({ id }) => `ueben/hoeren/${id}`),
+  lesen: trainingReading.map(({ id }) => `ueben/lesen/${id}`),
+  schreiben: trainingWriting.map(({ id }) => `ueben/schreiben/${id}`),
+  sprechen: trainingSpeaking.map(({ id }) => `ueben/thema/${id}`),
+}
 
 const doneCount = (log: LogEntry[], ids: string[], kinds: LogEntry['kind'][]) => {
   const done = new Set(log.filter((entry) => kinds.includes(entry.kind)).map((entry) => entry.ref))
@@ -109,6 +118,7 @@ export function PracticeHub() {
               <Icon aria-hidden="true" />
               <strong>{t(title)}</strong>
               <span>{t(unit, { done, total })}</span>
+              <GroupPay hrefs={hrefs[id]} />
               <Meter share={done / total} />
             </a>
           )
@@ -121,6 +131,7 @@ export function PracticeHub() {
             <Icon aria-hidden="true" />
             <strong>{title}</strong>
             <span>{text}</span>
+            <Pay href={`ueben/${href}`} />
           </a>
         ))}
       </div>
@@ -153,6 +164,7 @@ function ExerciseList({ entries, path }: { entries: { id: string; title: string;
             <a href={`#/ueben/${path}/${entry.id}`}>
               <strong lang="fr">{entry.title}</strong>
               <span>{tc(entry.theme)}</span>
+              <Pay href={`ueben/${path}/${entry.id}`} />
               {last && <em>{t('{correct} von {total}', { correct: last.correct, total: last.total })}</em>}
             </a>
           </li>
@@ -218,6 +230,7 @@ function TopicList({ group }: { group?: 'spelling' }) {
                 <span>
                   {items.filter((item) => cards[`g:${item.id}`]).length} {t('von {total} begonnen', { total: items.length })}
                 </span>
+                <Pay href={`ueben/grammatik/${topic.id}`} />
                 <Meter share={items.filter((item) => cards[`g:${item.id}`]).length / items.length} />
               </a>
             </li>
@@ -252,6 +265,7 @@ export function SpellingList() {
               <a href={`#/ueben/diktat/${dictation.id}`}>
                 <strong lang="fr">{dictation.title}</strong>
                 <span>{dictation.level}</span>
+                <Pay href={`ueben/diktat/${dictation.id}`} />
                 {last && <em>{t('{correct} % richtig', { correct: last.correct })}</em>}
               </a>
             </li>
@@ -275,6 +289,7 @@ export function VocabList() {
               <span>
                 {theme.items.filter((item) => cards[`v:${item.id}`]).length} {t('von {total} begonnen', { total: theme.items.length })}
               </span>
+              <Pay href={`ueben/wortschatz/${theme.id}`} />
               <Meter share={theme.items.filter((item) => cards[`v:${item.id}`]).length / theme.items.length} />
             </a>
           </li>
@@ -314,12 +329,6 @@ export function CardSession({ ids, back, empty }: { ids: string[]; back?: string
       />
     </>
   )
-}
-
-/** Neues zuerst, sonst alles noch einmal. Höchstens zehn aufs Mal. */
-const pickCards = (ids: string[], known: Record<string, unknown>) => {
-  const fresh = ids.filter((id) => !known[id])
-  return (fresh.length ? fresh : ids).slice(0, 10)
 }
 
 export function GrammarRun({ id }: { id: string }) {
@@ -504,6 +513,7 @@ export function LessonList() {
             <a href={`#/ueben/lektion/${lesson.id}`}>
               <strong>{tc(lesson.title)}</strong>
               <span>{t('{minutes} Min.', { minutes: lesson.minutes })}</span>
+              <Pay href={`ueben/lektion/${lesson.id}`} />
               {log.some((entry) => entry.kind === 'lesson' && entry.ref === lesson.id) && <em>{t('Gelesen')}</em>}
             </a>
           </li>

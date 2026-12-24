@@ -11,19 +11,25 @@ import { useRoute } from '../lib/route'
 import { canRecognize, setWantsRecognition, sharesMicrophone, startRecognition, wantsRecognition, type ActiveRecognition } from '../lib/recognition'
 import { countWords } from '../lib/correction'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
-import { affordable, earnedCherries } from '../lib/purse'
+import { affordable, incomeOf, type Income } from '../lib/purse'
 import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
 import { Avatar } from '../scenes/Avatar'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
+import { PayLine } from './Pay'
 import { TranscriptField, type SpeechSlot } from './Transcript'
 import { clock, useSeconds, type usePlayer } from '../lib/use'
 
+/** Rückweg am Anfang einer Seite. Ist sie eine Übung, steht darunter, was sie einbringt. */
 export function Back({ to, children }: { to: string; children: ReactNode }) {
+  const route = useRoute().join('/')
   return (
-    <a className="back" href={`#/${to}`}>
-      <ArrowLeft aria-hidden="true" /> {children}
-    </a>
+    <>
+      <a className="back" href={`#/${to}`}>
+        <ArrowLeft aria-hidden="true" /> {children}
+      </a>
+      <PayLine href={route} key={route} />
+    </>
   )
 }
 
@@ -299,7 +305,7 @@ export function download(name: string, type: string, content: string) {
 
 export interface Snapshot {
   km: number
-  cherries: number
+  income: Income
   open: number
   badges: string[]
 }
@@ -308,7 +314,7 @@ const snapshot = (): Snapshot => {
   const state = getState()
   return {
     km: totalKilometres(state.log),
-    cherries: earnedCherries(state),
+    income: incomeOf(state),
     open: openStations(state.log),
     badges: badges(state)
       .filter(earned)
@@ -324,7 +330,12 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   const state = useStore()
   const now = snapshot()
   const gained = now.km - start.km
-  const picked = now.cherries - start.cherries
+  const parts = [
+    { count: now.income.practice - start.income.practice, text: t('fürs Üben') },
+    { count: now.income.words - start.income.words, text: t('für neue Wörter') },
+    { count: now.income.days - start.income.days, text: t('für Lerntag und Tagesziele') },
+  ].filter(({ count }) => count > 0)
+  const picked = parts.reduce((sum, { count }) => sum + count, 0)
   // Das schönste Stück, das neu in Reichweite ist
   const treat = picked > 0 ? affordable(state).toSorted((a, b) => b.price - a.price)[0] : undefined
   const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
@@ -357,11 +368,13 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
           <Cherries />
           <span>
             <strong>{t('+{n} Kirsche | +{n} Kirschen', { n: picked })}.</strong>
+            {parts.length > 1 && ` ${parts.map(({ count, text }) => `${count} ${text}`).join(', ')}.`}
             {treat && ' ' + t('Du kannst dir {item} leisten.', { item: treat.fr })}{' '}
             <a href={treat?.station ? `#/zimmer/laden/${treat.station}` : '#/zimmer/laden'}>{t('Zur Boutique')}</a>
           </span>
         </p>
       )}
+      {picked === 0 && <p className="hint">{t('Diesmal gab es keine Kirschen.')}</p>}
       {now.open > start.open && (
         <p className="unlock">
           <Thumb />

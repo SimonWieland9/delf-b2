@@ -16,6 +16,7 @@ import { Avatar } from '../scenes/Avatar'
 import { Scene } from '../scenes/Scene'
 import { JourneyStrip } from './Journey'
 import { Meter, stepLook, Tile } from './look'
+import { Pay } from './Pay'
 import { sections } from './Placement'
 import { daysToExam } from './Progress'
 import { RoomCard } from './Room'
@@ -237,7 +238,10 @@ export function Today() {
                     <a href={`#/${step.href}`}>
                       <Tile icon={done ? Check : icon} tone={tone} />
                       <strong>{stepTitle(step)}</strong>
-                      <span>{done ? t('Erledigt') : t('{minutes} Min.', { minutes: step.minutes })}</span>
+                      <span>
+                        {done ? t('Erledigt') : t('{minutes} Min.', { minutes: step.minutes })}
+                        {!done && <Pay href={step.href} />}
+                      </span>
                     </a>
                     {!done && canSwap(step) && (
                       <button

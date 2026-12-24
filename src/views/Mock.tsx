@@ -13,6 +13,7 @@ import { useSaved } from '../lib/use'
 import { Thumb } from '../scenes/Friends'
 import { ListeningReview, ListeningSheet } from './Listening'
 import { skillLook, Tile } from './look'
+import { Pay } from './Pay'
 import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
 import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
@@ -59,6 +60,7 @@ export function MockList() {
                           value2: plan.target ? t('Richtwert {target} Punkte', { target: plan.target }) : t('zum Einschätzen, ohne Richtwert'),
                         })}
                 </span>
+                <Pay href={`pruefung/${exam.number}`} />
                 <span className="exam-dots" aria-hidden="true">
                   {parts.map((part) => {
                     const { icon: Icon, tone } = skillLook[part]
@@ -132,6 +134,7 @@ function Overview({ exam }: { exam: MockExam }) {
                 <span>
                   {points[part] !== undefined ? t('{points} von 25', { points: format(points[part]) }) : open ? t('Abgegeben, noch bewerten') : t(partInfo[part])}
                 </span>
+                {points[part] === undefined && !open && <Pay href={`pruefung/${exam.number}/${slugs[part]}`} />}
               </a>
             </li>
           )

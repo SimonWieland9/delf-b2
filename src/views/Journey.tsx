@@ -28,6 +28,7 @@ import { Avatar } from '../scenes/Avatar'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Count, Meter } from './look'
+import { Pay } from './Pay'
 import { RoomCard } from './Room'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
@@ -184,6 +185,7 @@ export function Journey() {
                 {mission.city} <small>{tc(mission.country)}</small>
               </h2>
               {reachable && <p lang="fr">{mission.title}</p>}
+              {reachable && <Pay href={`reise/${mission.id}`} />}
               {done && (
                 <p className="postcard" lang="fr">
                   {mission.postcard}

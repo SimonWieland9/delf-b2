@@ -7,6 +7,7 @@ import { groupIds, groups, timesDone, type GroupId } from '../../lib/atelier'
 import { speakingStep, stepTitle, workshopStep, type Step } from '../../lib/plan'
 import { useStore, type LogEntry } from '../../lib/store'
 import { Meter, Tile } from '../look'
+import { GroupPay, Pay } from '../Pay'
 import { Back, PageHead } from '../ui'
 import { typeLabels, writingStatus } from '../Writing'
 
@@ -42,6 +43,7 @@ function Workshop({ area }: { area: 'schreiben' | 'sprechen' }) {
               <strong>{t(title)}</strong>
               <span>{t(text)}</span>
               <span>{t('{done} von {total} gemacht', { done, total: units.length })}</span>
+              <GroupPay hrefs={units.map((unit) => unit.href)} />
               <Meter share={done / units.length} />
             </a>
           )
@@ -64,6 +66,7 @@ export function WorkshopList({ id }: { id: GroupId }) {
             <a href={`#/${unit.href}`}>
               <strong>{tc(unit.title)}</strong>
               <span>{t('etwa {minutes} Minuten', { minutes: unit.minutes })}</span>
+              <Pay href={unit.href} />
               <Times count={timesDone(log, unit.id)} />
             </a>
           </li>
@@ -79,6 +82,7 @@ const NextUnit = ({ step, icon: Icon, label }: { step: Step; icon: LucideIcon; l
     <span>
       {label}
       <small>{stepTitle(step)}</small>
+      <Pay href={step.href} />
     </span>
   </a>
 )
@@ -99,6 +103,7 @@ export function SpeakingHome() {
           <li key={prompt.id}>
             <a href={`#/ueben/thema/${prompt.id}`}>
               <strong lang="fr">{prompt.title}</strong>
+              <Pay href={`ueben/thema/${prompt.id}`} />
               <Times count={times(prompt.id, 'talk')} />
             </a>
           </li>
@@ -110,6 +115,7 @@ export function SpeakingHome() {
           <li key={unit.id}>
             <a href={`#/ueben/aussprache/${unit.id}`}>
               <strong>{tc(unit.title)}</strong>
+              <Pay href={`ueben/aussprache/${unit.id}`} />
               <Times count={times(unit.id, 'sound')} />
             </a>
           </li>
@@ -166,6 +172,7 @@ export function WritingHome() {
             <a href={`#/ueben/schreiben/${prompt.id}`}>
               <strong lang="fr">{prompt.title}</strong>
               <span>{t(typeLabels[prompt.type])}</span>
+              <Pay href={`ueben/schreiben/${prompt.id}`} />
               {state.drafts[prompt.id] && <em>{t('Entwurf vorhanden')}</em>}
             </a>
           </li>
@@ -177,6 +184,7 @@ export function WritingHome() {
           <a href="#/ueben/ordnen">
             <strong>{t('Text ordnen')}</strong>
             <span>{t('Bring die Absätze eines guten Textes in die richtige Reihenfolge')}</span>
+            <Pay href="ueben/ordnen" />
           </a>
         </li>
         {modelTexts.map((model) => (
