@@ -1,0 +1,31 @@
+name: KI-Korrektur testen
+
+on:
+  workflow_dispatch:
+    inputs:
+      modelle:
+        description: Modelle, mit Komma getrennt
+        default: openai/gpt-oss-120b,qwen/qwen3.8-27b
+      anzahl:
+        description: Anzahl Texte
+        default: '20'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/ki-test/start.mjs
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MODELLE: ${{ inputs.modelle }}
+          ANZAHL: ${{ inputs.anzahl }}
