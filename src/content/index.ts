@@ -8,14 +8,16 @@ import { reading as examReading } from './reading/exams'
 import { reading as moreReading } from './reading/more'
 import { reading as opinions } from './reading/opinions'
 import { reading as texts } from './reading/texts'
+import { moreWriting } from './atelier/prompts'
+import { moreSpeaking } from './atelier/topics'
 import { speakingTraining } from './speaking'
 import { speakingPrompts, writingPrompts } from './texts'
 import { writingTraining } from './writing'
 
 export const allListening: ListeningExercise[] = [...long, ...short, ...moreListening, ...exams]
 export const allReading: ReadingExercise[] = [...texts, ...opinions, ...moreReading, ...examReading]
-export const allSpeaking: SpeakingPrompt[] = [...speakingTraining, ...speakingPrompts, ...examSpeaking]
-export const allWriting: WritingPrompt[] = [...writingPrompts, ...writingTraining, ...examWriting]
+export const allSpeaking: SpeakingPrompt[] = [...speakingTraining, ...moreSpeaking, ...speakingPrompts, ...examSpeaking]
+export const allWriting: WritingPrompt[] = [...writingPrompts, ...writingTraining, ...moreWriting, ...examWriting]
 
 const open = <T extends { mock?: number; id: string }>(list: T[]) => list.filter((entry) => !entry.mock && !entry.id.endsWith('-placement'))
 

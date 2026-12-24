@@ -24,11 +24,9 @@ import {
   PlanCards,
   PracticeHub,
   ReadingList,
-  SpeakingList,
   SpellingList,
   VocabList,
   VocabRun,
-  WritingList,
 } from './views/Practice'
 import { daysToExam, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
@@ -37,6 +35,7 @@ import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
 import { WeakRun } from './views/Weak'
 import { DiceRun, FormsRun, TimeRun, VerbHub, VerbPage } from './views/Verbs'
+import { atelier, atelierExit, WritingHome } from './views/atelier'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
 const pages: { id: string; label: Text; icon: LucideIcon }[] = [
@@ -48,14 +47,14 @@ const pages: { id: string; label: Text; icon: LucideIcon }[] = [
 ]
 
 const practice: Record<string, (id: string) => ReactNode> = {
+  ...atelier,
   hoeren: (id) => (id ? <ListeningRun id={id} /> : <ListeningList />),
   lesen: (id) => (id ? <ReadingRun id={id} /> : <ReadingList />),
-  sprechen: () => <SpeakingList />,
   thema: (id) => <TalkRun id={id} />,
   rad: () => <WheelRun />,
   aussprache: (id) => <SoundRun id={id} />,
   wendungen: (id) => <PhraseList id={id} />,
-  schreiben: (id) => (id ? <WritingRun id={id} /> : <WritingList />),
+  schreiben: (id) => (id ? <WritingRun id={id} /> : <WritingHome />),
   text: (id) => <WritingPage id={id} />,
   muster: (id) => <ModelPage id={id} />,
   ordnen: () => <OrderRun />,
@@ -119,6 +118,8 @@ function exitOf([page, first, second]: string[]): string | null {
   if (page === 'heute' || page === 'reise') return first ? page : null
   if (page === 'pruefung') return second ? `pruefung/${first}` : null
   if (page !== 'ueben' || !first) return null
+  const list = atelierExit(first, second)
+  if (list) return list
   if (parents[first]) return `ueben/${parents[first]}`
   if (first === 'jagd' || first === 'blitz' || first === 'schwach') return 'ueben'
   return second ? `ueben/${first}` : null

@@ -12,6 +12,7 @@ import './styles/parts.css'
 import './styles/pages.css'
 import './styles/scenes.css'
 import './styles/learn.css'
+import './styles/atelier.css'
 import './styles/friends.css'
 import './styles/motion.css'
 

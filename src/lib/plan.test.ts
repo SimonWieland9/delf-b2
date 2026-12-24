@@ -20,7 +20,24 @@ describe('Tagesplan', () => {
     const long = buildPlan(state([]), 90, now)
     expect(long[0].kind).toBe('new')
     expect(long.at(-1)!.kind).toBe('mission')
-    expect(long).toHaveLength(4)
+    expect(long).toHaveLength(5)
+    expect(long.filter((step) => step.kind === 'atelier')).toHaveLength(1)
+  })
+  it('plant bei wenig Zeit die Schreibwerkstatt nur jeden zweiten Tag ein', () => {
+    const planned = (day: number) =>
+      buildPlan(state([{ at: at(day), skill: 'writing', correct: 6, total: 6, kind: 'atelier', ref: 'th-1' }]), 45, now).find((step) => step.kind === 'atelier')
+    expect(planned(5)).toBeUndefined()
+    expect(planned(4)?.ref).toBe('sa-1')
+    expect(buildPlan(state([]), 45, new Date(2027, 2, 21)).some((step) => step.kind === 'atelier')).toBe(false)
+  })
+  it('wechselt beim Sprechen zwischen Reise, Aussprache, Werkstatt und Sprechrad ab', () => {
+    const log: LogEntry[] = []
+    const kinds = Array.from({ length: 6 }, (_, index) => {
+      const step = speakingStep(state(log), now)
+      log.push({ at: at(5, index), skill: 'speaking', correct: 1, total: 1, kind: step.kind as LogEntry['kind'], ref: step.ref })
+      return step.kind
+    })
+    expect(kinds.filter((kind) => kind !== 'mission').slice(0, 3)).toEqual(['sound', 'oral', 'wheel'])
   })
   it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
     const cards = Object.fromEntries(allVocab.slice(0, 40).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
@@ -151,8 +168,8 @@ describe('todaysPlan', () => {
   })
   it('lädt nach dem Wechsel der Dauer nichts nach, was schon erledigt ist', () => {
     const log = doneLog(todaysPlan(state([]), 45, now))
-    expect(log).toHaveLength(2)
-    expect(todaysPlan(state(log), 90, now)).toHaveLength(4)
-    expect(todaysPlan(state(log), 45, now)).toHaveLength(3)
+    expect(log.map((entry) => entry.kind)).toEqual(['exercise', 'atelier', 'mission'])
+    expect(todaysPlan(state(log), 90, now)).toHaveLength(5)
+    expect(todaysPlan(state(log), 45, now)).toHaveLength(4)
   })
 })

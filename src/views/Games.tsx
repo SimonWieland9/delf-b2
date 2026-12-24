@@ -10,7 +10,7 @@ import { Thumb } from '../scenes/Friends'
 import { AccentKeys } from './Exercises'
 import { Back, Done, useStart } from './ui'
 
-const shuffle = <T,>(list: T[]): T[] =>
+export const shuffle = <T,>(list: T[]): T[] =>
   list
     .map((value) => ({ value, order: Math.random() }))
     .sort((a, b) => a.order - b.order)

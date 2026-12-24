@@ -1,3 +1,4 @@
+import { atelierContent } from './fr-atelier'
 import { exams } from './fr-exams'
 import { more } from './fr-more'
 import { grammarContent } from './fr-grammar'
@@ -5,6 +6,7 @@ import { learnContent } from './fr-learn'
 
 /** Französische Fassung der deutschen Texte in `src/content`. Ein Test prüft, dass keine fehlt. */
 export const content: Record<string, string> = {
+  ...atelierContent,
   ...grammarContent,
   ...learnContent,
   Subjonctif: 'Subjonctif',

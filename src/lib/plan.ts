@@ -1,3 +1,4 @@
+import { allUnits, dailySpeaking, dailyWriting, timesDone, type Unit } from './atelier'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { pronunciation } from '../content/pronunciation'
@@ -19,7 +20,7 @@ export type Budget = 20 | 45 | 90
 export type ExamKind = 'listening' | 'reading' | 'writing' | 'talk' | 'dictation'
 
 export interface Step {
-  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel' | 'hunt'
+  kind: 'review' | 'new' | ExamKind | 'mission' | 'sound' | 'wheel' | 'hunt' | 'atelier' | 'oral'
   minutes: number
   href: string
   /** Kennung der Übung, bei Karten leer */
@@ -48,6 +49,10 @@ export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
       return t('Diktat: {title}', { title: titleIn(dictations) })
     case 'mission':
       return t('Reise nach {city}', { city: stations.find((station) => station.mission.id === ref)?.mission.city ?? '' })
+    case 'atelier':
+      return t('Schreibwerkstatt: {title}', { title: titleIn(allUnits) })
+    case 'oral':
+      return t('Sprechwerkstatt: {title}', { title: titleIn(allUnits) })
     case 'hunt':
       return t('Fehlerjagd: Finde das falsche Wort')
     case 'sound':
@@ -253,17 +258,40 @@ export function examStep(state: State, kind: ExamKind): Step {
 /** Fünf bis zehn Minuten Sprechen: Reiseszene, Aussprache oder Sprechrad im Wechsel. */
 export function speakingStep(state: State, now = new Date()): Step {
   const { log } = state
-  const last = log.findLast((entry) => entry.kind === 'mission' || entry.kind === 'sound' || entry.kind === 'wheel')?.kind
+  const last = log.findLast((entry) => spokenKinds.includes(entry.kind))?.kind
   const open = stations.slice(0, openStations(log, now)).map((station) => station.mission)
   const next = open.find((mission) => !missionDone(log, mission.id))
   if (next && last !== 'mission') return { kind: 'mission', ref: next.id, minutes: 10, href: `reise/${next.id}` }
-  const units = log.filter((entry) => entry.kind === 'sound').length
-  const wheels = log.filter((entry) => entry.kind === 'wheel').length
-  if (units <= wheels) {
-    const unit = least(pronunciation, (id) => log.filter((entry) => entry.kind === 'sound' && entry.ref === id).length)
-    return { kind: 'sound', ref: unit.id, minutes: 8, href: `ueben/aussprache/${unit.id}` }
-  }
-  return { kind: 'wheel', minutes: 8, href: 'ueben/rad' }
+  const count = (kind: LogEntry['kind']) => log.filter((entry) => entry.kind === kind).length
+  // Reihum, was am seltensten dran war: Aussprache, Werkstatt, Sprechrad.
+  const { id } = least([{ id: 'sound' }, { id: 'oral' }, { id: 'wheel' }] as const, (kind) => count(kind as 'sound' | 'oral' | 'wheel'))
+  if (id === 'oral') return oralStep(state)
+  if (id === 'wheel') return { kind: 'wheel', minutes: 8, href: 'ueben/rad' }
+  const unit = least(pronunciation, (ref) => log.filter((entry) => entry.kind === 'sound' && entry.ref === ref).length)
+  return { kind: 'sound', ref: unit.id, minutes: 8, href: `ueben/aussprache/${unit.id}` }
+}
+
+const spokenKinds: LogEntry['kind'][] = ['mission', 'sound', 'wheel', 'oral']
+
+const unitStep = (kind: 'atelier' | 'oral', lists: Unit[][], log: LogEntry[], skip?: string): Step => {
+  const { id, minutes, href } = least(
+    interleave(...lists).filter((unit) => unit.id !== skip),
+    (ref) => timesDone(log, ref),
+  )
+  return { kind, ref: id, minutes, href }
+}
+
+const oralStep = (state: State): Step => unitStep('oral', dailySpeaking, state.log)
+
+/** Kurze Schreibübung: Theorie, Sätze, Absätze und Urteile wechseln sich ab. */
+export const workshopStep = (state: State, skip?: string): Step => unitStep('atelier', dailyWriting, state.log, skip)
+
+/** Bei wenig Zeit jeden zweiten Tag, sonst immer, wenn kein ganzer Text ansteht */
+function workshopDue({ log }: State, budget: Budget, now: Date): boolean {
+  if (budget === 20 || now > examDate) return false
+  const last = log.findLast((entry) => entry.kind === 'atelier' || entry.kind === 'text')
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return budget === 90 || !last || new Date(last.at) < yesterday
 }
 
 const huntStep: Step = { kind: 'hunt', minutes: 6, href: 'ueben/jagd' }
@@ -300,6 +328,7 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
           .slice(0, budget === 90 ? 2 : 1)
           .map((kind) => examStep(state, kind))
   steps.push(...parts)
+  if (!parts.some((step) => step.kind === 'writing') && workshopDue(state, budget, now)) steps.push(workshopStep(state))
   if (quiet) steps.push(huntStep)
   else if (!parts.some((step) => step.kind === 'talk') || budget === 90) steps.push(speakingStep(state, now))
   return steps
@@ -347,7 +376,7 @@ export function storedPlan(now = new Date()): DayPlan | null {
   }
 }
 
-const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'hunt'
+const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'oral' || step.kind === 'hunt'
 const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
 
 function storePlan(plan: DayPlan) {
@@ -363,8 +392,9 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   if (!plan) return
   const kinds = plan.steps.map((entry) => entry.kind)
   let next: Step | undefined
-  if (isSpoken(step)) {
-    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), { kind: 'wheel', minutes: 8, href: 'ueben/rad' }, huntStep]
+  if (step.kind === 'atelier') next = workshopStep(state, step.ref)
+  else if (isSpoken(step)) {
+    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), { kind: 'wheel', minutes: 8, href: 'ueben/rad' }, oralStep(state), huntStep]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
     next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
   } else {
@@ -383,10 +413,11 @@ export function todaysPlan(state: State, budget: Budget, now = new Date(), quiet
   // Solange nichts angefangen ist, darf der Plan noch dem Abgleich mit dem anderen Gerät folgen.
   if (stored && (started || stored.fixed) && stored.budget === budget && (stored.quiet ?? false) === quiet) return stored.steps
   const done = started ? stored!.steps.filter((step) => isDone(step, state, now)) : []
-  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step)).length
+  let parts = (budget === 90 ? 2 : budget === 45 ? 1 : 0) - done.filter((step) => !isCards(step) && !isSpoken(step) && step.kind !== 'atelier').length
   const fresh = buildPlan(state, budget, now, quiet).filter((step) => {
     if (isCards(step)) return !done.some((entry) => entry.kind === step.kind)
     if (isSpoken(step)) return !done.some(isSpoken)
+    if (step.kind === 'atelier') return !done.some((entry) => entry.kind === 'atelier')
     return !done.some((entry) => entry.kind === step.kind) && parts-- > 0
   })
   const steps = [...done, ...fresh]

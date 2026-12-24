@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Blocks,
   Bookmark,
   Dices,
   BookOpen,
@@ -7,6 +8,7 @@ import {
   Headphones,
   Languages,
   Layers,
+  MessagesSquare,
   Mic,
   NotebookPen,
   PenLine,
@@ -60,6 +62,8 @@ export const stepLook: Record<Step['kind'], { icon: LucideIcon; tone: Tone }> = 
   mission: { icon: StampIcon, tone: 'speaking' },
   sound: { icon: AudioLines, tone: 'speaking' },
   wheel: { icon: Repeat2, tone: 'speaking' },
+  atelier: { icon: Blocks, tone: 'writing' },
+  oral: { icon: MessagesSquare, tone: 'speaking' },
   hunt: { icon: Search, tone: 'sun' },
 }
 

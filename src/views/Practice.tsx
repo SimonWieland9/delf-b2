@@ -1,17 +1,15 @@
-import { Dices, HeartPulse, Mic, Repeat2, Search, Zap } from 'lucide-react'
+import { Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { locale, t, tc } from '../i18n'
-import { allWriting, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
+import { t, tc } from '../i18n'
+import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
 import { lessonQuiz } from '../content/lesson-quiz'
 import { lessons } from '../content/lessons'
-import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
-import { modelTexts, phraseGroups } from '../content/writing'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
 import { verbs } from '../lib/conjugation'
-import { examStep, isDone, remaining, speakingStep, stepTitle, storedPlan } from '../lib/plan'
+import { examStep, isDone, remaining, stepTitle, storedPlan } from '../lib/plan'
 import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '../lib/store'
 import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
@@ -19,7 +17,6 @@ import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
 import { Back, Done, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
-import { typeLabels, writingStatus } from './Writing'
 
 // Übersicht ------------------------------------------------------------------
 
@@ -200,115 +197,6 @@ export function ReadingList() {
       <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'text')} />
       <h2>{t('Meinungen zuordnen')}</h2>
       <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'opinions')} />
-    </>
-  )
-}
-
-export function SpeakingList() {
-  const state = useStore()
-  const { log } = state
-  const times = (id: string, kind: LogEntry['kind']) => log.filter((entry) => entry.kind === kind && entry.ref === id).length
-  const mark = (count: number) => (count ? <em>{t('Einmal gemacht | {n}-mal gemacht', { n: count })}</em> : null)
-  const next = speakingStep(state)
-  return (
-    <>
-      <PageHead area="sprechen">{t('Jeden Tag fünf Minuten laut, das bringt mehr als eine Stunde am Sonntag.')}</PageHead>
-      <a className="button primary" href={`#/${next.href}`}>
-        <Mic aria-hidden="true" />
-        {t('Jetzt fünf Minuten sprechen')}
-      </a>
-      <h2>{t('Vortrag und Debatte')}</h2>
-      <ul className="list">
-        {trainingSpeaking.map((prompt) => (
-          <li key={prompt.id}>
-            <a href={`#/ueben/thema/${prompt.id}`}>
-              <strong lang="fr">{prompt.title}</strong>
-              {mark(times(prompt.id, 'talk'))}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <h2>{t('Aussprache')}</h2>
-      <ul className="list">
-        {pronunciation.map((unit) => (
-          <li key={unit.id}>
-            <a href={`#/ueben/aussprache/${unit.id}`}>
-              <strong>{tc(unit.title)}</strong>
-              {mark(times(unit.id, 'sound'))}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <h2>{t('Wendungen')}</h2>
-      <ul className="list">
-        {phraseGroups.map((group) => (
-          <li key={group.id}>
-            <a href={`#/ueben/wendungen/${group.id}`}>
-              <strong>{tc(group.title)}</strong>
-              <span>{t('{total} Wendungen', { total: group.phrases.length })}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-export function WritingList() {
-  const state = useStore()
-  return (
-    <>
-      <PageHead area="schreiben" />
-      {state.writings.length > 0 && (
-        <>
-          <h2>{t('Deine Texte')}</h2>
-          <ul className="list">
-            {state.writings.map((writing) => {
-              const prompt = allWriting.find((entry) => entry.id === writing.promptId)
-              return (
-                prompt && (
-                  <li key={writing.id}>
-                    <a href={`#/ueben/text/${writing.id}`}>
-                      <strong lang="fr">{prompt.title}</strong>
-                      <span>{new Date(writing.at).toLocaleDateString(locale())}</span>
-                      <em className="below">{writingStatus(writing)}</em>
-                    </a>
-                  </li>
-                )
-              )
-            })}
-          </ul>
-        </>
-      )}
-      <h2>{t('Themen')}</h2>
-      <ul className="list">
-        {trainingWriting.map((prompt) => (
-          <li key={prompt.id}>
-            <a href={`#/ueben/schreiben/${prompt.id}`}>
-              <strong lang="fr">{prompt.title}</strong>
-              <span>{t(typeLabels[prompt.type])}</span>
-              {state.drafts[prompt.id] && <em>{t('Entwurf vorhanden')}</em>}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <h2>{t('Aufbau lernen')}</h2>
-      <ul className="list">
-        <li>
-          <a href="#/ueben/ordnen">
-            <strong>{t('Text ordnen')}</strong>
-            <span>{t('Bring die Absätze eines guten Textes in die richtige Reihenfolge')}</span>
-          </a>
-        </li>
-        {modelTexts.map((model) => (
-          <li key={model.id}>
-            <a href={`#/ueben/muster/${model.id}`}>
-              <strong lang="fr">{model.title}</strong>
-              <span>{t('Mustertext, {type}', { type: t(typeLabels[model.type]) })}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </>
   )
 }

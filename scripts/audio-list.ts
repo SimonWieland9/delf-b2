@@ -1,4 +1,9 @@
 import { allListening, allSpeaking } from '../src/content'
+import { debateAnswers } from '../src/content/atelier/answers'
+import { speakDecks } from '../src/content/atelier/cards'
+import { modelDebates, modelTalks } from '../src/content/atelier/models'
+import { reflexUnits } from '../src/content/atelier/reflexes'
+import { sentenceUnits } from '../src/content/atelier/sentences'
 import { allGrammarItems } from '../src/content/grammar'
 import { missions } from '../src/content/missions'
 import { pronunciation } from '../src/content/pronunciation'
@@ -34,5 +39,21 @@ export function audioList(): { key: string; voice: VoiceId; text: string; group:
   for (const topic of wheelTopics) add('wheel', topic.fr)
   for (const item of allVocab) add('vocab', complete(item.sentence, item.gap))
   for (const item of allGrammarItems) if (!item.placement) add('grammar', complete(item.prompt, item.answers[0]))
+  for (const unit of sentenceUnits) for (const task of unit.tasks) add('atelier', task.models[0], 'claire')
+  for (const unit of reflexUnits) {
+    for (const { cue, answer } of unit.items) {
+      add('atelier', cue, 'julie')
+      add('atelier', answer, 'claire')
+    }
+  }
+  for (const deck of speakDecks) {
+    for (const { cue, model } of deck.cards) {
+      add('atelier', cue, 'julie')
+      add('atelier', model, 'claire')
+    }
+  }
+  for (const answers of Object.values(debateAnswers)) for (const answer of answers) add('atelier', answer, 'claire')
+  for (const talk of modelTalks) for (const part of talk.parts) add('atelier', part.text, talk.voice)
+  for (const debate of modelDebates) for (const turn of debate.turns) add('atelier', turn.text, turn.who === 'jury' ? 'julie' : 'claire')
   return [...list.values()]
 }

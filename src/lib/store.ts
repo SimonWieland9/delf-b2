@@ -61,6 +61,9 @@ export type LogKind =
   | 'mock'
   | 'theory'
   | 'verbs'
+  /** Werkstatt: kurze Übungen zum Schreiben und zum Sprechen */
+  | 'atelier'
+  | 'oral'
 
 export interface LogEntry {
   at: string

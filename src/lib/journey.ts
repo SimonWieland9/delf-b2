@@ -39,7 +39,11 @@ export function kilometres(entry: LogEntry): number {
     case 'order':
     case 'theory':
     case 'verbs':
+    // Die gesprochene Zeit zählt eigens.
+    case 'oral':
       return entry.correct
+    case 'atelier':
+      return entry.correct * 2
     // Eine Bewertung ist keine eigene Leistung, sie gehört zum Vortrag.
     case 'checklist':
       return 0
@@ -142,6 +146,8 @@ export function badges(state: State, now = new Date()): Badge[] {
     { id: 'day-20', title: 'Vingt sur vingt', text: 'Zwanzig Tage mit allen drei Tageszielen', value: fullDays, target: 20 },
     { id: 'week-3', title: 'Sur les rails', text: 'Drei Wochen in Folge mit fünf Lerntagen', value: weekStreak(log, now), target: 3 },
     { id: 'texts', title: 'Belle plume', text: 'Fünf Texte abgegeben', value: count('text'), target: 5 },
+    { id: 'atelier', title: 'Main sûre', text: 'Zwölf Übungen der Schreibwerkstatt', value: count('atelier'), target: 12 },
+    { id: 'oral', title: 'Du tac au tac', text: 'Zwölf Übungen der Sprechwerkstatt', value: count('oral'), target: 12 },
     { id: 'revision', title: 'Cent fois sur le métier', text: 'Drei Texte selbst überarbeitet', value: count('revision'), target: 3 },
     {
       id: 'ear',

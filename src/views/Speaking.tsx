@@ -2,6 +2,7 @@ import { GraduationCap, Play, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { language, t, tc, type Text } from '../i18n'
 import { allSpeaking } from '../content'
+import { debateAnswers } from '../content/atelier/answers'
 import { pronunciation } from '../content/pronunciation'
 import { checklistPoints, speakingChecklist } from '../content/texts'
 import { wheelTopics } from '../content/wheel'
@@ -57,9 +58,21 @@ export function Checklist({ onSave, recording, name = '' }: { onSave: (points: R
 export const sumPoints = (points: Record<string, number>) => Object.values(points).reduce((sum, value) => sum + value, 0)
 
 /** Fragen der Prüferin, eine nach der anderen, zuerst nur zu hören */
-export function Debate({ prompt, heard, onDone }: { prompt: SpeakingPrompt; heard?: ReturnType<typeof usePassages>; onDone: () => void }) {
+export function Debate({
+  prompt,
+  heard,
+  answers,
+  onDone,
+}: {
+  prompt: SpeakingPrompt
+  heard?: ReturnType<typeof usePassages>
+  /** Mögliche Antworten, nur beim Üben */
+  answers?: string[]
+  onDone: () => void
+}) {
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(false)
+  const [compared, setCompared] = useState(false)
   const player = usePlayer()
   const question = prompt.debate[index]
   const last = index === prompt.debate.length - 1
@@ -83,12 +96,28 @@ export function Debate({ prompt, heard, onDone }: { prompt: SpeakingPrompt; hear
       )}
       <PlayerError player={player} />
       <Recorder key={question} label={t('Antworten')} reference={prompt.id} limit={180} speech={heard?.at(question, question)} />
+      {answers?.[index] &&
+        (compared ? (
+          <div className="model">
+            <h3>{t('Mögliche Antwort')}</h3>
+            <p lang="fr">{answers[index]}</p>
+            <PlayButton player={player} id={`a-${index}`} lines={[{ voice: 'claire', text: answers[index] }]}>
+              {t('Anhören')}
+            </PlayButton>
+            <p className="hint">{t('Übernimm eine Wendung daraus und antworte noch einmal.')}</p>
+          </div>
+        ) : (
+          <button className="quiet" type="button" onClick={() => setCompared(true)}>
+            {t('Mögliche Antwort zeigen, erst nach deiner eigenen')}
+          </button>
+        ))}
       <div className="row end">
         <button
           type="button"
           onClick={() => {
             player.stop()
             setShown(false)
+            setCompared(false)
             if (last) onDone()
             else setIndex(index + 1)
           }}
@@ -315,6 +344,7 @@ export function TalkRun({ id }: { id: string }) {
           <Debate
             prompt={prompt}
             heard={heard}
+            answers={debateAnswers[prompt.id]}
             onDone={() => {
               logResult('speaking', 1, 1, { kind: 'talk', ref: prompt.id })
               stage(3)

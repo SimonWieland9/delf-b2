@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { spaced, t, tc, type Text } from '../i18n'
 import { allWriting } from '../content'
+import { writingPlans } from '../content/atelier/plans'
 import { writingRubric } from '../content/rubric'
 import { modelTexts } from '../content/writing'
 import { correctionPrompt, parseCorrection, countWords, criteria, totalPoints, type Correction } from '../lib/correction'
@@ -11,6 +12,7 @@ import { go } from '../lib/route'
 import { useSaved } from '../lib/use'
 import { CorrectionRequest, CorrectionView } from './CorrectionPanel'
 import { AccentKeys, insertAt } from './Exercises'
+import { PlanHelp } from './atelier/PlanHelp'
 import { PhraseHelp } from './Speaking'
 import { Back, Countdown } from './ui'
 
@@ -35,6 +37,7 @@ export function Editor({ prompt, onSubmit, withHelp }: { prompt: WritingPrompt; 
             <p lang="fr">{prompt.ideas.join(' · ')}</p>
             <p>{t('Plane zuerst zehn Minuten: Standpunkt, zwei bis drei Argumente mit Beispiel, ein Gegenargument, Schluss.')}</p>
           </details>
+          <PlanHelp id={prompt.id} />
           <PhraseHelp use="writing" />
         </>
       )}
@@ -100,6 +103,22 @@ function Annotated({ text, findings }: { text: string; findings: Finding[] }) {
   )
 }
 
+export const FindingList = ({ findings }: { findings: Finding[] }) => (
+  <ol className="findings">
+    {findings.map((finding) => (
+      <li key={finding.start}>
+        <strong lang="fr">{finding.text}</strong>: {t(finding.hint)}
+        {finding.suggestion && (
+          <>
+            {' '}
+            {t('Vorschlag:')} <span lang="fr">{finding.suggestion}</span>
+          </>
+        )}
+      </li>
+    ))}
+  </ol>
+)
+
 /** Findet ohne KI, was sich sicher erkennen lässt: Umfang, Aufbau, Schreibweise und typische Fehler. */
 export function QuickCheck({ text }: { text: string }) {
   const result = useMemo(() => checkText(text), [text])
@@ -124,19 +143,7 @@ export function QuickCheck({ text }: { text: string }) {
       <h2>{t('Sofort-Check')}</h2>
       <Annotated text={text} findings={findings} />
       {findings.length > 0 ? (
-        <ol className="findings">
-          {findings.map((finding) => (
-            <li key={finding.start}>
-              <strong lang="fr">{finding.text}</strong>: {t(finding.hint)}
-              {finding.suggestion && (
-                <>
-                  {' '}
-                  {t('Vorschlag:')} <span lang="fr">{finding.suggestion}</span>
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
+        <FindingList findings={findings} />
       ) : (
         spelling && <p>{t('Keine Schreibfehler und keine der typischen Fallen gefunden. Angleichungen und Zeiten prüft der Sofort-Check nur zum Teil.')}</p>
       )}
@@ -287,9 +294,16 @@ export function WritingRun({ id }: { id: string }) {
           </button>
         </>
       ) : (
-        <button type="button" onClick={() => setSince(Date.now())}>
-          {t('Mit Prüfungszeit schreiben: 60 Minuten')}
-        </button>
+        <div className="row">
+          <button type="button" onClick={() => setSince(Date.now())}>
+            {t('Mit Prüfungszeit schreiben: 60 Minuten')}
+          </button>
+          {writingPlans.some((plan) => plan.id === id) && (
+            <a className="button" href={`#/ueben/geruest/${id}`}>
+              {t('Mit Gerüst schreiben')}
+            </a>
+          )}
+        </div>
       )}
       <Editor
         prompt={prompt}
