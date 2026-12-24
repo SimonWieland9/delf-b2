@@ -2,9 +2,8 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { t, tc } from '../i18n'
 import { errorHunts } from '../content/hunt'
 import { allVocab, confusable } from '../content/vocab'
-import { modelTexts } from '../content/writing'
 import { checkAnswer } from '../lib/answer'
-import { countWords } from '../lib/correction'
+import { nextOrder, perHunt } from '../lib/rounds'
 import type { ErrorHunt } from '../lib/types'
 import { logResult, useStore } from '../lib/store'
 import { Thumb } from '../scenes/Friends'
@@ -18,8 +17,6 @@ export const shuffle = <T,>(list: T[]): T[] =>
     .map(({ value }) => value)
 
 // Fehlerjagd -----------------------------------------------------------------
-
-const perHunt = 8
 
 /** Zerlegt einen Satz in antippbare Stücke. Das gesuchte Stück bleibt ganz, auch mit Apostroph oder Leerzeichen. */
 export function pieces(sentence: string, wrong: string): { text: string; tap: boolean; hit: boolean }[] {
@@ -265,10 +262,7 @@ export function BlitzRun() {
 export function OrderRun() {
   const { log } = useStore()
   const start = useStart()
-  const [count] = useState(() => log.filter((entry) => entry.kind === 'order').length)
-  const model = modelTexts[count % modelTexts.length]
-  // Anrede, Betreff und Unterschrift ordnen wäre keine Übung.
-  const [body] = useState(() => model.paragraphs.filter((paragraph) => countWords(paragraph.text) >= 20))
+  const [{ model, body }] = useState(() => nextOrder(log))
   const [mixed] = useState(() => {
     const list = shuffle(body)
     return list.every((paragraph, index) => paragraph === body[index]) ? list.toReversed() : list

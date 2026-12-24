@@ -5,11 +5,15 @@ import { writingPlans } from '../content/atelier/plans'
 import { writingRubric } from '../content/rubric'
 import { modelTexts } from '../content/writing'
 import { correctionPrompt, parseCorrection, countWords, criteria, totalPoints, type Correction } from '../lib/correction'
-import { addErrors, logResult, setDraft, update, useStore, type Writing } from '../lib/store'
+import { dayKey } from '../lib/journey'
+import { payFor } from '../lib/pay'
+import { cherriesFor } from '../lib/purse'
+import { addErrors, getState, logResult, setDraft, update, useStore, type Writing } from '../lib/store'
 import { checkSpelling, checkText, type Finding } from '../lib/textcheck'
 import type { WritingPrompt } from '../lib/types'
 import { go } from '../lib/route'
 import { useSaved } from '../lib/use'
+import { Cherries } from '../scenes/Friends'
 import { CorrectionRequest, CorrectionView } from './CorrectionPanel'
 import { AccentKeys, insertAt } from './Exercises'
 import { PlanHelp } from './atelier/PlanHelp'
@@ -213,8 +217,19 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
   const field = useRef<HTMLTextAreaElement>(null)
   const { correction } = writing
   const revised = writing.revision !== undefined
+  const textPay = payFor(`ueben/schreiben/${writing.promptId}`, getState())
+  const improved = revised && writing.revision!.trim() !== writing.text.trim()
   return (
     <>
+      {textPay && (
+        <p className="pay pay-line">
+          <Cherries />
+          <span>
+            <strong>{t('+{n} Kirsche | +{n} Kirschen', { n: textPay.cherries + (improved ? textPay.revision! : 0) })}</strong>
+            {!revised && `, ${t('dazu')} ${t('{n} fürs Überarbeiten', { n: textPay.revision! })}`}
+          </span>
+        </p>
+      )}
       <QuickCheck text={writing.revision ?? writing.text} />
       {correction ? (
         <CorrectionView correction={correction} showSolutions={revised} />
@@ -280,12 +295,16 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
 export function WritingRun({ id }: { id: string }) {
   const prompt = allWriting.find((entry) => entry.id === id)
   const [since, setSince, clear] = useSaved(`text-${id}`, 0)
+  const { log } = useStore()
+  const today = dayKey(new Date())
+  const scaffold = log.findLast((entry) => entry.ref === `gf-${id}` && dayKey(entry.at) === today)
   if (!prompt) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   return (
     <>
       <Back to="ueben/schreiben">{t('Schreiben')}</Back>
       <p className="meta">{t(typeLabels[prompt.type])}</p>
       <h1 lang="fr">{prompt.title}</h1>
+      {scaffold && <p className="hint">{t('Dein Gerüst hat dir {n} Kirsche gebracht. | Dein Gerüst hat dir {n} Kirschen gebracht.', { n: cherriesFor(scaffold) })}</p>}
       {since ? (
         <>
           <Countdown since={since} minutes={60} />

@@ -15,6 +15,7 @@ import { usePlayer } from '../lib/use'
 import { DictationRun } from './DictationRun'
 import { AccentKeys, Prompt } from './Exercises'
 import { skillLook, Tile } from './look'
+import { Pay } from './Pay'
 import { Checklist, Debate, sumPoints } from './Speaking'
 import { PlayerError, Recorder } from './ui'
 import { Editor, saveWriting, WritingDetail } from './Writing'
@@ -359,6 +360,7 @@ export function Placement() {
               <Tile {...(section.id === 'self' ? { icon: Smile, tone: 'sun' } : skillLook[section.id])} />
               <strong>{t(section.title)}</strong>
               <span>{t('{minutes} Minuten', { minutes: section.minutes })}</span>
+              {section.id === 'writing' && <Pay href="ueben/schreiben/w-placement" />}
               {placement[section.id] && <em>{t('Erledigt')}</em>}
             </button>
           </li>

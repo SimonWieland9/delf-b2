@@ -87,3 +87,13 @@ export function dueForecast(state: State, days: number, now = new Date()): numbe
   }
   return counts
 }
+
+/** Fehler aus eigenen Texten und Diktaten als Karten, das Wackligste zuerst. Fehler aus Karten kommen über die Karte selbst wieder. */
+export function mistakeCards(state: State, count: number): string[] {
+  const now = new Date()
+  return state.errors
+    .flatMap((entry) => (!entry.hidden && state.cards[`e:${entry.id}`] ? [state.cards[`e:${entry.id}`]] : []))
+    .sort((a, b) => retrievability(a, now) - retrievability(b, now))
+    .slice(0, count)
+    .map((stored) => stored.id)
+}

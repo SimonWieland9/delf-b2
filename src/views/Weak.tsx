@@ -1,5 +1,6 @@
 import { t } from '../i18n'
 import { weakCards } from '../lib/mastery'
+import { perWeak } from '../lib/rounds'
 import { useStore } from '../lib/store'
 import { Empty } from './look'
 import { CardSession } from './Practice'
@@ -8,7 +9,7 @@ import { Back } from './ui'
 /** Eine kurze Einheit nur mit dem, was am schlechtesten sitzt */
 export function WeakRun() {
   const state = useStore()
-  const ids = weakCards(state, 15)
+  const ids = weakCards(state, perWeak)
   return (
     <>
       <Back to="ueben">{t('Üben')}</Back>

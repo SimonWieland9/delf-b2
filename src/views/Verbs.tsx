@@ -4,12 +4,14 @@ import { t, tc } from '../i18n'
 import { checkAnswer, type AnswerResult } from '../lib/answer'
 import { complete, voiceFor } from '../lib/audio-key'
 import { conjugate, findVerb, hasTense, personsOf, randomTask, subject, verbs, verbTask, type Person, type Tense, type VerbTask } from '../lib/conjugation'
+import { perDice, travelStops } from '../lib/rounds'
 import { Rating } from '../lib/schedule'
 import { getState, gradeCard, logResult, useStore } from '../lib/store'
 import { allTenses, recipes, tenseNames } from '../lib/tenses'
 import { readLocal, usePlayer, writeLocal } from '../lib/use'
 import { Dog, Thumb } from '../scenes/Friends'
 import { AccentKeys, insertAt, Prompt } from './Exercises'
+import { Pay } from './Pay'
 import { Back, Done, PageHead, PlayButton, PlayerError, useStart } from './ui'
 
 const back = 'ueben/verben'
@@ -134,14 +136,12 @@ function TypeForm({ task, top, onDone }: { task: VerbTask; top?: ReactNode; onDo
 
 // Verbwürfel -----------------------------------------------------------------
 
-const rounds = 10
-
 export function DiceRun() {
   const start = useStart()
   const [tasks] = useState(() => {
     const tenses = storedTenses()
     const list = new Map<string, VerbTask>()
-    for (let tries = 0; list.size < rounds && tries < 500; tries++) {
+    for (let tries = 0; list.size < perDice && tries < 500; tries++) {
       const task = randomTask(pool(), tenses)
       list.set(task.id, task)
     }
@@ -184,8 +184,6 @@ export function DiceRun() {
 
 // Zeitreise ------------------------------------------------------------------
 
-const stops: Tense[] = ['plusqueparfait', 'imparfait', 'passe', 'present', 'futur', 'conditionnel', 'subjonctif']
-
 /** Ein Verb reist durch die Zeiten. Cerise läuft mit. */
 export function TimeRun() {
   const start = useStart()
@@ -193,7 +191,7 @@ export function TimeRun() {
     const candidates = pool().filter((verb) => !verb.impersonal)
     const verb = candidates[Math.floor(Math.random() * candidates.length)]
     const person = Math.floor(Math.random() * 6) as Person
-    return stops.map((tense) => verbTask(`${verb.infinitive}|${tense}|${person}`)!)
+    return travelStops.map((tense) => verbTask(`${verb.infinitive}|${tense}|${person}`)!)
   })
   const [index, setIndex] = useState(0)
   const [points, setPoints] = useState(0)
@@ -378,6 +376,7 @@ export function VerbHub() {
             <Icon aria-hidden="true" />
             <strong>{title}</strong>
             <span>{text}</span>
+            <Pay href={`ueben/${href}`} />
           </a>
         ))}
       </div>

@@ -9,6 +9,7 @@ import { wheelTopics } from '../content/wheel'
 import { phraseGroups } from '../content/writing'
 import { voiceFor } from '../lib/audio-key'
 import { addOwn, logResult, setDraft, useStore } from '../lib/store'
+import { perPairs } from '../lib/rounds'
 import type { Recording } from '../lib/recorder'
 import type { SpeakingPrompt } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
@@ -497,7 +498,7 @@ function PairQuiz({ pairs, onDone }: { pairs: [string, string][]; onDone: (corre
     [...pairs, ...pairs]
       .map((pair) => ({ pair, side: Math.random() < 0.5 ? 0 : 1, voice: Math.random() < 0.5 ? ('claire' as const) : ('marc' as const), order: Math.random() }))
       .sort((a, b) => a.order - b.order)
-      .slice(0, 10),
+      .slice(0, perPairs),
   )
   const [index, setIndex] = useState(0)
   const [given, setGiven] = useState<number | null>(null)

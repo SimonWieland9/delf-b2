@@ -14,6 +14,7 @@ import { Cherries, Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Heart, Treat } from '../scenes/Treats'
 import { Confetti, Meter } from './look'
+import { PayTable } from './Pay'
 
 /** Kirschen mit Anzahl */
 export const Price = ({ value }: { value: number }) => (
@@ -403,6 +404,7 @@ function Earnings() {
           </div>
         ))}
       </dl>
+      <PayTable />
       <p className="hint">{t('Ein Wort gilt als gelernt, sobald es ins Wiederholen kommt. Verdientes geht nie verloren, auch wenn du etwas vergisst oder eine Pause machst.')}</p>
     </section>
   )

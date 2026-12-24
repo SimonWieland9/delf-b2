@@ -168,6 +168,27 @@
 @keyframes plus-one { 0% { opacity: 0; translate: 0 1.2rem; scale: 0.5; } 25% { opacity: 1; scale: 1.15; } 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -1.8rem; } }
 @media (prefers-reduced-motion: reduce) { .plus-one, .hearts { display: none; } }
 
+/* Verdienst */
+.pay { display: flex; align-items: center; gap: 0.3rem; line-height: 1.25; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pay .cherries { flex: none; inline-size: 1.3rem; block-size: auto; transition: rotate 0.4s var(--spring); }
+a:hover .pay .cherries { rotate: -14deg; }
+.plan a > span:last-child:has(.pay) { text-align: end; }
+.plan .pay { font-size: 0.87rem; }
+.route .pay { margin: 0.2rem 1rem 0.7rem; }
+:is(.exam-parts, .next-unit) .pay :is(.cherry, .leaf) { fill: currentColor; }
+:is(.exam-parts, .next-unit) .pay .stem { stroke: currentColor; }
+.exam-parts .pay .shine { stroke: transparent; }
+@media (width < 40rem) {
+  .plan a > span:last-child:has(.pay) { text-align: start; }
+  .exam-parts a { min-block-size: 12.5rem; }
+  .exam-parts .lucide { inline-size: 3.4rem; block-size: 3.4rem; }
+}
+.pay-line { gap: 0.6rem; inline-size: fit-content; margin-block: 0.2rem 1rem; padding: 0.45rem 1rem 0.45rem 0.7rem; border-radius: 1.4rem; background: var(--sun-wash); font-weight: 400; line-height: 1.35; }
+.pay-line .cherries { inline-size: 1.7rem; animation: pop 0.55s var(--spring) backwards 0.2s; }
+.pay-table { list-style: none; padding: 0; margin: 0.5rem 0; }
+.pay-table li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-block-end: 1px solid var(--line); }
+.pay-table .pay { justify-content: flex-end; text-align: end; }
+
 /* Knopf zum Profil */
 .profile-link { display: flex; align-items: center; gap: 0.7rem; border-radius: 1rem; color: var(--ink); text-decoration: none; }
 .profile-link .face { position: relative; flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); transition: scale 0.25s var(--spring); }

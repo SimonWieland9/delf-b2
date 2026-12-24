@@ -1,9 +1,10 @@
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { t, tc } from '../i18n'
+import { mistakeCards } from '../lib/mastery'
 import { skillLabels } from '../lib/profile'
-import { retrievability } from '../lib/schedule'
-import { hideError, update, useStore, type ErrorEntry, type State } from '../lib/store'
+import { perMistakes } from '../lib/rounds'
+import { hideError, update, useStore, type ErrorEntry } from '../lib/store'
 import { Empty } from './look'
 import { CardSession } from './Practice'
 import { Back, PageHead } from './ui'
@@ -45,22 +46,12 @@ function Entry({ entry }: { entry: ErrorEntry }) {
   )
 }
 
-/** Fehler aus eigenen Texten und Diktaten als Karten, das Wackligste zuerst. Fehler aus Karten kommen über die Karte selbst wieder. */
-function mistakeCards(state: State, count: number): string[] {
-  const now = new Date()
-  return state.errors
-    .flatMap((entry) => (!entry.hidden && state.cards[`e:${entry.id}`] ? [state.cards[`e:${entry.id}`]] : []))
-    .sort((a, b) => retrievability(a, now) - retrievability(b, now))
-    .slice(0, count)
-    .map((stored) => stored.id)
-}
-
 export function MistakeRun() {
   const state = useStore()
   return (
     <>
       <Back to="ueben/fehler">{t('Fehlerheft')}</Back>
-      <CardSession ids={mistakeCards(state, 12)} back="ueben/fehler" />
+      <CardSession ids={mistakeCards(state, perMistakes)} back="ueben/fehler" />
     </>
   )
 }
@@ -74,7 +65,7 @@ export function Notebook() {
   const [limit, setLimit] = useState(pageSize)
   const sources = [...new Set(errors.map((entry) => entry.source))]
   const shown = errors.filter((entry) => !source || !sources.includes(source) || entry.source === source)
-  const cards = mistakeCards(state, 12).length
+  const cards = mistakeCards(state, perMistakes).length
   const choose = (next: ErrorEntry['source'] | null) => {
     setSource(next)
     setLimit(pageSize)
