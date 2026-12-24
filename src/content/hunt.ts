@@ -68,7 +68,7 @@ export const errorHunts: ErrorHunt[] = [
   { id: 'eh-64', sentence: 'La plupart des clients trouve le nouveau système trop compliqué.', wrong: 'trouve', right: 'trouvent', rule: 'Nach «la plupart des» steht das Verb im Plural.' },
   { id: 'eh-65', sentence: 'Le problème de la pollution n’est pas seulement local, mais elle dépasse nos frontières.', wrong: 'elle', right: 'il', rule: 'Das Pronomen richtet sich nach «le problème», nicht nach «la pollution».' },
   { id: 'eh-66', sentence: 'Je ne crois pas que cette loi peut changer les habitudes des consommateurs.', wrong: 'peut', right: 'puisse', rule: 'Nach verneintem «croire que» steht in der Regel der Subjonctif.' },
-  { id: 'eh-67', sentence: 'Nous espérons que vous veniez nombreux à notre réunion de quartier samedi prochain.', wrong: 'veniez', right: 'viendrez', rule: 'Nach «espérer que» steht der Indikativ, hier das Futur.' },
+  { id: 'eh-67', sentence: 'Nous espérons que vous veniez nombreux à notre réunion de quartier samedi prochain.', wrong: 'veniez', right: 'viendrez', also: ['venez', 'allez venir'], rule: 'Nach «espérer que» steht der Indikativ, hier das Futur.' },
   { id: 'eh-68', sentence: 'Chaque citoyens devrait pouvoir donner son avis sur ce projet.', wrong: 'citoyens', right: 'citoyen', rule: 'Nach «chaque» steht immer die Einzahl.' },
   { id: 'eh-69', sentence: 'Certains élèves préfèrent travailler seuls, d’autre ont besoin d’un groupe.', wrong: 'd’autre', right: 'd’autres', rule: 'Im Plural heisst es «certains …, d’autres …», mit s.' },
   { id: 'eh-70', sentence: 'Les magasins du centre ferment, alors que celles de la périphérie se multiplient.', wrong: 'celles', right: 'ceux', rule: '«Magasin» ist männlich, darum steht im Plural «ceux».' },

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { normalize } from '../lib/answer'
+import { cue, normalize } from '../lib/answer'
 import { allGrammarItems, grammarTopics } from './grammar'
 import { theory } from './theory'
 import { dictations, placementDictation, placementTexts, speakingPrompts, writingPrompts } from './texts'
-import { allVocab, vocabThemes } from './vocab'
+import { allVocab, confusable, vocabThemes } from './vocab'
 
 describe('Grammatik', () => {
   const placementTopics = grammarTopics.filter((topic) => topic.items.some((item) => item.placement))
@@ -69,6 +69,31 @@ describe('Wortschatz', () => {
       expect(item.sentence.split('___'), item.fr).toHaveLength(2)
     }
     expect(new Set(allVocab.map((item) => normalize(item.fr))).size).toBe(allVocab.length)
+  })
+})
+
+describe('Eindeutigkeit', () => {
+  it('gibt zwei Wörtern mit gleicher Bedeutung nie denselben Hinweis', () => {
+    const meanings = new Map<string, string>()
+    for (const { fr, de, gap } of allVocab) {
+      const { start, count } = cue(gap)
+      for (const meaning of de.replace(/\([^)]*\)/g, '').split(/[,;]/)) {
+        const key = `${meaning.trim()} ${start} ${count}`
+        expect(meanings.get(key) ?? gap, `${fr}: ${meaning}`).toBe(gap)
+        meanings.set(key, gap)
+      }
+    }
+  })
+
+  it('kennt alle verwechselbaren Wörter und lässt genug andere zur Auswahl', () => {
+    for (const word of allVocab) {
+      const others = vocabThemes.find((theme) => theme.id === word.theme)!.items.filter((item) => item.id !== word.id && !confusable(item.fr, word.fr))
+      expect(others.length, word.fr).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('bietet Nomen vom Verb aus der Klammer an', () => {
+    for (const item of grammarTopics.find((topic) => topic.id === 'nominal')!.items) expect(item.prompt, item.id).toMatch(/___ \(\p{L}+\)/u)
   })
 })
 

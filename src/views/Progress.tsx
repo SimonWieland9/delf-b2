@@ -281,7 +281,7 @@ export function Progress({ tab }: { tab: string }) {
           {t('Stimmen:')} <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> {t('(Apache 2.0) und')}{' '}
           <a href="https://huggingface.co/rhasspy/piper-voices">{t('Piper, Stimme UPMC')}</a> (
           <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>
-          {t('). Wortliste:')} <a href="https://grammalecte.net">Grammalecte</a>{' '}
+          {t('), einzelne Wörter:')} <a href="https://huggingface.co/Supertone/supertonic-3">Supertonic</a> {t('(OpenRAIL-M). Wortliste:')} <a href="https://grammalecte.net">Grammalecte</a>{' '}
           {t('(MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.')}
         </p>
       )}

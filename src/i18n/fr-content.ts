@@ -74,7 +74,7 @@ export const content: Record<string, string> = {
   '«Il est important que» drückt Notwendigkeit aus: que nous soyons.': '« Il est important que » exprime la nécessité : que nous soyons.',
   '«Pour que» verlangt den Subjonctif: que la réunion se passe.': '« Pour que » demande le subjonctif : que la réunion se passe.',
   '«Espérer que» steht mit dem Indikativ: vous allez réussir.': '« Espérer que » est suivi de l’indicatif : vous allez réussir.',
-  'Verneintes «croire» drückt Zweifel aus: qu’elle soit.': '« Croire » à la forme négative exprime le doute : qu’elle soit.',
+  '«Douter que» drückt Zweifel aus: qu’elle soit.': '« Douter que » exprime le doute : qu’elle soit.',
   '«Avant que» + Subjonctif. Das «ne» ist hier keine Verneinung.': '« Avant que » + subjonctif. Ici, le « ne » n’est pas une négation.',
   '«À condition que» verlangt den Subjonctif: qu’ils soient.': '« À condition que » demande le subjonctif : qu’ils soient.',
   'Nach «après que» steht der Indikativ, weil die Handlung schon geschehen ist.': 'Après « après que », on met l’indicatif, parce que l’action a déjà eu lieu.',

@@ -111,7 +111,7 @@ export const grammarContent: Record<string, string> = {
   '«Celui, celle, ceux, celles» ersetzen ein Nomen und brauchen eine Ergänzung: celui-ci, celui de Paul, celui qui parle. «Le mien, la tienne, les nôtres» ersetzen Nomen mit Besitz. «Lequel, laquelle» fragen nach einer Auswahl. «Cela» oder «ça» nimmt eine ganze Idee wieder auf. Bei «ce» oder «il»: C’est + Nomen (c’est un bon film), il est + Adjektiv (il est intéressant).':
     '« Celui, celle, ceux, celles » remplacent un nom et ont besoin d’un complément : celui-ci, celui de Paul, celui qui parle. « Le mien, la tienne, les nôtres » remplacent un nom et indiquent la possession. « Lequel, laquelle » interrogent sur un choix. « Cela » ou « ça » reprend toute une idée. « Ce » ou « il » : c’est + nom (c’est un bon film), il est + adjectif (il est intéressant).',
   'Das Wort gehört zum Verb «parler»: Adverb, lente + -ment.': 'Le mot se rapporte au verbe « parler » : adverbe, lente + -ment.',
-  'Nach «être» beschreibt das Adjektiv das Nomen: bon.': 'Après « être », l’adjectif décrit le nom : bon.',
+  'Zum Nomen «gâteau» gehört das Adjektiv: bon.': 'Le nom « gâteau » demande un adjectif : bon.',
   'Zum Verb gehört das Adverb: bien.': 'Avec un verbe, on emploie l’adverbe : bien.',
   'Adverb zu «mauvais»: mal. Es steht zwischen Hilfsverb und Partizip.':
     'L’adverbe de « mauvais » est « mal ». Il se place entre l’auxiliaire et le participe.',
@@ -121,8 +121,7 @@ export const grammarContent: Record<string, string> = {
   'Unregelmässig mit é: énormément. Ebenso précisément und profondément.': 'Irrégulier avec é : énormément. De même : précisément et profondément.',
   'Unregelmässig: gentil, gentiment.': 'Irrégulier : gentil, gentiment.',
   'Unregelmässig: bref, brièvement.': 'Irrégulier : bref, brièvement.',
-  'Nach «être» steht das Adjektiv, angeglichen an «cette solution»: meilleure.':
-    'Après « être », on met l’adjectif accordé avec « cette solution » : meilleure.',
+  'Zum Nomen «solution» gehört das Adjektiv, hier weiblich: meilleure.': 'Le nom « solution » demande un adjectif, ici au féminin : meilleure.',
   '«Aller bien» wird gesteigert zu «aller mieux».': 'Le comparatif de « aller bien » est « aller mieux ».',
   'Zum Nomen «voix» (weiblich) gehört das Adjektiv: douce.': 'L’adjectif se rapporte au nom « voix » (féminin) : douce.',
   'Feste Verbindung «sentir bon»: unverändert. Ebenso coûter cher, parler fort.':

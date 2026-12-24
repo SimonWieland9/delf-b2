@@ -12,7 +12,7 @@ B1|J’ai demandé ___ ma collègue de m’expliquer le programme.|à|–;à;de;
 B1|Je voudrais ___ remercier pour votre aide, Madame.|vous|à vous;vous;vous à;de vous|«Remercier» hat ein direktes Objekt: remercier quelqu’un.
 B1|Elle écoute ___ radio tous les matins.|la|à la;la;de la;sur la|«Écouter quelque chose»: ohne Präposition, anders als «zuhören».
 B1|Nous cherchons ___ nouvel appartement.|un|pour un;après un;un;à un|«Chercher quelque chose»: ohne Präposition, anders als «suchen nach».
-B1|Mes parents, je les ___ (aider) souvent au jardin.|aide||«Aider quelqu’un» hat ein direktes Objekt, darum «les» und nicht «leur». Das Verb richtet sich nach «je».
+B1|Mes parents, je les ___ (aider, présent) souvent au jardin.|aide||«Aider quelqu’un» hat ein direktes Objekt, darum «les» und nicht «leur». Das Verb richtet sich nach «je».
 B2|Ce spectacle a beaucoup plu ___ enfants.|aux|les;aux;des;pour les|«Plaire à quelqu’un»: à + les wird zu aux.
 B2|Il ressemble de plus en plus ___ son grand-père.|à||«Ressembler à quelqu’un», anders als «jemandem gleichen».
 B2|Le directeur a félicité les élèves ___ leur travail.|pour;de||«Féliciter quelqu’un pour (oder de) quelque chose», nicht «zu».
@@ -61,19 +61,19 @@ C1|Ce manque de moyens est ___ (réel).|réel||«Le manque» ist männlich, auch
     examples: ['Il est possible qu’elle vienne.', 'Il est probable qu’elle viendra.', 'Je suis heureux de vous voir.'],
     lines: `
 B1|Il est dommage que tu ne ___ (être) pas là ce soir.|sois||Bewertung + que: Subjonctif, que tu sois.
-B1|Je suis sûr qu’elle ___ (avoir) raison.|a||Sicherheit: Indikativ, elle a raison.
+B1|Je suis sûr qu’elle ___ (avoir, présent) raison.|a||Sicherheit: Indikativ, elle a raison.
 B1|Il vaut mieux que nous ___ maintenant.|partions|partons;partions;partirons;partir|«Il vaut mieux que» + Subjonctif: que nous partions.
 B2|Il est possible qu’il ___ demain.|pleuve|pleut;pleuve;pleuvra;pleuvrait|«Il est possible que» verlangt den Subjonctif, «il est probable que» den Indikativ.
-B2|Il est probable que le conseil ___ ce projet.|refusera|refuse de;refusera;refuser;ait refusé|«Il est probable que» steht mit dem Indikativ, hier Futur.
+B2|Il est probable que le conseil ___ ce projet.|refusera|refuse de;refusera;refuser;refusant|«Il est probable que» steht mit dem Indikativ, hier Futur.
 B2|Je doute que cette réforme ___ (pouvoir) réussir.|puisse||«Douter que» + Subjonctif: qu’elle puisse.
 B2|Il paraît que le magasin ___ (fermer, futur) en juin.|fermera;va fermer||«Il paraît que» gibt eine Information weiter: Indikativ.
 B2|Je suis triste qu’elle ___ (partir, hier) sans dire au revoir.|soit partie||Gefühl + que, und die Handlung ist vorbei: subjonctif passé, hier mit être.
 B2|Elle est ravie ___ votre invitation.|d’avoir reçu|qu’elle ait reçu;d’avoir reçu;d’elle reçoit;avoir reçu|Gleiches Subjekt: de + Infinitiv, hier in der Vergangenheit: d’avoir reçu.
-B2|C’est le meilleur conseil qu’on m’___ jamais donné.|ait|a;ait;avait;aurait|Nach einem Superlativ steht meist der Subjonctif: qu’on m’ait donné.
+B2|C’est le meilleur conseil qu’on m’___ jamais donné.|ait|est;ait;soit;aie|Nach einem Superlativ steht meist der Subjonctif: qu’on m’ait donné.
 B2|Trouvez-vous normal que les loyers ___ (être) si élevés ?|soient||«Trouver normal que» ist eine Bewertung: Subjonctif.
-B2|Le fait est que personne n’___ (être) au courant.|est;était||«Le fait est que» stellt eine Tatsache fest: Indikativ.
+B2|Le fait est que personne n’___ (être, présent) au courant.|est||«Le fait est que» stellt eine Tatsache fest: Indikativ.
 B2|Je cherche quelqu’un qui ___ garder mon chien en août.|puisse|puisse;pouvait;ait pu;pouvoir|Man weiss nicht, ob es so jemanden gibt: Subjonctif im Relativsatz.
-B2|Attendez ici jusqu’à ce qu’on vous ___ (appeler).|appelle||«Jusqu’à ce que» + Subjonctif: qu’on vous appelle.
+B2|Attendez ici jusqu’à ce qu’on vous ___ (appeler).|appelle;ait appelé;ait appelés;ait appelée;ait appelées||«Jusqu’à ce que» + Subjonctif: qu’on vous appelle.
 B2|À moins que vous ne ___ une meilleure idée, on garde ce plan.|ayez|avez;ayez;aurez;auriez|«À moins que» + Subjonctif. Das «ne» verneint nichts.
 B2|Réfléchis bien avant ___ répondre.|de|que;de;à;pour|Gleiches Subjekt: avant de + Infinitiv, statt «avant que».
 C1|Que cela vous ___ (plaire) ou non, il faut décider aujourd’hui.|plaise||«Que … ou non» + Subjonctif: que cela vous plaise.
@@ -88,12 +88,12 @@ C1|Non pas que je ___ (être) contre, mais le moment est mal choisi.|sois||«Non
     lines: `
 B1|___ les matins, je bois un thé.|tous|tout;tous;toutes;chaque|Männlich, Mehrzahl: tous les matins.
 B1|Elle a travaillé toute ___ journée.|la||Tout + Artikel + Nomen: toute la journée.
-B1|___ élève reçoit une tablette. (jeder)|chaque||«Chaque» + Nomen in der Einzahl.
-B2|___ peut donner son avis. (jeder, ohne Nomen)|chacun||«Chacun» steht allein, «chaque» braucht ein Nomen.
+B1|___ élève reçoit une tablette. (jeder, sechs Buchstaben)|chaque||«Chaque» + Nomen in der Einzahl.
+B2|___ peut donner son avis. (jeder Einzelne, sechs Buchstaben)|chacun||«Chacun» steht allein, «chaque» braucht ein Nomen.
 B2|J’ai lu ___ articles sur ce sujet.|plusieurs|plusieurs;plusieurs de;plusieurs des;chaque|«Plusieurs» steht direkt vor dem Nomen, ohne «de».
 B2|Certains aiment la ville, ___ préfèrent la campagne. (andere)|d’autres||«Certains … d’autres …»: die einen …, andere …
-B2|Il reste ___ places au premier rang. (einige)|quelques||Vor einem Nomen in der Mehrzahl: quelques mit s.
-B2|___ d’entre nous n’était au courant. (keiner)|aucun;aucune||«Aucun de» als Subjekt steht mit «ne» und Einzahl.
+B2|Il reste ___ places au premier rang. (einige, beginnt mit «q»)|quelques||Vor einem Nomen in der Mehrzahl: quelques mit s.
+B2|___ d’entre nous n’était au courant. (keiner, beginnt mit «a»)|aucun;aucune||«Aucun de» als Subjekt steht mit «ne» und Einzahl.
 B2|Les invités sont ___ partis avant minuit. (alle)|tous|tout;tous;toute;tout le monde|«Tous» nimmt «les invités» wieder auf. Man spricht hier das s.
 B2|Tout le monde ___ (être, présent) d’accord.|est||«Tout le monde» ist Einzahl: tout le monde est.
 B2|Elle était ___ contente de nous voir. (ganz)|toute|tout;toute;tous;toutes|«Tout» als Adverb wird vor einem weiblichen Adjektiv mit Konsonant angeglichen: toute contente.
@@ -117,7 +117,7 @@ B2|___ qui arrivent en retard restent debout. (diejenigen)|ceux;celles||«Ceux q
 B2|De ces deux trains, ___ est le plus rapide ?|lequel|quel;lequel;laquelle;qui|Auswahl ohne Nomen danach: lequel. «Quel» braucht ein Nomen oder «être».
 B2|Les problèmes de la ville ne sont pas ___ du village.|ceux|ceux;celui;celles;les|«Problèmes» ist männlich, Mehrzahl: ceux du village.
 B2|Notre maison est petite ; ___ est immense. (eure)|la vôtre||«Die eure»: la vôtre, mit accent circonflexe. «Votre maison» hat keinen.
-B2|Il veut démissionner, mais ___ ne m’étonne pas.|cela;ça||«Cela» (geschrieben) oder «ça» (gesprochen) nimmt die ganze Aussage auf.
+B2|Il veut démissionner, mais ___ ne m’étonne pas. (das)|cela;ça;ceci||«Cela» (geschrieben) oder «ça» (gesprochen) nimmt die ganze Aussage auf.
 B2|Cette situation est différente de ___ que nous avons connue.|celle||«Situation» ist weiblich: celle que.
 B2|Quelle photo préfères-tu ? ___-ci ou l’autre ?|celle|celui;cette;celle;ceux|«Photo» ist weiblich: celle-ci. Das Gegenstück heisst celle-là.
 B2|Mon vélo est en panne. Tu me prêtes ___ ? (deins)|le tien||Männlich, Einzahl, «deins»: le tien.
@@ -135,7 +135,7 @@ C1|Parmi ces propositions, il y en a deux ___ je tiens beaucoup.|auxquelles|que;
     examples: ['Elle conduit prudemment.', 'C’est un conducteur prudent.', 'Il parle bien, mais sa sœur parle mieux.'],
     lines: `
 B1|Parle plus ___ (lent), s’il te plaît.|lentement||Das Wort gehört zum Verb «parler»: Adverb, lente + -ment.
-B1|Ce gâteau est vraiment ___.|bon|bien;bon;mieux;bonnement|Nach «être» beschreibt das Adjektiv das Nomen: bon.
+B1|C’était un ___ gâteau !|bon|bien;bon;mieux;bonnement|Zum Nomen «gâteau» gehört das Adjektiv: bon.
 B1|Elle chante très ___.|bien|bon;bonne;bien;meilleur|Zum Verb gehört das Adverb: bien.
 B1|J’ai ___ dormi cette nuit. (schlecht)|mal||Adverb zu «mauvais»: mal. Es steht zwischen Hilfsverb und Partizip.
 B2|Il se plaint ___ (constant) du bruit.|constamment||-ant wird zu -amment: constamment.
@@ -144,7 +144,7 @@ B2|___ (évident), tout le monde peut se tromper.|évidemment||-ent wird zu -emm
 B2|Les prix ont ___ augmenté. (énorme)|énormément||Unregelmässig mit é: énormément. Ebenso précisément und profondément.
 B2|Il m’a ___ (gentil) ouvert la porte.|gentiment||Unregelmässig: gentil, gentiment.
 B2|Je l’ai ___ (bref) rencontré l’an dernier.|brièvement||Unregelmässig: bref, brièvement.
-B2|Cette solution est nettement ___ que l’autre.|meilleure|mieux;meilleure;meilleur;plus bonne|Nach «être» steht das Adjektiv, angeglichen an «cette solution»: meilleure.
+B2|Nous cherchons encore une ___ solution.|meilleure|mieux;meilleure;meilleur;plus bonne|Zum Nomen «solution» gehört das Adjektiv, hier weiblich: meilleure.
 B2|Depuis son opération, il va beaucoup ___.|mieux|meilleur;mieux;bien;mieux que|«Aller bien» wird gesteigert zu «aller mieux».
 B2|Elle a une voix ___ (doux) et calme.|douce||Zum Nomen «voix» (weiblich) gehört das Adjektiv: douce.
 B2|Ces tomates sentent ___.|bon|bon;bonnes;bien;bonnement|Feste Verbindung «sentir bon»: unverändert. Ebenso coûter cher, parler fort.
@@ -159,24 +159,24 @@ C1|Les loyers sont ___ (excessif) élevés dans cette région.|excessivement||We
     rule: 'Zeitungen und gute Aufsätze machen aus Verben Nomen: Les prix augmentent wird zu l’augmentation des prix. Häufige Muster: -tion (réduire, la réduction), -ment (changer, le changement), -age (recycler, le recyclage), ohne Endung (refuser, le refus). Aus Adjektiven: -té (sûr, la sûreté; libre, la liberté), -esse (triste, la tristesse), -eur (lent, la lenteur). Das Objekt oder Subjekt folgt mit «de». So kannst du einen Gedanken im nächsten Satz wieder aufnehmen: Cette augmentation inquiète les ménages.',
     examples: ['La fermeture de l’usine a choqué la région.', 'Le remplacement des machines coûte cher.', 'Cette découverte a changé la médecine.'],
     lines: `
-B1|Le magasin a ouvert lundi. L’___ du magasin a attiré du monde.|ouverture||Ouvrir, l’ouverture (weiblich). Ebenso fermer, la fermeture.
-B1|Il est arrivé tard. Son ___ a surpris tout le monde.|arrivée||Arriver, l’arrivée. Vor Vokal steht «son», auch wenn das Nomen weiblich ist.
-B1|Je pars demain. Mon ___ est prévu à six heures.|départ||Partir, le départ.
-B2|La ville a réduit la vitesse. Cette ___ de la vitesse est contestée.|réduction||Réduire, la réduction. Ebenso produire, la production.
-B2|Le climat change. Ce ___ inquiète les agriculteurs.|changement||Changer, le changement: -ment ist männlich.
-B2|On recycle le verre depuis longtemps. Le ___ du verre est efficace.|recyclage||Recycler, le recyclage: -age ist männlich.
-B2|Le maire a refusé. Son ___ a déçu les habitants.|refus||Refuser, le refus: ohne Endung.
-B2|Les ventes baissent. Cette ___ dure depuis un an.|baisse||Baisser, la baisse. Das Gegenteil: la hausse.
-B2|Il faut protéger les sols. La ___ des sols est une priorité.|protection||Protéger, la protection.
-B2|Les habitants participent peu. Leur faible ___ s’explique par l’horaire.|participation||Participer, la participation.
-B2|On construit une école. La ___ durera deux ans.|construction||Construire, la construction.
-B2|Les trains sont lents. Cette ___ agace les voyageurs.|lenteur||Adjektiv lent, Nomen la lenteur. Ebenso long, la longueur.
-B2|Il est pauvre, et la ___ isole.|pauvreté||Adjektiv pauvre, Nomen la pauvreté: -té ist weiblich.
-B2|Les élèves ont réussi. Leur ___ nous réjouit.|réussite;succès||Réussir, la réussite. «Le succès» bedeutet dasselbe.
-B2|Elle a choisi de rester. Ce ___ m’a étonné.|choix||Choisir, le choix, in Einzahl und Mehrzahl mit x.
-B2|Beaucoup de gens craignent de perdre leur emploi. La ___ de leur emploi leur fait peur.|perte||Perdre, la perte.
-C1|On a supprimé trois lignes de bus. Cette ___ pénalise les aînés.|suppression||Supprimer, la suppression, mit zwei p und zwei s.
-C1|Le conseil a décidé d’élargir la route. L’___ de la route commencera en avril.|élargissement||Élargir, l’élargissement. Ebenso vieillir, le vieillissement.
+B1|Le magasin a ouvert lundi. L’___ (ouvrir) du magasin a attiré du monde.|ouverture||Ouvrir, l’ouverture (weiblich). Ebenso fermer, la fermeture.
+B1|Il est arrivé tard. Son ___ (arriver) a surpris tout le monde.|arrivée||Arriver, l’arrivée. Vor Vokal steht «son», auch wenn das Nomen weiblich ist.
+B1|Je pars demain. Mon ___ (partir) est prévu à six heures.|départ||Partir, le départ.
+B2|La ville a réduit la vitesse. Cette ___ (réduire) de la vitesse est contestée.|réduction||Réduire, la réduction. Ebenso produire, la production.
+B2|Le climat change. Ce ___ (changer) inquiète les agriculteurs.|changement||Changer, le changement: -ment ist männlich.
+B2|On recycle le verre depuis longtemps. Le ___ (recycler) du verre est efficace.|recyclage||Recycler, le recyclage: -age ist männlich.
+B2|Le maire a refusé. Son ___ (refuser) a déçu les habitants.|refus||Refuser, le refus: ohne Endung.
+B2|Les ventes baissent. Cette ___ (baisser) dure depuis un an.|baisse||Baisser, la baisse. Das Gegenteil: la hausse.
+B2|Il faut protéger les sols. La ___ (protéger) des sols est une priorité.|protection||Protéger, la protection.
+B2|Les habitants participent peu. Leur faible ___ (participer) s’explique par l’horaire.|participation||Participer, la participation.
+B2|On construit une école. La ___ (construire) durera deux ans.|construction||Construire, la construction.
+B2|Les trains sont lents. Cette ___ (lent) agace les voyageurs.|lenteur||Adjektiv lent, Nomen la lenteur. Ebenso long, la longueur.
+B2|Il est pauvre, et la ___ (pauvre) isole.|pauvreté||Adjektiv pauvre, Nomen la pauvreté: -té ist weiblich.
+B2|Les élèves ont réussi. Leur ___ (réussir) nous réjouit.|réussite;succès||Réussir, la réussite. «Le succès» bedeutet dasselbe.
+B2|Elle a choisi de rester. Ce ___ (choisir) m’a étonné.|choix||Choisir, le choix, in Einzahl und Mehrzahl mit x.
+B2|Beaucoup de gens craignent de perdre leur emploi. La ___ (perdre) de leur emploi leur fait peur.|perte||Perdre, la perte.
+C1|On a supprimé trois lignes de bus. Cette ___ (supprimer) pénalise les aînés.|suppression||Supprimer, la suppression, mit zwei p und zwei s.
+C1|Le conseil a décidé d’élargir la route. L’___ (élargir) de la route commencera en avril.|élargissement||Élargir, l’élargissement. Ebenso vieillir, le vieillissement.
 `,
   },
   {
@@ -185,24 +185,24 @@ C1|Le conseil a décidé d’élargir la route. L’___ de la route commencera e
     rule: 'In der Prüfung zahlt sich aus, wer einen Gedanken auf mehrere Arten sagen kann. Tausche die Bauweise: bien que + Satz oder malgré + Nomen, parce que + Satz oder à cause de + Nomen, pour que oder pour, aktiv oder passiv, zwei Sätze oder ein Relativsatz. Lies den ersten Satz und ergänze den zweiten so, dass er dasselbe sagt.',
     examples: ['Bien qu’il pleuve, ils jouent. Malgré la pluie, ils jouent.', 'On a fermé la rue. La rue a été fermée.', 'Il est trop tard pour partir. Il est si tard qu’on ne peut plus partir.'],
     lines: `
-B1|Il est malade, donc il ne vient pas. Il ne vient pas ___ est malade.|parce qu’il;car il||Folge wird zu Grund: parce qu’il oder car il.
+B1|Il est malade, donc il ne vient pas. Il ne vient pas ___ est malade.|parce qu’il;car il;puisqu’il||Folge wird zu Grund: parce qu’il oder car il.
 B1|Un mécanicien répare la voiture. La voiture est réparée ___ un mécanicien.|par||Aktiv wird passiv: être + Partizip + par.
 B1|Ce livre est plus cher que l’autre. L’autre livre est ___ cher que celui-ci.|moins||Umgekehrter Vergleich: moins … que.
 B2|Malgré sa fatigue, elle continue. Bien qu’elle ___ (être) fatiguée, elle continue.|soit||«Malgré» + Nomen wird zu «bien que» + Subjonctif.
 B2|Bien qu’il fasse froid, il sort sans veste. ___ le froid, il sort sans veste.|malgré||«Bien que» + Satz wird zu «malgré» + Nomen.
-B2|Le vol est annulé parce qu’il y a une grève. Le vol est annulé ___ d’une grève.|à cause;en raison||«Parce que» + Satz wird zu «à cause de» oder «en raison de» + Nomen.
-B2|Travaille, sinon tu échoueras. Si tu ne travailles pas, tu ___.|échoueras||«Sinon» wird zu einem «si»-Satz: si + présent, dann Futur.
+B2|Le vol est annulé parce qu’il y a une grève. Le vol est annulé ___ d’une grève.|à cause;en raison;du fait;à la suite||«Parce que» + Satz wird zu «à cause de» oder «en raison de» + Nomen.
+B2|Travaille, sinon tu échoueras. Si tu ne travailles pas, tu ___.|échoueras;vas échouer||«Sinon» wird zu einem «si»-Satz: si + présent, dann Futur.
 B2|Je ne suis pas riche, donc je ne voyage pas. Si j’étais riche, je ___.|voyagerais||Unwirkliche Gegenwart: si + imparfait, dann conditionnel présent.
 B2|Il a raté son train et il est arrivé en retard. S’il n’avait pas raté son train, il ne ___ pas arrivé en retard.|serait||Unwirkliche Vergangenheit: conditionnel passé, arriver mit être.
 B2|Je t’ai parlé d’un film. Voici le film ___ je t’ai parlé.|dont||«Parler de»: dont verbindet die zwei Sätze.
-B2|« Je viendrai demain », a-t-elle dit. Elle a dit qu’elle ___ le lendemain.|viendrait||Futur wird in der indirekten Rede zum conditionnel.
+B2|« Je viendrai demain », a-t-elle dit. Elle a dit qu’elle ___ le lendemain.|viendrait;allait venir||Futur wird in der indirekten Rede zum conditionnel.
 B2|Seul Paul a répondu. Personne n’a répondu, ___ Paul.|sauf;excepté;hormis;à part||«Nur Paul» heisst «niemand ausser Paul»: sauf.
-B2|On m’a volé mon vélo. Je me suis ___ voler mon vélo.|fait||«Se faire» + Infinitiv: Mir ist etwas passiert. «Fait» bleibt unverändert.
+B2|On m’a volé mon vélo. Je me suis ___ (faire) voler mon vélo.|fait||«Se faire» + Infinitiv: Mir ist etwas passiert. «Fait» bleibt unverändert.
 B2|Il parle si vite qu’on ne le comprend pas. Il parle ___ vite pour qu’on le comprenne.|trop||«Si … que» wird zu «trop … pour que» + Subjonctif.
 B2|Elle a mangé, puis elle est sortie. Après ___ mangé, elle est sortie.|avoir||Gleiches Subjekt: après + infinitif passé, avoir mangé.
-B2|Il faut que vous signiez ce document. Vous ___ signer ce document.|devez||«Il faut que» + Subjonctif wird zu «devoir» + Infinitiv.
-B2|Plus personne n’habite ici. Cette maison n’est ___ habitée.|plus||«Plus personne» wird zu «ne … plus».
-C1|Quand on supprime les cours de sport, on nuit à la santé. ___ les cours de sport nuit à la santé.|supprimer||Ein Infinitiv kann Subjekt sein: Supprimer … nuit à …
+B2|Il faut que vous signiez ce document. Vous ___ (devoir, présent) signer ce document.|devez||«Il faut que» + Subjonctif wird zu «devoir» + Infinitiv.
+B2|Plus personne n’habite ici. Cette maison n’est ___ habitée. (nicht mehr)|plus||«Plus personne» wird zu «ne … plus».
+C1|Quand on supprime les cours de sport, on nuit à la santé. ___ les cours de sport nuit à la santé. (Infinitiv)|supprimer||Ein Infinitiv kann Subjekt sein: Supprimer … nuit à …
 `,
   },
   {
@@ -221,7 +221,7 @@ B2|Ces oranges viennent ___ Maroc.|du||Woher, männlich: de + le wird zu du.
 B2|J’ai trouvé cette recette ___ Internet.|sur|dans;à;en;sur|«Im Internet» heisst «sur Internet», ohne Artikel.
 B2|On en a parlé ___ la télévision.|à||«Im Fernsehen, im Radio»: à la télévision, à la radio.
 B2|J’ai lu cette histoire ___ le journal.|dans||«In der Zeitung»: dans le journal, nicht «sur».
-B2|Il habite ___ troisième étage.|au||«Im dritten Stock»: au troisième étage.
+B2|Il habite ___ troisième étage. (im)|au||«Im dritten Stock»: au troisième étage.
 B2|Elle va au travail ___ vélo.|à|avec;par le;à;sur|«À vélo, à pied, à moto», aber «en train, en voiture, en bus».
 B2|La pharmacie se trouve juste ___ de la poste. (gegenüber)|en face||«Gegenüber von»: en face de.
 B2|Le chat dort ___ la table et le mur. (zwischen)|entre||Zwischen zwei Dingen: entre. Unter vielen: parmi.
@@ -236,12 +236,12 @@ C1|Le village est situé ___ bord du lac.|au||Feste Wendung: au bord de.
     rule: '«Faire» + Infinitiv: etwas veranlassen (je fais réparer ma voiture: ich lasse mein Auto reparieren). «Laisser» + Infinitiv: etwas zulassen (je laisse les enfants jouer). «Se faire» + Infinitiv: etwas an sich machen lassen oder etwas erleiden (il se fait couper les cheveux, elle s’est fait voler son sac). Das Pronomen steht vor «faire»: je la fais réparer. «Fait» bleibt vor dem Infinitiv unverändert. Nach «voir, entendre, regarder» folgt ebenfalls der Infinitiv: je l’entends chanter.',
     examples: ['Ce film m’a fait pleurer.', 'Laisse-moi t’expliquer.', 'Elle s’est fait opérer du genou.'],
     lines: `
-B1|Ce film m’a ___ rire.|fait|laissé;fait;faite;rendu|«Zum Lachen bringen»: faire rire.
+B1|Ce film m’a ___ rire.|fait|mis;fait;faite;rendu|«Zum Lachen bringen»: faire rire.
 B1|___-moi parler ! (lassen, Imperativ, tu)|laisse||Zulassen: laisser + Infinitiv.
 B1|J’ai entendu quelqu’un ___ (crier) dans l’escalier.|crier||Nach «entendre quelqu’un» steht der Infinitiv.
 B2|Mon ordinateur est cassé, je dois le faire ___.|réparer|réparé;réparer;réparant;répare|Nach «faire» steht der Infinitiv.
 B2|Cette nouvelle m’a ___ triste.|rendu|fait;rendu;laissé fait;mis|Vor einem Adjektiv steht «rendre», nicht «faire».
-B2|Je vais me ___ couper les cheveux samedi.|faire||«Sich die Haare schneiden lassen»: se faire couper les cheveux.
+B2|Je vais me ___ couper les cheveux samedi. (veranlassen, nicht zulassen)|faire||«Sich die Haare schneiden lassen»: se faire couper les cheveux.
 B2|Elle s’est fait ___ (voler) son sac dans le tram.|voler||«Se faire voler»: Ihr ist die Tasche gestohlen worden.
 B2|La veste ? Je ___ fait nettoyer.|l’ai|l’ai;ai la;lui ai;ai|Das Pronomen steht vor «faire», nicht vor dem Infinitiv.
 B2|Les rideaux qu’elle a ___ raccourcir sont trop courts.|fait|faits;fait;faites;faire|Vor einem Infinitiv bleibt «fait» immer unverändert.
@@ -260,7 +260,7 @@ C1|Il s’est ___ remarquer par son humour.|fait||«Se faire remarquer»: auffal
     rule: 'Im formellen Text und in der Debatte zählt das Register. Schreib «ne … pas» immer ganz, «cela» statt «ça», «nous» oder «on» einheitlich, «parce que» oder «car», «très» statt «hyper». Fragen stellst du mit Inversion oder «est-ce que»: Pourriez-vous m’indiquer … ? Bitten werden mit dem conditionnel höflich: je voudrais, il faudrait. Umgangssprache wie «bosser», «un truc», «du coup», «un boulot» gehört nicht in den Brief.',
     examples: ['Familier : C’est quoi, ton boulot ?', 'Courant : Quel est ton travail ?', 'Formel : Quelle est votre profession ?'],
     lines: `
-B1|Au téléphone, poliment : Je ___ (vouloir) parler à Mme Morel, s’il vous plaît.|voudrais||Höfliche Bitte: conditionnel, je voudrais.
+B1|Au téléphone, poliment : Je ___ (vouloir, conditionnel) parler à Mme Morel, s’il vous plaît.|voudrais||Höfliche Bitte: conditionnel, je voudrais.
 B1|Familier : « J’en sais rien. » Soigné : « Je n’en sais ___. »|rien||In gepflegter Sprache steht «ne» immer: je n’en sais rien.
 B1|Familier : « un bouquin ». Courant : « un ___ ». (Buch)|livre||«Un bouquin» ist umgangssprachlich für «un livre».
 B2|Dans une lettre, « ça me dérange » devient « ___ me dérange ».|cela||In der Schriftsprache steht «cela» statt «ça».
@@ -271,7 +271,7 @@ B2|Pour conclure une lettre formelle : « Veuillez ___, Madame, mes salutation
 B2|___, je vous écris au sujet de votre annonce. (an eine unbekannte Person)|Madame, Monsieur|salut;coucou;Madame, Monsieur;chers amis|«Salut» und «coucou» passen nur unter Bekannten.
 B2|Familier : « Y a trop de bruit. » Soigné : « ___ trop de bruit. »|il y a||In geschriebener Sprache fällt «il» nicht weg: il y a.
 B2|Dans un article, « plein de gens » devient « ___ personnes ».|de nombreuses|pas mal de;de nombreuses;un tas de;plein|«De nombreuses personnes» passt in jeden formellen Text.
-B2|Familier : « C’est vachement utile. » Courant : « C’est ___ utile. »|très;vraiment||«Vachement» ist umgangssprachlich für «très».
+B2|Familier : « C’est vachement utile. » Courant : « C’est ___ utile. »|très;vraiment;extrêmement||«Vachement» ist umgangssprachlich für «très».
 B2|En débat : « Je ne suis pas tout à ___ d’accord avec vous. »|fait||«Je ne suis pas tout à fait d’accord»: höflicher Widerspruch.
 B2|Le magasin a fermé ; par ___, nous achetons ailleurs. (statt «du coup»)|conséquent||«Du coup» ist gesprochene Sprache, «par conséquent» passt überall.
 B2|Familier : « T’es sûr ? » Soigné : « ___-tu sûr ? »|es||Nur gesprochen wird «tu» vor Vokal zu «t’».

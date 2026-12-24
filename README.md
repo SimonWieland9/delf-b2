@@ -3,7 +3,7 @@
 Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simonwieland9.github.io/delf-b2/, ein Push auf `main` veröffentlicht.
 
 - `npm run dev` startet lokal, `npm test` prüft Inhalte und Lernlogik, `npm run build` erstellt `dist/`.
-- `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben. Karten hängen an der Position in der Liste: Zeilen nur ändern oder anfügen, nie löschen oder umsortieren.
+- `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben. Karten hängen an der Position in der Liste: Zeilen nur ändern oder anfügen, nie löschen oder umsortieren. In jede Lücke darf genau eine Lösung passen: Zeit, Bedeutung oder Anfangsbuchstabe in Klammern dazuschreiben, wo der Satz mehr zulässt, und gleichwertige Schreibweisen als Antwort eintragen.
 - `grammar-more.ts` und `vocab-more.ts` ergänzen die Themen aus `grammar.ts` und `vocab.ts`. Die Reihenfolge beim Lernen steht dort in `order`. Zusatzthemen (`extra`) kommen zuletzt und erhöhen das Tagespensum nicht.
 - `theory.ts` führt in jedes Grammatikthema in drei Schritten ein (Beispiele, raten, Regel), `lesson-quiz.ts` enthält die Fragen in den Lektionen.
 - `src/content/atelier` enthält die Schreib- und Sprechwerkstatt: Theorie zum Mitmachen, Sätze, Absätze, Schreibpläne, bewertete Texte, Reflexe, Sprechkarten, Vorbilder und mögliche Antworten zu den Debatten. `src/lib/atelier.ts` ordnet die Übungen und bestimmt, was in den Tagesplan kommt. Punkte und Texte zum Bewerten sind eigene Setzungen. Übersetzt wird in `fr-atelier.ts` und `fr-ui-atelier.ts`.
@@ -38,5 +38,6 @@ Fehlt eine Datei, liest die Stimme des Geräts.
 
 - Stimmen «julie», «marc» und «paul»: Piper-Modell fr_FR-upmc-medium, Sprachdaten der Université Pierre et Marie Curie, CC BY-SA 4.0. Die Tondateien dieser Stimmen stehen unter derselben Lizenz.
 - Stimme «claire»: Kokoro-82M, Apache 2.0.
+- Einzelne Wörter im Hörtraining: Supertonic 3, Lizenz OpenRAIL-M.
 - Wortliste `public/data/fr-1.txt`: aus dem Wörterbuch von Grammalecte (dictionary-fr), MPL 2.0, siehe `public/data/fr-LICENSE.txt`.
 - Schriften Gabarito, Figtree und Literata: SIL Open Font License 1.1. Symbole: Lucide, ISC.

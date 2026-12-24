@@ -215,6 +215,8 @@ export interface ErrorHunt {
   sentence: string
   wrong: string
   right: string
+  /** weitere richtige Fassungen */
+  also?: string[]
   rule: string
 }
 

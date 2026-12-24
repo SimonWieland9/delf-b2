@@ -2,7 +2,7 @@
 
 Aufruf: python scripts/audio.py liste.json modellordner
 Im Modellordner liegen die Sprachmodelle aus den sherpa-onnx-Releases (Tag tts-models):
-kokoro-multi-lang-v1_0 und vits-piper-fr_FR-upmc-medium. Benötigt sherpa-onnx 1.x, numpy und ffmpeg.
+kokoro-multi-lang-v1_0, vits-piper-fr_FR-upmc-medium und sherpa-onnx-supertonic-3-tts-int8-2026-05-11. Benötigt sherpa-onnx 1.x, numpy und ffmpeg.
 Vorhandene Dateien bleiben unverändert, nicht mehr gebrauchte werden gelöscht.
 """
 
@@ -42,20 +42,44 @@ def piper():
     return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=config, num_threads=4)))
 
 
+def supertonic():
+    folder = models / "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
+    config = sherpa_onnx.OfflineTtsSupertonicModelConfig(
+        duration_predictor=str(folder / "duration_predictor.int8.onnx"),
+        text_encoder=str(folder / "text_encoder.int8.onnx"),
+        vector_estimator=str(folder / "vector_estimator.int8.onnx"),
+        vocoder=str(folder / "vocoder.int8.onnx"),
+        tts_json=str(folder / "tts.json"),
+        unicode_indexer=str(folder / "unicode_indexer.bin"),
+        voice_style=str(folder / "voice.bin"),
+    )
+    return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=config, num_threads=4)))
+
+
 # Stimme: Modell, Sprecher, Tonhöhe. «paul» ist die tiefer gelegte Stimme von «marc».
 voices = {"claire": (kokoro, 30, 1.0), "julie": (piper, 0, 1.0), "marc": (piper, 1, 1.0), "paul": (piper, 1, 0.88)}
+# Einzelne Wörter sprechen Kokoro und Piper unverständlich («poisson» klang wie «boisson»), Supertonic spricht sie sauber.
+word_speakers = {"claire": 1, "marc": 7}
 engines = {}
 
 for number, entry in enumerate(entries):
     path = target / f"{entry['key']}.mp3"
     if path.exists():
         continue
-    make, speaker, pitch = voices[entry["voice"]]
+    word = entry["group"] == "word"
+    make, speaker, pitch = (supertonic, word_speakers[entry["voice"]], 1.0) if word else voices[entry["voice"]]
     if make not in engines:
         engines[make] = make()
     engine = engines[make]
     spoken = entry["text"].replace("’", "'").replace("…", ", ").replace("«", "").replace("»", "")
-    audio = engine.generate(spoken, sid=speaker, speed=0.85 if entry["group"] == "word" else 1.0)
+    # Eine Lücke hinter dem Apostroph («d’ abeilles») sprechen die Modelle als Pause.
+    spoken = spoken.replace("' ", "'")
+    if word:
+        settings = sherpa_onnx.GenerationConfig()
+        settings.sid, settings.speed, settings.num_steps, settings.extra = speaker, 0.9, 8, {"lang": "fr"}
+        audio = engine.generate(spoken, settings)
+    else:
+        audio = engine.generate(spoken, sid=speaker, speed=1.0)
     samples = np.array(audio.samples, dtype=np.float32)
     if len(samples) < 1000:
         raise SystemExit(f"Kein Ton für: {entry['text']}")

@@ -33,8 +33,8 @@ mettre à disposition|zur Verfügung stellen|La commune met des vélos à la {di
     id: 'liaison',
     title: 'Gedanken verknüpfen',
     lines: `
-néanmoins|dennoch, nichtsdestotrotz (beginnt mit «n»)|Le prix est élevé ; {néanmoins}, les clients sont nombreux.
-toutefois|jedoch, allerdings (beginnt mit «t»)|L’idée est bonne ; {toutefois}, elle demande du temps.
+néanmoins|dennoch, nichtsdestotrotz|Le prix est élevé ; {néanmoins}, les clients sont nombreux.
+toutefois|jedoch, allerdings|L’idée est bonne ; {toutefois}, elle demande du temps.
 certes|zwar, gewiss|C’est {certes} plus cher, mais cela dure plus longtemps.
 en outre|ausserdem (Synonym: de plus)|Le train est rapide ; en {outre}, il pollue peu.
 de ce fait|infolgedessen|L’usine a fermé ; de ce {fait}, cent personnes ont perdu leur emploi.
@@ -165,7 +165,7 @@ respecter ses engagements|seine Zusagen einhalten|Votre entreprise n’a pas res
     lines: `
 efficace|wirksam, effizient|Ce traitement est simple et {efficace}.
 pertinent|treffend, sachdienlich|Votre remarque est très {pertinente}.
-indispensable|unentbehrlich (beginnt mit «i»)|L’eau est {indispensable} à la vie.
+indispensable|unentbehrlich|L’eau est {indispensable} à la vie.
 abordable|erschwinglich|Il manque de logements {abordables}.
 inadmissible|unzulässig, nicht hinnehmbar|Un tel comportement est {inadmissible}.
 souhaitable|wünschenswert|Il serait {souhaitable} que tout le monde participe.
@@ -200,7 +200,7 @@ volontiers|gern|Je vous aiderais {volontiers}, mais je suis pris.
 forcément|zwangsläufig|Un produit cher n’est pas {forcément} meilleur.
 éventuellement|allenfalls, gegebenenfalls|Tu pourrais {éventuellement} prendre le train suivant.
 plutôt|eher, ziemlich|Je suis {plutôt} favorable à cette idée.
-quasiment|fast, nahezu (beginnt mit «q»)|La salle était {quasiment} vide.
+quasiment|fast, nahezu|La salle était {quasiment} vide.
 largement|bei Weitem, weitgehend|Dix minutes, c’est {largement} suffisant.
 en vain|vergeblich|J’ai essayé en {vain} de le joindre.
 de toute façon|sowieso, auf jeden Fall|De toute {façon}, il est trop tard.

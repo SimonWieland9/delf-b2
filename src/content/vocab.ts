@@ -503,6 +503,31 @@ export const vocabThemes: VocabTheme[] = [...sources, ...moreVocab].sort((a, b) 
 
 export const allVocab = vocabThemes.flatMap((theme) => theme.items)
 
+/** Wörter mit fast gleicher deutscher Bedeutung. In einer Auswahl stehen sie nie zusammen. */
+const lookalikes = [
+  ['soutenir', 'approuver', 'estimer', 'préconiser'],
+  ['contester', 'nuancer'],
+  ['réticent', 'sceptique'],
+  ['néanmoins', 'toutefois', 'certes'],
+  ['affirmer', 'prétendre'],
+  ['avouer', 'révéler'],
+  ['effectuer', 'accomplir'],
+  ['exercer', 'pratiquer'],
+  ['rédiger', 'établir'],
+  ['à la fois', 'en même temps'],
+  ['largement', 'tout à fait'],
+  ['environ', 'près de'],
+  ['une enquête', 'une étude'],
+  ['atténuer', 'affaiblir', 'freiner'],
+  ['découler de', 'être dû à'],
+  ['indispensable', 'incontournable', 'primordial'],
+  ['un remboursement', 'un dédommagement'],
+  ['durable', 'écoresponsable'],
+  ['un outil', 'un appareil'],
+  ['les loisirs', 'un divertissement'],
+]
+export const confusable = (a: string, b: string) => lookalikes.some((group) => group.includes(a) && group.includes(b))
+
 /**
  * Wörter für den Einstufungstest nach Niveau. Die erfundenen Wörter zeigen,
  * ob jemand zu oft «kenne ich» sagt.

@@ -1,7 +1,7 @@
 // Macht die Seite ohne Netz nutzbar. Dateien mit Hash im Namen und Ton ändern sich nie und kommen aus dem Speicher.
 const pages = 'seite-1'
 // Ändert sich ein Ton oder das Wörterbuch unter gleichem Namen, muss diese Nummer steigen.
-const files = 'dateien-1'
+const files = 'dateien-2'
 
 const scope = self.registration.scope
 
@@ -19,8 +19,9 @@ async function prepare() {
   return wanted
 }
 
-/** Entfernt Skripte früherer Fassungen. Ton bleibt liegen. */
+/** Entfernt Skripte früherer Fassungen und Speicher mit alter Nummer. Aktueller Ton bleibt liegen. */
 async function tidy(wanted) {
+  for (const name of await caches.keys()) if (name.startsWith('dateien-') && name !== files) await caches.delete(name)
   const cache = await caches.open(files)
   for (const request of await cache.keys()) if (request.url.startsWith(`${scope}assets/`) && !wanted.includes(request.url)) await cache.delete(request)
 }

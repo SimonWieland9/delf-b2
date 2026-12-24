@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { t, tc } from '../i18n'
 import { errorHunts } from '../content/hunt'
-import { allVocab } from '../content/vocab'
+import { allVocab, confusable } from '../content/vocab'
 import { modelTexts } from '../content/writing'
 import { checkAnswer } from '../lib/answer'
 import { countWords } from '../lib/correction'
+import type { ErrorHunt } from '../lib/types'
 import { logResult, useStore } from '../lib/store'
 import { Thumb } from '../scenes/Friends'
 import { AccentKeys } from './Exercises'
@@ -41,6 +42,13 @@ export function chunks(parts: { text: string; tap: boolean }[]): { text: string;
   return list
 }
 
+/** «j’avais» und «avais» gelten beide, solange der Fehler nicht im weggelassenen Teil steckt. */
+export function isFix({ wrong, right, also = [] }: ErrorHunt, given: string): boolean {
+  const [prefix = ''] = right.match(/^\p{L}+’/u) ?? []
+  const short = prefix && wrong.startsWith(prefix) ? [right.slice(prefix.length)] : []
+  return checkAnswer(given, [right, ...also, ...short]) === 'correct'
+}
+
 export function HuntRun() {
   const { log } = useStore()
   const start = useStart()
@@ -62,7 +70,7 @@ export function HuntRun() {
     )
   }
   const found = tapped !== null && parts[tapped].hit
-  const right = checked && checkAnswer(value, [hunt.right]) === 'correct'
+  const right = checked && isFix(hunt, value)
   return (
     <>
       <Back to="ueben">{t('Üben')}</Back>
@@ -109,7 +117,7 @@ export function HuntRun() {
               event.preventDefault()
               if (!value.trim()) return
               setChecked(true)
-              if (checkAnswer(value, [hunt.right]) === 'correct') setPoints(points + 1)
+              if (isFix(hunt, value)) setPoints(points + 1)
             }}
           >
             <input
@@ -179,7 +187,7 @@ export function BlitzRun() {
   const [flash, setFlash] = useState<{ option: string; answer: string } | null>(null)
   const [best] = useState(() => Math.max(0, ...log.filter((entry) => entry.kind === 'blitz').map((entry) => entry.correct)))
   const word = words[index % words.length]
-  const options = useMemo(() => shuffle([word, ...shuffle(allVocab.filter((item) => item.theme === word.theme && item.id !== word.id)).slice(0, 3)]), [word])
+  const options = useMemo(() => shuffle([word, ...shuffle(allVocab.filter((item) => item.theme === word.theme && item.id !== word.id && !confusable(item.fr, word.fr))).slice(0, 3)]), [word])
   const over = startedAt > 0 && left <= 0
 
   useEffect(() => {

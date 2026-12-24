@@ -29,6 +29,12 @@ export function isTypo(given: string, answer: string): boolean {
   return restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2)
 }
 
+/** Anfangsbuchstabe und Länge. Ohne diese Angaben passt zu vielen deutschen Bedeutungen mehr als ein Wort. */
+export function cue(answer: string): { start: string; count: number } {
+  const letters = answer.match(/\p{L}/gu) ?? []
+  return { start: letters[0] ?? '', count: letters.length }
+}
+
 export type AnswerResult = 'correct' | 'accent' | 'wrong'
 
 export function checkAnswer(given: string, accepted: string[]): AnswerResult {

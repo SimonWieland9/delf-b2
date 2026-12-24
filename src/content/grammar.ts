@@ -25,7 +25,7 @@ B1|Je voudrais que tu ___ (venir) avec moi.|viennes||Wunsch + que: que tu vienne
 B1|Il est important que nous ___ (être) à l’heure.|soyons||«Il est important que» drückt Notwendigkeit aus: que nous soyons.
 B2|Elle a tout préparé pour que la réunion se ___ bien.|passe|passe;passera;passait;passerait|«Pour que» verlangt den Subjonctif: que la réunion se passe.
 B2|J’espère que vous ___ réussir votre examen.|allez|alliez;allez;ayez;aillez|«Espérer que» steht mit dem Indikativ: vous allez réussir.
-B2|Je ne crois pas que cette mesure ___ (être) efficace.|soit||Verneintes «croire» drückt Zweifel aus: qu’elle soit.
+B2|Je doute que cette mesure ___ (être) efficace.|soit||«Douter que» drückt Zweifel aus: qu’elle soit.
 B2|Partons avant qu’il ne ___ (faire) nuit.|fasse||«Avant que» + Subjonctif. Das «ne» ist hier keine Verneinung.
 B2|Nous acceptons, à condition que les délais ___ respectés.|soient|sont;soient;seront;seraient|«À condition que» verlangt den Subjonctif: qu’ils soient.
 B2|Après qu’il ___, tout le monde s’est remis à parler.|est parti|soit parti;est parti;parte;partait|Nach «après que» steht der Indikativ, weil die Handlung schon geschehen ist.
@@ -53,10 +53,10 @@ C1|Il n’y a personne ici qui ___ (comprendre) mes blagues.|comprenne||Nach ein
 *C1|Au cas où vous ___ un problème, appelez ce numéro.|auriez|avez;auriez;aurez;ayez|«Au cas où» steht mit dem conditionnel: vous auriez.
 B1|Si vous ___ (vouloir), nous pouvons commencer maintenant.|voulez||Reale Bedingung: si + présent.
 B1|Si les transports étaient gratuits, plus de gens les ___ (utiliser).|utiliseraient||Si + imparfait, dann conditionnel présent.
-B2|Si la mairie ___ les habitants, le projet aurait été mieux accepté.|avait consulté|consultait;avait consulté;aurait consulté;a consulté|Hauptsatz im conditionnel passé, also si + plus-que-parfait.
+B2|Si la mairie ___ les habitants l’an dernier, le projet aurait été mieux accepté.|avait consulté|consultait;avait consulté;aurait consulté;a consulté|Hauptsatz im conditionnel passé, also si + plus-que-parfait.
 B2|J’___ (devoir, «hätte … sollen») partir plus tôt hier, j’ai raté le train.|aurais dû||«Ich hätte … sollen»: conditionnel passé von devoir.
 B2|À ta place, j’___ (accepter) cette offre sans hésiter.|accepterais;aurais accepté||«À ta place» ersetzt einen si-Satz: conditionnel présent. Ist das Angebot schon vorbei: j’aurais accepté.
-B2|Selon la presse, le ministre ___ démissionner prochainement.|pourrait|pourrait;puisse;pouvait;ait pu|Ungesicherte Information: conditionnel présent.
+B2|Selon la presse, le ministre ___ démissionner prochainement.|pourrait|pourrait;puisse;pouvoir;ait pu|Ungesicherte Information: conditionnel présent.
 B2|Si nous n’agissons pas, la situation ___ (s’aggraver, futur).|s’aggravera;va s’aggraver||Reale Bedingung mit Folge in der Zukunft: futur.
 B2|Même si c’___ difficile, il faudrait essayer.|était|était;serait;soit;sera|«Même si» folgt denselben Regeln wie «si»: nie conditionnel.
 B1|Si tu ___ (avoir) froid, prends mon pull.|as||Reale Bedingung: si + présent, der Hauptsatz kann im Imperativ stehen.
@@ -111,7 +111,7 @@ C1|Il ___ veut encore à son ancien chef de l’avoir licencié.|en|y;lui;le;en|
 *B1|Voilà le film ___ tout le monde parle.|dont|que;dont;qui;où|«Parler de»: dont.
 *B2|La raison pour ___ il a démissionné reste inconnue.|laquelle|laquelle;que;quoi;dont|Präposition + weibliche Sache: pour laquelle.
 *C1|Les principes au nom ___ elle se bat sont clairs.|desquels|desquels;dont;lesquels;auxquels|«Au nom de» + lesquels wird zu «au nom desquels». «Dont» steht nicht nach Präpositionalgruppen.
-B1|Le quartier ___ j’ai grandi est très calme.|où||Ort: où.
+B1|Le quartier ___ j’ai grandi est très calme.|où;dans lequel||Ort: où.
 B1|Les articles ___ j’ai lus étaient intéressants.|que||Direktes Objekt: que.
 B2|C’est un problème ___ il faut réfléchir.|auquel|auquel;dont;que;lequel|«Réfléchir à» + lequel wird zu auquel.
 B2|___ m’inquiète, c’est le manque de moyens.|ce qui||Subjekt ohne Bezugswort: ce qui.
@@ -137,27 +137,27 @@ C1|Il n’a pas répondu, ce ___ je m’attendais d’ailleurs.|à quoi|que;dont
     rule: 'Das passé composé erzählt abgeschlossene Ereignisse, das imparfait beschreibt Zustände, Gewohnheiten und Hintergründe. Das plus-que-parfait steht für das, was davor geschah. Bei «depuis» mit andauernder Handlung steht im Französischen das Präsens oder das imparfait.',
     examples: ['Il pleuvait quand je suis sorti.', 'Elle avait déjà mangé quand il est arrivé.', 'J’habite ici depuis dix ans.'],
     lines: `
-*A2|Hier, nous ___ au cinéma.|sommes allés|allions;sommes allés;avons allé;allons|Abgeschlossenes Ereignis, «aller» mit être: nous sommes allés.
+*A2|Hier, nous ___ au cinéma.|sommes allés|irons;sommes allés;avons allé;allons|Abgeschlossenes Ereignis, «aller» mit être: nous sommes allés.
 *B1|Quand j’étais petit, je ___ (jouer) souvent dehors.|jouais||Gewohnheit in der Vergangenheit: imparfait.
-*B2|Quand elle est arrivée, le train ___ (partir, déjà).|était déjà parti||Vorzeitigkeit: plus-que-parfait: était déjà parti.
+*B2|Quand elle est arrivée, le train ___ (partir, déjà) depuis dix minutes.|était déjà parti||Vorzeitigkeit: plus-que-parfait: était déjà parti.
 *C1|Cela faisait deux heures qu’il ___ quand le téléphone a sonné.|attendait|attendait;a attendu;avait attendu;attend|Andauernde Handlung vor einem Zeitpunkt der Vergangenheit: imparfait.
 B1|Je ___ (dormir) quand tu as appelé.|dormais||Hintergrundhandlung: imparfait.
 B1|Soudain, la lumière ___ (s’éteindre).|s’est éteinte;s’éteignit||Plötzliches Ereignis: passé composé, angeglichen an «la lumière».
 B2|Il travaille ici ___ 2019.|depuis|depuis;pendant;il y a;dès que|Die Handlung dauert an: depuis.
-B2|Nous avons vécu à Rome ___ trois ans, puis nous sommes rentrés.|pendant|depuis;pendant;il y a;en|Abgeschlossene Dauer: pendant.
+B2|Nous avons vécu à Rome ___ trois ans, puis nous sommes rentrés.|pendant|depuis;pendant;dès;en|Abgeschlossene Dauer: pendant.
 B2|J’ai retrouvé les clés que j’___ (perdre) la veille.|avais perdues||Vorzeitigkeit, angeglichen an «les clés»: avais perdues.
 B2|À l’époque, on ne ___ pas encore d’Internet.|parlait|parlait;a parlé;avait parlé;parlerait|Zustand in der Vergangenheit: imparfait.
 B2|Elle a commencé ses études ___ deux ans.|il y a|depuis;il y a;pendant;dans|Zeitpunkt vor heute: il y a.
 B2|Il m’a dit qu’il ___ (finir) son rapport la semaine précédente.|avait fini||Vorzeitigkeit in der indirekten Rede: plus-que-parfait.
 B1|Nous ___ (manger) tranquillement quand quelqu’un a frappé à la porte.|mangions||Hintergrundhandlung: imparfait. Vor «i» braucht es kein zusätzliches e: mangions.
-B1|Samedi dernier, elle ___ (prendre) le premier train pour Genève.|a pris||Einmaliges, abgeschlossenes Ereignis: passé composé.
+B1|Samedi dernier, elle ___ (prendre) le premier train pour Genève, puis elle a visité un musée.|a pris||Einmaliges, abgeschlossenes Ereignis: passé composé.
 B1|Avant, il y ___ (avoir) une boulangerie au coin de la rue.|avait||Zustand in der Vergangenheit: imparfait, il y avait.
-B2|En entrant dans la pièce, j’ai tout de suite compris qu’on ___ (fouiller) mes affaires.|avait fouillé||Das Durchsuchen geschah vorher: plus-que-parfait.
+B2|En rentrant du travail, j’ai compris qu’on ___ (fouiller) mes affaires pendant mon absence.|avait fouillé||Das Durchsuchen geschah vorher: plus-que-parfait.
 B2|Nous ___ ici depuis trois ans et nous nous y plaisons beaucoup.|habitons|habitons;avons habité;habitions;avions habité|«Depuis» und die Situation dauert heute noch an: présent.
 B2|Ce matin, elle ___ (descendre) les poubelles avant de partir.|a descendu||Mit direktem Objekt steht «descendre» mit avoir: elle a descendu les poubelles.
 B2|Nous ___ sortir quand le téléphone a sonné.|allions|sommes allés;étions allés;allions;irions|«Wir wollten gerade …»: futur proche in der Vergangenheit, aller im imparfait + Infinitiv.
 B2|Il ___ à Lausanne pendant dix ans avant de rentrer au Québec.|a vécu|vivait;a vécu;vit;vive|Abgeschlossene Dauer mit «pendant»: passé composé, nicht imparfait.
-B2|Quand les pompiers sont arrivés, les voisins ___ (éteindre, déjà) le feu.|avaient déjà éteint||Vorzeitigkeit: plus-que-parfait. «Déjà» steht zwischen Hilfsverb und Partizip.
+B2|Quand les pompiers sont arrivés, il n’y avait plus de flammes : les voisins ___ (éteindre, déjà) le feu.|avaient déjà éteint||Vorzeitigkeit: plus-que-parfait. «Déjà» steht zwischen Hilfsverb und Partizip.
 C1|Le vieil homme se leva, ___ son chapeau et sortit sans un mot.|prit|prenait;a pris;prenne;prit|Literarische Erzählung: Kette von Ereignissen im passé simple, il prit.
 `,
   },
@@ -175,13 +175,13 @@ B1|Le médecin lui a conseillé ___ se reposer.|de||Aufforderung in der indirekt
 B1|Je ne sais pas ___ il veut.|ce qu’|qu’est-ce qu’;ce qu’;qu’;quoi|«Qu’est-ce que» wird zu «ce que».
 B2|Elle a dit qu’elle ___ malade la semaine d’avant.|avait été|a été;avait été;serait;soit|Vorzeitigkeit: plus-que-parfait.
 B2|Il a annoncé qu’il partirait ___. («demain»)|le lendemain;le jour suivant;le jour d’après||Aus «demain» wird «le lendemain».
-B2|Le journaliste a demandé au maire ___ il comptait faire.|ce qu’||«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».
-B2|Elle a répondu qu’elle ne ___ (savoir) pas encore.|savait||Présent wird in der Vergangenheit zum imparfait.
-B2|On m’a demandé si j’___ déjà travaillé à l’étranger.|avais|ai;avais;aurais;aie|Passé composé wird zum plus-que-parfait.
+B2|Le journaliste a demandé au maire ___ il comptait faire. (« Qu’est-ce que vous comptez faire ? »)|ce qu’||«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».
+B2|Hier, elle a répondu qu’elle ne ___ (savoir) pas encore.|savait||Présent wird in der Vergangenheit zum imparfait.
+B2|Avant de m’engager, en 2015, on m’a demandé si j’___ déjà travaillé à l’étranger.|avais|ai;avais;aurais;aie|Passé composé wird zum plus-que-parfait.
 B2|Ils nous ont dit de ne pas ___ (s’inquiéter).|nous inquiéter||Infinitiv mit angepasstem Reflexivpronomen: nous inquiéter.
-B1|Il m’a demandé où j’___ (habiter).|habitais||Aus dem Präsens der direkten Frage wird nach «il a demandé» das imparfait.
+B1|Le jour de notre rencontre, il m’a demandé où j’___ (habiter).|habitais||Aus dem Präsens der direkten Frage wird nach «il a demandé» das imparfait.
 B1|Je me demande ___ il arrivera : ce soir ou demain ? (wann)|quand||Indirekte Frage: Fragewort + normale Wortstellung, ohne «est-ce que».
-B2|Elle m’a assuré qu’elle ___ (envoyer) le dossier dès le lendemain.|enverrait;allait envoyer||Zukunft aus Sicht der Vergangenheit: conditionnel présent. Der Stamm ist enverr-.
+B2|Elle m’a promis qu’elle ___ (envoyer) le dossier dès le lendemain.|enverrait;allait envoyer||Zukunft aus Sicht der Vergangenheit: conditionnel présent. Der Stamm ist enverr-.
 B2|Le témoin a affirmé qu’il n’___ (voir) personne ce soir-là.|avait vu||Vorzeitigkeit nach «il a affirmé»: plus-que-parfait.
 B2|« Qu’est-ce qui s’est passé ? » Il veut savoir ___ s’est passé.|ce qui|ce qui;qu’est-ce qui;ce que;quoi|«Qu’est-ce qui» (Subjekt) wird in der indirekten Frage zu «ce qui».
 B2|« Taisez-vous ! » Elle leur a ordonné ___.|de se taire|à se taire;de vous taire;de se taire;se taire|Befehl in der indirekten Rede: de + Infinitiv, das Reflexivpronomen passt sich an: se.
@@ -227,10 +227,10 @@ C1|Elle s’est ___ couper les cheveux.|fait|faite;fait;faits;faire|«Fait» ble
     rule: 'Konnektoren zeigen den Gedankengang. Grund: car, puisque, en raison de, grâce à (positiv), à cause de (negativ). Folge: donc, c’est pourquoi, par conséquent. Gegensatz: cependant, en revanche, alors que. Einräumung: bien que + Subjonctif, malgré + Nomen, pourtant. Ziel: afin de + Infinitiv.',
     examples: ['Malgré la pluie, ils sont sortis.', 'Il est tard, c’est pourquoi je rentre.', 'Grâce à toi, j’ai réussi.'],
     lines: `
-*A2|Je reste à la maison ___ je suis malade.|parce que|parce que;donc;mais;pour|Grund: parce que.
-*B1|Il pleuvait, ___ nous sommes sortis.|pourtant|donc;pourtant;car;parce que|Gegen die Erwartung: pourtant.
+*A2|Je reste à la maison ___ je suis malade.|parce que|parce que;donc;malgré;pour|Grund: parce que.
+*B1|Il pleuvait très fort, ___ nous avons mangé dehors.|pourtant|donc;pourtant;car;parce que|Gegen die Erwartung: pourtant.
 *B2|___ les critiques, le projet a été adopté.|malgré|bien que;malgré;pourtant;alors que|Vor einem Nomen: malgré.
-*C1|Le projet est coûteux ; il n’en est pas ___ utile.|moins|plus;moins;pourtant;autant|«Il n’en est pas moins …» heisst «ist dennoch …».
+*C1|Ce projet a des défauts ; il n’en est pas ___ utile, et nous le soutiendrons.|moins|plus;moins;pourtant;autant|«Il n’en est pas moins …» heisst «ist dennoch …».
 B1|___ ton aide, j’ai terminé à temps.|grâce à|à cause de;grâce à;faute de;afin de|Positiver Grund: grâce à.
 B1|Le vol a été annulé ___ du brouillard.|à cause|grâce;à cause;malgré;en vue|Negativer Grund: à cause de.
 B2|Elle travaille beaucoup ___ de payer ses études.|afin|afin;malgré;faute;à cause|Ziel mit Infinitiv: afin de.
@@ -287,13 +287,13 @@ C1|Nous nous attendons ___ ce que la situation s’améliore.|à||S’attendre �
     rule: 'Passiv: être in der passenden Zeit + Partizip, der Handelnde folgt mit «par». Der gérondif (en + -ant) zeigt Gleichzeitigkeit, Mittel oder Bedingung und bezieht sich auf das Subjekt. Das participe présent ohne «en» drückt oft einen Grund aus und wirkt formell.',
     examples: ['La loi a été votée par le Parlement.', 'On apprend en faisant des erreurs.', 'Étant malade, il est resté chez lui.'],
     lines: `
-*A2|Ce gâteau est fait ___ ma grand-mère.|par|par;de;pour;avec|Handelnde Person im Passiv: par.
+*A2|Ce gâteau est fait ___ ma grand-mère.|par|par;de;sur;en|Handelnde Person im Passiv: par.
 *B1|Il écoute de la musique en ___ (travailler).|travaillant||Gérondif: en travaillant.
-*B2|La nouvelle loi ___ votée hier soir.|a été|est;a été;était;a|Passiv im passé composé: a été votée.
+*B2|La nouvelle loi ___ votée hier soir.|a été|est;a été;sera;a|Passiv im passé composé: a été votée.
 *C1|Une fois les travaux ___, la rue rouvrira.|terminés|terminant;terminés;terminer;en terminant|Partizipialsatz: angeglichen an «les travaux».
 B1|Elle s’est blessée en ___ (faire) du ski.|faisant||Gérondif von faire: en faisant.
 B1|Les billets ___ (vendre, présent, passif) en ligne.|sont vendus||Passiv im Präsens: sont vendus.
-B2|Le pont ___ construit l’année prochaine.|sera|sera;soit;est;a été|Passiv im Futur: sera construit.
+B2|Le pont ___ construit l’année prochaine.|sera|sera;soit;était;a été|Passiv im Futur: sera construit.
 B2|Ne ___ (connaître) personne, il se sentait seul.|connaissant||Participe présent mit Grund: ne connaissant personne.
 B2|C’est en ___ (lire) beaucoup qu’on enrichit son vocabulaire.|lisant||Gérondif als Mittel: en lisant.
 B2|Il faudrait que les règles ___ respectées par tous.|soient|sont;soient;seront;étaient|Passiv im Subjonctif: soient respectées.
@@ -317,7 +317,7 @@ C1|Les personnes ___ en retard devront attendre l’entracte.|arrivant|en arriva
     rule: 'Neben «ne … pas» gibt es ne … plus (nicht mehr), ne … jamais (nie), ne … rien, ne … personne, ne … aucun(e) und ne … ni … ni. «Ne … que» heisst «nur». Beim Infinitiv stehen beide Teile davor: ne pas fumer. «Personne» und «rien» können auch Subjekt sein.',
     examples: ['Je n’ai vu personne.', 'Il ne reste que deux places.', 'Personne n’est venu.'],
     lines: `
-*A2|Je ne fume ___ depuis dix ans : j’ai arrêté.|plus|plus;jamais;pas encore;rien|«Nicht mehr»: ne … plus.
+*A2|Je ne fume ___ depuis dix ans : j’ai arrêté.|plus|plus;personne;pas encore;rien|«Nicht mehr»: ne … plus.
 *B1|Il ___ reste que deux places.|ne|ne;n’;en;pas|«Nur»: ne … que.
 *B2|Je n’ai reçu ___ réponse à ma lettre.|aucune|aucune;aucun;personne;rien|«Keine einzige», weiblich: aucune.
 *C1|Nul ___ censé ignorer la loi.|n’est|n’est;est;ne soit;n’ait|«Nul» als Subjekt steht immer mit «ne»: nul n’est censé.
@@ -377,7 +377,7 @@ C1|Plus il vieillit, ___ il devient drôle.|plus|plus;de plus;le plus;davantage|
     rule: 'Nach «quand», «dès que», «aussitôt que» und «tant que» steht bei Zukünftigem das Futur, nicht das Präsens wie im Deutschen. Das futur antérieur (aurai/serai + Partizip) zeigt, was vorher abgeschlossen sein wird. «Dans» = in (ab jetzt), «en» = innerhalb von (benötigte Zeit), «d’ici» = bis spätestens. «Il y a» = vor, «depuis» = seit, «pendant» = während.',
     examples: ['Dès que j’aurai fini, je t’appellerai.', 'Le bus part dans cinq minutes.', 'Elle a lu ce roman en deux jours.'],
     lines: `
-B1|Quand tu ___ (être) à la gare, envoie-moi un message.|seras||Das Ereignis liegt in der Zukunft: Nach «quand» steht das Futur, quand tu seras.
+B1|Ce soir, quand tu ___ (être) à la gare, envoie-moi un message.|seras||Das Ereignis liegt in der Zukunft: Nach «quand» steht das Futur, quand tu seras.
 B1|Le train part ___ dix minutes : dépêche-toi !|dans|en;il y a;dans;pendant|Zeitpunkt in der Zukunft, ab jetzt gerechnet: dans.
 B1|Elle a couru ses dix kilomètres ___ cinquante minutes.|en|dans;en;depuis;dès|Benötigte Zeit: en. «Dans» hiesse «in fünfzig Minuten, von jetzt an».
 B1|Nous nous sommes mariés ___ douze ans. (vor)|il y a;voilà;voici||Zeitpunkt vor heute: il y a.
@@ -389,7 +389,7 @@ B2|Tant qu’il ___, nous resterons à l’intérieur.|pleuvra|pleuvra;pleuve;au
 B2|J’apprends le français ___ trois ans et je continue avec plaisir. (seit)|depuis||Die Handlung dauert an: depuis + présent.
 B2|Il a plu ___ toute la durée du festival. (während)|pendant;durant||Abgeschlossene Dauer: pendant.
 B2|Quand vous ___ (lire) ce message, je serai déjà loin.|lirez;aurez lu||Beide Teile liegen in der Zukunft: quand vous lirez (oder aurez lu, «gelesen habt»).
-C1|Elle n’est toujours pas là ? Elle ___ son train, sans doute.|aura raté|ratera;raterait;aura raté;avait raté|Vermutung über etwas Vergangenes: Das futur antérieur heisst hier «sie wird wohl verpasst haben».
+C1|Le train est arrivé il y a une heure, mais sans Julie. Elle ___ sa correspondance, sans doute.|aura raté|ratera;raterait;aura raté;ratait|Vermutung über etwas Vergangenes: Das futur antérieur heisst hier «sie wird wohl verpasst haben».
 C1|D’ici à ce que tu ___ (être) prêt, le film sera fini.|sois||«D’ici à ce que» verlangt den Subjonctif: que tu sois.
 `,
   },
@@ -527,7 +527,7 @@ B1|Elle a passé trois jours à l’___. (Spital)|hôpital||Zirkumflex auf dem o
 B1|Comment t’___-tu ? (heissen)|appelles||Vor stummem e wird das l verdoppelt: tu t’appelles.
 B1|Elle ___ (acheter, présent) ses légumes au marché.|achète||Vor stummem e bekommt «acheter» einen accent grave: elle achète.
 B2|Nous vous ___ dès que possible.|rappelons|rappellons;rappelons;rapelons;rappèlons|Bei «nous» hört man die Endung, also nur ein l: rappelons, aber il rappelle.
-B2|L’entreprise veut ___ de nouveaux produits. (entwickeln)|développer||Ein l und zwei p: développer.
+B2|L’entreprise veut ___ de nouveaux produits. (entwickeln, beginnt mit «d»)|développer||Ein l und zwei p: développer.
 B2|Elle a quinze ans d’expérience ___. (beruflich)|professionnelle||Ein f, zwei s, zwei n, und weiblich mit -lle: professionnelle.
 B2|Ce fauteuil est très ___. (bequem)|confortable||Mit n, nicht mit m wie in «komfortabel»: confortable.
 B2|La ___ internet est mauvaise, je ne t’entends plus. (Verbindung)|connexion||Zwei n und ein x, anders als im Englischen: connexion.

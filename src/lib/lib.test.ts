@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { grammarTopics } from '../content/grammar'
-import { checkAnswer } from './answer'
+import { errorHunts } from '../content/hunt'
+import { isFix } from '../views/Games'
+import { checkAnswer, cue } from './answer'
 import { countWords, criteria, parseCorrection, totalPoints } from './correction'
 import { compareDictation, dictationAccuracy } from './dictation'
 import { grammarLevel, nextPlacementItem, topicStatus, vocabLevel, type Answered } from './placement'
@@ -14,6 +16,24 @@ describe('checkAnswer', () => {
     expect(checkAnswer('aggravera', ['s’aggravera'])).toBe('wrong')
     expect(checkAnswer('interesse', ['intéressé'])).toBe('accent')
     expect(checkAnswer('', ['à'])).toBe('wrong')
+  })
+})
+
+describe('cue', () => {
+  it('nennt Anfangsbuchstaben und Länge ohne Satzzeichen', () => {
+    expect(cue('main-d’œuvre')).toEqual({ start: 'm', count: 10 })
+    expect(cue('')).toEqual({ start: '', count: 0 })
+  })
+})
+
+describe('Fehlerjagd', () => {
+  const hunt = (id: string) => errorHunts.find((entry) => entry.id === id)!
+
+  it('lässt gleichwertige Verbesserungen gelten', () => {
+    expect(isFix(hunt('eh-6'), 'avais')).toBe(true)
+    expect(isFix(hunt('eh-67'), 'venez')).toBe(true)
+    // Hier steckt der Fehler gerade im Buchstaben vor dem Apostroph.
+    expect(isFix(hunt('eh-20'), 'est')).toBe(false)
   })
 })
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { t, tc } from '../i18n'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { allVocab } from '../content/vocab'
-import { checkAnswer, isTypo, type AnswerResult } from '../lib/answer'
+import { checkAnswer, cue, isTypo, type AnswerResult } from '../lib/answer'
 import { hasAudio } from '../lib/audio'
 import { complete, voiceFor } from '../lib/audio-key'
 import { verbTask } from '../lib/conjugation'
@@ -259,8 +259,12 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
 
   const solution = solutionOf(exercise)
   const listening = exercise.ear && !isRepeat
+  // Der Artikel gehört bei eigenen Karten zur Antwort, soll hier aber nicht mitzählen.
+  const initial = /^[vo]:/.test(exercise.cardId) ? cue(exercise.answers[0].replace(article, '')) : null
   // Bei Grammatik ist der eine Buchstabe oft gerade die Frage, deshalb nur bei Wörtern.
   const typo = result === 'wrong' && !isRepeat && before && /^[vo]:/.test(exercise.cardId) && isTypo(value, exercise.answers[0])
+
+  const tip = exercise.answers[0].slice(0, Math.max(1, Math.floor(exercise.answers[0].length / (initial ? 2 : 3))))
 
   function forgive() {
     forgiveTypo(before!, exercise.cardId, exercise.skill)
@@ -300,6 +304,9 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
           <p className="hint" lang="de">
             {exercise.hint}
           </p>
+        )}
+        {initial && !result && !listening && (
+          <p className="hint">{t('Beginnt mit «{start}», {count} Buchstaben', { start: initial.start, count: initial.count })}</p>
         )}
         {exercise.written && <p className="hint">{t('So hast du es geschrieben: «{wrong}». Schreib es richtig.', { wrong: exercise.written })}</p>}
 
@@ -359,7 +366,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
                 {helped && (
                   <span className="hint">
                     {t('Beginnt mit «')}
-                    <span lang="fr">{exercise.answers[0].slice(0, exercise.answers[0].length > 4 ? 2 : 1)}</span>»
+                    <span lang="fr">{tip}</span>»
                   </span>
                 )}
               </div>

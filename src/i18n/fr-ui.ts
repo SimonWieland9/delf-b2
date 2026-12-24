@@ -217,6 +217,7 @@ export const ui = {
   'Aus deinem Fehlerheft': 'De ton carnet d’erreurs',
   'So hast du es geschrieben: «{wrong}». Schreib es richtig.': 'Tu as écrit : « {wrong} ». Corrige.',
   'Beginnt mit «': 'Commence par «',
+  'Beginnt mit «{start}», {count} Buchstaben': 'Commence par « {start} », {count} lettres',
   'Sonderzeichen einfügen': 'Insérer un caractère spécial',
   'Eigener Beispielsatz': 'Ta propre phrase',
   'Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.':
@@ -689,7 +690,8 @@ export const ui = {
   'Stimmen:': 'Voix :',
   '(Apache 2.0) und': '(Apache 2.0) et',
   'Piper, Stimme UPMC': 'Piper, voix UPMC',
-  '). Wortliste:': '). Liste de mots :',
+  '), einzelne Wörter:': '), mots isolés :',
+  '(OpenRAIL-M). Wortliste:': '(OpenRAIL-M). Liste de mots :',
   '(MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.':
     '(MPL 2.0). Tous les exercices ont été écrits pour ce site et ne sont pas des sujets officiels.',
 
