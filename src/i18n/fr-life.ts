@@ -173,7 +173,7 @@ export const lifeContent: Record<string, string> = {
   'Es geht nur um die späte Ankunft. An den Daten ändert er nichts.':
     'Il s’agit seulement de l’arrivée tardive. Il ne change rien aux dates.',
   '«Inutile de» heisst: nicht nötig. Die Schwester holt sie ab.':
-    '« Inutile de » signifie que ce n’est pas nécessaire. Sa sœur vient la chercher.',
+    '« Inutile de » signifie que ce n’est pas nécessaire. La sœur de la cliente vient les chercher.',
   'Das Brot kommt von einem Kollegen, nur die Gipfeli fehlen.':
     'Le pain vient d’un collègue, seuls les croissants manquent.',
   'Im Passiv richtet sich das Partizip nach «la chambre»: «réservée». Einen Kollegen vor Gästen blosszustellen gehört sich nicht.':

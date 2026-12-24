@@ -114,7 +114,7 @@ Denise, qui vit avec trois chats, n’est pas du tout de cet avis. « Le mien m
       'une règle presque impossible à contrôler',
     ],
     plan: [
-      'Accroche : l’arrêt de sortie le plus étrange de l’année',
+      'Accroche : l’interdiction de sortie la plus étrange de l’année',
       'Problématique : peut-on limiter la liberté d’un animal domestique pour en protéger un autre ?',
       'Partie 1 : une mesure justifiée par l’urgence. Exemple : l’oiseau dont il ne reste que quelques couples',
       'Partie 2 : une solution difficile à appliquer et incomplète. Exemple : le chat de Denise à cinq heures du matin',

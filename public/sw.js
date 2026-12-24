@@ -1,7 +1,7 @@
 // Macht die Seite ohne Netz nutzbar. Dateien mit Hash im Namen und Ton ändern sich nie und kommen aus dem Speicher.
 const pages = 'seite-1'
 // Ändert sich ein Ton oder das Wörterbuch unter gleichem Namen, muss diese Nummer steigen.
-const files = 'dateien-2'
+const files = 'dateien-3'
 
 const scope = self.registration.scope
 

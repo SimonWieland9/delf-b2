@@ -42,6 +42,6 @@ Fehlt eine Datei, liest die Stimme des Geräts.
 
 - Stimmen «julie», «marc» und «paul»: Piper-Modell fr_FR-upmc-medium, Sprachdaten der Université Pierre et Marie Curie, CC BY-SA 4.0. Die Tondateien dieser Stimmen stehen unter derselben Lizenz.
 - Stimme «claire»: Kokoro-82M, Apache 2.0.
-- Einzelne Wörter im Hörtraining: Supertonic 3, Lizenz OpenRAIL-M.
+- Einzelne Wörter, Debattenfragen und einzelne schwierige Sätze: Supertonic 3, Lizenz OpenRAIL-M.
 - Wortliste `public/data/fr-1.txt`: aus dem Wörterbuch von Grammalecte (dictionary-fr), MPL 2.0, siehe `public/data/fr-LICENSE.txt`.
 - Schriften Gabarito, Figtree und Literata: SIL Open Font License 1.1. Symbole: Lucide, ISC.

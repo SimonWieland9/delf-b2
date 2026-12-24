@@ -223,6 +223,7 @@ export const atelierContent: Record<string, string> = {
   '«Problème», «mettre», «lampes» und «c’est» wiederholen sich. Genaue Wörter wie «l’éclairage» oder «éteindre» stehen sogar in der Aufgabe.': '« Problème », « mettre », « lampes » et « c’est » se répètent. Des mots précis comme « l’éclairage » ou « éteindre » figurent pourtant dans le sujet.',
   'Einfache Sätze gelingen. Sobald es schwieriger wird, kommen Fehler: nach «si», nach «il faut que», bei Angleichungen und beim Apostroph.': 'Les phrases simples sont réussies. Dès que cela se complique, les erreurs arrivent : après « si », après « il faut que », dans les accords et avec l’apostrophe.',
   'Vor Vokal wird «que» zu «qu’».': 'Devant une voyelle, « que » devient « qu’ ».',
+  'In verneinten Sätzen heisst «auch nicht» «non plus», nicht «aussi».': 'Dans une phrase négative, on dit « non plus », pas « aussi ».',
   'In einem Brief gehört das «ne» immer dazu.': 'Dans une lettre, le « ne » est toujours nécessaire.',
   'Für Menschen sagt man höflich «âgé».': 'Pour une personne, on dit poliment « âgé ».',
   'Das Adjektiv richtet sich nach dem weiblichen Nomen.': 'L’adjectif s’accorde avec le nom féminin.',

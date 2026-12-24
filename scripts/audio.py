@@ -59,7 +59,8 @@ def supertonic():
 # Stimme: Modell, Sprecher, Tonhöhe. «paul» ist die tiefer gelegte Stimme von «marc».
 voices = {"claire": (kokoro, 30, 1.0), "julie": (piper, 0, 1.0), "marc": (piper, 1, 1.0), "paul": (piper, 1, 0.88)}
 # Einzelne Wörter sprechen Kokoro und Piper unverständlich («poisson» klang wie «boisson»), Supertonic spricht sie sauber.
-word_speakers = {"claire": 1, "marc": 7}
+# Ebenso Sätze, die allein stehen. In Gesprächen bleiben die vier Stimmen, damit niemand mitten im Dialog anders klingt.
+clear_speakers = {"claire": 1, "julie": 3, "marc": 7}
 engines = {}
 
 for number, entry in enumerate(entries):
@@ -67,16 +68,17 @@ for number, entry in enumerate(entries):
     if path.exists():
         continue
     word = entry["group"] == "word"
-    make, speaker, pitch = (supertonic, word_speakers[entry["voice"]], 1.0) if word else voices[entry["voice"]]
+    clear = word or entry["group"] == "debate" or (entry["group"] == "atelier" and entry["voice"] == "julie")
+    make, speaker, pitch = (supertonic, clear_speakers[entry["voice"]], 1.0) if clear else voices[entry["voice"]]
     if make not in engines:
         engines[make] = make()
     engine = engines[make]
     spoken = entry["text"].replace("’", "'").replace("…", ", ").replace("«", "").replace("»", "")
     # Eine Lücke hinter dem Apostroph («d’ abeilles») sprechen die Modelle als Pause.
     spoken = spoken.replace("' ", "'")
-    if word:
+    if clear:
         settings = sherpa_onnx.GenerationConfig()
-        settings.sid, settings.speed, settings.num_steps, settings.extra = speaker, 0.9, 8, {"lang": "fr"}
+        settings.sid, settings.speed, settings.num_steps, settings.extra = speaker, 0.9 if word else 0.95, 8, {"lang": "fr"}
         audio = engine.generate(spoken, settings)
     else:
         audio = engine.generate(spoken, sid=speaker, speed=1.0)

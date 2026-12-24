@@ -117,7 +117,7 @@ export const debateAnswers: Record<string, string[]> = {
   ],
   'sp-23': [
     'Pas vraiment. Je me revois devant un problème de trains qui se croisent, alors qu’il faisait beau dehors. En revanche, j’aimais apprendre des poèmes, parce que je les récitais au chat, qui était très patient.',
-    'Ma grande sœur, tant qu’elle avait envie. Mes parents travaillaient tard. Je crois que c’est pour cela que l’argument du directeur me touche : tout le monde n’a pas quelqu’un à côté de soi.',
+    'Ma grande sœur, tant qu’elle en avait envie. Mes parents travaillaient tard. Je crois que c’est pour cela que l’argument du directeur me touche : tout le monde n’a pas quelqu’un à côté de soi.',
     'Il me paraît très juste. On compare des enfants qui ne travaillent pas dans les mêmes conditions, puis on s’étonne des résultats. En classe, au moins, ils ont tous la même table et la même aide.',
     'L’école pourrait envoyer un petit résumé chaque vendredi, ou ouvrir ses portes un matin par mois. Et il reste une méthode très ancienne : demander à son enfant ce qu’il a appris, et l’écouter.',
     'C’est l’argument le plus solide contre cette réforme. Il faut répéter, sans aucun doute. Mais vingt minutes bien accompagnées valent mieux qu’une heure de larmes. On peut aussi lire dix minutes le soir, pour le plaisir.',
@@ -147,7 +147,7 @@ export const debateAnswers: Record<string, string[]> = {
     'C’est quelqu’un devant qui je n’ai pas besoin de faire d’efforts. Quelqu’un qui me dit la vérité et qui se réjouit pour moi sans être jaloux. Qu’il soit à côté ou à l’autre bout du monde, cela vient après.',
     'Moi, je serais trop curieuse, j’achèterais un billet. Mais je comprends qu’elle hésite : on peut avoir peur d’abîmer quelque chose de beau. Rien ne presse. Après quatre ans, ils peuvent bien attendre encore un peu.',
     'Elle dit l’essentiel en une image. Salomé avait besoin des deux : de quelqu’un qui l’écoute et de quelqu’un qui monte l’escalier. Je ne voudrais pas qu’on oppose Idriss et la voisine, il faudrait plutôt les présenter l’un à l’autre.',
-    'On peut mentir aussi très bien en face, vous savez. La confiance vient avec le temps, partout. Mentir tous les jours pendant quatre ans, sans une seule erreur, ce serait un travail à plein temps.',
+    'On peut aussi très bien mentir en face, vous savez. La confiance vient avec le temps, partout. Mentir tous les jours pendant quatre ans, sans une seule erreur, ce serait un travail à plein temps.',
     'C’est un risque, surtout quand le téléphone est posé sur la table du repas. Mais j’observe que les gens curieux le sont en général partout. Celui qui sait écouter Idriss saura probablement écouter sa voisine.',
     'Je ne verrais peut-être pas la différence, et c’est justement ce qui m’inquiète. Une machine peut dire les bons mots, mais je ne lui manquerais jamais. L’amitié, c’est aussi savoir que l’on compte pour l’autre.',
   ],

@@ -296,7 +296,7 @@ export const jobScenesB = scenes([
         'Réponds à Monsieur Lambert par un court message.',
         45,
         ['Le remercier et confirmer les dates', 'Dire comment il entrera', 'Une petite attention', 'Une formule de fin'],
-        'Bonjour Monsieur Lambert,\nMerci de nous avoir prévenus. Nous vous confirmons votre réservation du 12 au 15. La réception sera fermée à votre arrivée, mais vous pourrez entrer avec le code que nous vous enverrons le jour même. Votre clé vous attendra dans une enveloppe à votre nom, avec un petit en-cas, car nous supposons que vous aurez faim.\nNous vous souhaitons un bon voyage et nous réjouissons de vous accueillir.',
+        'Bonjour Monsieur Lambert,\nMerci de nous avoir prévenus. Nous vous confirmons votre réservation du 12 au 15. La réception sera fermée à votre arrivée, mais vous pourrez entrer avec le code que nous vous enverrons le jour même. Votre clé vous attendra dans une enveloppe à votre nom, avec un petit en-cas, car nous supposons que vous aurez faim.\nNous vous souhaitons un bon voyage et nous nous réjouissons de vous accueillir.',
       ),
     ],
     words: words(['s’assurer que', 'sich vergewissern, dass'], ['se débrouiller', 'sich zu helfen wissen'], ['rentrer dans l’ordre', 'wieder in Ordnung kommen'], ['faire la grasse matinée', 'ausschlafen']),
@@ -375,7 +375,7 @@ export const jobScenesB = scenes([
       say(
         'Bonne idée. Mais notre personnel de ménage va s’inquiéter, non ?',
         'Réponds à cette crainte et propose une façon de protéger les employés.',
-        'C’est une crainte justifiée, il faut en parler avec elles dès le début. On pourrait leur garantir le même nombre d’heures, en utilisant le temps gagné pour des travaux qu’on reporte toujours, comme le grand nettoyage des rideaux.',
+        'C’est une crainte justifiée, il faut en parler avec toute l’équipe dès le début. On pourrait garantir à chacun le même nombre d’heures, en utilisant le temps gagné pour des travaux qu’on reporte toujours, comme le grand nettoyage des rideaux.',
         ['une crainte justifiée', 'garantir', 'en utilisant le temps gagné'],
       ),
       pick(

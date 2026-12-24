@@ -315,7 +315,7 @@ export const dogScenes = scenes([
       say(
         'Bonjour ! Je suis Madame Berset, du conseil communal. Vous avez un chien, je vois. Alors, que pensez-vous de notre projet ?',
         'Dis que tu comprends le problème, mais que tu trouves la solution exagérée. Justifie.',
-        'Bonjour, Madame. Je comprends le problème : personne n’aime marcher dans la saleté. Pourtant, je trouve cette mesure exagérée, parce qu’elle punit tout le monde à cause de quelques personnes. En plus, celles qui travaillent ne pourraient plus venir qu’à la nuit tombée, en hiver.',
+        'Bonjour, Madame. Je comprends le problème : personne n’aime marcher dans la saleté. Pourtant, je trouve cette mesure exagérée, parce qu’elle punit tout le monde à cause de quelques personnes. En plus, ceux qui travaillent ne pourraient plus venir qu’à la nuit tombée en hiver.',
         ['je trouve cette mesure exagérée', 'elle punit tout le monde', 'à cause de quelques personnes'],
       ),
       say(

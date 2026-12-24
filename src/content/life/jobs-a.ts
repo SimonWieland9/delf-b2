@@ -411,7 +411,7 @@ export const jobScenesA = scenes([
       say(
         'Une minute, une minute… Et si je refuse ? J’ai bien le droit, non ?',
         'Confirme ce droit, puis explique la conséquence sans le menacer.',
-        'Oui, vous en avez tout à fait le droit, personne ne vous forcera. Seulement, sans cet examen, le chirurgien devra reporter l’opération, et vous continueriez à souffrir du genou. Qu’est-ce qui vous ferait le moins peur ?',
+        'Oui, vous en avez tout à fait le droit, personne ne vous forcera. Seulement, sans cet examen, le chirurgien devra reporter l’opération, et vous continuerez à souffrir du genou. Qu’est-ce qui vous ferait le moins peur ?',
         ['vous en avez tout à fait le droit', 'personne ne vous forcera', 'reporter l’opération'],
       ),
       fork(
@@ -557,7 +557,7 @@ export const jobScenesA = scenes([
         'Écris un courriel à ta responsable, Madame Zurcher, pour demander la correction du planning.',
         80,
         ['L’objet et le rappel de ta première demande', 'La raison et la règle qui te donne raison', 'Une solution : un échange avec une collègue', 'Une formule de politesse'],
-        'Bonjour Madame Zurcher,\nJe viens de voir le planning du mois de mars et je constate que je suis inscrite le samedi 20. Or, j’avais demandé congé ce jour-là, dès le mois de décembre, car je passe un examen de français.\nSelon le règlement, les examens sont prioritaires. Vous trouverez ci-joint l’attestation du centre d’examen. Afin de ne pas compliquer votre travail, j’en ai déjà parlé avec Claire : elle serait d’accord d’échanger ce samedi contre le dimanche 28.\nPourriez-vous me confirmer que ce changement vous convient ?\nJe vous remercie d’avance et vous adresse mes meilleures salutations.',
+        'Bonjour Madame Zurcher,\nJe viens de voir le planning du mois de mars et je constate que je suis inscrite le samedi 20. Or, j’avais demandé congé ce jour-là, dès le mois de décembre, car je passe un examen de français.\nSelon le règlement, les examens sont prioritaires. Vous trouverez ci-joint l’attestation du centre d’examen. Afin de ne pas compliquer votre travail, j’en ai déjà parlé avec Claire : elle serait d’accord pour échanger ce samedi contre le dimanche 28.\nPourriez-vous me confirmer que ce changement vous convient ?\nJe vous remercie d’avance et vous adresse mes meilleures salutations.',
       ),
       say(
         'J’ai lu votre courriel. Je suis navrée, votre demande m’avait échappé. Mais Claire manque d’expérience pour ce service.',

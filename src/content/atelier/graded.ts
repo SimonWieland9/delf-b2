@@ -38,6 +38,7 @@ Karin Meier`,
         mistakes: [
           { wrong: 'parce que il', right: 'parce qu’il', rule: 'Vor Vokal wird «que» zu «qu’».' },
           { wrong: 'Je suis pas', right: 'Je ne suis pas', rule: 'In einem Brief gehört das «ne» immer dazu.' },
+          { wrong: 'les autres habitants aussi ne sont pas d’accord', right: 'les autres habitants ne sont pas d’accord non plus', rule: 'In verneinten Sätzen heisst «auch nicht» «non plus», nicht «aussi».' },
           { wrong: 'Une personne vieille', right: 'Une personne âgée', rule: 'Für Menschen sagt man höflich «âgé».' },
           { wrong: 'l’énergie est cher', right: 'l’énergie est chère', rule: 'Das Adjektiv richtet sich nach dem weiblichen Nomen.' },
           { wrong: 'et que il faut', right: 'et qu’il faut', rule: 'Vor Vokal wird «que» zu «qu’».' },

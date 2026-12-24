@@ -692,7 +692,7 @@ export const ui = {
   'Stimmen:': 'Voix :',
   '(Apache 2.0) und': '(Apache 2.0) et',
   'Piper, Stimme UPMC': 'Piper, voix UPMC',
-  '), einzelne Wörter:': '), mots isolés :',
+  '), Wörter und Debattenfragen:': '), mots isolés et questions du débat :',
   '(OpenRAIL-M). Wortliste:': '(OpenRAIL-M). Liste de mots :',
   '(MPL 2.0). Alle Aufgaben sind eigens geschrieben und keine offiziellen Prüfungsaufgaben.':
     '(MPL 2.0). Tous les exercices ont été écrits pour ce site et ne sont pas des sujets officiels.',
