@@ -696,12 +696,10 @@ export const ui = {
     '(MPL 2.0). Tous les exercices ont été écrits pour ce site et ne sont pas des sujets officiels.',
 
   // Konto und Gerät
-  'Abgleich zwischen Handy und Laptop': 'Synchronisation entre téléphone et ordinateur',
   'Wird abgeglichen …': 'Synchronisation en cours…',
   'Alles ist gespeichert.': 'Tout est enregistré.',
   'Der Abgleich hat nicht geklappt. Dein Lernstand ist auf diesem Gerät gespeichert.': 'La synchronisation a échoué. Tes progrès sont enregistrés sur cet appareil.',
   Abmelden: 'Se déconnecter',
-  'Auf Handy und Laptop lernen': 'Apprendre sur téléphone et ordinateur',
   'Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.': 'Connecte-toi sur les deux appareils pour retrouver partout les mêmes progrès.',
   'E-Mail': 'E-mail',
   Passwort: 'Mot de passe',

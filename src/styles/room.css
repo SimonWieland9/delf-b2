@@ -167,3 +167,31 @@
 .plus-one .cherries { inline-size: 1.6rem; }
 @keyframes plus-one { 0% { opacity: 0; translate: 0 1.2rem; scale: 0.5; } 25% { opacity: 1; scale: 1.15; } 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -1.8rem; } }
 @media (prefers-reduced-motion: reduce) { .plus-one, .hearts { display: none; } }
+
+/* Knopf zum Profil */
+.profile-link { display: flex; align-items: center; gap: 0.7rem; border-radius: 1rem; color: var(--ink); text-decoration: none; }
+.profile-link .face { position: relative; flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); transition: scale 0.25s var(--spring); }
+.profile-link .face > svg:not(.lucide) { inline-size: 100%; block-size: 100%; border-radius: 50%; }
+.profile-link:hover .face { scale: 1.06; }
+.profile-link[aria-current] .face { outline: 2.5px solid var(--brand); }
+.profile-link :is(.synced, .syncing, .failed)::after { content: ''; position: absolute; inset: auto 0 0 auto; inline-size: 0.8rem; block-size: 0.8rem; border: 2px solid var(--card); border-radius: 50%; background: var(--right); }
+.profile-link .syncing::after { background: var(--sun); }
+.profile-link .failed::after { background: var(--wrong); }
+.profile-name { display: grid; line-height: 1.25; }
+.profile-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-name small { color: var(--soft); }
+.email { overflow-wrap: anywhere; }
+@media (width < 60rem) {
+  .profile-name, .focus .profile-link { display: none; }
+}
+/* Am Handy reicht die andere Sprache als Knopf, sonst wird die Leiste zu eng. */
+@media (width < 30rem) {
+  .language { padding: 0; }
+  .language [aria-pressed='true'] { display: none; }
+  .language button { min-inline-size: 2.75rem; min-block-size: 2.75rem; border-radius: 50%; color: var(--ink); }
+}
+@media (width >= 60rem) {
+  .profile-link { order: 1; margin-block: -0.4rem -1rem; padding: 0.5rem 0.6rem; }
+  .profile-link:hover, .profile-link[aria-current] { background: var(--ground); }
+  .profile-link .face { background: var(--ground); box-shadow: none; }
+}

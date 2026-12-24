@@ -1,5 +1,6 @@
+import { getOwner } from './account'
 import { dayKey } from './journey'
-import { parseState, type State } from './store'
+import { isEmptyState, parseState, type State } from './store'
 
 /** Tägliche Sicherungen des Lernstands neben dem eigentlichen Speicher, falls dieser einmal unlesbar ist. */
 const keep = 7
@@ -26,15 +27,20 @@ async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) =>
   }
 }
 
-const isEmpty = (state: State) => state.log.length === 0 && Object.keys(state.cards).length === 0 && Object.keys(state.placement).length === 0
+/** Jede Person hat eigene Sicherungen. Die ersten hatten noch keine Kennung davor. */
+const prefix = () => `${getOwner()?.id ?? 'gast'} `
+
+async function ownDays(): Promise<string[]> {
+  const keys = (await run('readonly', (store) => store.getAllKeys())) as string[]
+  return keys.filter((key) => key.startsWith(prefix())).sort()
+}
 
 /** Legt den Stand von heute ab und räumt alte weg. Fehlt IndexedDB, geht es ohne. */
 export async function backUp(state: State, now = new Date()): Promise<void> {
-  if (isEmpty(state)) return
+  if (isEmptyState(state)) return
   try {
-    await run('readwrite', (store) => store.put(JSON.stringify(state), dayKey(now)))
-    const days = (await run('readonly', (store) => store.getAllKeys())) as string[]
-    for (const day of days.sort().slice(0, -keep)) await run('readwrite', (store) => store.delete(day))
+    await run('readwrite', (store) => store.put(JSON.stringify(state), prefix() + dayKey(now)))
+    for (const key of (await ownDays()).slice(0, -keep)) await run('readwrite', (store) => store.delete(key))
   } catch {
     // Die Sicherung ist ein zusätzliches Netz, ihr Fehlen stört das Lernen nicht.
   }
@@ -43,10 +49,9 @@ export async function backUp(state: State, now = new Date()): Promise<void> {
 /** Jüngste lesbare Sicherung */
 export async function lastBackup(): Promise<{ day: string; state: State } | null> {
   try {
-    const days = (await run('readonly', (store) => store.getAllKeys())) as string[]
-    for (const day of days.sort().reverse()) {
+    for (const key of (await ownDays()).reverse()) {
       try {
-        return { day, state: parseState((await run('readonly', (store) => store.get(day))) as string) }
+        return { day: key.slice(prefix().length), state: parseState((await run('readonly', (store) => store.get(key))) as string) }
       } catch {
         // Diese Sicherung ist unlesbar, vielleicht ist es die davor nicht.
       }

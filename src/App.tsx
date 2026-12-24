@@ -29,6 +29,7 @@ import {
   VocabList,
   VocabRun,
 } from './views/Practice'
+import { Profile, ProfileLink } from './views/Profile'
 import { daysToExam, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
@@ -87,7 +88,9 @@ function view([page, first = '', second = '']: string[]): ReactNode {
     case 'pruefung':
       return first ? <Mock number={first} part={second} /> : <MockList />
     case 'stand':
-      return <Progress tab={first} />
+      return first === 'geraete' ? <Profile /> : <Progress tab={first} />
+    case 'profil':
+      return <Profile />
     case 'zimmer':
       return <Room tab={first} place={second} />
     case 'einstufung':
@@ -151,7 +154,7 @@ export function App() {
   }, [chosen])
 
   return (
-    <div className={`app ${exit ? 'focus' : ''} ${overview || room ? 'overview' : ''}`}>
+    <div className={`app ${exit ? 'focus' : ''} ${overview || room || route[0] === 'profil' ? 'overview' : ''}`}>
       <header className="side">
         <a className="brand" href="#/heute">
           <Cherries />
@@ -173,6 +176,7 @@ export function App() {
             FR
           </button>
         </div>
+        <ProfileLink current={route[0] === 'profil'} />
         {exit && (
           <a className="close" href={`#/${exit}`} aria-label={t('Übung verlassen')}>
             <X aria-hidden="true" />
