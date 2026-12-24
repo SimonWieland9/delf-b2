@@ -1,6 +1,7 @@
 import {
   AudioLines,
   Bookmark,
+  Dices,
   BookOpen,
   GraduationCap,
   Headphones,
@@ -38,6 +39,7 @@ export const areas = {
   schreiben: { title: 'Schreiben', icon: PenLine, tone: 'writing' },
   sprechen: { title: 'Sprechen', icon: Mic, tone: 'speaking' },
   grammatik: { title: 'Grammatik', icon: Ruler, tone: 'plain' },
+  verben: { title: 'Verben', icon: Dices, tone: 'plain' },
   wortschatz: { title: 'Wortschatz', icon: Languages, tone: 'plain' },
   rechtschreibung: { title: 'Rechtschreibung', icon: SpellCheck, tone: 'plain' },
   karten: { title: 'Eigene Karten', icon: Bookmark, tone: 'plain' },

@@ -1,0 +1,60 @@
+/* Theorie zum Entdecken */
+.path { display: flex; gap: 0.4rem; margin-block: 0.25rem 1.25rem; }
+.path i { flex: 1; block-size: 0.6rem; border-radius: 1rem; background: var(--line); transition: background 0.4s var(--ease); }
+.path .now { background: var(--sun); }
+.path .past { background: var(--brand); }
+.samples { display: grid; gap: 0.7rem; margin-block-end: 1.1rem; }
+.samples p { margin: 0; padding: 0.9rem 1.2rem; border-radius: 1.1rem 1.1rem 1.1rem 0.3rem; background: var(--card); box-shadow: var(--shadow); font-size: 1.15rem; animation: enter 0.45s var(--ease) backwards 0.1s; }
+.samples p + p { animation-delay: 0.35s; }
+.samples small { display: block; color: var(--soft); font-size: 0.92rem; }
+.discover mark { background: linear-gradient(var(--sun-wash), var(--sun-wash)) no-repeat 0 0 / 100% 100%; animation: marker 0.6s var(--ease) backwards 0.8s; }
+@keyframes marker { from { background-size: 0 100%; border-color: transparent; } }
+.options.three { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+.insight { display: grid; grid-template-columns: 4rem 1fr; gap: 1.1rem; align-items: start; margin-block-start: 1.1rem; padding: 1.1rem 1.25rem; border-radius: var(--round); background: var(--sun-wash); animation: enter 0.4s var(--ease); }
+.insight > svg { inline-size: 100%; block-size: auto; }
+.insight strong { font-family: var(--display); font-size: 1.15rem; }
+.insight p:last-child { margin: 0; }
+.quick .options button { font-size: 1rem; min-block-size: 3rem; }
+.rules { list-style: none; counter-reset: rule; padding: 0; display: grid; gap: 0.7rem; }
+.rules li { counter-increment: rule; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.9rem; padding: 1.1rem 1.25rem; border-radius: var(--round); background: var(--card); box-shadow: var(--shadow); }
+.rules li::before { content: counter(rule); grid-row: 1 / span 3; display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: var(--sun); color: #2b2108; font: 700 1.05rem var(--display); }
+.rules li > * { grid-column: 2; }
+.rules strong { font-family: var(--display); font-size: 1.15rem; }
+.sample { color: var(--soft); }
+.rules .sample { margin-block-start: 0.35rem; }
+
+/* Verben */
+.dice { display: grid; grid-template-columns: 0.7fr 1fr 1.2fr; gap: 0.6rem; margin-block-end: 1.25rem; }
+.dice span { display: grid; place-items: center; text-align: center; min-block-size: 4.6rem; padding: 0.4rem; border-radius: 1.1rem; background: var(--sun); color: #2b2108; font: 700 1.05rem/1.15 var(--display); rotate: -3deg; overflow-wrap: anywhere; }
+.dice span:nth-child(2) { rotate: 2deg; }
+.dice .still { rotate: none; animation: hop 0.35s var(--spring); }
+.streak { color: var(--brand); }
+.timeline { position: relative; margin: 4.4rem 1.6rem 1.5rem; }
+.timeline ol { display: flex; justify-content: space-between; list-style: none; margin: 0; padding: 0; border-block-start: 4px solid var(--line); }
+.timeline li { position: relative; inline-size: 0; }
+.timeline li::before { content: ''; position: absolute; inset: -0.6rem auto auto -0.45rem; inline-size: 0.95rem; block-size: 0.95rem; border-radius: 50%; background: var(--card); border: 3px solid var(--line); }
+.timeline .past::before { background: var(--brand); border-color: var(--brand); }
+.timeline [aria-current]::before { background: var(--sun); border-color: var(--sun); }
+.timeline li span { position: absolute; inset-block-start: 0.8rem; inline-size: 6rem; translate: -50% 0; text-align: center; font-size: 0.8rem; line-height: 1.15; color: var(--soft); }
+.timeline [aria-current] span { color: var(--ink); font-weight: 700; }
+.timeline ol { padding-block-end: 2.6rem; }
+.walker { position: absolute; inset-block-end: calc(100% + 0.35rem); inline-size: 3.4rem; translate: -50% 0; transition: inset-inline-start 0.8s var(--ease); }
+.walker svg { display: block; inline-size: 100%; block-size: auto; }
+.recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.6rem; align-items: start; }
+.recipes details { margin: 0; padding: 0.35rem 1.1rem; border-radius: 1.1rem; background: var(--card); box-shadow: var(--shadow); }
+.recipes p { margin-block-end: 0.5rem; }
+.verb-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; }
+.verb-list a { display: grid; block-size: 100%; padding: 0.7rem 1rem; border-radius: 1rem; background: var(--card); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
+.verb-list a:hover strong { color: var(--brand); }
+.verb-list span { color: var(--soft); font-size: 0.92rem; line-height: 1.3; }
+.conjugation { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.9rem; }
+.conjugation section { padding: 1.1rem 1.25rem; border-radius: var(--round); background: var(--card); box-shadow: var(--shadow); }
+.conjugation h2 { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--brand); }
+.conjugation ul { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+
+@media (max-width: 40rem) {
+  .timeline li:not([aria-current]) span { display: none; }
+  .timeline { margin-inline: 1.8rem; }
+  .dice span { font-size: 0.95rem; min-block-size: 3.8rem; }
+  .insight { grid-template-columns: 3rem 1fr; gap: 0.8rem; padding: 1rem; }
+}

@@ -59,6 +59,8 @@ export type LogKind =
   | 'text'
   | 'revision'
   | 'mock'
+  | 'theory'
+  | 'verbs'
 
 export interface LogEntry {
   at: string

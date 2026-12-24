@@ -37,6 +37,8 @@ export function kilometres(entry: LogEntry): number {
     case 'hunt':
     case 'blitz':
     case 'order':
+    case 'theory':
+    case 'verbs':
       return entry.correct
     // Eine Bewertung ist keine eigene Leistung, sie gehört zum Vortrag.
     case 'checklist':

@@ -4,6 +4,9 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 
 - `npm run dev` startet lokal, `npm test` prüft Inhalte und Lernlogik, `npm run build` erstellt `dist/`.
 - `src/content` enthält alle Aufgaben. Sie sind selbst verfasst, keine offiziellen Prüfungsaufgaben. Karten hängen an der Position in der Liste: Zeilen nur ändern oder anfügen, nie löschen oder umsortieren.
+- `grammar-more.ts` und `vocab-more.ts` ergänzen die Themen aus `grammar.ts` und `vocab.ts`. Die Reihenfolge beim Lernen steht dort in `order`. Zusatzthemen (`extra`) kommen zuletzt und erhöhen das Tagespensum nicht.
+- `theory.ts` führt in jedes Grammatikthema in drei Schritten ein (Beispiele, raten, Regel), `lesson-quiz.ts` enthält die Fragen in den Lektionen.
+- `verbs.ts` listet die Verben, `src/lib/conjugation.ts` bildet daraus alle Formen. Falsche Formen werden Karten `k:Verb|Zeit|Person`.
 - `src/lib` enthält die Lernlogik ohne Oberfläche. Reise, Abzeichen und Prognose werden aus dem Protokoll (`log`) berechnet und nirgends gespeichert.
 - `src/i18n` schaltet die Bedienung zwischen Deutsch und Französisch um. Der deutsche Text im Code ist der Schlüssel: Jeder neue braucht einen Eintrag in `fr-ui.ts` (Bedienung, geprüft von TypeScript) oder `fr-content.ts` (Regeln, Erklärungen, Tipps, geprüft von einem Test). Aufgaben, Texte, Situationen und Titel sind immer französisch.
 - `src/scenes` zeichnet Reiseorte, den Hund Cerise, Kirschen und Daumen als SVG. `src/styles` enthält Farben und Grundregeln (`base`), Bausteine (`parts`), Seiten (`pages`) und Bewegung (`motion`).
@@ -19,6 +22,8 @@ Die Dateien in `public/audio` heissen nach Stimme und Text. Nach jeder Textände
 node scripts/audio-list.mjs liste.json
 python scripts/audio.py liste.json modellordner
 ```
+
+Das Skript braucht `sherpa-onnx` 1.x (geprüft mit 1.13.8), mit 2.x läuft es nicht.
 
 Fehlt eine Datei, liest die Stimme des Geräts.
 

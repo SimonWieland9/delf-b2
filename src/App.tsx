@@ -36,6 +36,7 @@ import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Today } from './views/Today'
 import { WeakRun } from './views/Weak'
+import { DiceRun, FormsRun, TimeRun, VerbHub, VerbPage } from './views/Verbs'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
 
 const pages: { id: string; label: Text; icon: LucideIcon }[] = [
@@ -59,6 +60,10 @@ const practice: Record<string, (id: string) => ReactNode> = {
   muster: (id) => <ModelPage id={id} />,
   ordnen: () => <OrderRun />,
   grammatik: (id) => (id ? <GrammarRun id={id} /> : <GrammarList />),
+  verben: (id) => (id ? <VerbPage id={id} /> : <VerbHub />),
+  wuerfel: () => <DiceRun />,
+  zeitreise: () => <TimeRun />,
+  formen: () => <FormsRun />,
   wortschatz: (id) => (id ? <VocabRun id={id} /> : <VocabList />),
   rechtschreibung: () => <SpellingList />,
   diktat: (id) => <DictationPage id={id} />,
@@ -103,6 +108,9 @@ const parents: Record<string, string> = {
   diktat: 'rechtschreibung',
   fehlerrunde: 'fehler',
   lektion: 'lektionen',
+  wuerfel: 'verben',
+  zeitreise: 'verben',
+  formen: 'verben',
 }
 
 /** Während einer Übung tritt die Navigation zurück. Liefert, wohin das Schliessen führt, sonst null. */

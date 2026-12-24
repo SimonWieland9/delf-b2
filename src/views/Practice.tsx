@@ -1,14 +1,16 @@
-import { HeartPulse, Mic, Repeat2, Search, Zap } from 'lucide-react'
+import { Dices, HeartPulse, Mic, Repeat2, Search, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { locale, t, tc } from '../i18n'
 import { allWriting, trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
+import { lessonQuiz } from '../content/lesson-quiz'
 import { lessons } from '../content/lessons'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
 import { modelTexts, phraseGroups } from '../content/writing'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
+import { verbs } from '../lib/conjugation'
 import { examStep, isDone, remaining, speakingStep, stepTitle, storedPlan } from '../lib/plan'
 import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '../lib/store'
 import type { Dictation } from '../lib/types'
@@ -16,6 +18,7 @@ import { DictationReview, DictationRun, type DictationResult } from './Dictation
 import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
 import { Back, Done, PageHead, useStart } from './ui'
+import { QuickQuestion, TheoryRun } from './Theory'
 import { typeLabels, writingStatus } from './Writing'
 
 // Übersicht ------------------------------------------------------------------
@@ -73,6 +76,7 @@ export function PracticeHub() {
   ] as const
   const basics = [
     { id: 'grammatik', text: t('{started} Aufgaben begonnen', { started: started('g:') }) },
+    { id: 'verben', text: t('{n} Verb in elf Zeiten | {n} Verben in elf Zeiten', { n: verbs.length }) },
     { id: 'wortschatz', text: t('{started} von {total} Wörtern begonnen', { started: started('v:'), total: allVocab.length }) },
     { id: 'rechtschreibung', text: t('Regeln und {total} Diktate', { total: dictations.length }) },
     {
@@ -92,6 +96,7 @@ export function PracticeHub() {
   const games = [
     { href: 'schwach', icon: HeartPulse, title: t('Wackelkandidaten'), text: t('Karten, die noch nicht sitzen') },
     { href: 'blitz', icon: Zap, title: t('Blitzrunde'), text: t('Wörter erkennen, 60 Sekunden') },
+    { href: 'wuerfel', icon: Dices, title: t('Verbwürfel'), text: t('Zehn Würfe: Person, Verb, Zeit') },
     { href: 'jagd', icon: Search, title: t('Fehlerjagd'), text: t('Finde das falsche Wort') },
     { href: 'rad', icon: Repeat2, title: t('Sprechrad'), text: t('Dreimal erzählen, immer schneller') },
   ]
@@ -420,24 +425,6 @@ export function CardSession({ ids, back, empty }: { ids: string[]; back?: string
   )
 }
 
-function Rule({ id, onStart }: { id: string; onStart: () => void }) {
-  const topic = grammarTopics.find((entry) => entry.id === id)!
-  return (
-    <>
-      <h1>{tc(topic.title)}</h1>
-      <p>{tc(topic.rule)}</p>
-      <ul className="examples" lang="fr">
-        {topic.examples.map((example) => (
-          <li key={example}>{example}</li>
-        ))}
-      </ul>
-      <button className="primary" type="button" onClick={onStart}>
-        {t('Üben')}
-      </button>
-    </>
-  )
-}
-
 /** Neues zuerst, sonst alles noch einmal. Höchstens zehn aufs Mal. */
 const pickCards = (ids: string[], known: Record<string, unknown>) => {
   const fresh = ids.filter((id) => !known[id])
@@ -462,7 +449,7 @@ export function GrammarRun({ id }: { id: string }) {
           )}
         />
       ) : (
-        <Rule id={id} onStart={() => setStarted(true)} />
+        <TheoryRun id={id} onStart={() => setStarted(true)} />
       )}
     </>
   )
@@ -500,7 +487,7 @@ export function PlanCards({ kind }: { kind: 'review' | 'new' }) {
   return (
     <>
       <Back to="heute">{t('Heute')}</Back>
-      {started ? <CardSession ids={isDone(step, state) ? [] : remaining(step, state)} /> : <Rule id={step.topic!} onStart={() => setStarted(true)} />}
+      {started ? <CardSession ids={isDone(step, state) ? [] : remaining(step, state)} /> : <TheoryRun id={step.topic!} onStart={() => setStarted(true)} />}
     </>
   )
 }
@@ -658,7 +645,7 @@ export function LessonPage({ id }: { id: string }) {
       <Back to="ueben/lektionen">{t('Prüfungswissen')}</Back>
       <h1>{tc(lesson.title)}</h1>
       <p className="lead">{tc(lesson.intro)}</p>
-      {lesson.sections.map((section) => (
+      {lesson.sections.map((section, index) => (
         <section key={section.title}>
           <h2>{tc(section.title)}</h2>
           <ul className="plain">
@@ -666,6 +653,7 @@ export function LessonPage({ id }: { id: string }) {
               <li key={point}>{tc(point)}</li>
             ))}
           </ul>
+          {lessonQuiz[lesson.id]?.filter(({ after }) => after === index).map((quiz) => <QuickQuestion key={quiz.question} quiz={quiz} />)}
         </section>
       ))}
       <button

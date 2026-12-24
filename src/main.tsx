@@ -11,6 +11,7 @@ import './styles/base.css'
 import './styles/parts.css'
 import './styles/pages.css'
 import './styles/scenes.css'
+import './styles/learn.css'
 import './styles/friends.css'
 import './styles/motion.css'
 

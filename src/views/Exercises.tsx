@@ -5,8 +5,10 @@ import { allVocab } from '../content/vocab'
 import { checkAnswer, isTypo, type AnswerResult } from '../lib/answer'
 import { hasAudio } from '../lib/audio'
 import { complete, voiceFor } from '../lib/audio-key'
+import { verbTask } from '../lib/conjugation'
 import { Rating } from '../lib/schedule'
 import { addErrors, forgiveTypo, gradeCard, getState, logCard, type State } from '../lib/store'
+import { recipes, tenseNames } from '../lib/tenses'
 import type { Skill } from '../lib/types'
 import { readLocal, usePlayer, writeLocal } from '../lib/use'
 import { Thumb } from '../scenes/Friends'
@@ -66,6 +68,20 @@ export function toExercise(cardId: string): Exercise | null {
           explanation: error.rule,
         }
       : null
+  }
+  if (cardId.startsWith('k:')) {
+    const task = verbTask(id)
+    if (!task) return null
+    const person = task.tense === 'imperatif' ? `, ${['', 'tu', '', 'nous', 'vous'][task.person]}` : ''
+    return {
+      cardId,
+      skill: 'grammar',
+      label: 'Verben',
+      prompt: `${task.prompt} (${task.verb.infinitive}, ${tenseNames[task.tense]}${person})`,
+      hint: task.verb.de,
+      answers: task.answers,
+      explanation: recipes[task.tense],
+    }
   }
   const item = allVocab.find((candidate) => candidate.id === id)
   if (!item) return null

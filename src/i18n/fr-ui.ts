@@ -1,8 +1,10 @@
 import { app } from './fr-ui-app'
+import { learn } from './fr-ui-learn'
 
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
   ...app,
+  ...learn,
   // Navigation und Rahmen
   Heute: 'Aujourd’hui',
   Üben: 'S’entraîner',

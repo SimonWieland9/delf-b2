@@ -281,7 +281,7 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
       kind: 'review',
       minutes: Math.max(2, Math.round(due.length / 4)),
       href: 'heute/wiederholen',
-      cardIds: interleave(group('g:'), group('v:'), group('e:', 'o:')),
+      cardIds: interleave(group('g:', 'k:'), group('v:'), group('e:', 'o:')),
     })
   }
   // Viele fällige Karten gehen vor: Neues erst, wenn der Rückstand klein ist.
