@@ -119,6 +119,12 @@ export const room = {
   'fürs Üben': 'pour l’exercice',
   'für neue Wörter': 'pour les nouveaux mots',
   'für Lerntag und Tagesziele': 'pour la journée et ses objectifs',
+  'für Lerntage in Folge': 'pour les jours d’affilée',
+  'Lerntage in Folge: am 3. Tag 3 dazu, am 10. Tag 10': 'Jours d’étude d’affilée : 3 de plus le 3e jour, 10 le 10e',
+  '{n} Lerntag in Folge. | {n} Lerntage in Folge.': '{n} jour d’étude d’affilée. | {n} jours d’étude d’affilée.',
+  'Morgen gibt es {n} Kirsche dazu. | Morgen gibt es {n} Kirschen dazu.': 'Demain, {n} cerise de plus. | Demain, {n} cerises de plus.',
+  'Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.':
+    'Atteins un objectif aujourd’hui et gagne {n} cerise de plus. | Atteins un objectif aujourd’hui et gagne {n} cerises de plus.',
   'Diesmal gab es keine Kirschen.': 'Pas de cerises cette fois.',
   'Dein Gerüst hat dir {n} Kirsche gebracht. | Dein Gerüst hat dir {n} Kirschen gebracht.':
     'Ton plan guidé t’a rapporté {n} cerise. | Ton plan guidé t’a rapporté {n} cerises.',

@@ -216,3 +216,9 @@ a:hover .pay .cherries { rotate: -14deg; }
   .profile-link:hover, .profile-link[aria-current] { background: var(--ground); }
   .profile-link .face { background: var(--ground); box-shadow: none; }
 }
+
+/* Lerntage in Folge */
+.week li { align-content: start; }
+.week small { min-block-size: 1.2em; color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums; }
+.day-streak { display: flex; align-items: center; gap: 0.7rem; margin-block: 0 0.8rem; padding: 0.6rem 0.9rem; border-radius: 1.1rem; background: var(--sun-wash); line-height: 1.35; }
+.day-streak .cherries { flex: none; inline-size: 1.9rem; block-size: auto; }

@@ -334,6 +334,7 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
     { count: now.income.practice - start.income.practice, text: t('fürs Üben') },
     { count: now.income.words - start.income.words, text: t('für neue Wörter') },
     { count: now.income.days - start.income.days, text: t('für Lerntag und Tagesziele') },
+    { count: now.income.streak - start.income.streak, text: t('für Lerntage in Folge') },
   ].filter(({ count }) => count > 0)
   const picked = parts.reduce((sum, { count }) => sum + count, 0)
   // Das schönste Stück, das neu in Reichweite ist
