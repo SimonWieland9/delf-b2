@@ -36,7 +36,7 @@ export function MockList() {
   return (
     <>
       <h1>{t('Probeprüfungen')}</h1>
-      <p className="lead">{t('Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.')}</p>
+      <p className="lead">{t('Sechs vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.')}</p>
       <ul className="exams">
         {mockExams.map((exam) => {
           const result = mockResult(state, exam.id)

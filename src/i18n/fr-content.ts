@@ -1,3 +1,4 @@
+import { exams } from './fr-exams'
 import { grammarContent } from './fr-grammar'
 
 /** Französische Fassung der deutschen Texte in `src/content`. Ein Test prüft, dass keine fehlt. */
@@ -1566,4 +1567,5 @@ export const content: Record<string, string> = {
   'Debatte: nachfragen und Zeit gewinnen': 'Débat : faire préciser et gagner du temps',
   'Debatte: höflich widersprechen': 'Débat : contredire poliment',
   'Sich korrigieren und umschreiben': 'Se corriger et reformuler',
+  ...exams,
 }

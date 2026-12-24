@@ -92,7 +92,7 @@ export interface WritingPrompt {
   title: string
   task: string
   ideas: string[]
-  /** nur für diese Probeprüfung (1 bis 3) */
+  /** nur für diese Probeprüfung (1 bis 6) */
   mock?: number
 }
 

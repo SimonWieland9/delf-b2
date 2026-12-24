@@ -98,11 +98,14 @@ export const phases: Phase[] = [
 
 export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
 
-/** Probeprüfungen mit Richtwert. Die erste ist eine Standortbestimmung, die vierte das offizielle Muster zum Ausdrucken. */
+/** Probeprüfungen mit Richtwert. Die erste ist eine Standortbestimmung. Am 7. März kommt das offizielle Muster zum Ausdrucken dazu. */
 export const mockDates: { id: string; date: Date; target?: number }[] = [
   { id: 'mock-1', date: new Date(2027, 0, 3) },
-  { id: 'mock-2', date: new Date(2027, 0, 31), target: 60 },
-  { id: 'mock-3', date: new Date(2027, 1, 21), target: 68 },
+  { id: 'mock-2', date: new Date(2027, 0, 17), target: 55 },
+  { id: 'mock-3', date: new Date(2027, 0, 31), target: 60 },
+  { id: 'mock-4', date: new Date(2027, 1, 14), target: 65 },
+  { id: 'mock-5', date: new Date(2027, 1, 28), target: 70 },
+  { id: 'mock-6', date: new Date(2027, 2, 14), target: 75 },
 ]
 
 // Karten ---------------------------------------------------------------------

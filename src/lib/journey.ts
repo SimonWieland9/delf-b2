@@ -1,3 +1,4 @@
+import { mockExams } from '../content'
 import { stations } from '../content/route'
 import { mockResult } from './forecast'
 import type { Text } from '../i18n'
@@ -160,7 +161,7 @@ export function badges(state: State, now = new Date()): Badge[] {
       id: 'mock',
       title: 'Soixante-quinze',
       text: '75 Punkte in einer Probeprüfung',
-      value: Math.max(0, ...['mock-1', 'mock-2', 'mock-3'].map((id) => mockResult(state, id).total ?? 0)),
+      value: Math.max(0, ...mockExams.map(({ id }) => mockResult(state, id).total ?? 0)),
       target: 75,
     },
   ]

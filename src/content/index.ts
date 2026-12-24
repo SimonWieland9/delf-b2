@@ -1,16 +1,19 @@
 import type { ListeningExercise, ReadingExercise, SpeakingPrompt, WritingPrompt } from '../lib/types'
+import { speakingTraining as examSpeaking, writingTraining as examWriting } from './exam-tasks'
+import { listening as exams } from './listening/exams'
 import { listening as long } from './listening/long'
 import { listening as short } from './listening/short'
+import { reading as examReading } from './reading/exams'
 import { reading as opinions } from './reading/opinions'
 import { reading as texts } from './reading/texts'
 import { speakingTraining } from './speaking'
 import { speakingPrompts, writingPrompts } from './texts'
 import { writingTraining } from './writing'
 
-export const allListening: ListeningExercise[] = [...long, ...short]
-export const allReading: ReadingExercise[] = [...texts, ...opinions]
-export const allSpeaking: SpeakingPrompt[] = [...speakingTraining, ...speakingPrompts]
-export const allWriting: WritingPrompt[] = [...writingPrompts, ...writingTraining]
+export const allListening: ListeningExercise[] = [...long, ...short, ...exams]
+export const allReading: ReadingExercise[] = [...texts, ...opinions, ...examReading]
+export const allSpeaking: SpeakingPrompt[] = [...speakingTraining, ...speakingPrompts, ...examSpeaking]
+export const allWriting: WritingPrompt[] = [...writingPrompts, ...writingTraining, ...examWriting]
 
 const open = <T extends { mock?: number; id: string }>(list: T[]) => list.filter((entry) => !entry.mock && !entry.id.endsWith('-placement'))
 
@@ -28,7 +31,7 @@ export interface MockExam {
   speaking: SpeakingPrompt[]
 }
 
-export const mockExams: MockExam[] = [1, 2, 3].map((number) => ({
+export const mockExams: MockExam[] = [1, 2, 3, 4, 5, 6].map((number) => ({
   id: `mock-${number}`,
   number,
   listening: allListening.filter((entry) => entry.mock === number),

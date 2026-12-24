@@ -59,7 +59,7 @@ const patterns: { find: RegExp; hint: Text; suggestion?: (match: RegExpMatchArra
     hint: '«De + les» wird zu «des», «de + le» zu «du».',
     suggestion: (match) => (match[0] === 'de les' ? 'des' : 'du'),
   },
-  { find: /(?<!\p{L})à les(?!\p{L})/gu, hint: '«À + les» wird zu «aux».', suggestion: () => 'aux' },
+  { find: /(?<!\p{L})à les(?!\p{L})(?! \p{L}+(?:er|ir|re)(?!\p{L}))/gu, hint: '«À + les» wird zu «aux».', suggestion: () => 'aux' },
   { find: /(?<!\p{L})(?:beaucoup|trop|peu|assez) des (?=\p{L}+s(?!\p{L}))/gu, hint: 'Nach Mengenangaben steht «de», nicht «des».' },
   {
     find: /(?<!\p{L})(?:[Aa]vant de|[Aa]fin de|peut|peux|veut|veux|doit|dois|devons|faut|va|vais|allons) \p{L}+é(?!\p{L})/gu,

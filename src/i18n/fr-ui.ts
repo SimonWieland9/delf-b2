@@ -571,8 +571,8 @@ export const ui = {
   Probeprüfungen: 'Examens blancs',
   'Probeprüfung {number}': 'Examen blanc {number}',
   'Probeprüfung {mock}': 'Examen blanc {mock}',
-  'Drei vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.':
-    'Trois examens complets avec chronomètre et points. Fais les quatre épreuves le même week-end, téléphone en silencieux et sans dictionnaire.',
+  'Sechs vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.':
+    'Six examens complets avec chronomètre et points. Fais les quatre épreuves le même week-end, téléphone en silencieux et sans dictionnaire.',
   '{points} Punkte': 'Points : {points}',
   '{done} von 4 Teilen': 'Épreuves faites : {done} sur 4',
   'Vorschlag: {value}, {value2}': 'Date conseillée : {value}, {value2}',

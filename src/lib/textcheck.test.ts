@@ -25,6 +25,10 @@ describe('Sofort-Check', () => {
     ).toEqual([])
     expect(hints('Bien qu’il soit tard. Pour que je peux venir.')).toEqual(['Pour que je peux'])
   })
+  it('unterscheidet «à les» vor Nomen und vor Infinitiv', () => {
+    expect(hints('Je parle à les enfants.')).toEqual(['à les'])
+    expect(hints('Elle ne cherche pas à les convaincre.')).toEqual([])
+  })
   it('meldet in fehlerfreien Texten nichts', () => {
     const texts = [
       ...modelTexts.map((model) => model.paragraphs.map((paragraph) => paragraph.text).join('\n')),

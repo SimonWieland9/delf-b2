@@ -15,7 +15,7 @@ import type {
 
 /** Prüft alle Inhaltsdateien des Trainings, sobald sie vorhanden sind. */
 const files = import.meta.glob<Record<string, unknown>>(
-  ['./listening/*.ts', './reading/*.ts', './speaking.ts', './missions.ts', './pronunciation.ts', './writing.ts', './lessons.ts', './hunt.ts'],
+  ['./listening/*.ts', './reading/*.ts', './speaking.ts', './exam-tasks.ts', './missions.ts', './pronunciation.ts', './writing.ts', './lessons.ts', './hunt.ts'],
   { eager: true },
 )
 
