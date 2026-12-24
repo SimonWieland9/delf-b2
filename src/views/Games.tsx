@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { t, tc } from '../i18n'
 import { errorHunts } from '../content/hunt'
 import { allVocab } from '../content/vocab'
@@ -26,6 +26,19 @@ export function pieces(sentence: string, wrong: string): { text: string; tap: bo
   const at = match?.index ?? sentence.indexOf(wrong)
   const split = (text: string) => (text.match(/[\p{L}\p{N}-]+’?|[^\p{L}\p{N}]+/gu) ?? []).map((part) => ({ text: part, tap: /[\p{L}\p{N}]/u.test(part), hit: false }))
   return [...split(sentence.slice(0, at)), { text: wrong, tap: true, hit: true }, ...split(sentence.slice(at + wrong.length))]
+}
+
+/** Fasst Stücke ohne Leerzeichen dazwischen zusammen, damit «l’» und Satzzeichen beim Wort bleiben. */
+export function chunks(parts: { text: string; tap: boolean }[]): { text: string; position: number | null }[][] {
+  const list: { text: string; position: number | null }[][] = [[]]
+  parts.forEach((part, position) => {
+    if (part.tap) return list.at(-1)!.push({ text: part.text, position })
+    part.text.split(' ').forEach((text, index) => {
+      if (index > 0) list.push([])
+      if (text) list.at(-1)!.push({ text, position: null })
+    })
+  })
+  return list
 }
 
 export function HuntRun() {
@@ -64,24 +77,31 @@ export function HuntRun() {
               : t('Das war es nicht. Der Fehler ist markiert. Wie heisst es richtig?')}
         </p>
         <p className="prompt hunt" lang="fr">
-          {parts.map((part, position) =>
-            part.tap ? (
-              <button
-                key={position}
-                type="button"
-                disabled={tapped !== null}
-                className={tapped !== null && part.hit ? 'wrong' : ''}
-                onClick={() => {
-                  setTapped(position)
-                  if (part.hit) setPoints(points + 1)
-                }}
-              >
-                {part.text}
-              </button>
-            ) : (
-              part.text
-            ),
-          )}
+          {chunks(parts).map((chunk, index) => (
+            <Fragment key={index}>
+              {index > 0 && ' '}
+              <span className="glued">
+                {chunk.map(({ text, position }) =>
+                  position === null ? (
+                    text
+                  ) : (
+                    <button
+                      key={position}
+                      type="button"
+                      disabled={tapped !== null}
+                      className={tapped !== null && parts[position].hit ? 'wrong' : ''}
+                      onClick={() => {
+                        setTapped(position)
+                        if (parts[position].hit) setPoints(points + 1)
+                      }}
+                    >
+                      {text}
+                    </button>
+                  ),
+                )}
+              </span>
+            </Fragment>
+          ))}
         </p>
         {tapped !== null && !checked && (
           <form

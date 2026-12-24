@@ -19,7 +19,7 @@ const files = import.meta.glob<Record<string, unknown>>(
   { eager: true },
 )
 
-const collect = <T,>(name: string): T[] => Object.values(files).flatMap((file) => (file[name] as T[] | undefined) ?? [])
+const collect = <T>(name: string): T[] => Object.values(files).flatMap((file) => (file[name] as T[] | undefined) ?? [])
 
 const words = (text: string) => text.split(/\s+/).filter((word) => /\p{L}|\d/u.test(word)).length
 
@@ -31,7 +31,10 @@ function checkQuestions(id: string, questions: Question[], source: (question: Qu
     expect(new Set(question.options).size, at).toBe(question.options.length)
     expect(question.options[question.answer], at).toBeTruthy()
     expect(question.explain, at).toBeTruthy()
-    expect(source(question).some((text) => text.includes(question.evidence)), `${at}: Beleg fehlt: ${question.evidence}`).toBe(true)
+    expect(
+      source(question).some((text) => text.includes(question.evidence)),
+      `${at}: Beleg fehlt: ${question.evidence}`,
+    ).toBe(true)
   }
 }
 
@@ -125,7 +128,10 @@ describe('Schreiben', () => {
   for (const hunt of collect<ErrorHunt>('errorHunts')) {
     it(`${hunt.id} enthält den Fehler genau einmal`, () => {
       const parts = hunt.sentence.split(/[\s.,;:!?«»()]+/)
-      expect(parts.filter((part) => part === hunt.wrong), hunt.sentence).toHaveLength(1)
+      expect(
+        parts.filter((part) => part === hunt.wrong),
+        hunt.sentence,
+      ).toHaveLength(1)
       expect(hunt.right).not.toBe(hunt.wrong)
       expect(hunt.rule).toBeTruthy()
     })
@@ -134,9 +140,30 @@ describe('Schreiben', () => {
 
 describe('Alle Trainingsinhalte', () => {
   it('haben eindeutige Kennungen', () => {
-    const ids = ['listening', 'reading', 'speakingTraining', 'missions', 'pronunciation', 'writingTraining', 'modelTexts', 'phraseGroups', 'errorHunts', 'lessons'].flatMap((name) =>
-      collect<ListeningExercise | ReadingExercise | SpeakingPrompt | Mission | WritingPrompt | PhraseGroup | Lesson>(name).map((entry) => entry.id),
-    )
+    const ids = [
+      'listening',
+      'reading',
+      'speakingTraining',
+      'missions',
+      'pronunciation',
+      'writingTraining',
+      'modelTexts',
+      'phraseGroups',
+      'errorHunts',
+      'lessons',
+    ].flatMap((name) => collect<ListeningExercise | ReadingExercise | SpeakingPrompt | Mission | WritingPrompt | PhraseGroup | Lesson>(name).map((entry) => entry.id))
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
   })
+})
+
+it('kein Umbruch vor hohen Satzzeichen oder in Guillemets', () => {
+  const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts', '!./index.ts'], { query: '?raw', import: 'default', eager: true })
+  const loose = Object.entries(sources).flatMap(([file, source]) =>
+    source
+      .split('\n')
+      .flatMap((line, index) =>
+        /[\p{L}\p{N}…)] [;:!»%]|« |[\p{L}…)_] \?[ '`»]/u.test(line) && !/^ +(options: options|const gap)/.test(line) ? [`${file}:${index + 1}`] : [],
+      ),
+  )
+  expect(loose).toEqual([])
 })

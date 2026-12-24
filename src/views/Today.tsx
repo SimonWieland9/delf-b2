@@ -106,7 +106,7 @@ export function Today() {
       <Scene id={station.mission.id} className="hero">
         <div className="hero-text">
           <p className="countdown">{t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days })}</p>
-          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour !</span> : t('Für heute geschafft')}</h1>
+          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour&nbsp;!</span> : t('Für heute geschafft')}</h1>
           <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
             {tested === 0 && !started && (

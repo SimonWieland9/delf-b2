@@ -43,7 +43,7 @@ export const content: Record<string, string> = {
   'Folge: «si bien que» und «si/tellement … que» + Indikativ. Ursache: «à force de» + Infinitiv (durch ständiges …), «étant donné que» + Indikativ. Ziel: bei gleichem Subjekt «afin de» + Infinitiv, sonst «afin que» oder «pour que» + Subjonctif. Einräumung: «quoique» + Subjonctif, «en dépit de» + Nomen, «avoir beau» + Infinitiv (noch so sehr), «quitte à» + Infinitiv (selbst wenn man dafür …).':
     'Conséquence : « si bien que » et « si/tellement … que » + indicatif. Cause : « à force de » + infinitif (en faisant sans cesse …), « étant donné que » + indicatif. But : avec le même sujet, « afin de » + infinitif, sinon « afin que » ou « pour que » + subjonctif. Concession : « quoique » + subjonctif, « en dépit de » + nom, « avoir beau » + infinitif (même en faisant beaucoup d’efforts), « quitte à » + infinitif (même au risque de …).',
   'Hervorhebung und Satzbau': 'La mise en relief et la construction de la phrase',
-  '«C’est … qui» hebt das Subjekt hervor, «c’est … que» alles andere. Das Verb richtet sich nach der Person: c’est moi qui suis. Auch möglich: ce qui …, c’est … Kurze Adverbien stehen zwischen Hilfsverb und Partizip. Formelle Fragen haben Inversion: Le musée ferme-t-il ? Manche Adjektive ändern je nach Stellung den Sinn: un ancien hôtel (ehemalig), un hôtel ancien (alt).':
+  '«C’est … qui» hebt das Subjekt hervor, «c’est … que» alles andere. Das Verb richtet sich nach der Person: c’est moi qui suis. Auch möglich: ce qui …, c’est … Kurze Adverbien stehen zwischen Hilfsverb und Partizip. Formelle Fragen haben Inversion: Le musée ferme-t-il ? Manche Adjektive ändern je nach Stellung den Sinn: un ancien hôtel (ehemalig), un hôtel ancien (alt).':
     '« C’est … qui » met le sujet en relief, « c’est … que » tout le reste. Le verbe s’accorde avec la personne : c’est moi qui suis. Autre possibilité : ce qui …, c’est … Les adverbes courts se placent entre l’auxiliaire et le participe passé. Les questions formelles ont une inversion : Le musée ferme-t-il ? Certains adjectifs changent de sens selon leur place : un ancien hôtel (ce n’est plus un hôtel), un hôtel ancien (vieux).',
   'Unregelmässige Verben': 'Les verbes irréguliers',
   'Lerne die Stämme in Gruppen. Présent: Oft weicht «nous» ab (nous buvons, ils boivent). Futur: être ser-, avoir aur-, aller ir-, faire fer-, voir verr-, envoyer enverr-, venir viendr-, pouvoir pourr-, falloir faudr-. Subjonctif: Stamm der «ils»-Form (ils boivent, que je boive), aber «nous» und «vous» wie im imparfait (que nous buvions). Eigene Formen: sois, aie, aille, fasse, puisse, sache, veuille, vaille.':
@@ -191,7 +191,7 @@ export const content: Record<string, string> = {
   '«Qu’est-ce que» wird zu «ce que».': '« Qu’est-ce que » devient « ce que ».',
   'Vorzeitigkeit: plus-que-parfait.': 'Antériorité : plus-que-parfait.',
   'Aus «demain» wird «le lendemain».': '« Demain » devient « le lendemain ».',
-  '«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».': '« Qu’est-ce que vous comptez faire ? » devient « ce qu’il comptait faire ».',
+  '«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».': '« Qu’est-ce que vous comptez faire ? » devient « ce qu’il comptait faire ».',
   'Présent wird in der Vergangenheit zum imparfait.': 'Au passé, le présent devient imparfait.',
   'Passé composé wird zum plus-que-parfait.': 'Le passé composé devient plus-que-parfait.',
   'Infinitiv mit angepasstem Reflexivpronomen: nous inquiéter.': 'Infinitif avec le pronom réfléchi adapté : nous inquiéter.',
@@ -891,7 +891,7 @@ export const content: Record<string, string> = {
     'L’essentiel, c’est le temps gagné. Elle fait même l’éloge du style de la machine : le texte était « remarquable ».',
   'Sie fand fast denselben Text bei einer anderen Bekannten. Ein Geständnis kommt im Text nicht vor.':
     'Elle a trouvé presque le même texte chez une autre connaissance. Il n’y a aucun aveu dans le texte.',
-  '«Pourquoi se priver ?» ist eine rhetorische Frage und heisst: gern benutzen. Eine Bedrohung für ihren Beruf erwähnt sie nicht.':
+  '«Pourquoi se priver ?» ist eine rhetorische Frage und heisst: gern benutzen. Eine Bedrohung für ihren Beruf erwähnt sie nicht.':
     '« Pourquoi se priver ? » est une question rhétorique qui signifie : utilisez-le sans hésiter. Elle n’évoque pas de menace pour son métier.',
   'Der Nachbar weiss, was er sagen will, ihm fehlt nur die Form. Dass Fehler teuer sein können, betont sie ausdrücklich.':
     'Le voisin sait ce qu’il veut dire, il lui manque seulement la forme. Elle souligne clairement que les fautes peuvent coûter cher.',
@@ -1127,7 +1127,7 @@ export const content: Record<string, string> = {
   'Typische Fallen': 'Les pièges typiques',
   'Ein Wort aus dem Dokument steht in der falschen Antwort. Gleiches Wort heisst nicht gleiche Aussage.':
     'Un mot du document se trouve dans la mauvaise réponse. Le même mot ne veut pas dire la même idée.',
-  'Jemand zitiert eine fremde Meinung: «On me dit souvent que c’est inutile. Eh bien, c’est faux !» Gefragt ist, was die Person selbst denkt.':
+  'Jemand zitiert eine fremde Meinung: «On me dit souvent que c’est inutile. Eh bien, c’est faux !» Gefragt ist, was die Person selbst denkt.':
     'Quelqu’un cite l’opinion d’une autre personne : « On me dit souvent que c’est inutile. Eh bien, c’est faux ! » La question porte sur ce que la personne pense elle-même.',
   'Einschränkungen verändern alles: «presque», «à peine», «ne … que», «pas forcément».':
     'Les restrictions changent tout : « presque », « à peine », « ne … que », « pas forcément ».',
@@ -1210,7 +1210,7 @@ export const content: Record<string, string> = {
     'Deux personnes parlent du même aspect, mais une seule le juge comme le dit l’affirmation.',
   'Zugeständnis und Meinung verwechseln: «Certes, c’est pratique, mais je n’y crois pas.» Diese Person ist dagegen.':
     'Confondre concession et opinion : « Certes, c’est pratique, mais je n’y crois pas. » Cette personne est contre.',
-  'Ironie: «Quelle merveilleuse idée de tout confier à une machine !» kann Kritik sein. Der Rest des Beitrags zeigt es dir.':
+  'Ironie: «Quelle merveilleuse idée de tout confier à une machine !» kann Kritik sein. Der Rest des Beitrags zeigt es dir.':
     'Ironie : « Quelle merveilleuse idée de tout confier à une machine ! » peut être une critique. Le reste de la contribution te le montre.',
   'Der Aufsatz in 60 Minuten': 'La rédaction en 60 minutes',
   'Ein guter Text entsteht zuerst auf dem Notizblatt. Zehn Minuten Planung sparen dir später viel Zeit.':
@@ -1224,9 +1224,9 @@ export const content: Record<string, string> = {
   'Minute 50 bis 60: Wörter zählen und gezielt korrigieren.': 'De la minute 50 à 60 : compter les mots et corriger de façon ciblée.',
   'Die Leitfrage (problématique)': 'La problématique',
   'Die Einleitung führt vom Thema zu einer Frage. Der Rest des Textes beantwortet sie.': 'L’introduction mène du sujet à une question. Le reste du texte y répond.',
-  'Muster 1: «Faut-il pour autant interdire les voitures ?»': 'Modèle 1 : « Faut-il pour autant interdire les voitures ? »',
-  'Muster 2: «Simple effet de mode ou véritable progrès ?»': 'Modèle 2 : « Simple effet de mode ou véritable progrès ? »',
-  'Muster 3: «Comment concilier vie de famille et horaires de nuit ?»': 'Modèle 3 : « Comment concilier vie de famille et horaires de nuit ? »',
+  'Muster 1: «Faut-il pour autant interdire les voitures ?»': 'Modèle 1 : « Faut-il pour autant interdire les voitures ? »',
+  'Muster 2: «Simple effet de mode ou véritable progrès ?»': 'Modèle 2 : « Simple effet de mode ou véritable progrès ? »',
+  'Muster 3: «Comment concilier vie de famille et horaires de nuit ?»': 'Modèle 3 : « Comment concilier vie de famille et horaires de nuit ? »',
   'Ein Plan für fast jedes Thema': 'Un plan pour presque tous les sujets',
   'Einleitung: Situation und Leitfrage, drei bis vier Sätze.': 'Introduction : la situation et la problématique, en trois ou quatre phrases.',
   'Teil 1: Was für die andere Seite spricht. «Certes, cette mesure présente des avantages.»':
@@ -1250,7 +1250,7 @@ export const content: Record<string, string> = {
   'Der Rahmen eines Briefs ist immer gleich. Wenn du ihn auswendig kannst, bleibt mehr Kraft für die Argumente.':
     'Le cadre d’une lettre est toujours le même. Si tu le connais par cœur, il te reste plus d’énergie pour les arguments.',
   'Der Rahmen': 'Le cadre',
-  'Oben stehen Absender und Betreff: «Objet : fermeture de la piscine municipale».':
+  'Oben stehen Absender und Betreff: «Objet : fermeture de la piscine municipale».':
     'En haut figurent l’expéditeur et l’objet : « Objet : fermeture de la piscine municipale ».',
   'Die Anrede nennt die Funktion: «Madame la Directrice,», «Monsieur le Maire,». Kennst du die Person nicht, schreib «Madame, Monsieur,».':
     'La formule d’appel indique la fonction : « Madame la Directrice, », « Monsieur le Maire, ». Si tu ne connais pas la personne, écris « Madame, Monsieur, ».',
@@ -1266,7 +1266,7 @@ export const content: Record<string, string> = {
   'Zeig zuerst Verständnis: «Je suis consciente que votre budget est limité.» Ein Mann schreibt «conscient».':
     'Montre d’abord de la compréhension : « Je suis consciente que votre budget est limité. » Un homme écrit « conscient ».',
   'Nenne dann die Folgen für die Betroffenen, mit einem konkreten Beispiel.': 'Indique ensuite les conséquences pour les personnes concernées, avec un exemple concret.',
-  'Schlage etwas Machbares vor: «Ne pourrait-on pas réduire les horaires plutôt que de tout fermer ?»':
+  'Schlage etwas Machbares vor: «Ne pourrait-on pas réduire les horaires plutôt que de tout fermer ?»':
     'Propose une solution réalisable : « Ne pourrait-on pas réduire les horaires plutôt que de tout fermer ? »',
   'Bitte zum Schluss um eine Antwort oder ein Treffen: «Je serais heureuse d’en discuter avec vous.»':
     'Pour finir, demande une réponse ou un rendez-vous : « Je serais heureuse d’en discuter avec vous. »',
@@ -1368,7 +1368,7 @@ export const content: Record<string, string> = {
   'Zeit gewinnen und nachfragen': 'Gagner du temps et faire préciser',
   'Frage verstanden, aber keine Idee: «Je n’y avais pas pensé. À première vue, je dirais que …»':
     'Tu as compris la question, mais tu n’as pas d’idée : « Je n’y avais pas pensé. À première vue, je dirais que … »',
-  'Frage nicht verstanden: «Pourriez-vous reformuler la question, s’il vous plaît ?» Nachfragen ist besser als am Thema vorbeizureden.':
+  'Frage nicht verstanden: «Pourriez-vous reformuler la question, s’il vous plaît ?» Nachfragen ist besser als am Thema vorbeizureden.':
     'Tu n’as pas compris la question : « Pourriez-vous reformuler la question, s’il vous plaît ? » Mieux vaut demander que répondre à côté du sujet.',
   'Halb verstanden: «Si j’ai bien compris, vous voulez savoir si …»': 'Tu as compris à moitié : « Si j’ai bien compris, vous voulez savoir si … »',
   'Standhaft und beweglich': 'Ferme et souple à la fois',
@@ -1377,7 +1377,7 @@ export const content: Record<string, string> = {
   'Ein Zugeständnis zeigt Stärke: «Sur ce point, je vous rejoins. En revanche, …»': 'Une concession montre ta force : « Sur ce point, je vous rejoins. En revanche, … »',
   'Du darfst präzisieren: «Je ne dis pas qu’il faut tout interdire, je dis qu’il faut des règles.»':
     'Tu as le droit de préciser ta pensée : « Je ne dis pas qu’il faut tout interdire, je dis qu’il faut des règles. »',
-  'Gib den Ball zurück, wenn es passt: «Ne pensez-vous pas que les parents ont aussi un rôle à jouer ?»':
+  'Gib den Ball zurück, wenn es passt: «Ne pensez-vous pas que les parents ont aussi un rôle à jouer ?»':
     'Renvoie la balle quand cela convient : « Ne pensez-vous pas que les parents ont aussi un rôle à jouer ? »',
   'Wenn ein Wort fehlt oder ein Fehler passiert': 'Quand un mot manque ou qu’une erreur arrive',
   'Umschreibe: «Le mot m’échappe, mais c’est l’appareil qui sert à …»': 'Utilise une périphrase : « Le mot m’échappe, mais c’est l’appareil qui sert à … »',
@@ -1414,7 +1414,7 @@ export const content: Record<string, string> = {
   'Französisch läuft gleichmässig: Jede Silbe ist etwa gleich lang, nur die letzte der Wortgruppe wird gedehnt. Zieh den letzten Konsonanten zum nächsten Vokal: «avec elle» wird zu «a-vè-quelle». Lass die Zunge dafür ohne Pause weitergleiten und den Kehlkopf locker. Klopf mit dem Finger jede Silbe gleich stark.':
     'Le français coule de façon régulière : chaque syllabe a à peu près la même durée, seule la dernière du groupe de mots est allongée. Attache la dernière consonne à la voyelle suivante : « avec elle » devient « a-vè-quelle ». Pour cela, laisse ta langue glisser sans pause et garde la gorge détendue. Tape chaque syllabe du doigt avec la même force.',
   'Satzmelodie: fragen, aufzählen, betonen': 'L’intonation : questionner, énumérer, insister',
-  'Bei Ja-Nein-Fragen steigt die Stimme auf der letzten Silbe deutlich. Bei Fragen mit «où», «quand» oder «pourquoi» beginnt sie oben und sinkt meist. In Aufzählungen steigt jedes Glied, erst das letzte fällt. Betonen kannst du mit «c’est… qui» oder mit einem kräftigen Anfang: «C’est FORmidable !» Runde oder öffne die Lippen dabei bis zur letzten Silbe voll, statt das Wortende zu verschlucken.':
+  'Bei Ja-Nein-Fragen steigt die Stimme auf der letzten Silbe deutlich. Bei Fragen mit «où», «quand» oder «pourquoi» beginnt sie oben und sinkt meist. In Aufzählungen steigt jedes Glied, erst das letzte fällt. Betonen kannst du mit «c’est… qui» oder mit einem kräftigen Anfang: «C’est FORmidable !» Runde oder öffne die Lippen dabei bis zur letzten Silbe voll, statt das Wortende zu verschlucken.':
     'Dans les questions auxquelles on répond par oui ou non, la voix monte nettement sur la dernière syllabe. Dans les questions avec « où », « quand » ou « pourquoi », elle commence en haut et descend généralement. Dans une énumération, la voix monte à chaque élément et ne descend qu’au dernier. Pour insister, tu peux utiliser « c’est… qui » ou attaquer le mot avec force : « C’est FORmidable ! » Arrondis ou ouvre bien les lèvres jusqu’à la dernière syllabe, au lieu d’avaler la fin du mot.',
   'Thema oder Textsorte verfehlt': 'Sujet ou type de texte non respecté',
   'Standpunkt unklar oder kaum begründet': 'Point de vue peu clair ou à peine justifié',
@@ -1465,7 +1465,7 @@ export const content: Record<string, string> = {
   'Natürliche Satzmelodie, sehr angenehm zu folgen': 'Intonation naturelle, très agréable à suivre',
   'Absender: Wer schreibt, und für wen? Eine Zeile genügt. Die Rolle aus der Aufgabe muss sichtbar sein.':
     'Expéditeur : qui écrit, et au nom de qui ? Une ligne suffit. Le rôle donné dans la consigne doit être visible.',
-  'Betreff: kurz, ohne Verb und ohne Punkt. Beginne mit «Objet :» und einem Nomen.': 'Objet : court, sans verbe et sans point. Commence par « Objet : » et un nom.',
+  'Betreff: kurz, ohne Verb und ohne Punkt. Beginne mit «Objet :» und einem Nomen.': 'Objet : court, sans verbe et sans point. Commence par « Objet : » et un nom.',
   'Anrede: Funktion gross geschrieben, danach ein Komma. Kein «Cher» und kein Nachname.':
     'Formule d’appel : la fonction avec une majuscule, puis une virgule. Pas de « Cher » et pas de nom de famille.',
   'Einleitung: Anlass, Rolle und Ziel in zwei Sätzen. Zum Übernehmen: «C’est avec une vive inquiétude que …», «je me permets de vous écrire afin de …», «revenir sur une décision».':
@@ -1474,7 +1474,7 @@ export const content: Record<string, string> = {
     'Montrer de la compréhension, puis contredire. C’est poli et plus convaincant. « Comprendre que », au sens de se montrer compréhensive, est suivi du subjonctif : « que vous deviez ».',
   'Hauptteil: drei Folgen, klar geordnet mit «tout d’abord», «de plus», «enfin». Ein Beispiel mit einer echten Person macht das Argument greifbar. Das Conditionnel zeigt, was passieren würde.':
     'Développement : trois conséquences, clairement ordonnées avec « tout d’abord », « de plus », « enfin ». L’exemple d’une personne réelle rend l’argument concret. Le conditionnel montre ce qui se passerait.',
-  'Vorschläge: konkret und machbar. Zum Übernehmen: «Plutôt que de …, ne pourrait-on pas … ?», «mettre à l’essai». Der Satz mit «si» und Imparfait bringt eine anspruchsvolle Struktur.':
+  'Vorschläge: konkret und machbar. Zum Übernehmen: «Plutôt que de …, ne pourrait-on pas … ?», «mettre à l’essai». Der Satz mit «si» und Imparfait bringt eine anspruchsvolle Struktur.':
     'Propositions : concrètes et réalisables. À réutiliser : « Plutôt que de …, ne pourrait-on pas … ? », « mettre à l’essai ». La phrase avec « si » et l’imparfait apporte une structure exigeante.',
   'Einladung zum Gespräch mit einem kleinen Augenzwinkern. Ein feiner Scherz ist erlaubt, solange der Ton höflich bleibt.':
     'Invitation à discuter, avec un petit clin d’œil. Une touche d’humour est permise tant que le ton reste poli.',
@@ -1515,7 +1515,7 @@ export const content: Record<string, string> = {
     'Formule de politesse à la forme « nous » : « nous vous prions », « nos salutations ». Garde la même personne jusqu’à la fin.',
   'Titel: Ein Artikel braucht einen. Eine Frage oder ein Augenzwinkern macht neugierig. Kein Punkt am Ende.':
     'Titre : un article en a besoin. Une question ou un clin d’œil éveille la curiosité. Pas de point à la fin.',
-  'Einleitung: vom Alltag zur Leitfrage. «Qui n’a jamais … ?» holt die Leser ab, «Or» bringt das Problem, die letzte Frage ist die «problématique».':
+  'Einleitung: vom Alltag zur Leitfrage. «Qui n’a jamais … ?» holt die Leser ab, «Or» bringt das Problem, die letzte Frage ist die «problématique».':
     'Introduction : du quotidien à la problématique. « Qui n’a jamais … ? » interpelle les lecteurs, « Or » amène le problème, la dernière question est la « problématique ».',
   'Zuerst einräumen: Du zeigst, dass du die andere Seite kennst. Zum Übernehmen: «Avouons-le», «Il serait trop facile de …», «faire la morale à quelqu’un».':
     'D’abord concéder : tu montres que tu connais l’autre point de vue. À réutiliser : « Avouons-le », « Il serait trop facile de … », « faire la morale à quelqu’un ».',
@@ -1529,7 +1529,7 @@ export const content: Record<string, string> = {
     'Conclusion : la position devient un conseil pratique. La dernière phrase reste en tête. « En vouloir à quelqu’un » signifie être fâché contre cette personne.',
   'Titel: kurz, ohne Verb, mit einer Überraschung. So einen Titel kannst du am Schluss formulieren, wenn der Text steht.':
     'Titre : court, sans verbe, avec une surprise. Tu peux trouver un tel titre à la fin, quand le texte est terminé.',
-  'Einleitung mit einer Szene statt mit einer Definition. Danach die Leitfrage in der Form «Simple … ou véritable … ?». Dieses Muster passt zu fast jedem Artikel.':
+  'Einleitung mit einer Szene statt mit einer Definition. Danach die Leitfrage in der Form «Simple … ou véritable … ?». Dieses Muster passt zu fast jedem Artikel.':
     'Une introduction avec une scène plutôt qu’avec une définition. Puis la problématique sous la forme « Simple … ou véritable … ? ». Ce modèle convient à presque tous les articles.',
   'Erstes Argument: zwei Probleme, eine Lösung. Zum Übernehmen: «répondre à un problème», «peiner à faire quelque chose», «relever du bon sens».':
     'Premier argument : deux problèmes, une solution. À réutiliser : « répondre à un problème », « peiner à faire quelque chose », « relever du bon sens ».',

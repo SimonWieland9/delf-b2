@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { t, tc, type Text } from '../i18n'
+import { spaced, t, tc, type Text } from '../i18n'
 import { allWriting } from '../content'
 import { writingRubric } from '../content/rubric'
 import { modelTexts } from '../content/writing'
@@ -76,22 +76,23 @@ const mistakesOf = (correction: Correction) => correction.mistakes.map(({ wrong,
 // Sofort-Check ---------------------------------------------------------------
 
 function Annotated({ text, findings }: { text: string; findings: Finding[] }) {
+  const shown = spaced(text)
   const parts = []
   let position = 0
   findings.forEach((finding, index) => {
     if (finding.start < position) return
     parts.push(
       <Fragment key={index}>
-        {text.slice(position, finding.start)}
+        {shown.slice(position, finding.start)}
         <mark>
-          {text.slice(finding.start, finding.end)}
+          {shown.slice(finding.start, finding.end)}
           <sup>{index + 1}</sup>
         </mark>
       </Fragment>,
     )
     position = finding.end
   })
-  parts.push(text.slice(position))
+  parts.push(shown.slice(position))
   return (
     <p className="essay-text" lang="fr">
       {parts}
@@ -228,7 +229,7 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
         <details>
           <summary>{t('Deine erste Fassung')}</summary>
           <p className="essay-text" lang="fr">
-            {writing.text}
+            {spaced(writing.text)}
           </p>
         </details>
       ) : (

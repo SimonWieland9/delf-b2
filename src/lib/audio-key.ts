@@ -14,10 +14,13 @@ function hash(text: string): number {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0)
 }
 
-export const audioKey = (voice: VoiceId, text: string) => hash(`${voice}|${text}`).toString(36)
+/** Geschützte Leerzeichen betreffen nur die Anzeige und ändern den Dateinamen nicht. */
+const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+
+export const audioKey = (voice: VoiceId, text: string) => hash(`${voice}|${plain(text)}`).toString(36)
 
 /** Einzelsätze wechseln zwischen zwei Stimmen, damit sich das Ohr nicht an eine gewöhnt. */
-export const voiceFor = (text: string): VoiceId => (hash(text) % 2 ? 'claire' : 'marc')
+export const voiceFor = (text: string): VoiceId => (hash(plain(text)) % 2 ? 'claire' : 'marc')
 
 /** Setzt die Antwort in die Lücke ein, entfernt Hinweise wie «(être)» und lässt «je» vor Vokal verschmelzen. */
 export function complete(prompt: string, answer: string): string {

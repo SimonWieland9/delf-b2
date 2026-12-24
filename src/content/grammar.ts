@@ -61,7 +61,7 @@ B2|Même si c’___ difficile, il faudrait essayer.|était|était;serait;soit;se
 B1|Si tu ___ (avoir) froid, prends mon pull.|as||Reale Bedingung: si + présent, der Hauptsatz kann im Imperativ stehen.
 B1|Si j’avais un jardin, je ___ (planter) des framboisiers.|planterais||Si + imparfait, dann conditionnel présent: je planterais, mit s.
 B1|On se ___ plus souvent si tu habitais plus près.|verrait|verra;voyait;verrait;voie|Irreale Gegenwart: conditionnel présent. Der «si»-Satz kann auch hinten stehen.
-B1|___-vous baisser un peu la musique ? (pouvoir, höflicher als «pouvez»)|pourriez||Höfliche Bitte: conditionnel présent, pourriez-vous.
+B1|___-vous baisser un peu la musique ? (pouvoir, höflicher als «pouvez»)|pourriez||Höfliche Bitte: conditionnel présent, pourriez-vous.
 B2|Si vous ___ (arriver) cinq minutes plus tôt, vous auriez croisé la directrice.|étiez arrivé;étiez arrivés;étiez arrivée;étiez arrivées||Hauptsatz im conditionnel passé, also si + plus-que-parfait. «Arriver» steht mit être.
 B2|Si elle avait bien lu le contrat, elle ne l’___ (avoir) jamais signé.|aurait||Irreale Vergangenheit: conditionnel passé, elle ne l’aurait jamais signé.
 B2|Si j’avais accepté ce poste à l’époque, je ___ aujourd’hui à Dakar.|vivrais|aurais vécu;vivrais;vivais;vivrai|Bedingung in der Vergangenheit, Folge heute: conditionnel présent.
@@ -74,29 +74,29 @@ C1|Tu m’aurais téléphoné, je ___ (venir) tout de suite.|serais venu;serais 
     id: 'pron',
     title: 'Pronomen: le, lui, y, en',
     rule: '«Le, la, les» ersetzen ein direktes Objekt, «lui, leur» eine Person nach «à». «Y» ersetzt «à + Sache» oder einen Ort, «en» ersetzt «de + Sache» oder eine Menge. Reihenfolge vor dem Verb: me/te/se/nous/vous, dann le/la/les, dann lui/leur, dann y, dann en.',
-    examples: ['Tu penses à ton avenir ? – Oui, j’y pense.', 'Je le lui ai donné.', 'Il y en a trois.'],
+    examples: ['Tu penses à ton avenir ? – Oui, j’y pense.', 'Je le lui ai donné.', 'Il y en a trois.'],
     lines: `
-*A2|Tu connais Paul ? – Oui, je ___ connais bien.|le|le;lui;y;en|«Connaître quelqu’un»: direktes Objekt, also le.
-*B1|Tu as parlé à tes parents ? – Oui, je ___ ai parlé hier.|leur|les;leur;y;en|«Parler à quelqu’un», Mehrzahl: leur.
+*A2|Tu connais Paul ? – Oui, je ___ connais bien.|le|le;lui;y;en|«Connaître quelqu’un»: direktes Objekt, also le.
+*B1|Tu as parlé à tes parents ? – Oui, je ___ ai parlé hier.|leur|les;leur;y;en|«Parler à quelqu’un», Mehrzahl: leur.
 *B2|Ce projet, je m’___ intéresse depuis longtemps.|y|en;y;le;lui|«S’intéresser à quelque chose» wird zu «s’y intéresser».
-*C1|Des preuves ? Il ne m’___ a fourni aucune.|en|en;y;les;leur|«Aucune (preuve)»: Menge, also en: il ne m’en a fourni aucune.
-B1|Tu veux du café ? – Non merci, j’___ ai déjà bu.|en||«Du café» ist eine Teilmenge: en.
-B1|Vous êtes allés en Bretagne ? – Oui, nous ___ sommes allés en mai.|y||Ort: y.
-B2|Elle a besoin de ces documents ? – Oui, elle ___ a besoin ce soir.|en|les;en;y;leur|«Avoir besoin de»: en.
+*C1|Des preuves ? Il ne m’___ a fourni aucune.|en|en;y;les;leur|«Aucune (preuve)»: Menge, also en: il ne m’en a fourni aucune.
+B1|Tu veux du café ? – Non merci, j’___ ai déjà bu.|en||«Du café» ist eine Teilmenge: en.
+B1|Vous êtes allés en Bretagne ? – Oui, nous ___ sommes allés en mai.|y||Ort: y.
+B2|Elle a besoin de ces documents ? – Oui, elle ___ a besoin ce soir.|en|les;en;y;leur|«Avoir besoin de»: en.
 B2|Ces photos, je ___ ai déjà montrées. (à ma sœur; zwei Pronomen)|les lui||Direktes Objekt vor indirektem: je les lui ai montrées.
-B2|Tu tiens à cette idée ? – Oui, j’___ tiens beaucoup.|y||«Tenir à quelque chose»: y.
+B2|Tu tiens à cette idée ? – Oui, j’___ tiens beaucoup.|y||«Tenir à quelque chose»: y.
 B2|Il faut réfléchir aux conséquences. Il faut ___ réfléchir.|y|en;les;y;leur|«Réfléchir à quelque chose»: y, direkt vor dem Infinitiv.
-B2|Le directeur ? Je ne me souviens pas de ___.|lui|le;lui;en;y|Bei Personen nach «de» steht das betonte Pronomen: de lui.
-B2|Donne-___ deux ! (à moi, des pommes)|m’en|moi-en;m’en;me les;en moi|Imperativ: moi + en wird zu m’en.
+B2|Le directeur ? Je ne me souviens pas de ___.|lui|le;lui;en;y|Bei Personen nach «de» steht das betonte Pronomen: de lui.
+B2|Donne-___ deux ! (à moi, des pommes)|m’en|moi-en;m’en;me les;en moi|Imperativ: moi + en wird zu m’en.
 B1|J’ai invité mes voisins, mais je ne ___ connais pas encore très bien.|les|les;leur;eux;en|«Connaître quelqu’un»: direktes Objekt, Mehrzahl: les.
-B1|Ma grand-mère est malade : je vais ___ téléphoner ce soir.|lui||Man sagt «téléphoner à quelqu’un», anders als «jemanden anrufen»: also lui.
-B2|Tes clés sont sur la table : n’oublie pas de ___ prendre.|les||«Prendre quelque chose»: direktes Objekt, also les, direkt vor dem Infinitiv.
+B1|Ma grand-mère est malade : je vais ___ téléphoner ce soir.|lui||Man sagt «téléphoner à quelqu’un», anders als «jemanden anrufen»: also lui.
+B2|Tes clés sont sur la table : n’oublie pas de ___ prendre.|les||«Prendre quelque chose»: direktes Objekt, also les, direkt vor dem Infinitiv.
 B2|Il a deux frères et moi, j’___ ai trois.|en||Steht am Ende nur eine Zahl, braucht es «en»: j’en ai trois.
 B2|Mon chef m’a fait une remarque, mais je n’___ ai pas fait attention.|y||«Faire attention à quelque chose»: y.
 B2|Nos voisins voulaient notre échelle. Nous ___ avons prêtée. (l’échelle, aux voisins)|la leur||Direktes vor indirektem Objekt in der dritten Person: nous la leur avons prêtée.
-B2|Le livre est à Nadia. Rends-___ demain !|le-lui|lui-le;la-lui;le-lui;lui-en|Beim bejahten Imperativ stehen die Pronomen hinter dem Verb, direktes zuerst: rends-le-lui.
-B2|Les examens ? Ne m’___ parle pas !|en|y;en;les;leur|«Parler de quelque chose»: en. Beim verneinten Imperativ steht das Pronomen vor dem Verb.
-B2|Mes amis du Québec me manquent : je pense souvent à ___.|eux||«Penser à» + Person: betontes Pronomen, à eux. Nicht «je leur pense».
+B2|Le livre est à Nadia. Rends-___ demain !|le-lui|lui-le;la-lui;le-lui;lui-en|Beim bejahten Imperativ stehen die Pronomen hinter dem Verb, direktes zuerst: rends-le-lui.
+B2|Les examens ? Ne m’___ parle pas !|en|y;en;les;leur|«Parler de quelque chose»: en. Beim verneinten Imperativ steht das Pronomen vor dem Verb.
+B2|Mes amis du Québec me manquent : je pense souvent à ___.|eux||«Penser à» + Person: betontes Pronomen, à eux. Nicht «je leur pense».
 C1|Il ___ veut encore à son ancien chef de l’avoir licencié.|en|y;lui;le;en|«En vouloir à quelqu’un» heisst «jemandem böse sein». Das «en» gehört fest dazu.
 `,
   },
@@ -174,18 +174,18 @@ B1|Le médecin lui a conseillé ___ se reposer.|de||Aufforderung in der indirekt
 B1|Je ne sais pas ___ il veut.|ce qu’|qu’est-ce qu’;ce qu’;qu’;quoi|«Qu’est-ce que» wird zu «ce que».
 B2|Elle a dit qu’elle ___ malade la semaine d’avant.|avait été|a été;avait été;serait;soit|Vorzeitigkeit: plus-que-parfait.
 B2|Il a annoncé qu’il partirait ___. («demain»)|le lendemain;le jour suivant;le jour d’après||Aus «demain» wird «le lendemain».
-B2|Le journaliste a demandé au maire ___ il comptait faire.|ce qu’||«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».
+B2|Le journaliste a demandé au maire ___ il comptait faire.|ce qu’||«Qu’est-ce que vous comptez faire ?» wird zu «ce qu’il comptait faire».
 B2|Elle a répondu qu’elle ne ___ (savoir) pas encore.|savait||Présent wird in der Vergangenheit zum imparfait.
 B2|On m’a demandé si j’___ déjà travaillé à l’étranger.|avais|ai;avais;aurais;aie|Passé composé wird zum plus-que-parfait.
 B2|Ils nous ont dit de ne pas ___ (s’inquiéter).|nous inquiéter||Infinitiv mit angepasstem Reflexivpronomen: nous inquiéter.
 B1|Il m’a demandé où j’___ (habiter).|habitais||Aus dem Präsens der direkten Frage wird nach «il a demandé» das imparfait.
-B1|Je me demande ___ il arrivera : ce soir ou demain ? (wann)|quand||Indirekte Frage: Fragewort + normale Wortstellung, ohne «est-ce que».
+B1|Je me demande ___ il arrivera : ce soir ou demain ? (wann)|quand||Indirekte Frage: Fragewort + normale Wortstellung, ohne «est-ce que».
 B2|Elle m’a assuré qu’elle ___ (envoyer) le dossier dès le lendemain.|enverrait;allait envoyer||Zukunft aus Sicht der Vergangenheit: conditionnel présent. Der Stamm ist enverr-.
 B2|Le témoin a affirmé qu’il n’___ (voir) personne ce soir-là.|avait vu||Vorzeitigkeit nach «il a affirmé»: plus-que-parfait.
-B2|« Qu’est-ce qui s’est passé ? » Il veut savoir ___ s’est passé.|ce qui|ce qui;qu’est-ce qui;ce que;quoi|«Qu’est-ce qui» (Subjekt) wird in der indirekten Frage zu «ce qui».
-B2|« Taisez-vous ! » Elle leur a ordonné ___.|de se taire|à se taire;de vous taire;de se taire;se taire|Befehl in der indirekten Rede: de + Infinitiv, das Reflexivpronomen passt sich an: se.
-B2|Il m’a dit qu’il était arrivé ___. (« hier »)|la veille;le jour d’avant;le jour précédent||Aus «hier» wird in der indirekten Rede «la veille».
-B2|En 2019, il a dit qu’il partirait ___. (« la semaine prochaine »)|la semaine suivante|la semaine prochaine;la semaine suivante;la prochaine semaine;la semaine passée|«Prochain» gilt nur von heute aus. Von damals aus heisst es «la semaine suivante».
+B2|« Qu’est-ce qui s’est passé ? » Il veut savoir ___ s’est passé.|ce qui|ce qui;qu’est-ce qui;ce que;quoi|«Qu’est-ce qui» (Subjekt) wird in der indirekten Frage zu «ce qui».
+B2|« Taisez-vous ! » Elle leur a ordonné ___.|de se taire|à se taire;de vous taire;de se taire;se taire|Befehl in der indirekten Rede: de + Infinitiv, das Reflexivpronomen passt sich an: se.
+B2|Il m’a dit qu’il était arrivé ___. (« hier »)|la veille;le jour d’avant;le jour précédent||Aus «hier» wird in der indirekten Rede «la veille».
+B2|En 2019, il a dit qu’il partirait ___. (« la semaine prochaine »)|la semaine suivante|la semaine prochaine;la semaine suivante;la prochaine semaine;la semaine passée|«Prochain» gilt nur von heute aus. Von damals aus heisst es «la semaine suivante».
 B2|L’employé nous a expliqué que le musée ___ (fermer) à 18 heures tous les jours.|fermait;ferme||Présent wird nach einem Verb in der Vergangenheit zum imparfait. Gilt die Aussage heute noch, ist auch das présent möglich.
 C1|Il a prétendu qu’il ___ (finir) avant midi si on l’avait aidé.|aurait fini||Irreale Vergangenheit bleibt in der indirekten Rede unverändert: conditionnel passé.
 `,
@@ -202,17 +202,17 @@ C1|Il a prétendu qu’il ___ (finir) avant midi si on l’avait aidé.|aurait f
 *C1|Elles se sont ___ plusieurs fois au téléphone.|parlé|parlé;parlées;parlés;parler|«Parler à»: «se» ist indirekt, also keine Angleichung.
 B1|Nous sommes ___ (rentrer) tard. (Paul et moi)|rentrés||Mit être, Mehrzahl mit mindestens einem Mann: rentrés.
 B1|J’ai ___ (acheter) des fleurs.|acheté||Mit avoir, Objekt steht dahinter: keine Angleichung.
-B2|Tes clés ? Je les ai ___ (mettre) sur la table.|mises||«Les» steht davor und meint «les clés»: mises.
-B2|Des pommes ? J’en ai ___ trois.|mangé|mangé;mangées;mangés;manger|Nach «en» keine Angleichung.
+B2|Tes clés ? Je les ai ___ (mettre) sur la table.|mises||«Les» steht davor und meint «les clés»: mises.
+B2|Des pommes ? J’en ai ___ trois.|mangé|mangé;mangées;mangés;manger|Nach «en» keine Angleichung.
 B2|Elle s’est ___ les dents.|brossé|brossé;brossée;brossées;brosser|Direktes Objekt «les dents» steht dahinter: brossé.
-B2|Quelle solution avez-vous ___ (choisir) ?|choisie||«Quelle solution» steht davor: choisie.
+B2|Quelle solution avez-vous ___ (choisir) ?|choisie||«Quelle solution» steht davor: choisie.
 B2|La lettre a été ___ (envoyer) hier.|envoyée||Passiv mit être: Angleichung an «la lettre».
 B2|Les efforts que j’ai ___ (faire) ont payé.|faits||«Les efforts» steht davor, männliche Mehrzahl: faits.
 B1|Mes parents sont ___ (partir) en Valais pour le week-end.|partis||Mit être: Angleichung an «mes parents», männliche Mehrzahl.
 B1|Elle a ___ trois heures au téléphone.|passé|passée;passées;passer;passé|Mit avoir gleicht man nie dem Subjekt an, und «trois heures» steht dahinter: passé.
 B2|La tarte que tu as ___ (faire) était délicieuse.|faite||«Que» steht für «la tarte» und davor: faite. Man hört das t.
 B2|Ces chansons, je les ai ___ (apprendre) à l’école.|apprises||«Les» steht davor und meint «ces chansons»: apprises.
-B2|Combien de photos as-tu ___ (prendre) ?|prises||Das direkte Objekt «combien de photos» steht vor dem Verb: prises.
+B2|Combien de photos as-tu ___ (prendre) ?|prises||Das direkte Objekt «combien de photos» steht vor dem Verb: prises.
 B2|Pendant des années, elles se sont ___ (écrire) chaque semaine.|écrit||«Écrire à quelqu’un»: «se» ist indirekt, also keine Angleichung.
 B2|Les vacances se sont bien ___.|passées|passées;passé;passés;passer|«Se passer» richtet sich nach dem Subjekt «les vacances», weibliche Mehrzahl.
 B2|Voilà la lettre qu’elle m’a ___ (remettre) avant son départ.|remise||Direktes Objekt «la lettre» steht davor: remise.
@@ -229,7 +229,7 @@ C1|Elle s’est ___ couper les cheveux.|fait|faite;fait;faits;faire|«Fait» ble
 *A2|Je reste à la maison ___ je suis malade.|parce que|parce que;donc;mais;pour|Grund: parce que.
 *B1|Il pleuvait, ___ nous sommes sortis.|pourtant|donc;pourtant;car;parce que|Gegen die Erwartung: pourtant.
 *B2|___ les critiques, le projet a été adopté.|malgré|bien que;malgré;pourtant;alors que|Vor einem Nomen: malgré.
-*C1|Le projet est coûteux ; il n’en est pas ___ utile.|moins|plus;moins;pourtant;autant|«Il n’en est pas moins …» heisst «ist dennoch …».
+*C1|Le projet est coûteux ; il n’en est pas ___ utile.|moins|plus;moins;pourtant;autant|«Il n’en est pas moins …» heisst «ist dennoch …».
 B1|___ ton aide, j’ai terminé à temps.|grâce à|à cause de;grâce à;faute de;afin de|Positiver Grund: grâce à.
 B1|Le vol a été annulé ___ du brouillard.|à cause|grâce;à cause;malgré;en vue|Negativer Grund: à cause de.
 B2|Elle travaille beaucoup ___ de payer ses études.|afin|afin;malgré;faute;à cause|Ziel mit Infinitiv: afin de.
@@ -239,14 +239,14 @@ B2|___ vous êtes tous là, commençons.|puisque|bien que;puisque;malgré;quoiqu
 B2|___ de moyens, l’association a dû fermer.|faute|faute;grâce;afin;au lieu|«Mangels»: faute de.
 B2|Non seulement c’est cher, ___ c’est inefficace.|mais en plus;mais en outre|mais en plus;donc;or;ou bien|«Nicht nur …, sondern auch»: non seulement … mais en plus.
 B1|___ il pleuvait, nous avons joué aux cartes. (da, fünf Buchstaben)|comme||Steht der Grund am Satzanfang, nimmt man «comme», nicht «parce que».
-B1|D’abord, on épluche les pommes ; ___, on les coupe en morceaux.|ensuite|pourtant;car;sinon;ensuite|Reihenfolge: d’abord, ensuite, enfin.
+B1|D’abord, on épluche les pommes ; ___, on les coupe en morceaux.|ensuite|pourtant;car;sinon;ensuite|Reihenfolge: d’abord, ensuite, enfin.
 B1|Dépêche-toi, ___ tu vas rater ton train. (sonst)|sinon;autrement;sans quoi||«Sonst»: sinon.
-B2|Le restaurant est minuscule ; ___, on y mange très bien. (jedoch, ein Wort, beginnt mit «c»)|cependant||Gegensatz, etwas formeller als «mais»: cependant.
+B2|Le restaurant est minuscule ; ___, on y mange très bien. (jedoch, ein Wort, beginnt mit «c»)|cependant||Gegensatz, etwas formeller als «mais»: cependant.
 B2|___ de prendre l’avion, ils ont traversé l’Europe en train. (statt)|au lieu;plutôt que||«Statt zu»: au lieu de + Infinitiv.
 B2|Tu peux emprunter ma voiture, ___ tu fasses le plein.|pourvu que|pourvu que;puisque;tandis que;parce que|«Pourvu que» (vorausgesetzt, dass) + Subjonctif. «Fasses» verrät es.
 B2|L’hôtel est bien situé. ___, le petit déjeuner est compris.|de plus|en revanche;pourtant;de plus;sinon|Ein zweites Argument in dieselbe Richtung: de plus.
-B2|Le budget est épuisé ; ___ dit, le projet s’arrête ici. (anders gesagt)|autrement||«Anders gesagt»: autrement dit.
-C1|Pour voter, il faut être inscrit ; ___ Karim ne l’est pas, il ne pourra donc pas voter.|or|car;or;sinon;ainsi|«Or» (nun aber) führt die entscheidende Tatsache ein, aus der man etwas folgert.
+B2|Le budget est épuisé ; ___ dit, le projet s’arrête ici. (anders gesagt)|autrement||«Anders gesagt»: autrement dit.
+C1|Pour voter, il faut être inscrit ; ___ Karim ne l’est pas, il ne pourra donc pas voter.|or|car;or;sinon;ainsi|«Or» (nun aber) führt die entscheidende Tatsache ein, aus der man etwas folgert.
 C1|Il n’a pas répondu, ___ par oubli, soit par prudence.|soit||«Entweder … oder»: soit … soit.
 `,
   },
@@ -316,7 +316,7 @@ C1|Les personnes ___ en retard devront attendre l’entracte.|arrivant|en arriva
     rule: 'Neben «ne … pas» gibt es ne … plus (nicht mehr), ne … jamais (nie), ne … rien, ne … personne, ne … aucun(e) und ne … ni … ni. «Ne … que» heisst «nur». Beim Infinitiv stehen beide Teile davor: ne pas fumer. «Personne» und «rien» können auch Subjekt sein.',
     examples: ['Je n’ai vu personne.', 'Il ne reste que deux places.', 'Personne n’est venu.'],
     lines: `
-*A2|Je ne fume ___ depuis dix ans : j’ai arrêté.|plus|plus;jamais;pas encore;rien|«Nicht mehr»: ne … plus.
+*A2|Je ne fume ___ depuis dix ans : j’ai arrêté.|plus|plus;jamais;pas encore;rien|«Nicht mehr»: ne … plus.
 *B1|Il ___ reste que deux places.|ne|ne;n’;en;pas|«Nur»: ne … que.
 *B2|Je n’ai reçu ___ réponse à ma lettre.|aucune|aucune;aucun;personne;rien|«Keine einzige», weiblich: aucune.
 *C1|Nul ___ censé ignorer la loi.|n’est|n’est;est;ne soit;n’ait|«Nul» als Subjekt steht immer mit «ne»: nul n’est censé.
@@ -336,7 +336,7 @@ B2|Je n’ai vu ___ de mes collègues à la fête. (keinen einzigen)|aucun;aucun
 B2|Ni lui ni sa sœur ___ viendront demain.|ne||Auch bei «ni … ni» am Satzanfang braucht das Verb ein «ne», aber kein «pas».
 B2|Je n’ai trouvé mes lunettes ___.|nulle part|quelque part;partout;pas;nulle part|«Nirgends»: ne … nulle part.
 B2|Il est parti sans ___ dire à personne. (nichts)|rien||Nach «sans» stehen «rien» und «personne» ohne «ne».
-B2|Tu n’aimes pas les huîtres ? Moi ___. (ich auch nicht)|non plus|non plus;aussi;pas;aussi non|«Ich auch nicht»: moi non plus.
+B2|Tu n’aimes pas les huîtres ? Moi ___. (ich auch nicht)|non plus|non plus;aussi;pas;aussi non|«Ich auch nicht»: moi non plus.
 C1|Je crains qu’elle ___ soit déjà partie. (ich fürchte, dass sie schon weg ist; gehobener Stil)|ne||«Ne explétif» nach «craindre que»: Es verneint nichts.
 `,
   },
@@ -351,9 +351,9 @@ C1|Je crains qu’elle ___ soit déjà partie. (ich fürchte, dass sie schon weg
 *B2|La plupart ___ étudiants travaillent à côté.|des|de;des;les;d’|Ausnahme: la plupart des + Mehrzahl.
 *C1|Plus on lit, ___ on fait de fautes.|moins|le moins;moins;de moins;au moins|«Je mehr …, desto weniger»: plus …, moins … (ohne Artikel).
 B1|Nous n’avons pas ___ voiture. (kein Auto)|de||Nach der Verneinung: de.
-B1|Elle parle français ___ que moi : elle a vécu à Paris.|mieux|meilleur;mieux;plus bien;bon|Adverb beim Verb: mieux.
-B2|Il y a ___ de voitures qu’avant : la rue est plus calme.|moins|moins;aussi;mieux;plus|Weniger + Nomen: moins de.
-B2|Ce quartier est ___ cher que le centre : les loyers sont identiques.|aussi|aussi;autant;tant;si|Gleichheit beim Adjektiv: aussi … que.
+B1|Elle parle français ___ que moi : elle a vécu à Paris.|mieux|meilleur;mieux;plus bien;bon|Adverb beim Verb: mieux.
+B2|Il y a ___ de voitures qu’avant : la rue est plus calme.|moins|moins;aussi;mieux;plus|Weniger + Nomen: moins de.
+B2|Ce quartier est ___ cher que le centre : les loyers sont identiques.|aussi|aussi;autant;tant;si|Gleichheit beim Adjektiv: aussi … que.
 B2|Il gagne ___ que sa collègue, exactement le même salaire.|autant|aussi;autant;tant;même|Gleichheit beim Verb: autant que.
 B2|Ce ne sont pas ___ touristes, ce sont des étudiants.|des|de;des;du;aux|Bei «être» bleibt der Artikel erhalten.
 B2|Elle a ___ patience, elle ne s’énerve jamais.|beaucoup de|beaucoup de;beaucoup de la;très;bien de|Menge ohne Artikel: beaucoup de patience.
@@ -363,7 +363,7 @@ B1|Cette boulangerie est la ___ (bon, Superlativ) du quartier.|meilleure||«Bon�
 B1|Elle nage bien, mais sa sœur nage encore ___. (Steigerung)|mieux||«Bien» wird zu «mieux», nicht zu «plus bien».
 B2|Il mange ___ viande que moi. (ebenso viel)|autant de||Gleichheit beim Nomen: autant de … que.
 B2|Bien ___ gens ignorent cette règle.|des|de;des;les;d’|«Bien des» (sehr viele) behält den Artikel, anders als «beaucoup de».
-B2|C’est le film le ___ intéressant de l’année : je me suis endormi. (am wenigsten)|moins||Superlativ nach unten: le moins intéressant.
+B2|C’est le film le ___ intéressant de l’année : je me suis endormi. (am wenigsten)|moins||Superlativ nach unten: le moins intéressant.
 B2|J’ai besoin ___ argent pour payer la caution. (ich brauche Geld)|d’|de l’;de;l’;d’|«Avoir besoin de» + Teilungsartikel: Es bleibt nur «de», vor Vokal d’.
 B2|Il y a de moins en moins ___ abeilles dans nos jardins.|d’||Mengenangabe + de, vor Vokal d’.
 B2|Le bruit est encore ___ que l’an dernier. (schlimmer, vier Buchstaben)|pire||«Schlimmer»: pire. «Plus pire» gibt es nicht.
@@ -377,7 +377,7 @@ C1|Plus il vieillit, ___ il devient drôle.|plus|plus;de plus;le plus;davantage|
     examples: ['Dès que j’aurai fini, je t’appellerai.', 'Le bus part dans cinq minutes.', 'Elle a lu ce roman en deux jours.'],
     lines: `
 B1|Quand tu ___ (être) à la gare, envoie-moi un message.|seras||Das Ereignis liegt in der Zukunft: Nach «quand» steht das Futur, quand tu seras.
-B1|Le train part ___ dix minutes : dépêche-toi !|dans|en;il y a;dans;pendant|Zeitpunkt in der Zukunft, ab jetzt gerechnet: dans.
+B1|Le train part ___ dix minutes : dépêche-toi !|dans|en;il y a;dans;pendant|Zeitpunkt in der Zukunft, ab jetzt gerechnet: dans.
 B1|Elle a couru ses dix kilomètres ___ cinquante minutes.|en|dans;en;depuis;dès|Benötigte Zeit: en. «Dans» hiesse «in fünfzig Minuten, von jetzt an».
 B1|Nous nous sommes mariés ___ douze ans. (vor)|il y a;voilà;voici||Zeitpunkt vor heute: il y a.
 B2|Dès que j’___ (recevoir) votre réponse, je réserverai les billets.|aurai reçu||Zuerst die Antwort, dann das Buchen: futur antérieur für das, was vorher abgeschlossen ist.
@@ -388,7 +388,7 @@ B2|Tant qu’il ___, nous resterons à l’intérieur.|pleuvra|pleuvra;pleuve;au
 B2|J’apprends le français ___ trois ans et je continue avec plaisir. (seit)|depuis||Die Handlung dauert an: depuis + présent.
 B2|Il a plu ___ toute la durée du festival. (während)|pendant;durant||Abgeschlossene Dauer: pendant.
 B2|Quand vous ___ (lire) ce message, je serai déjà loin.|lirez;aurez lu||Beide Teile liegen in der Zukunft: quand vous lirez (oder aurez lu, «gelesen habt»).
-C1|Elle n’est toujours pas là ? Elle ___ son train, sans doute.|aura raté|ratera;raterait;aura raté;avait raté|Vermutung über etwas Vergangenes: Das futur antérieur heisst hier «sie wird wohl verpasst haben».
+C1|Elle n’est toujours pas là ? Elle ___ son train, sans doute.|aura raté|ratera;raterait;aura raté;avait raté|Vermutung über etwas Vergangenes: Das futur antérieur heisst hier «sie wird wohl verpasst haben».
 C1|D’ici à ce que tu ___ (être) prêt, le film sera fini.|sois||«D’ici à ce que» verlangt den Subjonctif: que tu sois.
 `,
   },
@@ -417,7 +417,7 @@ C1|___ intelligent qu’il soit, il ne peut pas tout savoir.|si|très;tant;autan
   {
     id: 'relief',
     title: 'Hervorhebung und Satzbau',
-    rule: '«C’est … qui» hebt das Subjekt hervor, «c’est … que» alles andere. Das Verb richtet sich nach der Person: c’est moi qui suis. Auch möglich: ce qui …, c’est … Kurze Adverbien stehen zwischen Hilfsverb und Partizip. Formelle Fragen haben Inversion: Le musée ferme-t-il ? Manche Adjektive ändern je nach Stellung den Sinn: un ancien hôtel (ehemalig), un hôtel ancien (alt).',
+    rule: '«C’est … qui» hebt das Subjekt hervor, «c’est … que» alles andere. Das Verb richtet sich nach der Person: c’est moi qui suis. Auch möglich: ce qui …, c’est … Kurze Adverbien stehen zwischen Hilfsverb und Partizip. Formelle Fragen haben Inversion: Le musée ferme-t-il ? Manche Adjektive ändern je nach Stellung den Sinn: un ancien hôtel (ehemalig), un hôtel ancien (alt).',
     examples: ['C’est à Bruxelles que je l’ai connue.', 'Ce qui compte, c’est l’envie d’apprendre.', 'Il a vite compris.'],
     lines: `
 B1|C’est mon frère ___ a réparé le vélo.|qui||Das Subjekt wird hervorgehoben: c’est … qui.
@@ -427,12 +427,12 @@ B2|C’est moi qui ___ (être) responsable de ce projet.|suis||Das Verb richtet 
 B2|Pour une fois, c’est vous qui ___ (avoir) raison.|avez||Das Verb richtet sich nach «vous»: c’est vous qui avez.
 B2|___ me plaît dans ce métier, c’est le contact avec les gens.|ce qui||Hervorhebung des Subjekts: ce qui …, c’est …
 B2|Ce ___ je rêve, c’est d’une semaine sans téléphone.|dont||«Rêver de»: ce dont je rêve, c’est de …
-B2|Où ___ acheter des billets ? (formelle Frage)|peut-on|on peut;peut-on;peut on;peuvent-on|Formelle Frage: Inversion mit Bindestrich, peut-on.
-B2|À quelle heure le musée ferme-t-___ ?|il||Das Nomen bleibt vorne, das Pronomen nimmt es nach dem Verb wieder auf: ferme-t-il.
-B2|C’est mon ___ : j’ai rendu les clés en juin.|ancien appartement|appartement ancien;appartement vieux;nouvel appartement;ancien appartement|Vor dem Nomen heisst «ancien» «ehemalig», dahinter «alt, antik».
+B2|Où ___ acheter des billets ? (formelle Frage)|peut-on|on peut;peut-on;peut on;peuvent-on|Formelle Frage: Inversion mit Bindestrich, peut-on.
+B2|À quelle heure le musée ferme-t-___ ?|il||Das Nomen bleibt vorne, das Pronomen nimmt es nach dem Verb wieder auf: ferme-t-il.
+B2|C’est mon ___ : j’ai rendu les clés en juin.|ancien appartement|appartement ancien;appartement vieux;nouvel appartement;ancien appartement|Vor dem Nomen heisst «ancien» «ehemalig», dahinter «alt, antik».
 B2|Elle a construit cette cabane de ses ___ mains. (eigenen)|propres||Vor dem Nomen heisst «propre» «eigen», dahinter «sauber»: les mains propres.
-B2|Il a marqué l’histoire de la médecine : c’était un ___.|grand homme|grand homme;homme grand;homme haut;haut homme|«Un grand homme» ist bedeutend, «un homme grand» ist gross gewachsen.
-C1|Peut-être ___ raison : vérifions. (gehobener Stil)|a-t-elle|elle a;a elle;a-t-elle;est-elle|Nach «peut-être» am Satzanfang steht geschrieben die Inversion. Gesprochen: peut-être qu’elle a raison.
+B2|Il a marqué l’histoire de la médecine : c’était un ___.|grand homme|grand homme;homme grand;homme haut;haut homme|«Un grand homme» ist bedeutend, «un homme grand» ist gross gewachsen.
+C1|Peut-être ___ raison : vérifions. (gehobener Stil)|a-t-elle|elle a;a elle;a-t-elle;est-elle|Nach «peut-être» am Satzanfang steht geschrieben die Inversion. Gesprochen: peut-être qu’elle a raison.
 C1|À peine étions-___ sortis que l’orage a éclaté.|nous||Nach «à peine» am Satzanfang steht die Inversion: à peine étions-nous sortis que …
 `,
   },
@@ -471,17 +471,17 @@ B1|Je ne sais plus ___ j’ai garé la voiture.|où|ou;houx;août;où|Ort: où m
 B1|Elles ___ demandent si le train est déjà parti.|se|se;ce;ceux;ça|«Se demander» ist reflexiv: se.
 B1|Elle ___ rester si elle veut.|peut|peux;peu;peut;peuvent|«Il/elle peut» mit t, «je/tu peux» mit x, «peu» heisst «wenig».
 B2|Paul a encore perdu ___ gants. (seine)|ses|ces;ses;c’est;s’est|Besitz: ses. «Ces gants» hiesse «diese Handschuhe».
-B2|Regarde ___ nuages là-bas : l’orage arrive.|ces|ses;c’est;s’est;ces|Man zeigt auf etwas: ces, diese.
+B2|Regarde ___ nuages là-bas : l’orage arrive.|ces|ses;c’est;s’est;ces|Man zeigt auf etwas: ces, diese.
 B2|Le public ___ levé pour applaudir. (hat sich)|s’est||«Se lever» im passé composé: s’est levé. Probe: je me suis levé.
 B2|Les voisins ont vendu ___ deux voitures. (ihre)|leurs||Vor einem Nomen in der Mehrzahl: leurs mit s.
 B2|Je ___ ai déjà répondu deux fois. (ihnen)|leur||Vor dem Verb ist «leur» ein Pronomen und bekommt nie ein s.
 B2|Je crois ___ a changé d’avis. (dass sie)|qu’elle||Que + elle: qu’elle. Probe: «qu’il» geht auch.
-B2|___ belle surprise ! (was für eine)|quelle||«Quel» gleicht sich dem Nomen an: quelle surprise.
+B2|___ belle surprise ! (was für eine)|quelle||«Quel» gleicht sich dem Nomen an: quelle surprise.
 B2|Marie viendra. ___ à son mari, il reste à la maison.|quant|quant;quand;qu’en;camp|«Was … betrifft»: quant à, mit t.
-B2|J’ai adoré ce film. Et toi, ___ penses-tu ?|qu’en|quand;quant;qu’en;qu’on|«Penser quelque chose de»: que + en wird zu qu’en.
+B2|J’ai adoré ce film. Et toi, ___ penses-tu ?|qu’en|quand;quant;qu’en;qu’on|«Penser quelque chose de»: que + en wird zu qu’en.
 B2|Il faudrait dormir ___ et travailler moins.|davantage|d’avantage;davantage;d’avantages;davantages|«Mehr»: davantage, ein Wort ohne Apostroph. «Un avantage» ist ein Vorteil.
 B2|Il est parti ___ dire au revoir.|sans|s’en;cent;sent;sans|«Ohne»: sans.
-B2|Ce voyage ? Elle ne ___ souvient plus. (se + en)|s’en||«Se souvenir de quelque chose»: elle ne s’en souvient plus.
+B2|Ce voyage ? Elle ne ___ souvient plus. (se + en)|s’en||«Se souvenir de quelque chose»: elle ne s’en souvient plus.
 C1|___ tu dises, je te soutiendrai.|quoi que|quoi que;quoique;quoi;quel que|«Was auch immer»: quoi que, zwei Wörter. «Quoique» heisst «obwohl».
 `,
   },
@@ -523,7 +523,7 @@ B1|Donnez-moi votre ___, je vous enverrai une carte. (Adresse)|adresse||Nur ein 
 B1|Prenons un ___ concret. (Beispiel)|exemple||In der Mitte steht e, nicht a: exemple.
 B1|Ils cherchent un ___ de trois pièces. (Wohnung, beginnt mit «a»)|appartement||Zwei p und ein e in der Mitte: appartement.
 B1|Elle a passé trois jours à l’___. (Spital)|hôpital||Zirkumflex auf dem o. Er steht für das alte s in «hospital».
-B1|Comment t’___-tu ? (heissen)|appelles||Vor stummem e wird das l verdoppelt: tu t’appelles.
+B1|Comment t’___-tu ? (heissen)|appelles||Vor stummem e wird das l verdoppelt: tu t’appelles.
 B1|Elle ___ (acheter, présent) ses légumes au marché.|achète||Vor stummem e bekommt «acheter» einen accent grave: elle achète.
 B2|Nous vous ___ dès que possible.|rappelons|rappellons;rappelons;rapelons;rappèlons|Bei «nous» hört man die Endung, also nur ein l: rappelons, aber il rappelle.
 B2|L’entreprise veut ___ de nouveaux produits. (entwickeln)|développer||Ein l und zwei p: développer.

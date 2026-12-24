@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { t } from '../i18n'
+import { spaced, t } from '../i18n'
 import { getAsk } from '../lib/ai'
 import { correctionPrompt, criteria, mistakeTypes, parseCorrection, totalPoints, type Correction } from '../lib/correction'
 
@@ -105,19 +105,19 @@ export function CorrectionView({ correction, showSolutions }: { correction: Corr
             <span className="score">{entry.points}</span>
             <div>
               <strong>{t(criteria.find((criterion) => criterion.id === entry.id)!.title)}</strong>
-              <p>{entry.reason}</p>
+              <p>{spaced(entry.reason)}</p>
             </div>
           </li>
         ))}
       </ul>
       {correction.strength && (
         <p>
-          <strong>{t('Gelungen:')}</strong> {correction.strength}
+          <strong>{t('Gelungen:')}</strong> {spaced(correction.strength)}
         </p>
       )}
       {correction.next && (
         <p>
-          <strong>{t('Als Nächstes:')}</strong> {correction.next}
+          <strong>{t('Als Nächstes:')}</strong> {spaced(correction.next)}
         </p>
       )}
       {correction.mistakes.length > 0 && (
@@ -129,14 +129,14 @@ export function CorrectionView({ correction, showSolutions }: { correction: Corr
                 <span lang="fr">
                   {showSolutions ? (
                     <>
-                      <del>{mistake.wrong}</del> <ins>{mistake.right}</ins>
+                      <del>{spaced(mistake.wrong)}</del> <ins>{spaced(mistake.right)}</ins>
                     </>
                   ) : (
-                    <mark>{mistake.wrong}</mark>
+                    <mark>{spaced(mistake.wrong)}</mark>
                   )}
                 </span>
                 <p>
-                  {t(mistakeTypes[mistake.type])}. {mistake.rule}
+                  {t(mistakeTypes[mistake.type])}. {spaced(mistake.rule)}
                 </p>
               </li>
             ))}

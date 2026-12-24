@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { errorHunts } from '../content/hunt'
 import { allReading } from '../content'
 import { modelTexts } from '../content/writing'
-import { pieces } from '../views/Games'
+import { chunks, pieces } from '../views/Games'
 import { checkSpelling, checkText, contains, suggest } from './textcheck'
 
 const list = readFileSync('public/data/fr-1.txt', 'utf8')
@@ -58,6 +58,13 @@ describe('Fehlerjagd', () => {
     const parts = pieces(hunt.sentence, hunt.wrong)
     expect(parts.map((part) => part.text).join('')).toBe(hunt.sentence)
     expect(parts.filter((part) => part.hit)).toHaveLength(1)
+    expect(
+      chunks(parts)
+        .map((chunk) => chunk.map(({ text }) => text).join(''))
+        .join(' '),
+    ).toBe(hunt.sentence)
+    // Kein Zeilenumbruch nach einem Apostroph
+    expect(chunks(parts).filter((chunk) => chunk.at(-1)?.text.endsWith('’'))).toEqual([])
     expect(parts.filter((part) => part.tap).length).toBeGreaterThan(3)
   })
 })

@@ -8,23 +8,23 @@ export const reading: ReadingExercise[] = [
     format: 'opinions',
     title: 'Tous les salaires sur la table',
     theme: 'Travail',
-    topic: 'Faut-il rendre publics les salaires au sein d’une entreprise ?',
+    topic: 'Faut-il rendre publics les salaires au sein d’une entreprise ?',
     people: [
       {
         name: 'Aïcha',
-        text: `Je dirige une petite agence de communication à Genève et j’ai franchi le pas il y a deux ans : chacun peut consulter la grille complète, mon salaire compris. Je ne vais pas vous dire que tout le monde a applaudi. Pendant un mois, l’ambiance a été glaciale, et j’ai dû corriger trois écarts que j’étais incapable de justifier. C’était humiliant, mais salutaire. Aujourd’hui, les entretiens annuels sont bien plus courts, car on y parle du travail et non des rumeurs. Je ne conseillerais toutefois à personne de publier des chiffres du jour au lendemain. Il faut d’abord des critères clairs, sinon on ne fait que jeter une allumette dans une grange.`,
+        text: `Je dirige une petite agence de communication à Genève et j’ai franchi le pas il y a deux ans : chacun peut consulter la grille complète, mon salaire compris. Je ne vais pas vous dire que tout le monde a applaudi. Pendant un mois, l’ambiance a été glaciale, et j’ai dû corriger trois écarts que j’étais incapable de justifier. C’était humiliant, mais salutaire. Aujourd’hui, les entretiens annuels sont bien plus courts, car on y parle du travail et non des rumeurs. Je ne conseillerais toutefois à personne de publier des chiffres du jour au lendemain. Il faut d’abord des critères clairs, sinon on ne fait que jeter une allumette dans une grange.`,
       },
       {
         name: 'Gaspard',
-        text: `Désolé de gâcher la fête, mais ce que je gagne ne regarde que mon employeur et moi, à la rigueur mon banquier. Je suis ingénieur et j’ai négocié mon contrat pied à pied ; je ne vois pas pourquoi je devrais ensuite m’en excuser devant la machine à café. On nous présente la transparence comme un progrès moral. En pratique, elle transforme les collègues en comptables les uns des autres. Que l’on punisse sévèrement les patrons qui paient moins une femme qu’un homme, j’y suis tout à fait favorable. Mais une inspection sérieuse et discrète suffirait. Pas besoin d’exposer la vie de chacun sur un tableau d’affichage pour attraper les tricheurs.`,
+        text: `Désolé de gâcher la fête, mais ce que je gagne ne regarde que mon employeur et moi, à la rigueur mon banquier. Je suis ingénieur et j’ai négocié mon contrat pied à pied ; je ne vois pas pourquoi je devrais ensuite m’en excuser devant la machine à café. On nous présente la transparence comme un progrès moral. En pratique, elle transforme les collègues en comptables les uns des autres. Que l’on punisse sévèrement les patrons qui paient moins une femme qu’un homme, j’y suis tout à fait favorable. Mais une inspection sérieuse et discrète suffirait. Pas besoin d’exposer la vie de chacun sur un tableau d’affichage pour attraper les tricheurs.`,
       },
       {
         name: 'Solène',
-        text: `J’ai découvert par hasard, à cause d’une feuille oubliée dans la photocopieuse, que mon collègue gagnait quatre cents euros de plus que moi pour le même poste. J’avais trois ans d’ancienneté de plus. Sans cette feuille, je n’aurais jamais rien su, et je n’aurais rien réclamé. Voilà pourquoi le secret me fait sourire quand on l’appelle « discrétion » : il protège toujours les mêmes. On ne peut pas contester une injustice dont on ignore l’existence. Je comprends que certains soient gênés, moi aussi je rougissais en parlant d’argent. Mais cette gêne nous a été enseignée, et elle coûte cher à ceux qui n’osent pas demander.`,
+        text: `J’ai découvert par hasard, à cause d’une feuille oubliée dans la photocopieuse, que mon collègue gagnait quatre cents euros de plus que moi pour le même poste. J’avais trois ans d’ancienneté de plus. Sans cette feuille, je n’aurais jamais rien su, et je n’aurais rien réclamé. Voilà pourquoi le secret me fait sourire quand on l’appelle « discrétion » : il protège toujours les mêmes. On ne peut pas contester une injustice dont on ignore l’existence. Je comprends que certains soient gênés, moi aussi je rougissais en parlant d’argent. Mais cette gêne nous a été enseignée, et elle coûte cher à ceux qui n’osent pas demander.`,
       },
       {
         name: 'Mamadou',
-        text: `Délégué du personnel dans une usine près de Lille, j’ai longtemps réclamé la publication des salaires. Nous l’avons obtenue, sous une forme modeste : pas de noms, seulement une moyenne et une fourchette par métier. Je craignais que cela ne serve à rien. Or ces quelques lignes nous donnent enfin des arguments solides lors des négociations, sans que personne se sente montré du doigt. Reste que les chiffres ne disent pas tout. Dans notre atelier, les primes, les bons horaires et les formations se distribuent encore à la tête du client. Tant qu’on ne regardera pas aussi de ce côté-là, on n’aura éclairé que la moitié de la pièce.`,
+        text: `Délégué du personnel dans une usine près de Lille, j’ai longtemps réclamé la publication des salaires. Nous l’avons obtenue, sous une forme modeste : pas de noms, seulement une moyenne et une fourchette par métier. Je craignais que cela ne serve à rien. Or ces quelques lignes nous donnent enfin des arguments solides lors des négociations, sans que personne se sente montré du doigt. Reste que les chiffres ne disent pas tout. Dans notre atelier, les primes, les bons horaires et les formations se distribuent encore à la tête du client. Tant qu’on ne regardera pas aussi de ce côté-là, on n’aura éclairé que la moitié de la pièce.`,
       },
     ],
     questions: [
@@ -52,23 +52,23 @@ export const reading: ReadingExercise[] = [
     format: 'opinions',
     title: 'Bip, au revoir, merci',
     theme: 'Consommation',
-    topic: 'Faut-il limiter les caisses automatiques dans les supermarchés ?',
+    topic: 'Faut-il limiter les caisses automatiques dans les supermarchés ?',
     people: [
       {
         name: 'Colette',
-        text: `J’ai soixante-treize ans et je vis seule. Certains jours, la caissière est la seule personne à qui je parle. Quand mon magasin de Fribourg a remplacé quatre caisses sur cinq par des écrans, on m’a gentiment proposé une formation. Mais je sais parfaitement me servir d’un écran, merci ! J’ai travaillé trente ans dans l’informatique. Ce que je refuse, c’est qu’on supprime les derniers endroits où l’on échange deux mots sans raison. Un supermarché des Pays-Bas, paraît-il, a ouvert une caisse « lente » pour les gens qui veulent bavarder. Voilà une innovation qui me plaît. Que les pressés gardent leurs machines, pourvu qu’on nous laisse au moins une caisse pour prendre notre temps.`,
+        text: `J’ai soixante-treize ans et je vis seule. Certains jours, la caissière est la seule personne à qui je parle. Quand mon magasin de Fribourg a remplacé quatre caisses sur cinq par des écrans, on m’a gentiment proposé une formation. Mais je sais parfaitement me servir d’un écran, merci ! J’ai travaillé trente ans dans l’informatique. Ce que je refuse, c’est qu’on supprime les derniers endroits où l’on échange deux mots sans raison. Un supermarché des Pays-Bas, paraît-il, a ouvert une caisse « lente » pour les gens qui veulent bavarder. Voilà une innovation qui me plaît. Que les pressés gardent leurs machines, pourvu qu’on nous laisse au moins une caisse pour prendre notre temps.`,
       },
       {
         name: 'Thibault',
-        text: `On parle des caissières comme si leur métier était un paradis perdu. Je l’ai exercé pendant quatre ans pour payer mes études, à Bruxelles : des milliers de gestes identiques par jour, le dos en compote et des clients qui téléphonent sans vous regarder. Alors non, je ne pleurerai pas la disparition de ce poste. En revanche, je me mets en colère quand l’entreprise empoche l’économie réalisée et laisse partir les gens avec une poignée de main. L’argent gagné grâce aux machines devrait financer des formations sérieuses pour le personnel, et la loi devrait l’imposer. C’est là qu’il faut se battre, et non pour conserver à tout prix un travail qui use ceux qui le font.`,
+        text: `On parle des caissières comme si leur métier était un paradis perdu. Je l’ai exercé pendant quatre ans pour payer mes études, à Bruxelles : des milliers de gestes identiques par jour, le dos en compote et des clients qui téléphonent sans vous regarder. Alors non, je ne pleurerai pas la disparition de ce poste. En revanche, je me mets en colère quand l’entreprise empoche l’économie réalisée et laisse partir les gens avec une poignée de main. L’argent gagné grâce aux machines devrait financer des formations sérieuses pour le personnel, et la loi devrait l’imposer. C’est là qu’il faut se battre, et non pour conserver à tout prix un travail qui use ceux qui le font.`,
       },
       {
         name: 'Fatou',
-        text: `Franchement, ces machines m’ont changé la vie. Je suis infirmière, je finis à vingt et une heures et je n’ai aucune envie de faire la queue derrière quelqu’un qui cherche sa monnaie. Trois articles, un bip, et je suis dehors. Je ne me sens ni exploitée ni coupable. J’entends dire que le client « travaille gratuitement » : à ce compte-là, il faudrait aussi me payer quand je remplis mon chariot ! La seule chose qui m’agace, ce sont les contrôles au hasard. Me faire vider mon sac devant tout le monde après douze heures de garde, je trouve cela blessant. Si l’on nous confie la caisse, qu’on nous fasse confiance jusqu’au bout.`,
+        text: `Franchement, ces machines m’ont changé la vie. Je suis infirmière, je finis à vingt et une heures et je n’ai aucune envie de faire la queue derrière quelqu’un qui cherche sa monnaie. Trois articles, un bip, et je suis dehors. Je ne me sens ni exploitée ni coupable. J’entends dire que le client « travaille gratuitement » : à ce compte-là, il faudrait aussi me payer quand je remplis mon chariot ! La seule chose qui m’agace, ce sont les contrôles au hasard. Me faire vider mon sac devant tout le monde après douze heures de garde, je trouve cela blessant. Si l’on nous confie la caisse, qu’on nous fasse confiance jusqu’au bout.`,
       },
       {
         name: 'Étienne',
-        text: `Je tiens une épicerie de quartier à Sherbrooke, et vous serez étonnés : j’ai essayé une caisse automatique, puis je l’ai rendue au bout de six mois. Pas par romantisme, par calcul. Entre les erreurs, les vols et les appels au technicien, elle me coûtait davantage que l’étudiant du samedi. Surtout, mes clients achetaient moins, parce que personne ne leur disait plus que les fraises venaient d’arriver. Je n’en tire pas une loi générale, une grande surface a d’autres contraintes que moi. Mais je conseille aux commerçants de refaire leurs comptes avant de croire les vendeurs de machines. Ce qui paraît moderne n’est pas forcément rentable.`,
+        text: `Je tiens une épicerie de quartier à Sherbrooke, et vous serez étonnés : j’ai essayé une caisse automatique, puis je l’ai rendue au bout de six mois. Pas par romantisme, par calcul. Entre les erreurs, les vols et les appels au technicien, elle me coûtait davantage que l’étudiant du samedi. Surtout, mes clients achetaient moins, parce que personne ne leur disait plus que les fraises venaient d’arriver. Je n’en tire pas une loi générale, une grande surface a d’autres contraintes que moi. Mais je conseille aux commerçants de refaire leurs comptes avant de croire les vendeurs de machines. Ce qui paraît moderne n’est pas forcément rentable.`,
       },
     ],
     questions: [
@@ -96,23 +96,23 @@ export const reading: ReadingExercise[] = [
     format: 'opinions',
     title: 'Un centre-ville sans voitures',
     theme: 'Ville',
-    topic: 'Faut-il interdire les voitures dans le centre des villes ?',
+    topic: 'Faut-il interdire les voitures dans le centre des villes ?',
     people: [
       {
         name: 'Yann',
-        text: `Je suis plombier, et on ne transporte pas une chaudière sur un vélo cargo, croyez-moi, j’ai essayé. Depuis que le centre de Nantes se ferme peu à peu, je perds une heure par jour à chercher où décharger. J’ai donc augmenté mes tarifs pour les clients de ces rues. Ils habitent un quartier magnifique et paient leur fuite d’eau plus cher : à chacun ses joies. Je n’ai rien contre les rues calmes, au contraire, j’y amène mes enfants le dimanche. Mais qu’on cesse de décider sans nous. Un simple badge pour les artisans, valable le matin, réglerait l’essentiel du problème. Nous l’avons demandé trois fois, on nous a envoyé une brochure.`,
+        text: `Je suis plombier, et on ne transporte pas une chaudière sur un vélo cargo, croyez-moi, j’ai essayé. Depuis que le centre de Nantes se ferme peu à peu, je perds une heure par jour à chercher où décharger. J’ai donc augmenté mes tarifs pour les clients de ces rues. Ils habitent un quartier magnifique et paient leur fuite d’eau plus cher : à chacun ses joies. Je n’ai rien contre les rues calmes, au contraire, j’y amène mes enfants le dimanche. Mais qu’on cesse de décider sans nous. Un simple badge pour les artisans, valable le matin, réglerait l’essentiel du problème. Nous l’avons demandé trois fois, on nous a envoyé une brochure.`,
       },
       {
         name: 'Clémence',
-        text: `Quand la mairie a annoncé que ma rue deviendrait piétonne, j’ai signé la pétition contre. Je tiens une librairie et j’étais convaincue que mes clients disparaîtraient avec les places de stationnement. Deux ans plus tard, je dois manger mon chapeau. Les gens flânent, s’arrêtent devant la vitrine, entrent pour s’abriter et ressortent avec un roman. Mes ventes ont augmenté, surtout le samedi. Les travaux, en revanche, ont failli me tuer : huit mois de poussière sans la moindre aide financière. Le magasin de chaussures d’en face n’y a pas survécu. Alors oui, je recommande la mesure, mais que les villes soutiennent les commerces pendant le chantier, et pas seulement avec des affiches.`,
+        text: `Quand la mairie a annoncé que ma rue deviendrait piétonne, j’ai signé la pétition contre. Je tiens une librairie et j’étais convaincue que mes clients disparaîtraient avec les places de stationnement. Deux ans plus tard, je dois manger mon chapeau. Les gens flânent, s’arrêtent devant la vitrine, entrent pour s’abriter et ressortent avec un roman. Mes ventes ont augmenté, surtout le samedi. Les travaux, en revanche, ont failli me tuer : huit mois de poussière sans la moindre aide financière. Le magasin de chaussures d’en face n’y a pas survécu. Alors oui, je recommande la mesure, mais que les villes soutiennent les commerces pendant le chantier, et pas seulement avec des affiches.`,
       },
       {
         name: 'Moussa',
-        text: `J’habite à vingt-cinq kilomètres de Toulouse, là où les loyers sont encore supportables. Le dernier bus part à dix-neuf heures douze. Je travaille au centre, dans un restaurant, et je termine à minuit. Qu’on m’explique comment je rentre ! Ceux qui applaudissent habitent en général à dix minutes à pied de leur bureau. Je ne défends pas la voiture par amour, la mienne me coûte un tiers de mon salaire. Je dis seulement qu’on a fait les choses à l’envers. Des trains après minuit et des parkings au bord du tram, puis des interdictions : dans cet ordre-là, je signe tout de suite. Dans l’autre, on ferme la ville à ceux qui la font fonctionner.`,
+        text: `J’habite à vingt-cinq kilomètres de Toulouse, là où les loyers sont encore supportables. Le dernier bus part à dix-neuf heures douze. Je travaille au centre, dans un restaurant, et je termine à minuit. Qu’on m’explique comment je rentre ! Ceux qui applaudissent habitent en général à dix minutes à pied de leur bureau. Je ne défends pas la voiture par amour, la mienne me coûte un tiers de mon salaire. Je dis seulement qu’on a fait les choses à l’envers. Des trains après minuit et des parkings au bord du tram, puis des interdictions : dans cet ordre-là, je signe tout de suite. Dans l’autre, on ferme la ville à ceux qui la font fonctionner.`,
       },
       {
         name: 'Ingrid',
-        text: `Ma fille est asthmatique. À Bruxelles, je connais les jours de pollution avant la radio : il me suffit de l’écouter respirer la nuit. Vous comprendrez que les débats sur les places de stationnement me laissent assez froide. On me dit qu’il faut avancer doucement, consulter, expérimenter. Cela fait trente ans qu’on expérimente. Chaque grande mesure de santé publique a d’abord été jugée impossible, qu’il s’agisse de la ceinture de sécurité ou de l’interdiction de fumer au restaurant. Un an après, plus personne n’en parlait. Je souhaite donc une date, proche et ferme, sans une liste d’exceptions longue comme le bras. Chacun trouve toujours une bonne raison d’être l’exception.`,
+        text: `Ma fille est asthmatique. À Bruxelles, je connais les jours de pollution avant la radio : il me suffit de l’écouter respirer la nuit. Vous comprendrez que les débats sur les places de stationnement me laissent assez froide. On me dit qu’il faut avancer doucement, consulter, expérimenter. Cela fait trente ans qu’on expérimente. Chaque grande mesure de santé publique a d’abord été jugée impossible, qu’il s’agisse de la ceinture de sécurité ou de l’interdiction de fumer au restaurant. Un an après, plus personne n’en parlait. Je souhaite donc une date, proche et ferme, sans une liste d’exceptions longue comme le bras. Chacun trouve toujours une bonne raison d’être l’exception.`,
       },
     ],
     questions: [
@@ -140,11 +140,11 @@ export const reading: ReadingExercise[] = [
     format: 'opinions',
     title: 'Des matchs sans vainqueur',
     theme: 'Sport',
-    topic: 'Faut-il supprimer les classements dans le sport pour les moins de douze ans ?',
+    topic: 'Faut-il supprimer les classements dans le sport pour les moins de douze ans ?',
     people: [
       {
         name: 'Rachel',
-        text: `J’entraîne des footballeuses de neuf ans près de Neuchâtel. Depuis que nous n’affichons plus le score, les parents hurlent nettement moins au bord du terrain, et rien que pour cela, je signerais des deux mains. Quant aux filles, ne soyons pas naïfs : elles comptent les buts dans leur tête et connaissent le résultat mieux que l’arbitre. Personne ne leur a volé le plaisir de gagner. Ce qui a changé, c’est mon travail. Avant, je laissais jouer les plus fortes parce qu’on voulait monter au classement. Maintenant, tout le monde joue autant, et j’ai vu des enfants discrètes devenir excellentes, simplement parce qu’on leur en a laissé le temps.`,
+        text: `J’entraîne des footballeuses de neuf ans près de Neuchâtel. Depuis que nous n’affichons plus le score, les parents hurlent nettement moins au bord du terrain, et rien que pour cela, je signerais des deux mains. Quant aux filles, ne soyons pas naïfs : elles comptent les buts dans leur tête et connaissent le résultat mieux que l’arbitre. Personne ne leur a volé le plaisir de gagner. Ce qui a changé, c’est mon travail. Avant, je laissais jouer les plus fortes parce qu’on voulait monter au classement. Maintenant, tout le monde joue autant, et j’ai vu des enfants discrètes devenir excellentes, simplement parce qu’on leur en a laissé le temps.`,
       },
       {
         name: 'Olivier',
@@ -152,11 +152,11 @@ export const reading: ReadingExercise[] = [
       },
       {
         name: 'Leïla',
-        text: `J’ai été une petite championne de natation. À onze ans, je m’entraînais six fois par semaine ; à quatorze, je ne pouvais plus sentir l’odeur du chlore. Je n’ai pas remis un maillot de bain pendant dix ans. Alors quand on me parle de « former le caractère », je demande toujours : et combien ont arrêté en route ? On ne raconte jamais leur histoire, puisqu’ils ne montent pas sur le podium. Je ne prétends pas que le classement soit la seule cause. Mais il pousse les clubs à repérer des talents beaucoup trop tôt et à négliger les autres. Un club devrait se vanter du nombre d’adultes qui bougent encore vingt ans plus tard.`,
+        text: `J’ai été une petite championne de natation. À onze ans, je m’entraînais six fois par semaine ; à quatorze, je ne pouvais plus sentir l’odeur du chlore. Je n’ai pas remis un maillot de bain pendant dix ans. Alors quand on me parle de « former le caractère », je demande toujours : et combien ont arrêté en route ? On ne raconte jamais leur histoire, puisqu’ils ne montent pas sur le podium. Je ne prétends pas que le classement soit la seule cause. Mais il pousse les clubs à repérer des talents beaucoup trop tôt et à négliger les autres. Un club devrait se vanter du nombre d’adultes qui bougent encore vingt ans plus tard.`,
       },
       {
         name: 'Bastien',
-        text: `Ce débat m’amuse, parce qu’il oppose deux camps qui oublient de poser la question aux intéressés. Je suis professeur d’éducation physique et je l’ai fait, dans mes classes. Un tiers des élèves adorent la compétition, un tiers la redoutent et les autres viennent surtout pour voir leurs copains. Pourquoi faudrait-il une règle unique ? J’organise donc deux tournois en parallèle, l’un avec classement, l’autre sans, et chacun choisit le matin même. Les surprises sont nombreuses : des timides s’inscrivent chez les compétiteurs, des costauds préfèrent jouer tranquilles. C’est plus compliqué à préparer, je vous l’accorde. Mais imposer le même sport à tous, c’est comme servir une seule pointure de chaussures.`,
+        text: `Ce débat m’amuse, parce qu’il oppose deux camps qui oublient de poser la question aux intéressés. Je suis professeur d’éducation physique et je l’ai fait, dans mes classes. Un tiers des élèves adorent la compétition, un tiers la redoutent et les autres viennent surtout pour voir leurs copains. Pourquoi faudrait-il une règle unique ? J’organise donc deux tournois en parallèle, l’un avec classement, l’autre sans, et chacun choisit le matin même. Les surprises sont nombreuses : des timides s’inscrivent chez les compétiteurs, des costauds préfèrent jouer tranquilles. C’est plus compliqué à préparer, je vous l’accorde. Mais imposer le même sport à tous, c’est comme servir une seule pointure de chaussures.`,
       },
     ],
     questions: [
@@ -185,29 +185,29 @@ export const reading: ReadingExercise[] = [
     title: 'Six mois pour les autres',
     theme: 'Vivre ensemble',
     mock: 1,
-    topic: 'Faut-il instaurer un service civique obligatoire de six mois pour tous les jeunes ?',
+    topic: 'Faut-il instaurer un service civique obligatoire de six mois pour tous les jeunes ?',
     people: [
       {
         name: 'Noémie',
-        text: `J’ai fait un service volontaire de six mois dans une maison de retraite, à Rennes, et ce fut l’une des plus belles périodes de ma vie. Je devrais donc être pour. Eh bien non ! Les résidents sentaient immédiatement qui avait choisi d’être là et qui attendait la fin de la journée. Je n’ose pas imaginer un jeune envoyé de force auprès d’une dame de quatre-vingt-dix ans : elle mérite mieux que quelqu’un qui regarde sa montre. Ce qui bloque aujourd’hui, ce n’est pas la motivation, c’est l’indemnité, avec laquelle on ne peut pas payer un loyer. Commençons par la relever, et vous verrez que les volontaires ne manqueront pas.`,
+        text: `J’ai fait un service volontaire de six mois dans une maison de retraite, à Rennes, et ce fut l’une des plus belles périodes de ma vie. Je devrais donc être pour. Eh bien non ! Les résidents sentaient immédiatement qui avait choisi d’être là et qui attendait la fin de la journée. Je n’ose pas imaginer un jeune envoyé de force auprès d’une dame de quatre-vingt-dix ans : elle mérite mieux que quelqu’un qui regarde sa montre. Ce qui bloque aujourd’hui, ce n’est pas la motivation, c’est l’indemnité, avec laquelle on ne peut pas payer un loyer. Commençons par la relever, et vous verrez que les volontaires ne manqueront pas.`,
       },
       {
         name: 'Laurent',
-        text: `Mes élèves du lycée ne fréquentent que des gens qui leur ressemblent. Même quartier, mêmes vacances, mêmes vidéos. Où un fils de notaire croisera-t-il un apprenti boucher, sinon dans un dispositif auquel personne n’échappe ? C’est justement parce qu’il serait obligatoire que ce service aurait un sens. S’il est facultatif, les mêmes s’inscrivent toujours : les bien informés, les bien entourés. Je sais que le mot « obligation » fait frémir. L’école l’est aussi, et peu de gens réclament sa suppression. Je mets une seule condition : aucune exemption pour ceux dont les parents ont des relations. Sans cela, on aurait inventé une corvée de plus pour les pauvres.`,
+        text: `Mes élèves du lycée ne fréquentent que des gens qui leur ressemblent. Même quartier, mêmes vacances, mêmes vidéos. Où un fils de notaire croisera-t-il un apprenti boucher, sinon dans un dispositif auquel personne n’échappe ? C’est justement parce qu’il serait obligatoire que ce service aurait un sens. S’il est facultatif, les mêmes s’inscrivent toujours : les bien informés, les bien entourés. Je sais que le mot « obligation » fait frémir. L’école l’est aussi, et peu de gens réclament sa suppression. Je mets une seule condition : aucune exemption pour ceux dont les parents ont des relations. Sans cela, on aurait inventé une corvée de plus pour les pauvres.`,
       },
       {
         name: 'Khadija',
-        text: `Je dirige une association d’aide alimentaire à Charleroi. Tout le monde suppose que je saute de joie à l’idée de recevoir des bras gratuits. Mais qui va former ces milliers de jeunes, qui va les encadrer, qui va réparer leurs erreurs ? Il me faut trois semaines pour qu’un bénévole soit vraiment utile, et je n’ai que deux salariées. Si l’on m’en envoie vingt d’un coup, nous passerons nos journées à nous occuper d’eux au lieu de servir les familles. Je n’ai pas d’objection de principe. Je demande simplement que les associations soient financées et consultées avant que des ministres annoncent de beaux chiffres à la télévision.`,
+        text: `Je dirige une association d’aide alimentaire à Charleroi. Tout le monde suppose que je saute de joie à l’idée de recevoir des bras gratuits. Mais qui va former ces milliers de jeunes, qui va les encadrer, qui va réparer leurs erreurs ? Il me faut trois semaines pour qu’un bénévole soit vraiment utile, et je n’ai que deux salariées. Si l’on m’en envoie vingt d’un coup, nous passerons nos journées à nous occuper d’eux au lieu de servir les familles. Je n’ai pas d’objection de principe. Je demande simplement que les associations soient financées et consultées avant que des ministres annoncent de beaux chiffres à la télévision.`,
       },
       {
         name: 'Damien',
-        text: `J’ai dix-neuf ans et je constate que ce débat est surtout mené par des gens qui en ont cinquante. On nous reproche d’être égoïstes, collés à nos écrans. Or j’ai gardé mes deux petits frères pendant que ma mère travaillait de nuit ; je n’ai pas attendu un ministère pour me rendre utile. Six mois, pour moi, c’est six mois sans salaire d’apprenti, donc un vrai problème à la maison. Si la solidarité est si importante, pourquoi la réclamer uniquement à ceux qui n’ont encore ni argent ni temps ? Je propose que chaque citoyen, quel que soit son âge, y consacre quelques jours par an. Curieusement, cette idée-là séduit beaucoup moins.`,
+        text: `J’ai dix-neuf ans et je constate que ce débat est surtout mené par des gens qui en ont cinquante. On nous reproche d’être égoïstes, collés à nos écrans. Or j’ai gardé mes deux petits frères pendant que ma mère travaillait de nuit ; je n’ai pas attendu un ministère pour me rendre utile. Six mois, pour moi, c’est six mois sans salaire d’apprenti, donc un vrai problème à la maison. Si la solidarité est si importante, pourquoi la réclamer uniquement à ceux qui n’ont encore ni argent ni temps ? Je propose que chaque citoyen, quel que soit son âge, y consacre quelques jours par an. Curieusement, cette idée-là séduit beaucoup moins.`,
       },
     ],
     questions: [
       { id: 'q1', kind: 'opinion', prompt: 'Cette personne craint que les structures d’accueil soient débordées.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 2, evidence: 'nous passerons nos journées à nous occuper d’eux au lieu de servir les familles', explain: 'Khadija hat nur zwei Angestellte für die Betreuung. Noémie sorgt sich um die betagten Menschen, nicht um die Organisation.' },
       { id: 'q2', kind: 'opinion', prompt: 'Cette personne aimerait que l’effort soit partagé entre toutes les générations.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 3, evidence: 'chaque citoyen, quel que soit son âge, y consacre quelques jours par an', explain: 'Damien will alle Altersgruppen einbeziehen. Laurent spricht von allen sozialen Schichten, aber nur bei den Jungen.' },
-      { id: 'q3', kind: 'opinion', prompt: 'Cette personne voit dans ce service une occasion de mélanger les milieux sociaux.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 1, evidence: 'Où un fils de notaire croisera-t-il un apprenti boucher, sinon dans un dispositif auquel personne n’échappe ?', explain: 'Laurent hofft auf Begegnungen zwischen den Milieus. Damien erwähnt seine Familie, um die finanziellen Folgen zu zeigen.' },
+      { id: 'q3', kind: 'opinion', prompt: 'Cette personne voit dans ce service une occasion de mélanger les milieux sociaux.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 1, evidence: 'Où un fils de notaire croisera-t-il un apprenti boucher, sinon dans un dispositif auquel personne n’échappe ?', explain: 'Laurent hofft auf Begegnungen zwischen den Milieus. Damien erwähnt seine Familie, um die finanziellen Folgen zu zeigen.' },
       { id: 'q4', kind: 'opinion', prompt: 'Cette personne préférerait une meilleure rémunération des volontaires.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 0, evidence: 'Commençons par la relever, et vous verrez que les volontaires ne manqueront pas', explain: '«La» steht für die Entschädigung. Khadija verlangt ebenfalls Geld, aber für die Vereine und nicht für die Freiwilligen.' },
       { id: 'q5', kind: 'opinion', prompt: 'Cette personne redoute que les plus favorisés trouvent un moyen d’éviter le service.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 1, evidence: 'aucune exemption pour ceux dont les parents ont des relations', explain: 'Laurent befürwortet die Pflicht nur, wenn sich niemand über Beziehungen drücken kann. «Avoir des relations» heisst hier: Leute mit Einfluss kennen.' },
       { id: 'q6', kind: 'opinion', prompt: 'Cette personne se sent visée par des reproches qu’elle trouve injustes.', options: ['Noémie', 'Laurent', 'Khadija', 'Damien'], answer: 3, evidence: 'je n’ai pas attendu un ministère pour me rendre utile', explain: 'Damien wehrt sich gegen das Bild der egoistischen Jugend. Khadija korrigiert eine falsche Vermutung, wird aber nicht angegriffen.' },
@@ -230,7 +230,7 @@ export const reading: ReadingExercise[] = [
     title: 'Signez vos commentaires',
     theme: 'Médias',
     mock: 2,
-    topic: 'Faut-il interdire les commentaires anonymes en ligne ?',
+    topic: 'Faut-il interdire les commentaires anonymes en ligne ?',
     people: [
       {
         name: 'Capucine',
@@ -238,15 +238,15 @@ export const reading: ReadingExercise[] = [
       },
       {
         name: 'Hugo',
-        text: `L’an dernier, un inconnu caché derrière un pseudonyme a écrit que l’on tombait malade dans mon restaurant. C’était faux. J’ai perdu un quart de ma clientèle en un mois et je n’ai jamais pu obtenir son nom. Si je colle une affiche mensongère sur la porte de mon voisin, on viendra me chercher ; pourquoi serait-ce différent sur Internet ? Je ne demande pas que chacun affiche son identité à tout le monde, je conçois que cela puisse gêner. Mais la plateforme devrait la connaître et la transmettre à un juge en cas de plainte. La liberté de parler, oui, à condition d’accepter d’en répondre.`,
+        text: `L’an dernier, un inconnu caché derrière un pseudonyme a écrit que l’on tombait malade dans mon restaurant. C’était faux. J’ai perdu un quart de ma clientèle en un mois et je n’ai jamais pu obtenir son nom. Si je colle une affiche mensongère sur la porte de mon voisin, on viendra me chercher ; pourquoi serait-ce différent sur Internet ? Je ne demande pas que chacun affiche son identité à tout le monde, je conçois que cela puisse gêner. Mais la plateforme devrait la connaître et la transmettre à un juge en cas de plainte. La liberté de parler, oui, à condition d’accepter d’en répondre.`,
       },
       {
         name: 'Salimata',
-        text: `Je participe depuis des années à un forum consacré à une maladie dont je n’ai parlé ni à mon employeur ni à la moitié de ma famille. J’y ai reçu, un soir où j’allais très mal, les conseils d’une certaine « Tortue bleue ». J’ignore tout d’elle, et c’est très bien ainsi. Si l’on m’avait demandé mon vrai nom, je n’aurais jamais écrit une ligne. Ceux qui réclament la fin des pseudonymes ont sans doute la chance de n’avoir rien à cacher, ou de croire qu’ils n’ont rien à cacher. Une base de données, même confidentielle, finit toujours par être volée. Je préfère supporter quelques imbéciles que perdre ce refuge.`,
+        text: `Je participe depuis des années à un forum consacré à une maladie dont je n’ai parlé ni à mon employeur ni à la moitié de ma famille. J’y ai reçu, un soir où j’allais très mal, les conseils d’une certaine « Tortue bleue ». J’ignore tout d’elle, et c’est très bien ainsi. Si l’on m’avait demandé mon vrai nom, je n’aurais jamais écrit une ligne. Ceux qui réclament la fin des pseudonymes ont sans doute la chance de n’avoir rien à cacher, ou de croire qu’ils n’ont rien à cacher. Une base de données, même confidentielle, finit toujours par être volée. Je préfère supporter quelques imbéciles que perdre ce refuge.`,
       },
       {
         name: 'Édouard',
-        text: `J’enseigne au secondaire, à Québec, et je connais le talent de mes élèves pour échapper aux règlements. Interdire ? Ils contourneront la règle avant même que le texte soit imprimé. Ce qui fonctionne est plus lent. Une fois par mois, nous prenons de vrais commentaires et chacun doit les lire à voix haute, en regardant un camarade dans les yeux. Il y a d’abord des rires, puis un silence assez instructif. Plusieurs m’ont confié avoir effacé des messages le soir même. Je ne sauverai pas Internet avec cela. Mais un adulte qui a appris à treize ans qu’il y a quelqu’un derrière l’écran s’en souviendra.`,
+        text: `J’enseigne au secondaire, à Québec, et je connais le talent de mes élèves pour échapper aux règlements. Interdire ? Ils contourneront la règle avant même que le texte soit imprimé. Ce qui fonctionne est plus lent. Une fois par mois, nous prenons de vrais commentaires et chacun doit les lire à voix haute, en regardant un camarade dans les yeux. Il y a d’abord des rires, puis un silence assez instructif. Plusieurs m’ont confié avoir effacé des messages le soir même. Je ne sauverai pas Internet avec cela. Mais un adulte qui a appris à treize ans qu’il y a quelqu’un derrière l’écran s’en souviendra.`,
       },
     ],
     questions: [
@@ -275,23 +275,23 @@ export const reading: ReadingExercise[] = [
     title: 'Des rues sans publicité',
     theme: 'Environnement',
     mock: 3,
-    topic: 'Faut-il interdire la publicité commerciale dans les rues ?',
+    topic: 'Faut-il interdire la publicité commerciale dans les rues ?',
     people: [
       {
         name: 'Violette',
-        text: `Une page de publicité dans un magazine, je peux la tourner. Un écran de trois mètres devant l’arrêt de bus, je le subis. Mon fils de quatre ans savait reconnaître une marque de hamburgers avant de savoir écrire son prénom ; je n’en suis pas particulièrement fière. C’est cela qui me dérange le plus : nul ne nous a demandé notre accord. L’espace public appartient à tous, et on le loue au plus offrant. Je précise que je ne suis pas contre le commerce, j’y travaille moi-même. Mais on devrait pouvoir traverser sa ville sans qu’on essaie, tous les cent mètres, de nous persuader qu’il nous manque quelque chose.`,
+        text: `Une page de publicité dans un magazine, je peux la tourner. Un écran de trois mètres devant l’arrêt de bus, je le subis. Mon fils de quatre ans savait reconnaître une marque de hamburgers avant de savoir écrire son prénom ; je n’en suis pas particulièrement fière. C’est cela qui me dérange le plus : nul ne nous a demandé notre accord. L’espace public appartient à tous, et on le loue au plus offrant. Je précise que je ne suis pas contre le commerce, j’y travaille moi-même. Mais on devrait pouvoir traverser sa ville sans qu’on essaie, tous les cent mètres, de nous persuader qu’il nous manque quelque chose.`,
       },
       {
         name: 'Raphaël',
-        text: `Belle idée, mais avez-vous regardé les comptes ? Je siège au conseil d’une commune de trente mille habitants, près de Lausanne. Les affiches nous rapportent chaque année de quoi entretenir les abribus et financer une partie du festival d’été. Si on les supprime, il faudra augmenter les impôts ou renoncer à quelque chose, et j’attends toujours qu’on me dise à quoi. Je ne suis pas pour autant un amoureux des panneaux géants. Nous venons d’en retirer la moitié autour des écoles, sans drame, en négociant avec la société qui les exploite. Je crois davantage à ce genre de compromis qu’aux grands gestes qui font la une et vident la caisse.`,
+        text: `Belle idée, mais avez-vous regardé les comptes ? Je siège au conseil d’une commune de trente mille habitants, près de Lausanne. Les affiches nous rapportent chaque année de quoi entretenir les abribus et financer une partie du festival d’été. Si on les supprime, il faudra augmenter les impôts ou renoncer à quelque chose, et j’attends toujours qu’on me dise à quoi. Je ne suis pas pour autant un amoureux des panneaux géants. Nous venons d’en retirer la moitié autour des écoles, sans drame, en négociant avec la société qui les exploite. Je crois davantage à ce genre de compromis qu’aux grands gestes qui font la une et vident la caisse.`,
       },
       {
         name: 'Mirela',
-        text: `Je possède un petit théâtre de quatre-vingts places, à Liège. Nous n’avons ni vedettes ni budget pour la télévision. Notre public, nous le trouvons dans la rue, grâce à cent cinquante affiches collées avec soin. Le jour où tout sera interdit, les grandes marques se réfugieront sur les téléphones, où elles sont déjà reines ; nous, nous deviendrons invisibles. J’entends bien que certaines villes prévoient des exceptions pour la culture. Tant mieux, à condition qu’on les écrive noir sur blanc dès le départ. J’ai trop vu de règlements bien intentionnés écraser les petits en visant les gros. Limitez la taille, limitez le nombre, mais laissez-nous un bout de mur.`,
+        text: `Je possède un petit théâtre de quatre-vingts places, à Liège. Nous n’avons ni vedettes ni budget pour la télévision. Notre public, nous le trouvons dans la rue, grâce à cent cinquante affiches collées avec soin. Le jour où tout sera interdit, les grandes marques se réfugieront sur les téléphones, où elles sont déjà reines ; nous, nous deviendrons invisibles. J’entends bien que certaines villes prévoient des exceptions pour la culture. Tant mieux, à condition qu’on les écrive noir sur blanc dès le départ. J’ai trop vu de règlements bien intentionnés écraser les petits en visant les gros. Limitez la taille, limitez le nombre, mais laissez-nous un bout de mur.`,
       },
       {
         name: 'Corentin',
-        text: `Électricien de formation, je regarde moins ce que montrent les écrans publicitaires que ce qu’ils avalent. Allumés jour et nuit, ils brillent devant des trottoirs vides à trois heures du matin, pendant qu’on nous recommande de baisser le chauffage et d’éteindre la lumière du couloir. Comment voulez-vous que les gens prennent ces conseils au sérieux ? Le papier, à la rigueur, je peux vivre avec : une affiche ne consomme rien une fois collée. Mais les panneaux numériques, je les démonterais demain, et bénévolement s’il le faut. J’ajoute que mes voisins du premier étage dorment depuis deux ans avec du carton sur la fenêtre, à cause d’une réclame pour des matelas. Cela ne s’invente pas.`,
+        text: `Électricien de formation, je regarde moins ce que montrent les écrans publicitaires que ce qu’ils avalent. Allumés jour et nuit, ils brillent devant des trottoirs vides à trois heures du matin, pendant qu’on nous recommande de baisser le chauffage et d’éteindre la lumière du couloir. Comment voulez-vous que les gens prennent ces conseils au sérieux ? Le papier, à la rigueur, je peux vivre avec : une affiche ne consomme rien une fois collée. Mais les panneaux numériques, je les démonterais demain, et bénévolement s’il le faut. J’ajoute que mes voisins du premier étage dorment depuis deux ans avec du carton sur la fenêtre, à cause d’une réclame pour des matelas. Cela ne s’invente pas.`,
       },
     ],
     questions: [

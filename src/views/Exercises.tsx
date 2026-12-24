@@ -113,12 +113,21 @@ export function AccentKeys({ onInsert }: { onInsert: (letter: string) => void })
 }
 
 export function Prompt({ text, filled, state }: { text: string; filled?: string; state?: AnswerResult }) {
-  const [before, after = ''] = text.split('___')
+  const [before, rest = ''] = text.split('___')
+  // Nach einem Apostroph folgt das nächste Wort ohne Abstand: «d’» + «argent».
+  const after = filled?.endsWith('’') ? rest.trimStart() : rest
+  // Was die Lücke berührt, bleibt mit ihr auf einer Zeile, etwa «l’» oder ein Satzzeichen.
+  const [head] = before.match(/[^ ]*$/)!
+  const [tail] = after.match(/^[^ ]*/)!
   return (
     <p className="prompt" lang="fr">
-      {before}
-      <span className={`gap ${state ?? ''}`}>{filled || '\u00a0'}</span>
-      {after}
+      {before.slice(0, before.length - head.length)}
+      <span className="glued">
+        {head}
+        <span className={`gap ${state ?? ''}`}>{filled || '\u00a0'}</span>
+        {tail}
+      </span>
+      {after.slice(tail.length)}
     </p>
   )
 }
@@ -281,7 +290,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
                       : t('Fast: Achte auf die Akzente.')
                     : t('Noch nicht.')}
               </strong>{' '}
-              {result !== 'correct' && <span lang="fr">{solution}</span>}
+              {result !== 'correct' && <span lang="fr">{solution.replace(/’ /g, '’')}</span>}
             </p>
             <p>{tc(exercise.explanation)}</p>
             <div className="row">

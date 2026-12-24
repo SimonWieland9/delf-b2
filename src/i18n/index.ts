@@ -44,8 +44,8 @@ export const useLanguage = () =>
     () => current,
   )
 
-/** Geschützte Leerzeichen, wie sie im Französischen vor hohen Satzzeichen stehen */
-const spaced = (text: string) => text.replace(/ (?=[:;!?%»])/g, '\u00a0').replace(/« /g, '«\u00a0')
+/** Geschützte Leerzeichen vor hohen Satzzeichen und in Guillemets, damit dort keine Zeile umbricht. Die Länge bleibt gleich. */
+export const spaced = (text: string) => text.replace(/ (?=[:;!?%»])/g, '\u00a0').replace(/« /g, '«\u00a0')
 
 /** Setzt Werte ein. « | » trennt Einzahl und Mehrzahl, es entscheidet der Wert `n`. */
 function fill(text: string, values: Record<string, string | number> = {}): string {
@@ -55,7 +55,7 @@ function fill(text: string, values: Record<string, string | number> = {}): strin
   return form.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]))
 }
 
-export const t = (text: Text, values?: Record<string, string | number>): string => fill(current === 'fr' ? spaced(ui[text]) : text, values)
+export const t = (text: Text, values?: Record<string, string | number>): string => fill(spaced(current === 'fr' ? ui[text] : text), values)
 
 /** Texte aus den Inhalten und dem Lernstand. Was keine Übersetzung hat, bleibt, wie es ist. */
-export const tc = (text: string): string => (current === 'fr' ? (content[text] ?? (text in ui ? spaced(ui[text as Text]) : text)) : text)
+export const tc = (text: string): string => (current === 'fr' ? (content[text] ?? content[spaced(text)] ?? (text in ui ? spaced(ui[text as Text]) : text)) : text)

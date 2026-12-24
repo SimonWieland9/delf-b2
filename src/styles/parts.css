@@ -39,6 +39,8 @@
 .exercise .card { padding: 1.6rem 1.5rem; }
 .prompt { font-size: clamp(1.45rem, 1.2rem + 1.1vw, 1.9rem); line-height: 1.4; font-weight: 500; margin-block: 0.75rem 1.1rem; }
 .gap { display: inline-block; min-inline-size: 4.5rem; padding-inline: 0.5rem; border-radius: 0.6rem; background: var(--brand-wash); color: var(--brand); text-align: center; font-weight: 650; transition: background 0.25s, color 0.25s; }
+.glued { white-space: nowrap; }
+.glued > * { white-space: normal; }
 .gap.correct { color: var(--right); background: var(--right-wash); }
 .gap:is(.accent, .wrong) { color: var(--wrong); background: var(--wrong-wash); }
 .gap.wrong { text-decoration: line-through; }
@@ -167,6 +169,8 @@ sup { color: var(--wrong); font: 700 0.7em var(--body); }
 /* Spiele */
 .hunt { line-height: 1.7; }
 .hunt button { display: inline; min-block-size: 0; padding: 0.1rem 0.12em; background: none; border: 0; border-block-end: 2px dotted var(--line); border-radius: 0.3rem; opacity: 1; font-weight: inherit; }
+.hunt button:has(+ button) { padding-inline-end: 0; }
+.hunt button + button { padding-inline-start: 0; }
 .hunt button:hover:not(:disabled) { background: var(--brand-wash); }
 .hunt .wrong { background: var(--wrong-wash); border-block-end: 2px solid var(--wrong); }
 .order { list-style: none; padding: 0; display: grid; gap: 0.7rem; }

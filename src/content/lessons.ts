@@ -79,7 +79,7 @@ export const lessons: Lesson[] = [
         title: 'Typische Fallen',
         points: [
           'Ein Wort aus dem Dokument steht in der falschen Antwort. Gleiches Wort heisst nicht gleiche Aussage.',
-          'Jemand zitiert eine fremde Meinung: «On me dit souvent que c’est inutile. Eh bien, c’est faux !» Gefragt ist, was die Person selbst denkt.',
+          'Jemand zitiert eine fremde Meinung: «On me dit souvent que c’est inutile. Eh bien, c’est faux !» Gefragt ist, was die Person selbst denkt.',
           'Einschränkungen verändern alles: «presque», «à peine», «ne … que», «pas forcément».',
         ],
       },
@@ -196,7 +196,7 @@ export const lessons: Lesson[] = [
         points: [
           'Zwei Personen nennen dasselbe Thema, aber nur eine bewertet es so, wie es in der Aussage steht.',
           'Zugeständnis und Meinung verwechseln: «Certes, c’est pratique, mais je n’y crois pas.» Diese Person ist dagegen.',
-          'Ironie: «Quelle merveilleuse idée de tout confier à une machine !» kann Kritik sein. Der Rest des Beitrags zeigt es dir.',
+          'Ironie: «Quelle merveilleuse idée de tout confier à une machine !» kann Kritik sein. Der Rest des Beitrags zeigt es dir.',
         ],
       },
     ],
@@ -221,9 +221,9 @@ export const lessons: Lesson[] = [
         title: 'Die Leitfrage (problématique)',
         points: [
           'Die Einleitung führt vom Thema zu einer Frage. Der Rest des Textes beantwortet sie.',
-          'Muster 1: «Faut-il pour autant interdire les voitures ?»',
-          'Muster 2: «Simple effet de mode ou véritable progrès ?»',
-          'Muster 3: «Comment concilier vie de famille et horaires de nuit ?»',
+          'Muster 1: «Faut-il pour autant interdire les voitures ?»',
+          'Muster 2: «Simple effet de mode ou véritable progrès ?»',
+          'Muster 3: «Comment concilier vie de famille et horaires de nuit ?»',
         ],
       },
       {
@@ -263,7 +263,7 @@ export const lessons: Lesson[] = [
       {
         title: 'Der Rahmen',
         points: [
-          'Oben stehen Absender und Betreff: «Objet : fermeture de la piscine municipale».',
+          'Oben stehen Absender und Betreff: «Objet : fermeture de la piscine municipale».',
           'Die Anrede nennt die Funktion: «Madame la Directrice,», «Monsieur le Maire,». Kennst du die Person nicht, schreib «Madame, Monsieur,».',
           'Der Schluss wiederholt die Anrede genau: «Je vous prie d’agréer, Madame la Directrice, mes salutations distinguées.»',
         ],
@@ -281,7 +281,7 @@ export const lessons: Lesson[] = [
         points: [
           'Zeig zuerst Verständnis: «Je suis consciente que votre budget est limité.» Ein Mann schreibt «conscient».',
           'Nenne dann die Folgen für die Betroffenen, mit einem konkreten Beispiel.',
-          'Schlage etwas Machbares vor: «Ne pourrait-on pas réduire les horaires plutôt que de tout fermer ?»',
+          'Schlage etwas Machbares vor: «Ne pourrait-on pas réduire les horaires plutôt que de tout fermer ?»',
           'Bitte zum Schluss um eine Antwort oder ein Treffen: «Je serais heureuse d’en discuter avec vous.»',
         ],
       },
@@ -416,7 +416,7 @@ export const lessons: Lesson[] = [
         title: 'Zeit gewinnen und nachfragen',
         points: [
           'Frage verstanden, aber keine Idee: «Je n’y avais pas pensé. À première vue, je dirais que …»',
-          'Frage nicht verstanden: «Pourriez-vous reformuler la question, s’il vous plaît ?» Nachfragen ist besser als am Thema vorbeizureden.',
+          'Frage nicht verstanden: «Pourriez-vous reformuler la question, s’il vous plaît ?» Nachfragen ist besser als am Thema vorbeizureden.',
           'Halb verstanden: «Si j’ai bien compris, vous voulez savoir si …»',
         ],
       },
@@ -426,7 +426,7 @@ export const lessons: Lesson[] = [
           'Verteidige deinen Standpunkt, aber wiederhole nicht einfach deinen Vortrag. Bring ein neues Beispiel oder eine Bedingung.',
           'Ein Zugeständnis zeigt Stärke: «Sur ce point, je vous rejoins. En revanche, …»',
           'Du darfst präzisieren: «Je ne dis pas qu’il faut tout interdire, je dis qu’il faut des règles.»',
-          'Gib den Ball zurück, wenn es passt: «Ne pensez-vous pas que les parents ont aussi un rôle à jouer ?»',
+          'Gib den Ball zurück, wenn es passt: «Ne pensez-vous pas que les parents ont aussi un rôle à jouer ?»',
         ],
       },
       {

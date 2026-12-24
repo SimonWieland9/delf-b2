@@ -67,7 +67,7 @@ un abonnement|ein Abonnement|J’ai résilié mon {abonnement}.
 l’écran|der Bildschirm|Les enfants passent trop de temps devant l’{écran}.
 le harcèlement en ligne|das Cybermobbing|Le {harcèlement} en ligne est puni par la loi.
 diffuser|verbreiten; ausstrahlen|La chaîne va {diffuser} le débat.
-un sondage|eine Umfrage|Selon un {sondage}, 60 % sont favorables.
+un sondage|eine Umfrage|Selon un {sondage}, 60 % sont favorables.
 la une|die Titelseite|L’affaire fait la {une} des journaux.
 une dépendance|eine Sucht, Abhängigkeit (Synonym: addiction)|Le téléphone peut créer une {dépendance}.
 télécharger|herunterladen|Vous pouvez {télécharger} le document.
@@ -190,7 +190,7 @@ bon marché|billig|Ce restaurant est bon {marché}.
     lines: `
 à mon avis|meiner Meinung nach|À mon {avis}, cette mesure est injuste.
 d’une part … d’autre part|einerseits … andererseits|D’une part c’est cher, d’autre {part} c’est inutile.
-en revanche|hingegen|Il est lent ; en {revanche}, il est précis.
+en revanche|hingegen|Il est lent ; en {revanche}, il est précis.
 souligner|betonen|Je tiens à {souligner} ce point.
 remettre en question|infrage stellen (Synonym: remettre en cause)|Il faut remettre en {question} ce modèle.
 un inconvénient|ein Nachteil (Synonym: désavantage)|Le principal {inconvénient} est le prix.
@@ -228,7 +228,7 @@ un quartier animé|ein belebtes Quartier|Le soir, c’est un quartier très {ani
 isoler|dämmen, isolieren|Il faudrait {isoler} le toit pour garder la chaleur.
 le chauffage|die Heizung|Le {chauffage} est en panne et il fait douze degrés.
 une fuite d’eau|ein Wasserleck|Une {fuite} d’eau a abîmé le plafond.
-un bricoleur|ein Heimwerker|Mon voisin est un bon {bricoleur} : il répare tout.
+un bricoleur|ein Heimwerker|Mon voisin est un bon {bricoleur} : il répare tout.
 spacieux|geräumig|Le salon est {spacieux} et très clair.
 à l’étroit|beengt|Avec trois enfants, ils vivent à l’{étroit}.
 un agent immobilier|ein Immobilienmakler|L’agent {immobilier} nous a fait visiter la maison.
@@ -279,7 +279,7 @@ les loisirs|die Freizeitbeschäftigungen|Avec son nouveau travail, elle a peu de
 se distraire|sich ablenken, sich vergnügen (Synonym: se divertir)|Le dimanche, il joue aux échecs pour se {distraire}.
 la lecture|das Lesen|La {lecture} avant de dormir calme les enfants.
 un amateur|ein Liebhaber (einer Sache)|Mon oncle est un grand {amateur} de jazz.
-une séance|eine Kinovorstellung; eine Sitzung|On va à la {séance} de dix-huit heures ?
+une séance|eine Kinovorstellung; eine Sitzung|On va à la {séance} de dix-huit heures ?
 sous-titré|mit Untertiteln|Je préfère les films en version originale {sous-titrée}.
 captivant|fesselnd (Synonym: passionnant)|Ce documentaire est si {captivant} que j’ai oublié l’heure.
 une récompense|eine Auszeichnung, Belohnung|Ce court métrage a reçu une {récompense} au festival.
@@ -294,7 +294,7 @@ applaudir|applaudieren|Le public s’est levé pour {applaudir} les comédiens.
     lines: `
 un séjour|ein Aufenthalt|Nous avons passé un {séjour} inoubliable en Gaspésie.
 une correspondance|ein Anschluss (Zug, Flug)|À cause du retard, j’ai raté ma {correspondance} à Lyon.
-un vol direct|ein Direktflug|Y a-t-il un {vol} direct pour Dakar ?
+un vol direct|ein Direktflug|Y a-t-il un {vol} direct pour Dakar ?
 le décalage horaire|die Zeitverschiebung|Je dors mal à cause du {décalage} horaire.
 le dépaysement|der Tapetenwechsel|Pas besoin d’aller loin pour trouver le {dépaysement}.
 hors saison|ausserhalb der Saison|{Hors} saison, les hôtels coûtent deux fois moins cher.
@@ -373,13 +373,13 @@ un compromis|ein Kompromiss|Après des heures de débat, ils ont trouvé un {com
 la fierté|der Stolz|Elle parle de son fils avec {fierté}.
 avoir honte de|sich schämen für|Il ne faut pas avoir {honte} de ses erreurs.
 déçu|enttäuscht|Il est {déçu} de ne pas avoir été choisi.
-soulagé|erleichtert|Elle est {soulagée} : les examens sont terminés.
+soulagé|erleichtert|Elle est {soulagée} : les examens sont terminés.
 se mettre en colère|wütend werden|Mon père s’est mis en {colère} pour un rien.
 jaloux|eifersüchtig|Le grand frère est {jaloux} du bébé.
 têtu|stur|Il est {têtu} comme une mule.
 bavard|gesprächig, schwatzhaft|Mon coiffeur est si {bavard} que je connais toutes les nouvelles du quartier.
-maladroit|ungeschickt|Qu’il est {maladroit} ! Il a encore cassé un verre.
-généreux|grosszügig|Notre oncle est {généreux} : il nous a prêté sa maison.
+maladroit|ungeschickt|Qu’il est {maladroit} ! Il a encore cassé un verre.
+généreux|grosszügig|Notre oncle est {généreux} : il nous a prêté sa maison.
 méfiant|misstrauisch|Depuis cette arnaque, elle est devenue {méfiante}.
 bouleversé|erschüttert, tief bewegt|Il est sorti {bouleversé} de ce film.
 s’inquiéter|sich Sorgen machen|Ne t’{inquiète} pas, tout ira bien.
@@ -409,7 +409,7 @@ la garde alternée|die alternierende Obhut|Depuis le divorce, les parents pratiq
 les tâches ménagères|die Hausarbeiten|Chez eux, tout le monde participe aux {tâches} ménagères.
 un congé parental|ein Elternurlaub|Il a pris un {congé} parental de trois mois.
 célibataire|ledig, Single|À quarante ans, elle est {célibataire} et très heureuse.
-s’occuper de|sich kümmern um|Qui va s’{occuper} du chien pendant les vacances ?
+s’occuper de|sich kümmern um|Qui va s’{occuper} du chien pendant les vacances ?
 une crèche|eine Kinderkrippe|Ils cherchent une place en {crèche} pour leur fille.
 fixer des limites|Grenzen setzen|Les parents doivent parfois fixer des {limites}.
 les retrouvailles|das Wiedersehen|Les {retrouvailles} à la gare ont été émouvantes.
@@ -433,10 +433,10 @@ parcourir|zurücklegen (statt faire des kilomètres)|Ils ont dû {parcourir} vin
 affirmer|behaupten, versichern (statt dire)|On ne peut pas {affirmer} cela sans vérifier.
 avouer|gestehen (statt dire)|Il a fini par {avouer} son erreur.
 révéler|enthüllen (statt dire; Synonym: dévoiler)|Elle a promis de ne pas {révéler} le secret.
-prétendre|fälschlich behaupten (statt dire)|Comment peut-il {prétendre} qu’il n’était pas au courant ?
+prétendre|fälschlich behaupten (statt dire)|Comment peut-il {prétendre} qu’il n’était pas au courant ?
 exprimer|ausdrücken (statt dire)|J’ai du mal à {exprimer} mes sentiments.
 signaler|melden (statt dire)|Merci de {signaler} tout problème à l’accueil.
-préciser|genauer angeben (statt dire)|Pourriez-vous {préciser} l’heure de votre arrivée ?
+préciser|genauer angeben (statt dire)|Pourriez-vous {préciser} l’heure de votre arrivée ?
 enfiler|überziehen (statt mettre un vêtement)|Attends, je dois {enfiler} un pull.
 installer|aufstellen, einrichten (statt mettre)|On va {installer} la table dans le jardin.
 consacrer|widmen (statt mettre du temps)|Elle veut {consacrer} plus de temps à la musique.
@@ -448,10 +448,10 @@ accorder|gewähren (statt donner)|Le directeur a refusé de m’{accorder} un jo
     id: 'idiomes',
     title: 'Redewendungen',
     lines: `
-donner un coup de main|helfen, mit anpacken|Tu peux me donner un coup de {main} pour le déménagement ?
+donner un coup de main|helfen, mit anpacken|Tu peux me donner un coup de {main} pour le déménagement ?
 avoir d’autres chats à fouetter|Wichtigeres zu tun haben|Laisse-moi tranquille, j’ai d’autres {chats} à fouetter.
 tomber dans les pommes|ohnmächtig werden|Il faisait si chaud qu’elle est tombée dans les {pommes}.
-poser un lapin à quelqu’un|jemanden versetzen|Je l’ai attendu une heure : il m’a posé un {lapin}.
+poser un lapin à quelqu’un|jemanden versetzen|Je l’ai attendu une heure : il m’a posé un {lapin}.
 coûter les yeux de la tête|ein Vermögen kosten|Ce canapé m’a coûté les {yeux} de la tête.
 avoir le cafard|niedergeschlagen sein|En novembre, quand il pleut, j’ai souvent le {cafard}.
 couper les cheveux en quatre|Haarspalterei betreiben|Arrête de couper les {cheveux} en quatre et décide-toi.
@@ -459,15 +459,15 @@ mettre les pieds dans le plat|ins Fettnäpfchen treten|En parlant de son ex, j�
 ça vaut le coup|es lohnt sich|L’entrée est chère, mais ça vaut le {coup}.
 en avoir marre|es satthaben (umgangssprachlich für «en avoir assez»)|J’en ai {marre} d’attendre ce bus.
 avoir un faible pour|eine Schwäche haben für|J’ai un {faible} pour le chocolat noir.
-tourner autour du pot|um den heissen Brei herumreden|Arrête de tourner autour du {pot} : que veux-tu ?
+tourner autour du pot|um den heissen Brei herumreden|Arrête de tourner autour du {pot} : que veux-tu ?
 passer une nuit blanche|eine schlaflose Nacht verbringen|J’ai passé une nuit {blanche} à finir mon rapport.
-être dans la lune|mit den Gedanken woanders sein|Excuse-moi, j’étais dans la {lune} : tu disais ?
+être dans la lune|mit den Gedanken woanders sein|Excuse-moi, j’étais dans la {lune} : tu disais ?
 ne pas être sorti de l’auberge|noch lange nicht über den Berg sein|Avec tous ces papiers à remplir, on n’est pas sortis de l’{auberge}.
 le coup de foudre|die Liebe auf den ersten Blick|Entre eux, ça a été le coup de {foudre}.
-faire d’une pierre deux coups|zwei Fliegen mit einer Klappe schlagen|À vélo, je fais d’une {pierre} deux coups : du sport et des économies.
+faire d’une pierre deux coups|zwei Fliegen mit einer Klappe schlagen|À vélo, je fais d’une {pierre} deux coups : du sport et des économies.
 tenir au courant|auf dem Laufenden halten|Appelle-moi ce soir et tiens-moi au {courant}.
 être sur la même longueur d’onde|auf der gleichen Wellenlänge sein|Avec ma cheffe, on est sur la même longueur d’{onde}.
-avoir la pêche|voller Energie sein (im Französischen mit einer Frucht)|Après dix heures de sommeil, j’ai la {pêche} !
+avoir la pêche|voller Energie sein (im Französischen mit einer Frucht)|Après dix heures de sommeil, j’ai la {pêche} !
 `,
   },
 ]
