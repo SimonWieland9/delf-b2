@@ -389,6 +389,7 @@ function Earnings() {
     { text: t('Karten, Übungen und Sprechen: 1 Kirsche je 2 km'), value: income.practice },
     { text: t('Jedes neu gelernte Wort: {n}', { n: reward.word }), value: income.words },
     { text: t('Jeder Lerntag: {n}, mit allen drei Tageszielen {full}', { n: reward.day, full: reward.day + reward.fullDay }), value: income.days },
+    { text: t('Lerntage in Folge: am 3. Tag 3 dazu, am 10. Tag 10'), value: income.streak },
     { text: t('Willkommensgeschenk'), value: income.welcome },
   ]
   return (

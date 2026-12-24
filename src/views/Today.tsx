@@ -6,7 +6,7 @@ import { stations } from '../content/route'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
 import { examDate } from '../lib/schedule'
-import { dayKey, goalsOf, learningDays, kilometres, spokenSeconds, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
+import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, kilometres, spokenSeconds, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
 import { canSwap, currentPhase, isDone, mockDates, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
@@ -62,11 +62,12 @@ function Goals() {
 
 function Week() {
   const { log } = useStore()
-  const days = learningDays(log)
+  const days = dayStreaks(log)
   const now = new Date()
   const week = weekDays(now)
   const count = week.filter((key) => days.has(key)).length
   const streak = weekStreak(log, now)
+  const row = dayStreak(log, now)
   return (
     <section className="panel">
       <h2>{t('Deine Woche')}</h2>
@@ -75,13 +76,23 @@ function Week() {
           <li
             key={key}
             className={`${days.has(key) ? 'on' : ''} ${key === dayKey(now) ? 'today' : ''}`}
-            aria-label={`${t(weekdays[index])}${days.has(key) ? t(', gelernt') : ''}`}
+            aria-label={`${t(weekdays[index])}${days.has(key) ? `${t(', gelernt')}, ${t('+{n} Kirsche | +{n} Kirschen', { n: days.get(key)! })}` : ''}`}
           >
             <span>{days.has(key) && <Cherries />}</span>
             {t(weekdays[index])}
+            <small>{days.has(key) && `+${days.get(key)}`}</small>
           </li>
         ))}
       </ol>
+      <p className="day-streak">
+        <Cherries />
+        <span>
+          {row.days > 0 && <strong>{t('{n} Lerntag in Folge. | {n} Lerntage in Folge.', { n: row.days })}</strong>}{' '}
+          {row.today
+            ? t('Morgen gibt es {n} Kirsche dazu. | Morgen gibt es {n} Kirschen dazu.', { n: row.days + 1 })
+            : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', { n: row.days + 1 })}
+        </span>
+      </p>
       <p className="hint">
         {count >= weeklyDays ? t('Wochenziel erreicht') : t('{count} von {weeklyDays} Lerntagen, jeder bringt dir Kirschen', { count, weeklyDays })}
         {streak > 1 && t(', {n} Wochen in Folge', { n: streak })}

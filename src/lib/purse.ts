@@ -1,6 +1,6 @@
 import { dailyMeal, foods, garmentById, garments, toys } from '../content/boutique'
 import { stations } from '../content/route'
-import { byDay, dayKey, goalsOf, kilometres, learningDays, openStations, reached } from './journey'
+import { byDay, dayKey, dayStreaks, goalsOf, kilometres, learningDays, openStations, reached } from './journey'
 import { getState, update, type LogEntry, type State } from './store'
 import { outfits } from './wardrobe'
 
@@ -31,6 +31,8 @@ export interface Income {
   practice: number
   words: number
   days: number
+  /** Am dritten Lerntag in Folge drei Kirschen dazu, am zehnten zehn */
+  streak: number
   welcome: number
 }
 
@@ -40,6 +42,7 @@ export function incomeOf(state: State): Income {
     practice: Math.floor(state.log.reduce((sum, entry) => sum + cherriesFor(entry), 0)),
     words: learnedWords(state) * reward.word,
     days: perDay.reduce((sum, goals) => sum + (goals > 0 ? reward.day : 0) + (goals === 3 ? reward.fullDay : 0), 0),
+    streak: [...dayStreaks(state.log).values()].reduce((sum, days) => sum + days, 0),
     welcome: state.avatar ? reward.welcome : 0,
   }
 }

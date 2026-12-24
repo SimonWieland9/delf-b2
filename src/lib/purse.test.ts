@@ -5,8 +5,9 @@ import { stations } from '../content/route'
 import { clothes } from '../scenes/clothes'
 import { lookOf, putOn, startLook } from './avatar'
 import { breeds, choose, dogOf, startDog } from './dog'
+import { dayStreak } from './journey'
 import { mergeStates, sameState } from './merge'
-import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, happiness, isOpen, learnedWords, owns, play, stock } from './purse'
+import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, happiness, incomeOf, isOpen, learnedWords, owns, play, stock } from './purse'
 import { newCard, review } from './schedule'
 import { emptyState, getState, replaceState, setAvatar, type LogEntry, type State } from './store'
 import { worn } from './wardrobe'
@@ -26,7 +27,23 @@ describe('Kirschen', () => {
     const state: State = { ...emptyState(), log: [{ at: now.toISOString(), skill: 'vocab', correct: 15, total: 15 }], cards: { 'v:travail-0': word, 'v:travail-1': newCard('v:travail-1', now) } }
     // 15 richtige Karten, ein Wort (auch wenn es später vergessen ging), ein Tagesziel
     expect(learnedWords(state)).toBe(1)
-    expect(earnedCherries(state)).toBe(15 + 5 + 10)
+    expect(earnedCherries(state)).toBe(15 + 5 + 10 + 1)
+  })
+
+  it('gibt es für den n-ten Lerntag in Folge n dazu, nach einer Lücke wieder von vorn', () => {
+    const days = (...ago: number[]) => ago.map((day) => talk(300, new Date(2027, 2, 31 - day, 12)))
+    const streak = (log: LogEntry[]) => incomeOf({ ...emptyState(), log }).streak
+    const at = new Date(2027, 2, 31, 12)
+    expect(streak(days(0))).toBe(1)
+    expect(streak(days(2, 1, 0))).toBe(1 + 2 + 3)
+    expect(streak(days(9, 8, 7, 6, 5, 4, 3, 2, 1, 0))).toBe(55)
+    expect(streak(days(4, 3, 1, 0))).toBe(1 + 2 + 1 + 2)
+    // Über die Umstellung auf Sommerzeit am 28. März
+    expect(dayStreak(days(5, 4, 3, 2, 1), at)).toEqual({ days: 5, today: false })
+    expect(dayStreak(days(1, 0), at)).toEqual({ days: 2, today: true })
+    expect(dayStreak(days(3, 2), at)).toEqual({ days: 0, today: false })
+    // Zu wenig gelernt zählt nicht als Lerntag.
+    expect(streak([talk(20, at)])).toBe(0)
   })
 
   it('kauft nur, was bezahlbar und offen ist, und jedes Kleid einmal', () => {

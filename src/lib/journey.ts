@@ -100,6 +100,25 @@ export function learningDays(log: LogEntry[]): Set<string> {
   return new Set([...byDay(log)].filter(([, entries]) => reached(goalsOf(entries)) > 0).map(([key]) => key))
 }
 
+const dayBefore = (key: string) => {
+  const [year, month, day] = key.split('-').map(Number)
+  return dayKey(new Date(year, month - 1, day - 1))
+}
+
+/** Zu jedem Lerntag, der wievielte in Folge er ist. Nach einer Lücke beginnt es wieder bei 1. */
+export function dayStreaks(log: LogEntry[]): Map<string, number> {
+  const streaks = new Map<string, number>()
+  for (const key of [...learningDays(log)].sort()) streaks.set(key, (streaks.get(dayBefore(key)) ?? 0) + 1)
+  return streaks
+}
+
+/** Laufende Serie. Solange heute noch nicht gelernt ist, gilt der Stand von gestern. */
+export function dayStreak(log: LogEntry[], now = new Date()): { days: number; today: boolean } {
+  const streaks = dayStreaks(log)
+  const today = streaks.get(dayKey(now))
+  return { days: today ?? streaks.get(dayBefore(dayKey(now))) ?? 0, today: today !== undefined }
+}
+
 export function weekDays(now: Date): string[] {
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
   return Array.from({ length: 7 }, (_, index) => dayKey(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index)))
