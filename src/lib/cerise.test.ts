@@ -39,6 +39,14 @@ describe('Bedürfnisse', () => {
     const walk: LogEntry = { ...talk, skill: 'grammar', kind: 'walk', seconds: undefined }
     expect(['gut', 'super']).toContain(dogMood(with_({ purse: [...old, meal('napf')], log: [talk, walk] }), now))
   })
+  it('bleiben bis zum nächsten Tag erfüllt, wenn sie sich täglich kümmert', () => {
+    const days = [5, 4, 3, 2, 1].map((ago) => later(-24 * ago))
+    const log = days.flatMap((at): LogEntry[] => [
+      { at: at.toISOString(), skill: 'speaking', correct: 1, total: 1, kind: 'speech', seconds: 300 },
+      { at: at.toISOString(), skill: 'grammar', correct: 3, total: 3, kind: 'walk' },
+    ])
+    expect(dogMood(with_({ log, purse: days.map((at) => meal('napf', at)) }), now)).toBe('gut')
+  })
   it('nennen, was am meisten fehlt', () => {
     expect(mostNeeded({ futter: 80, auslauf: 20, naehe: 40 })).toBe('auslauf')
     expect(mostNeeded({ futter: 80, auslauf: 70, naehe: 60 })).toBeNull()

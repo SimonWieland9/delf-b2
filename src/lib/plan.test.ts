@@ -221,4 +221,13 @@ describe('todaysPlan', () => {
     expect(todaysPlan(state(log), 90, now)).toHaveLength(7)
     expect(todaysPlan(state(log), 45, now)).toHaveLength(5)
   })
+
+  it('zählt Karten nicht mit, die heute schon dran waren', () => {
+    const now = new Date(2027, 0, 13, 18)
+    const wrong = (id: string, at: Date) => [id, review(newCard(id, at), Rating.Again, at)] as const
+    const today = new Date(2027, 0, 13, 12)
+    const cards = Object.fromEntries([wrong('k:parler|present|0', today), wrong('k:finir|present|0', today), wrong('k:venir|present|0', new Date(2027, 0, 12, 12))])
+    const step = buildPlan({ ...emptyState(), cards }, 45, now).find(({ kind }) => kind === 'review')
+    expect(step?.cardIds).toEqual(['k:venir|present|0'])
+  })
 })

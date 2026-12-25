@@ -181,6 +181,7 @@ export function BlitzRun() {
   const [left, setLeft] = useState(blitzSeconds)
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState({ correct: 0, total: 0 })
+  const [missed, setMissed] = useState<typeof allVocab>([])
   const [flash, setFlash] = useState<{ option: string; answer: string } | null>(null)
   const [best] = useState(() => Math.max(0, ...log.filter((entry) => entry.kind === 'blitz').map((entry) => entry.correct)))
   const word = words[index % words.length]
@@ -201,6 +202,19 @@ export function BlitzRun() {
     return (
       <Done start={start} title={t('{correct} Wörter in einer Minute', { correct: score.correct })} back="ueben">
         <p className="lead">{score.correct > best ? t('Neuer Rekord.') : t('Dein Rekord: {best}.', { best })}</p>
+        {missed.length > 0 && (
+          <section className="panel">
+            <h2>{t('Diese Wörter sassen noch nicht')}</h2>
+            <ul className="glosses">
+              {missed.slice(0, 8).map((item) => (
+                <li key={item.id}>
+                  <span lang="fr">{item.fr}</span>
+                  <span lang="de">{item.de}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </Done>
     )
   }
@@ -239,6 +253,7 @@ export function BlitzRun() {
               if (flash) return
               const correct = option.id === word.id
               setScore({ correct: score.correct + (correct ? 1 : 0), total: score.total + 1 })
+              if (!correct && !missed.includes(word)) setMissed([...missed, word])
               setFlash({ option: option.id, answer: word.id })
               setTimeout(
                 () => {

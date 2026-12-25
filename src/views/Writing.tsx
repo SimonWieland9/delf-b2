@@ -27,7 +27,7 @@ export function Editor({ prompt, onSubmit, withHelp }: { prompt: WritingPrompt; 
   const field = useRef<HTMLTextAreaElement>(null)
   const text = drafts[prompt.id] ?? ''
   const words = countWords(text)
-  const target = prompt.id === 'w-placement' ? 200 : 250
+  const target = wordGoal(prompt.id)
   const change = (value: string) => setDraft(prompt.id, value)
   return (
     <section>
@@ -67,11 +67,14 @@ export function Editor({ prompt, onSubmit, withHelp }: { prompt: WritingPrompt; 
   )
 }
 
+/** Verlangte Länge. In der Einstufung genügt weniger als in der Prüfung. */
+const wordGoal = (promptId: string) => (promptId === 'w-placement' ? 200 : 250)
+
 export function saveWriting(promptId: string, text: string): string {
   const writing: Writing = { id: crypto.randomUUID(), promptId, at: new Date().toISOString(), text }
   update((current) => ({ ...current, writings: [writing, ...current.writings] }))
   setDraft(promptId, '')
-  logResult('writing', 1, 1, { kind: 'text', ref: promptId })
+  logResult('writing', Math.min(1, countWords(text) / wordGoal(promptId)), 1, { kind: 'text', ref: promptId })
   return writing.id
 }
 

@@ -360,7 +360,8 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
   })
 
   const cards: Step[] = []
-  const due = dueCards(Object.values(state.cards), now).filter((stored) => !isHidden(stored.id, state))
+  // Heute schon Geübtes ruht bis morgen, sonst stünden mehr Karten im Titel, als dann kommen.
+  const due = dueCards(Object.values(state.cards), now).filter(({ id, card }) => !isHidden(id, state) && !(card.last_review && dayKey(card.last_review) === dayKey(now)))
   const batch = due.slice(0, Math.min(limit.review, cardsWithin(left, state)))
   if (batch.length && !did('review')) {
     const group = (...kinds: string[]) => batch.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)

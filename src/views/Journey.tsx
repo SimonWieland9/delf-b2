@@ -1,5 +1,6 @@
 import {
   Award,
+  Blocks,
   Brain,
   Ear,
   Feather,
@@ -10,6 +11,7 @@ import {
   Luggage,
   Megaphone,
   MessageCircle,
+  MessagesSquare,
   Mic,
   PawPrint,
   PenLine,
@@ -95,6 +97,8 @@ const medals: Record<string, LucideIcon> = {
   memory: Brain,
   dictation: SpellCheck,
   mock: GraduationCap,
+  atelier: Blocks,
+  oral: MessagesSquare,
   life: House,
   walk: PawPrint,
 }

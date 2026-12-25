@@ -11,6 +11,7 @@ import { theoryBlocks } from '../content/atelier/theory'
 import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
 import { sceneById } from '../content/life'
+import { allUnits } from './atelier'
 import { missions } from '../content/missions'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
@@ -21,6 +22,7 @@ import { mistakeCards, weakCards } from './mastery'
 import { minutesOf, newMinutes, reviewMinutes } from './duration'
 import { walkLength } from './life'
 import { remaining, storedPlan } from './plan'
+import { dayKey, quickRounds } from './journey'
 import { cherriesFor } from './purse'
 import { nextOrder, perDeck, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, travelStops } from './rounds'
 import type { LogEntry, State } from './store'
@@ -30,6 +32,8 @@ export interface Pay {
   /** Höchstens so viele, bei `fixed` genau so viele. 0 heisst: schon abgeholt. */
   cherries: number
   fixed?: boolean
+  /** Heute schon gemacht, morgen zählt es wieder. */
+  today?: true
   /** Dazu kommt die laut gesprochene Zeit. */
   speech?: boolean
   /** Dazu kommt jedes Wort, das neu sitzt. */
@@ -70,7 +74,7 @@ const practice: Record<string, Rule> = {
     const found = find(allReading, id)
     return found && upTo('exercise', found.questions.length)
   },
-  schreiben: (id) => find(allWriting, id) && exactly('text', { revision: Math.floor(worth('revision')) }),
+  schreiben: (id) => find(allWriting, id) && upTo('text', 1, { revision: Math.floor(worth('revision')) }),
   thema: (id) => find(allSpeaking, id) && exactly('talk', { speech: true }),
   rad: () => exactly('wheel', { speech: true }),
   aussprache: (id) => {
@@ -154,7 +158,7 @@ const nonEmpty = (ids: string[]) => ids.length > 0 && cardPay(ids)
 const mockParts: Record<string, Pay> = {
   hoeren: exactly('mock'),
   lesen: exactly('mock'),
-  schreiben: exactly('text', { revision: Math.floor(worth('revision')) }),
+  schreiben: upTo('text', 1, { revision: Math.floor(worth('revision')) }),
   sprechen: exactly('mock', { speech: true }),
 }
 
@@ -163,6 +167,33 @@ const mockParts: Record<string, Pay> = {
  * Neue Übungen brauchen hier einen Eintrag, ein Test vergleicht mit dem Protokoll.
  */
 export function payFor(href: string, state: State): Pay | undefined {
+  const pay = fullPay(href, state)
+  return pay && pay.cherries > 0 && fetchedToday(href, state) ? { ...pay, cherries: 0, revision: undefined, today: true } : pay
+}
+
+const unitIds = new Map(allUnits.map(({ href, id }) => [href, id]))
+const mockSkills: Record<string, LogEntry['skill']> = { hoeren: 'listening', lesen: 'reading', sprechen: 'speaking' }
+
+/** Dieselbe Übung zählt nur einmal am Tag, siehe `counted` in journey.ts. */
+function fetchedToday(href: string, { log }: State): boolean {
+  const [page, first, second] = href.split('/')
+  const today = dayKey(new Date())
+  const done = (test: (entry: LogEntry) => boolean) => log.filter((entry) => test(entry) && dayKey(entry.at) === today).length
+  if (page === 'reise') return done(({ kind, ref }) => kind === 'mission' && ref === first) > 0
+  if (page === 'leben') return done(({ kind, ref }) => kind === 'life' && ref === first) > 0
+  if (page === 'pruefung') {
+    const exam = second && mockExams.find(({ number }) => String(number) === first)
+    if (!exam) return false
+    return done(({ kind, ref, skill }) => (second === 'schreiben' ? kind === 'text' && ref === exam.writing.id : kind === 'mock' && ref === exam.id && skill === mockSkills[second])) > 0
+  }
+  if (first === 'blitz') return done(({ kind }) => kind === 'blitz') >= quickRounds
+  if (first === 'formen') return done(({ kind, ref }) => kind === 'verbs' && ref === 'blitz') >= quickRounds
+  const id = unitIds.get(href) ?? second
+  // Karten bringen immer etwas, auch wenn die Theorie des Themas heute schon gelesen ist.
+  return !!id && done(({ kind, ref }) => ref === id && kind !== 'speech' && kind !== 'checklist' && kind !== 'theory' && kind !== 'revision') > 0
+}
+
+function fullPay(href: string, state: State): Pay | undefined {
   const [page, first = '', second = ''] = href.split('/')
   if (page === 'ueben') return (Object.hasOwn(practice, first) && practice[first](second, state)) || undefined
   if (page === 'reise') return find(missions, first) && exactly('mission', { speech: true })
