@@ -47,8 +47,8 @@ interface Job {
   id: JobId
   fr: string
   de: string
-  /** Titel für die männliche Figur */
-  man: { fr: string; de: string }
+  /** Titel für die männliche Figur, falls er anders lautet */
+  man?: { fr: string; de: string }
   text: Text
 }
 
@@ -62,7 +62,7 @@ export const jobs: Job[] = [
 ]
 
 /** Berufsbezeichnung, die zur gewählten Figur passt */
-export const jobTitle = (job: Job, body?: 'frau' | 'mann') => (body === 'mann' ? job.man : { fr: job.fr, de: job.de })
+export const jobTitle = (job: Job, body?: 'frau' | 'mann') => ((body === 'mann' && job.man) || { fr: job.fr, de: job.de })
 
 export const illnessNames: Record<IllnessId, { fr: string; text: Text }> = {
   ventre: { fr: 'mal au ventre', text: 'Cerise hat Bauchweh und musste erbrechen' },
