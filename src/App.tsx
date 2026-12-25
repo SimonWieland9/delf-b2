@@ -41,6 +41,7 @@ import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
 import { Price, Room } from './views/Room'
 import { Today } from './views/Today'
+import { Arriving, Tour, useArrival } from './views/Tour'
 import { WeakRun } from './views/Weak'
 import { DiceRun, FormsRun, TimeRun, VerbHub, VerbPage } from './views/Verbs'
 import { atelier, atelierExit, WritingHome } from './views/atelier'
@@ -107,6 +108,8 @@ function view([page, first = '', second = '']: string[]): ReactNode {
       return <Room tab={first} place={second} />
     case 'einstufung':
       return <Placement />
+    case 'rundgang':
+      return <Tour step={first} />
     default:
       if (first === 'wiederholen') return <PlanCards kind="review" />
       if (first === 'neu') return <PlanCards kind="new" />
@@ -134,7 +137,7 @@ const parents: Record<string, string> = {
 
 /** Während einer Übung tritt die Navigation zurück. Liefert, wohin das Schliessen führt, sonst null. */
 function exitOf([page, first, second]: string[]): string | null {
-  if (page === 'einstufung') return 'heute'
+  if (page === 'einstufung' || page === 'rundgang') return 'heute'
   if (page === 'heute' || page === 'reise' || page === 'leben') return first ? page : null
   if (page === 'pruefung') return second ? `pruefung/${first}` : null
   if (page !== 'ueben' || !first) return null
@@ -161,6 +164,8 @@ export function App() {
   const days = daysToExam()
   const chosen = useLanguage()
   const today = useDay()
+  const touring = route[0] === 'rundgang'
+  const arriving = useArrival(route, !!exit && !touring)
   const outdated = useNewVersion()
   useLayoutEffect(() => {
     scrollTo(0, positionOf(path))
@@ -174,7 +179,7 @@ export function App() {
   }, [chosen])
 
   return (
-    <div className={`app ${exit ? 'focus' : ''} ${overview || room || route[0] === 'profil' ? 'overview' : ''}`}>
+    <div className={`app ${exit ? 'focus' : ''} ${overview || room || touring || route[0] === 'profil' ? 'overview' : ''}`}>
       <header className="side">
         <a className="brand" href="#/heute">
           <Cherries />
@@ -198,7 +203,7 @@ export function App() {
         </div>
         <ProfileLink current={route[0] === 'profil'} />
         {exit && (
-          <a className="close" href={`#/${exit}`} aria-label={t('Übung verlassen')}>
+          <a className="close" href={`#/${exit}`} aria-label={touring ? t('Rundgang schliessen') : t('Übung verlassen')}>
             <X aria-hidden="true" />
           </a>
         )}
@@ -238,8 +243,8 @@ export function App() {
             </button>
           </p>
         )}
-        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room ? route[0] : `${path} ${runs}`}>
-          <Guard>{view(route)}</Guard>
+        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room || touring ? route[0] : `${path} ${runs}`}>
+          <Guard>{arriving ? <Arriving /> : view(route)}</Guard>
         </main>
       </div>
     </div>

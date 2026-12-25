@@ -146,10 +146,11 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
   )
 }
 
-export function Account() {
+/** `newcomer`: beim ersten Besuch steht das Erstellen eines Kontos zuerst. */
+export function Account({ newcomer = false }: { newcomer?: boolean }) {
   const status = useSync()
   const owner = getOwner()
-  const [create, setCreate] = useState(false)
+  const [create, setCreate] = useState(newcomer)
 
   if (status === 'off') return owner && <p className="hint">{t('Angemeldet als {email}', { email: owner.email })}</p>
   if (status === 'signed-out') {

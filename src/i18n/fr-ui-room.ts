@@ -43,8 +43,18 @@ export const room = {
   // Cerise
   '3. Cerise': '3. Cerise',
   'Weiter zu Cerise': 'Passer à Cerise',
-  'Welcher Hund soll Cerise sein? Auch das kannst du später ändern.': 'Quel chien sera Cerise ? Cela aussi, tu pourras le modifier plus tard.',
-  'Rasse und Fell von Cerise ändern': 'Changer la race et le pelage de Cerise',
+  'Welcher Hund soll Cerise sein? Überleg es dir gut: Du wählst nur einmal, danach bleibt sie derselbe Hund.':
+    'Quel chien sera Cerise ? Réfléchis bien : tu ne choisis qu’une fois, ensuite elle restera le même chien.',
+  'Diesen Hund nehmen': 'Prendre ce chien',
+  'Ist das deine Cerise?': 'C’est bien ta Cerise ?',
+  'Rasse, Fell und Augenfarbe lassen sich danach nicht mehr ändern, denn Cerise soll immer derselbe Hund bleiben. Halstuch und Kleider kannst du weiterhin wechseln.':
+    'Ensuite, tu ne pourras plus changer la race, le pelage ni la couleur des yeux, car Cerise doit rester le même chien. Le foulard et les vêtements, si.',
+  'Nochmals aussuchen': 'Choisir à nouveau',
+  'Ja, das ist Cerise': 'Oui, c’est Cerise',
+  'Cerise gehört seit dem {date} zu dir und bleibt derselbe Hund. Das Halstuch darfst du jederzeit wechseln.':
+    'Cerise est avec toi depuis le {date} et restera le même chien. Tu peux changer son foulard à tout moment.',
+  'Halstuch von Cerise wechseln': 'Changer le foulard de Cerise',
+  'Cerise aussuchen und festlegen': 'Choisir Cerise pour de bon',
   Hunderasse: 'Race du chien',
   Fellfarbe: 'Couleur du pelage',
   Halstuch: 'Foulard',
