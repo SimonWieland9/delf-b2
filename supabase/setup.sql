@@ -25,3 +25,16 @@ create policy "Eigenen Lernstand anlegen" on public.learning_state
 drop policy if exists "Eigenen Lernstand ändern" on public.learning_state;
 create policy "Eigenen Lernstand ändern" on public.learning_state
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Löscht das eigene Konto. Lernstand und gezählte Korrekturen verschwinden mit (on delete cascade).
+create or replace function public.konto_loeschen()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+
+revoke all on function public.konto_loeschen() from public, anon;
+grant execute on function public.konto_loeschen() to authenticated;

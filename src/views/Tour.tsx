@@ -211,6 +211,7 @@ const Door = () => (
     <Friends scene="m-1" />
     <h1>{t('Willkommen bei DELF B2')}</h1>
     <p className="lead">{t('Hier lernst du Französisch auf dem Niveau B2, mit oder ohne Prüfung, begleitet von der Hündin Cerise.')}</p>
+    <p>{t('Du brauchst Vorkenntnisse, etwa Niveau B1: Du verstehst einfache Artikel und kannst von deinem Alltag erzählen.')}</p>
     <Account newcomer />
     <div className="row">
       <button type="button" onClick={() => go('rundgang/start')}>
@@ -218,6 +219,9 @@ const Door = () => (
       </button>
     </div>
     <p className="hint">{t('Ohne Konto liegt dein Lernstand nur auf diesem Gerät. Ein Konto kannst du später unter «Profil» erstellen und alles mitnehmen.')}</p>
+    <p className="hint">
+      <a href="#/datenschutz">{t('Datenschutz: was gespeichert wird und wer es sieht')}</a>
+    </p>
   </div>
 )
 

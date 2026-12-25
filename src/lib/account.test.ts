@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { changeOwner, getOwner, initOwner, ownerChanged } from './account'
+import { changeOwner, forgetOwner, getOwner, initOwner, ownerChanged } from './account'
 import { emptyState, parseState, stateKey } from './store'
 
 const anna = { id: 'a', email: 'a@example.org' }
@@ -25,6 +25,24 @@ beforeEach(() => {
 })
 
 describe('mehrere Personen auf einem Gerät', () => {
+  it('löscht nur, was zur offenen Person gehört', () => {
+    put('gast')
+    changeOwner(anna)
+    initOwner()
+    put('anna')
+    changeOwner(ben)
+    initOwner()
+    put('ben')
+    forgetOwner()
+    initOwner()
+    expect(getOwner()).toBeNull()
+    expect(drafts()).toEqual(['gast'])
+    expect([...saved.values()].some((value) => value.includes('"ben"'))).toBe(false)
+    changeOwner(anna)
+    initOwner()
+    expect(drafts()).toEqual(['anna'])
+  })
+
   it('hält Lernstände getrennt und bringt jeden zurück', () => {
     put('gast')
     localStorage.setItem('delf-b2-lauf:x', 'angefangen')

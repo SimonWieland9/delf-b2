@@ -112,6 +112,9 @@ export function Profile() {
         </div>
       </div>
       <p className="hint credits">
+        <a href="#/datenschutz">{t('Datenschutz: was gespeichert wird und wer es sieht')}</a>
+      </p>
+      <p className="hint">
         {t('Stimmen:')} <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> {t('(Apache 2.0) und')}{' '}
         <a href="https://huggingface.co/rhasspy/piper-voices">{t('Piper, Stimme UPMC')}</a> (
         <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>

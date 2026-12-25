@@ -19,6 +19,8 @@ set search_path = ''
 as $$
 declare
   ich uuid := auth.uid();
+  meine integer;
+  alle integer;
   heute date := (now() at time zone 'Europe/Zurich')::date;
 begin
   if ich is null then
@@ -26,12 +28,18 @@ begin
   end if;
   -- Nacheinander zählen, damit gleichzeitige Anfragen das Limit nicht umgehen.
   perform pg_advisory_xact_lock(hashtext('korrektur_zaehlen'));
-  if coalesce((select anzahl from public.korrektur_nutzung where tag = heute and user_id = ich), 0) >= 8 then
+  select coalesce(sum(anzahl) filter (where user_id = ich), 0), coalesce(sum(anzahl), 0) into meine, alle
+    from public.korrektur_nutzung where tag = heute;
+  if meine >= 8 then
     return 'eigenes-limit';
   end if;
   -- Groq erlaubt gratis 200 000 Tokens am Tag, eine Korrektur braucht etwa 4000.
-  if (select coalesce(sum(anzahl), 0) from public.korrektur_nutzung where tag = heute) >= 40 then
+  if alle >= 40 then
     return 'limit';
+  end if;
+  -- Die letzten 16 sind für Personen, die heute noch keine 3 hatten. So nimmt niemand den anderen alles weg.
+  if alle >= 24 and meine >= 3 then
+    return 'eigenes-limit';
   end if;
   insert into public.korrektur_nutzung (tag, user_id, anzahl) values (heute, ich, 1)
   on conflict (tag, user_id) do update set anzahl = public.korrektur_nutzung.anzahl + 1;

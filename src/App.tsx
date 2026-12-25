@@ -34,8 +34,10 @@ import {
   VocabRun,
 } from './views/Practice'
 import { Programme, TopicPage, WordPage } from './views/Programme'
+import { Privacy } from './views/Privacy'
 import { Profile, ProfileLink } from './views/Profile'
 import { daysToExam } from './lib/goal'
+import { useMailLink } from './lib/sync'
 import { countdown, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
@@ -105,6 +107,8 @@ function view([page, first = '', second = '']: string[]): ReactNode {
       return first === 'geraete' ? <Profile /> : <Progress tab={first} />
     case 'profil':
       return <Profile />
+    case 'datenschutz':
+      return <Privacy />
     case 'zimmer':
       return <Room tab={first} place={second} />
     case 'einstufung':
@@ -166,7 +170,9 @@ export function App() {
   const chosen = useLanguage()
   const today = useDay()
   const touring = route[0] === 'rundgang'
-  const arriving = useArrival(route, !!exit && !touring)
+  // Wer über einen Link kommt, der woanders hinführt, sieht zuerst das.
+  const elsewhere = useMailLink() !== null || route[0] === 'datenschutz'
+  const arriving = useArrival(route, elsewhere || (!!exit && !touring))
   const outdated = useNewVersion()
   useLayoutEffect(() => {
     scrollTo(0, positionOf(path))

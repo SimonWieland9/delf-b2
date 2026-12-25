@@ -19,7 +19,7 @@ export const learnContent: Record<string, string> = {
     'Avoir ou être au subjonctif + participe passé : que j’aie fini, que je sois venue.',
   'Wie das présent, aber ohne Subjekt. Bei «tu» fällt das s nach -e und bei va weg: parle, va, aber finis, prends.':
     'Comme le présent, mais sans sujet. Avec « tu », le s tombe après -e et dans va : parle, va, mais finis, prends.',
-  'Du hast 22, 20, 18 und 4 Punkte. Hast du bestanden?': 'Tu as 22, 20, 18 et 4 points. Es-tu reçue ?',
+  'Du hast 22, 20, 18 und 4 Punkte. Hast du bestanden?': 'Tu as 22, 20, 18 et 4 points. As-tu réussi ?',
   'Die Summe reicht, aber jeder Teil braucht mindestens 5 Punkte. Lass also nie einen Teil ganz links liegen.':
     'Le total suffit, mais il faut au moins 5 points dans chaque épreuve. Ne néglige donc jamais complètement une épreuve.',
   'Ja, es sind 64 Punkte': 'Oui, cela fait 64 points',
