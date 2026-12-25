@@ -1,6 +1,6 @@
 import { BookHeart, BriefcaseBusiness, Check, Footprints, House, PawPrint, Play, RefreshCw, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { goals, jobs, lifeScenes, type JobId, type LifeScene } from '../content/life'
+import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
 import { locale, t, type Text } from '../i18n'
 import { healthOf } from '../lib/cerise'
 import { careerOf, diary, jobOf, playedToday, sceneOfDay, timesPlayed } from '../lib/life'
@@ -55,14 +55,15 @@ function Job() {
   const job = jobOf(state)
   const [choosing, setChoosing] = useState(!job)
   const chosen = jobs.find(({ id }) => id === job)
+  const title = chosen && jobTitle(chosen, state.avatar?.body)
   const career = job && careerOf(state, job)
   return (
     <section className="panel">
       <h2>{t('Dein Beruf')}</h2>
-      {chosen && career && !choosing ? (
+      {title && career && !choosing ? (
         <>
           <p className="job-now">
-            <strong lang="fr">{chosen.fr}</strong> <span lang="de">{chosen.de}</span>
+            <strong lang="fr">{title.fr}</strong> <span lang="de">{title.de}</span>
           </p>
           <Meter share={career.done / career.total} />
           <p className="hint">
@@ -76,7 +77,7 @@ function Job() {
         <>
           <p>{t('Womit verdient deine Figur ihr Geld? Jeder Beruf hat eigene Situationen, wechseln kannst du jederzeit.')}</p>
           <div className="shelf jobs" role="group" aria-label={t('Dein Beruf')}>
-            {jobs.map(({ id, fr, de, text }) => (
+            {jobs.map((entry) => ({ ...entry, ...jobTitle(entry, state.avatar?.body) })).map(({ id, fr, de, text }) => (
               <button
                 key={id}
                 type="button"
@@ -136,7 +137,7 @@ function Catalogue() {
   const strands: { id: LifeScene['strand']; title: string; icon: LucideIcon }[] = [
     { id: 'hund', title: t('Mit Cerise'), icon: PawPrint },
     { id: 'alltag', title: t('Einkaufen, Wohnen, Unterwegs'), icon: ShoppingBasket },
-    ...(chosen ? [{ id: chosen.id, title: `${t('Im Beruf')}: ${chosen.fr}`, icon: BriefcaseBusiness }] : []),
+    ...(chosen ? [{ id: chosen.id, title: `${t('Im Beruf')}: ${jobTitle(chosen, state.avatar?.body).fr}`, icon: BriefcaseBusiness }] : []),
   ]
   return (
     <details className="catalogue">

@@ -80,7 +80,7 @@ export const workshop = {
   'Alten Entwurf ersetzen': 'Remplacer l’ancien brouillon',
   'Als Entwurf übernehmen und abgeben': 'Reprendre comme brouillon et remettre',
   'Langsamer abspielen': 'Écouter plus lentement',
-  'Hör zu und sprich einmal gleichzeitig mit. Nimm dich danach allein auf und vergleiche Tempo und Melodie.': 'Écoute et parle une fois en même temps. Enregistre-toi ensuite seule et compare le rythme et la mélodie.',
+  'Hör zu und sprich einmal gleichzeitig mit. Nimm dich danach allein auf und vergleiche Tempo und Melodie.': 'Écoute et parle une fois en même temps. Enregistre-toi ensuite sans le modèle et compare le rythme et la mélodie.',
   'Hör zuerst nur zu und zähl mit: Wie viele Teile hat der Vortrag? Blende dann den Text und die Notizen ein.': 'Écoute d’abord sans rien lire et compte : combien de parties l’exposé a-t-il ? Affiche ensuite le texte et les notes.',
   'Ganzen Vortrag hören': 'Écouter tout l’exposé',
   'Text ausblenden': 'Masquer le texte',

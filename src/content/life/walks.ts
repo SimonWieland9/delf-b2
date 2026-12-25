@@ -43,14 +43,26 @@ const rows: Row[] = [
 
 export const encounters: Encounter[] = protectAll(rows).map(([who, voice, line, options, why], index) => ({ id: `r-${index + 1}`, who, voice, line, options, why }))
 
+interface Job {
+  id: JobId
+  fr: string
+  de: string
+  /** Titel für die männliche Figur, falls er anders lautet */
+  man?: { fr: string; de: string }
+  text: Text
+}
+
 /** Berufe zur Auswahl. Der Titel ist Lernstoff und bleibt französisch. */
-export const jobs: { id: JobId; fr: string; de: string; text: Text }[] = [
-  { id: 'enseignante', fr: 'l’enseignante', de: 'die Lehrerin', text: 'Elterngespräche, Ausflüge und ein Streit um Handys' },
-  { id: 'vendeuse', fr: 'la vendeuse', de: 'die Verkäuferin', text: 'Heikle Kundschaft, gute Beratung und die Frage nach dem Sonntag' },
-  { id: 'infirmiere', fr: 'l’infirmière', de: 'die Pflegefachfrau', text: 'Ängste nehmen, Übergaben verstehen, den Dienstplan retten' },
-  { id: 'journaliste', fr: 'la journaliste', de: 'die Journalistin', text: 'Interviews, Schlagzeilen und falsche Nachrichten' },
-  { id: 'hotel', fr: 'la réceptionniste', de: 'die Rezeptionistin', text: 'Nächtliche Beschwerden, volle Häuser und fehlende Croissants' },
+export const jobs: Job[] = [
+  { id: 'enseignante', fr: 'l’enseignante', de: 'die Lehrerin', man: { fr: 'l’enseignant', de: 'der Lehrer' }, text: 'Elterngespräche, Ausflüge und ein Streit um Handys' },
+  { id: 'vendeuse', fr: 'la vendeuse', de: 'die Verkäuferin', man: { fr: 'le vendeur', de: 'der Verkäufer' }, text: 'Heikle Kundschaft, gute Beratung und die Frage nach dem Sonntag' },
+  { id: 'infirmiere', fr: 'l’infirmière', de: 'die Pflegefachfrau', man: { fr: 'l’infirmier', de: 'der Pflegefachmann' }, text: 'Ängste nehmen, Übergaben verstehen, den Dienstplan retten' },
+  { id: 'journaliste', fr: 'la journaliste', de: 'die Journalistin', man: { fr: 'le journaliste', de: 'der Journalist' }, text: 'Interviews, Schlagzeilen und falsche Nachrichten' },
+  { id: 'hotel', fr: 'la réceptionniste', de: 'die Rezeptionistin', man: { fr: 'le réceptionniste', de: 'der Rezeptionist' }, text: 'Nächtliche Beschwerden, volle Häuser und fehlende Croissants' },
 ]
+
+/** Berufsbezeichnung, die zur gewählten Figur passt */
+export const jobTitle = (job: Job, body?: 'frau' | 'mann') => ((body === 'mann' && job.man) || { fr: job.fr, de: job.de })
 
 export const illnessNames: Record<IllnessId, { fr: string; text: Text }> = {
   ventre: { fr: 'mal au ventre', text: 'Cerise hat Bauchweh und musste erbrechen' },
