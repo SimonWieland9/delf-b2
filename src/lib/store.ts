@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Avatar } from './avatar'
 import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
-import type { DogLook } from './dog'
+import { canRechoose, type DogLook } from './dog'
 import type { Purchase } from './purse'
 import { examOf, goalOf, retentionFor, type Aim } from './goal'
 import { trimSamples, type Sample } from './tempo'
@@ -135,8 +135,8 @@ export interface State {
   tempo: Sample[]
   /** eigene Figur, solange sie eine gemacht hat */
   avatar?: Avatar
-  /** Rasse und Aussehen von Cerise. Seit `fixed` lässt sich nur noch das Halstuch ändern. */
-  dog?: DogLook & { at: string; fixed?: string }
+  /** Rasse und Aussehen von Cerise. Seit `fixed` lässt sich nur noch das Halstuch ändern, `again` heisst: einmal neu gewählt. */
+  dog?: DogLook & { at: string; fixed?: string; again?: true }
   /** Rundgang beim ersten Mal, fehlt bis zum Beginn */
   tour?: 'begun' | 'done'
 }
@@ -267,6 +267,12 @@ export function setDog(look: DogLook, fix = false, now = new Date()) {
     ...current,
     dog: current.dog?.fixed ? { ...current.dog, scarf: look.scarf, at } : { ...look, at, ...(fix && { fixed: at }) },
   }))
+}
+
+/** Die einmalige Neuwahl eines schon festgelegten Hundes */
+export function rechooseDog(look: DogLook, now = new Date()) {
+  const at = now.toISOString()
+  update((current) => (canRechoose(current) ? { ...current, dog: { ...look, at, fixed: at, again: true } } : current))
 }
 
 export function setTour(tour: 'begun' | 'done') {

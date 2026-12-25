@@ -12,6 +12,11 @@
 .dog .fur-light { fill: var(--fur-light); }
 .dog .fur-dark, .dog .tail { fill: var(--fur-dark); }
 .dog .patch { fill: var(--patch); }
+.dog .patch.spot { opacity: 0.55; }
+.dog .muzzle-fur { fill: var(--muzzle, var(--fur-light)); }
+.dog .brow { fill: var(--muzzle); opacity: 0.6; }
+.dog .curl { fill: none; stroke: color-mix(in srgb, var(--dark) 22%, transparent); stroke-width: 2; stroke-linecap: round; }
+.dog .ear .curl { stroke: rgb(255 255 255 / 0.28); }
 .dog .ear { fill: var(--ear); }
 .dog .ear-fold { fill: var(--fur-dark); }
 .dog .ear-in { fill: color-mix(in srgb, var(--ear) 45%, #ffc2bd); }
@@ -19,6 +24,7 @@
 .dog .spots { fill: none; stroke: var(--patch); stroke-width: 9; stroke-linecap: round; }
 .dog .tail.ring { fill: none; stroke: var(--fur-dark); stroke-width: 11; stroke-linecap: round; }
 .dog .nose { fill: var(--dark); }
+.dog :is(path, ellipse).nose { fill: var(--snout, var(--dark)); }
 .dog .spark { fill: #ffffff; }
 .dog .line { fill: none; stroke: var(--dark); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .dog :is(.line.eyes, .on-fur) { stroke: var(--on-fur); }

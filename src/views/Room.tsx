@@ -5,11 +5,11 @@ import { illnessNames } from '../content/life'
 import { stations } from '../content/route'
 import { locale, spaced, t, type Text } from '../i18n'
 import { beards, bodies, changeBody, eyeColors, figures, hairColors, hairFor, lookOf, putOn, skins, startLook, type BeardId, type BodyId, type FigureId, type HairId, type Look } from '../lib/avatar'
-import { breedOf, breeds, choose, dogEyes, dogOf, scarves, type DogLook } from '../lib/dog'
+import { breedOf, breeds, canRechoose, choose, dogEyes, dogOf, scarves, type DogLook } from '../lib/dog'
 import { learningDays, openStations } from '../lib/journey'
 import { dogMood, happiness, healthOf, poseOf, wouldOvereat } from '../lib/cerise'
 import { balance, buy, canBuy, cuddle, dailyLeft, dogItem, feed, incomeOf, isOpen, owns, play, reward, stock } from '../lib/purse'
-import { addOwn, setAvatar, setDog, setSettings, useStore } from '../lib/store'
+import { addOwn, rechooseDog, setAvatar, setDog, setSettings, useStore } from '../lib/store'
 import { outfits, unlocked, worn, type OutfitId } from '../lib/wardrobe'
 import { Avatar, cropOf, type AvatarMood } from '../scenes/Avatar'
 import { Cherries, Dog } from '../scenes/Friends'
@@ -292,14 +292,51 @@ const NameField = ({ value, onChange }: { value: string; onChange: (name: string
 )
 
 /** Cerise, wie sie gespeichert ist. Bis zum Festlegen lässt sich alles ändern. */
-export function OwnDog({ onLove, onFix, children }: { onLove: () => void; onFix?: () => void; children?: ReactNode }) {
+export function OwnDog({ onLove, onFix, draft, onDraft, children }: { onLove: () => void; onFix?: () => void; draft?: DogLook; onDraft?: (look?: DogLook) => void; children?: ReactNode }) {
   const state = useStore()
   const look = dogOf(state)
   const change = (next: DogLook) => {
     setDog(next)
     onLove()
   }
-  if (state.dog?.fixed) return <DogLooks look={look} fixed={state.dog.fixed} onChange={change} />
+  if (state.dog?.fixed) {
+    const again = canRechoose(state) && onDraft
+    if (again && draft) {
+      return (
+        <DogChoice
+          look={draft}
+          onChange={(next) => {
+            onDraft(next)
+            onLove()
+          }}
+          onFix={() => {
+            rechooseDog(draft)
+            onDraft()
+            onLove()
+            scrollTo(0, 0)
+          }}
+        >
+          <button type="button" onClick={() => onDraft()}>
+            {t('Beim bisherigen Hund bleiben')}
+          </button>
+        </DogChoice>
+      )
+    }
+    return (
+      <>
+        {again && (
+          <section className="panel">
+            <h2>{t('Drei neue Hunde')}</h2>
+            <p>{t('Es gibt neu zwei Harlekin-Pudel und einen Toller. Weil du deinen Hund schon vorher gewählt hast, darfst du einmal neu wählen.')}</p>
+            <button type="button" className="primary" onClick={() => onDraft(look)}>
+              {t('Cerise neu wählen')}
+            </button>
+          </section>
+        )}
+        <DogLooks look={look} fixed={state.dog.fixed} onChange={change} />
+      </>
+    )
+  }
   return (
     <DogChoice
       look={look}
@@ -558,7 +595,7 @@ function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
         )}
         <p className="hint">{t('Streicheln darfst du sie immer, tippe sie einfach an.')}</p>
         <p>
-          <a href="#/zimmer/aussehen/cerise">{state.dog?.fixed ? t('Halstuch von Cerise wechseln') : t('Cerise aussuchen und festlegen')}</a>
+          <a href="#/zimmer/aussehen/cerise">{canRechoose(state) ? t('Drei neue Hunde: Cerise einmal neu wählen') : state.dog?.fixed ? t('Halstuch von Cerise wechseln') : t('Cerise aussuchen und festlegen')}</a>
         </p>
       </section>
       <section>
@@ -748,6 +785,8 @@ const tabs: { id: string; label: Text; icon: LucideIcon }[] = [
 export function Room({ tab, place }: { tab: string; place: string }) {
   const state = useStore()
   const { action, show } = useScenes()
+  // Neuwahl des Hundes, noch nicht bestätigt
+  const [draft, setDraft] = useState<DogLook>()
   const [choice, setChoice] = useState<Choice | null>(null)
   useEffect(() => setChoice(null), [tab, place])
 
@@ -777,6 +816,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
           scene={(tab === 'laden' && station) || stations[openStations(state) - 1].mission.id}
           look={tried}
           outfit={choice?.outfit}
+          dogLook={tab === 'aussehen' && place === 'cerise' ? draft : undefined}
           action={action}
           onPet={() => {
             cuddle()
@@ -839,7 +879,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
               </a>
             </div>
             {place === 'cerise' ? (
-              <OwnDog onLove={() => show([{ kind: 'love' }, 1200])} />
+              <OwnDog onLove={() => show([{ kind: 'love' }, 1200])} draft={draft} onDraft={setDraft} />
             ) : (
               <>
                 <Looks look={look} onChange={(change) => setAvatar(change, base)} />

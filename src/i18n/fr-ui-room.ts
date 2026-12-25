@@ -68,6 +68,12 @@ export const room = {
   'Ja, das ist Cerise': 'Oui, c’est Cerise',
   'Cerise gehört seit dem {date} zu dir und bleibt derselbe Hund. Das Halstuch darfst du jederzeit wechseln.':
     'Cerise est avec toi depuis le {date} et restera le même chien. Tu peux changer son foulard à tout moment.',
+  'Drei neue Hunde': 'Trois nouveaux chiens',
+  'Drei neue Hunde: Cerise einmal neu wählen': 'Trois nouveaux chiens : rechoisir Cerise une seule fois',
+  'Es gibt neu zwei Harlekin-Pudel und einen Toller. Weil du deinen Hund schon vorher gewählt hast, darfst du einmal neu wählen.':
+    'Il y a désormais deux caniches arlequins et un retriever de la Nouvelle-Écosse. Comme tu avais déjà choisi ton chien, tu peux le rechoisir une seule fois.',
+  'Cerise neu wählen': 'Rechoisir Cerise',
+  'Beim bisherigen Hund bleiben': 'Garder le chien actuel',
   'Halstuch von Cerise wechseln': 'Changer le foulard de Cerise',
   'Cerise aussuchen und festlegen': 'Choisir Cerise pour de bon',
   Hunderasse: 'Race du chien',

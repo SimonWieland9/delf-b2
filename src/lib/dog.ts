@@ -18,6 +18,10 @@ export interface Coat {
   /** Flecken, Brauen, Backen */
   patch: string
   ear: string
+  /** Schnauze, wenn sie anders ist als die Brust */
+  muzzle?: string
+  /** Nase, sonst schwarz */
+  nose?: string
   /** dunkles Fell: Augenlinien und Pfoten hell zeichnen */
   deep?: true
 }
@@ -26,17 +30,17 @@ export interface Breed {
   id: BreedId
   fr: string
   de: string
-  ears: 'schlapp' | 'lang' | 'spitz' | 'gross' | 'kipp' | 'puschel'
-  tail: 'normal' | 'ring' | 'stummel' | 'busch' | 'pompon'
-  mark?: 'fleck' | 'maske' | 'backen' | 'blesse' | 'dreifarbig' | 'punkte' | 'brauen'
+  ears: 'schlapp' | 'lang' | 'spitz' | 'gross' | 'kipp' | 'puschel' | 'locken'
+  tail: 'normal' | 'ring' | 'stummel' | 'busch' | 'pompon' | 'fahne'
+  mark?: 'fleck' | 'maske' | 'backen' | 'blesse' | 'dreifarbig' | 'punkte' | 'brauen' | 'harlekin' | 'toller'
   /** Locken oder langes Fell am Kopf */
-  fluff?: 'krone' | 'rundum'
+  fluff?: 'krone' | 'rundum' | 'wuschel'
   flat?: true
   size?: number
   coats: Coat[]
 }
 
-export type BreedId = 'croise' | 'labrador' | 'bouvier' | 'husky' | 'caniche' | 'teckel' | 'bouledogue' | 'corgi' | 'dalmatien' | 'shiba' | 'collie' | 'bichon'
+export type BreedId = 'croise' | 'labrador' | 'bouvier' | 'husky' | 'caniche' | 'teckel' | 'bouledogue' | 'corgi' | 'dalmatien' | 'shiba' | 'collie' | 'bichon' | 'arlequin-noir' | 'arlequin-argent' | 'toller'
 
 const cream = '#fff6e4'
 const white = '#ffffff'
@@ -200,6 +204,37 @@ export const breeds: Breed[] = [
       { fur: '#f3dfc0', light: '#fff8ea', dark: '#dfc59d', patch: '#dfc59d', ear: '#e4cca6' },
     ],
   },
+  {
+    id: 'arlequin-noir',
+    fr: 'le caniche arlequin noir et blanc',
+    de: 'der Harlekin-Pudel, schwarz-weiss',
+    ears: 'locken',
+    tail: 'pompon',
+    mark: 'harlekin',
+    fluff: 'wuschel',
+    size: 0.9,
+    coats: [{ fur: '#f3f1f2', light: white, dark: '#d3d0d6', patch: '#55535d', ear: '#35333b', muzzle: '#8d8a94', deep: true }],
+  },
+  {
+    id: 'arlequin-argent',
+    fr: 'le caniche arlequin argent et blanc',
+    de: 'der Harlekin-Pudel, silber-weiss',
+    ears: 'locken',
+    tail: 'fahne',
+    mark: 'harlekin',
+    fluff: 'wuschel',
+    size: 0.95,
+    coats: [{ fur: '#faf8f6', light: white, dark: '#ebe7e6', patch: '#cbc9cf', ear: '#9b99a2', muzzle: '#f4f2f3' }],
+  },
+  {
+    id: 'toller',
+    fr: 'le retriever de la Nouvelle-Écosse',
+    de: 'der Toller',
+    ears: 'schlapp',
+    tail: 'busch',
+    mark: 'toller',
+    coats: [{ fur: '#bd6430', light: white, dark: '#a04f22', patch: '#d3854d', ear: '#96481f', muzzle: '#d3854d', nose: '#e09a98' }],
+  },
 ]
 
 export const dogEyes = ['#3a2a35', '#8f5628', '#d09032', '#4f9fdc', '#5d9a55']
@@ -221,6 +256,10 @@ export function dogOf(state: State): DogLook {
     scarf: scarves.includes(dog.scarf) ? dog.scarf : startDog.scarf,
   }
 }
+
+/** Am 26.12.2026 kamen drei Hunde dazu. Wer sich vorher festgelegt hat, darf einmal neu wählen. */
+const newDogs = '2026-12-28T00:00:00.000Z'
+export const canRechoose = ({ dog }: State) => !!dog?.fixed && !dog.again && dog.fixed < newDogs
 
 /** Dunkle Augen gingen in dunklem Fell unter, deshalb bringt jede Rasse eine passende Augenfarbe mit. */
 export function choose(look: DogLook, breed: BreedId, coat = 0): DogLook {
