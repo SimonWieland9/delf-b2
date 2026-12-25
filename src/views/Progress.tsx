@@ -1,14 +1,16 @@
 import { Timer } from 'lucide-react'
 import { locale, t, type Text } from '../i18n'
-import { forecast, goalPoints } from '../lib/forecast'
+import { forecast, nearMinimum } from '../lib/forecast'
+import { ambitionOf, goalOf, type Ambition } from '../lib/goal'
 import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
-import { currentPhase, examStep, phases, weekCounts, type ExamKind } from '../lib/plan'
+import { currentPhase, examStep, phases, weekCounts, weeklyFor, type ExamKind } from '../lib/plan'
 import { buildProfile, scale, skillLabels } from '../lib/profile'
 import { daysUntil, examDate } from '../lib/schedule'
 import { useStore } from '../lib/store'
 import { examPace } from '../lib/tempo'
 import type { Skill } from '../lib/types'
 import { Cherries } from '../scenes/Friends'
+import { GoalTab } from './Goal'
 import { Meter, skillLook } from './look'
 import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
 
@@ -27,7 +29,7 @@ const round = (value: number) => Math.round(value)
 const arc = 'M20 110A90 90 0 0 1 200 110'
 
 /** Halbkreis von 0 bis 100 Punkten mit der Bandbreite und einer Kirsche beim Ziel */
-function Gauge({ range }: { range?: number[] }) {
+function Gauge({ range, goalPoints }: { range?: number[]; goalPoints: number }) {
   const angle = Math.PI * (1 - goalPoints / 100)
   return (
     <div className="gauge">
@@ -53,17 +55,29 @@ function Gauge({ range }: { range?: number[] }) {
 function Forecast() {
   const state = useStore()
   const { parts, total } = forecast(state)
+  const goalPoints = goalOf(state)
+  const gap = total && Math.round(goalPoints - total[1])
+  const weakest = total && parts.toSorted((a, b) => a.range![1] - b.range![1])[0]
+  const risky = parts.filter(nearMinimum)
   const missing = parts.filter((entry) => !entry.range)
   return (
     <section className="panel">
       <h2>{t('Prognose')}</h2>
-      <Gauge range={total} />
+      <Gauge range={total} goalPoints={goalPoints} />
       {!total && (
         <p>
           {t('Sobald jeder Teil einmal unter Prüfungsbedingungen geübt und bewertet ist, steht hier deine Punktzahl. Es fehlt noch:')}{' '}
           {missing.map((entry) => t(skillLabels[entry.part])).join(', ')}.
         </p>
       )}
+      {gap !== undefined && weakest && (
+        <p>
+          {gap > 0
+            ? t('Bis zum Ziel fehlen etwa {points} Punkte. Am meisten holst du hier: {part}.', { points: gap, part: t(skillLabels[weakest.part]) })
+            : t('Nach dieser Schätzung erreichst du dein Ziel. Wenn du magst, setz es höher.')}
+        </p>
+      )}
+      {risky.length > 0 && <p>{t('Nahe am Minimum von 5 Punkten: {parts}. Das kommt jetzt zuerst dran.', { parts: risky.map((entry) => t(skillLabels[entry.part])).join(', ') })}</p>}
       <div className="forecast">
         {parts.map(({ part, range, results, rough }) => (
           <div key={part} className={`tone-${skillLook[part].tone}`}>
@@ -78,19 +92,23 @@ function Forecast() {
               aria-label={range ? t('{points} bis {high} von 25 Punkten', { points: round(range[0]), high: round(range[2]) }) : t('noch keine Ergebnisse')}
             >
               {range && <span className="range" style={{ insetInlineStart: `${range[0] * 4}%`, inlineSize: `${(range[2] - range[0]) * 4}%` }} />}
-              <span className="goal" />
+              <span className="goal" style={{ insetInlineStart: `${goalPoints}%` }} />
             </div>
           </div>
         ))}
       </div>
       <p className="hint">
         {t(
-          'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18.75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.',
+          'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt {share} Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.',
           {
             goalPoints,
+            share: (goalPoints / 4).toLocaleString(locale()),
           },
         )}
       </p>
+      <a className="button" href="#/stand/ziel">
+        {t('Ziel ändern')}
+      </a>
     </section>
   )
 }
@@ -99,10 +117,12 @@ const weeklyLabels: Record<ExamKind, Text> = { listening: 'Hören', reading: 'Le
 const formatDay = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 
 function Roadmap() {
-  const { log } = useStore()
+  const state = useStore()
+  const { log } = state
   const now = new Date()
   const phase = currentPhase(now)
   const counts = weekCounts(log, now)
+  const weekly = weeklyFor(phase, goalOf(state))
   return (
     <section className="panel">
       <h2>{t('Weg bis zur Prüfung')}</h2>
@@ -117,9 +137,9 @@ function Roadmap() {
       </ol>
       <h3>{t('Diese Woche')}</h3>
       <ul className="checks">
-        {(Object.keys(phase.weekly) as ExamKind[]).map((kind) => (
-          <li key={kind} className={counts[kind] >= phase.weekly[kind] ? 'ok' : ''}>
-            {t('{part}: {done} von {total}', { part: t(weeklyLabels[kind]), done: counts[kind], total: phase.weekly[kind] })}
+        {(Object.keys(weekly) as ExamKind[]).map((kind) => (
+          <li key={kind} className={counts[kind] >= weekly[kind] ? 'ok' : ''}>
+            {t('{part}: {done} von {total}', { part: t(weeklyLabels[kind]), done: counts[kind], total: weekly[kind] })}
           </li>
         ))}
       </ul>
@@ -155,7 +175,14 @@ function Voice() {
 const tabs: { id: string; label: Text }[] = [
   { id: '', label: 'Überblick' },
   { id: 'themen', label: 'Was sitzt' },
+  { id: 'ziel', label: 'Mein Ziel' },
 ]
+
+const reach: Record<Ambition, Text> = {
+  pass: 'Dafür genügt B2 in den meisten Bereichen.',
+  solid: 'Dafür brauchst du B2 in jedem Bereich, in einigen etwas mehr.',
+  top: 'Dafür musst du in den meisten Bereichen über B2 liegen.',
+}
 
 const paceText: Record<'fast' | 'tight' | 'slow', Text> = {
   fast: 'Du hast genug Zeit.',
@@ -203,12 +230,13 @@ function ExamPace() {
 export function Progress({ tab }: { tab: string }) {
   const state = useStore()
   const profile = buildProfile(state)
+  const goal = goalOf(state)
 
   return (
     <>
       <h1>{t('Dein Stand')}</h1>
       <p className="lead">
-        {countdown(state.settings?.oral)}. {t('Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.')}
+        {countdown(state.settings?.oral)}. {t('Dein Ziel sind {goal} Punkte.', { goal })} {t(reach[ambitionOf(goal)])}
       </p>
       <div className="chips" role="navigation" aria-label={t('Dein Stand')}>
         {tabs.map(({ id, label }) => (
@@ -230,6 +258,7 @@ export function Progress({ tab }: { tab: string }) {
           </div>
         </div>
       )}
+      {tab === 'ziel' && <GoalTab />}
       {tab === 'themen' && (
         <div className="board even">
           <div>

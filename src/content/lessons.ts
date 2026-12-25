@@ -13,7 +13,7 @@ export const lessons: Lesson[] = [
         points: [
           'Insgesamt gibt es 100 Punkte: je 25 für Hören, Lesen, Schreiben und Sprechen.',
           'Bestanden hast du ab 50 Punkten. In jedem Teil brauchst du aber mindestens 5 von 25.',
-          'Dein Ziel sind 75 Punkte. Das wären im Schnitt knapp 19 pro Teil. Ein schwächerer Teil lässt sich mit einem starken ausgleichen.',
+          'Dein eigenes Ziel legst du unter «Stand» fest. Für 75 Punkte wären es im Schnitt knapp 19 pro Teil. Ein schwächerer Teil lässt sich mit einem starken ausgleichen.',
         ],
       },
       {

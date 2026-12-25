@@ -19,9 +19,9 @@ export function newCard(id: string, now = new Date()): StoredCard {
   return { id, card: createEmptyCard(now) }
 }
 
-export function review(stored: StoredCard, grade: Grade, now = new Date()): StoredCard {
+export function review(stored: StoredCard, grade: Grade, now = new Date(), retention = 0.9): StoredCard {
   const daysLeft = Math.floor((examDate.getTime() - day - now.getTime()) / day)
-  const scheduler = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: false, maximum_interval: Math.max(1, daysLeft > 0 ? daysLeft : 365) }))
+  const scheduler = fsrs(generatorParameters({ request_retention: retention, enable_fuzz: false, maximum_interval: Math.max(1, daysLeft > 0 ? daysLeft : 365) }))
   return { ...stored, card: scheduler.next(stored.card, now, grade).card }
 }
 

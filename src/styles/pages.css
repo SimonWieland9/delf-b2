@@ -169,7 +169,13 @@
 .forecast > div > span { color: var(--soft); font-size: 0.93rem; text-align: end; }
 .scale { grid-column: 1 / -1; position: relative; block-size: 0.85rem; background: var(--tone-wash); border-radius: 1rem; }
 .scale .range { position: absolute; inset-block: 0; min-inline-size: 0.85rem; background: var(--tone); border-radius: 1rem; }
-.scale .goal { position: absolute; inset-block: -0.25rem; inset-inline-start: 75%; inline-size: 4px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 2px var(--card); }
+.scale .goal { position: absolute; inset-block: -0.25rem; inline-size: 4px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 2px var(--card); }
+/* Ziel wählen */
+.goal-picker { max-inline-size: 44rem; }
+.goal-picker label { font-weight: 600; }
+.goal-picker .big { margin-block: 0.3rem 0.4rem; color: var(--brand); font-family: var(--display); font-variant-numeric: tabular-nums; }
+.goal-picker input { display: block; inline-size: 100%; block-size: 2.75rem; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.goal-ends { display: flex; justify-content: space-between; margin-block-end: 0.9rem; color: var(--soft); font-size: 0.93rem; }
 .phases { list-style: none; padding: 0; margin: 0; }
 .phases li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0 0 1.2rem 2rem; color: var(--soft); }
 .phases li::before { content: ''; position: absolute; inset: 0.3rem auto auto 0; inline-size: 1.05rem; block-size: 1.05rem; border-radius: 50%; border: 4px solid var(--line); background: var(--card); }

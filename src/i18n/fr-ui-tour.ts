@@ -85,9 +85,6 @@ export const tour = {
   'Hier siehst du, was schon sitzt und was noch Übung braucht.': 'Ici, tu vois ce que tu maîtrises déjà et ce qu’il faut encore travailler.',
   'Niveau und Prognose': 'Niveau et pronostic',
   'Dein Niveau in jedem Bereich und die Punktzahl, mit der du heute rechnen könntest.': 'Ton niveau dans chaque domaine et le nombre de points que tu pourrais obtenir aujourd’hui.',
-  'Ziel: 75 von 100 Punkten': 'Objectif : 75 points sur 100',
-  'Zum Bestehen braucht es 50 Punkte und mindestens 5 in jedem Teil. Mit 75 als Ziel hast du genug Reserve.':
-    'Pour réussir, il faut 50 points et au moins 5 dans chaque épreuve. En visant 75, tu gardes une bonne marge.',
 
   // Zimmer
   'Zimmer und Alltag mit Cerise': 'La chambre et le quotidien avec Cerise',
