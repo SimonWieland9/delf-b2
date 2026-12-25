@@ -219,9 +219,6 @@ const Door = () => (
       </button>
     </div>
     <p className="hint">{t('Ohne Konto liegt dein Lernstand nur auf diesem Gerät. Ein Konto kannst du später unter «Profil» erstellen und alles mitnehmen.')}</p>
-    <p className="hint">
-      <a href="#/datenschutz">{t('Datenschutz: was gespeichert wird und wer es sieht')}</a>
-    </p>
   </div>
 )
 

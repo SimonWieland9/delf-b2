@@ -63,8 +63,8 @@ export const account = {
   Wofür: 'Pourquoi',
   Land: 'Pays',
   'Konto, Lernstand und Zählung der Korrekturen': 'Compte, progrès et nombre de corrections',
-  'Rechenzentrum in Europa, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern':
-    'Centre de données en Europe ; accès pour l’exploitation et l’assistance aussi depuis les États-Unis, Singapour et d’autres pays',
+  'Datenbank in Irland, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern':
+    'Base de données en Irlande ; accès pour l’exploitation et l’assistance aussi depuis les États-Unis, Singapour et d’autres pays',
   'KI-Korrektur, nur mit deiner Zustimmung': 'Correction par l’IA, seulement avec ton accord',
   USA: 'États-Unis',
   'Liefert die Seite aus und speichert dabei aus Sicherheitsgründen deine IP-Adresse':

@@ -47,7 +47,7 @@ const services: { name: string; purpose: Text; place: Text }[] = [
   {
     name: 'Supabase',
     purpose: 'Konto, Lernstand und Zählung der Korrekturen',
-    place: 'Rechenzentrum in Europa, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern',
+    place: 'Datenbank in Irland, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern',
   },
   { name: 'Groq', purpose: 'KI-Korrektur, nur mit deiner Zustimmung', place: 'USA' },
   { name: 'GitHub', purpose: 'Liefert die Seite aus und speichert dabei aus Sicherheitsgründen deine IP-Adresse', place: 'USA' },

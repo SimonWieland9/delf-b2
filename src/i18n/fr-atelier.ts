@@ -187,7 +187,7 @@ export const atelierContent: Record<string, string> = {
   'Bitte': 'Demande',
   'Wiederhole dein Anliegen in einem Satz.': 'Répète ta demande en une phrase.',
   'Gesprächsangebot': 'Proposition de dialogue',
-  'Zeig, dass du bereit bist, mehr zu erklären.': 'Montre que tu peux donner plus d’explications.',
+  'Zeig, dass du bereit bist, mehr zu erklären.': 'Montre que tu es prête à donner plus d’explications.',
   'Grussformel': 'Formule de politesse',
   'Auswendig, mit der gleichen Anrede wie oben zwischen zwei Kommas.': 'Par cœur, avec la même formule d’appel que plus haut, entre deux virgules.',
   'Betreff und Anrede': 'Objet et formule d’appel',
