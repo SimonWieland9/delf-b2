@@ -4,7 +4,7 @@ import { forecast, goalPoints } from '../lib/forecast'
 import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
 import { currentPhase, examStep, phases, weekCounts, type ExamKind } from '../lib/plan'
 import { buildProfile, scale, skillLabels } from '../lib/profile'
-import { examDate } from '../lib/schedule'
+import { daysUntil, examDate } from '../lib/schedule'
 import { useStore } from '../lib/store'
 import { examPace } from '../lib/tempo'
 import type { Skill } from '../lib/types'
@@ -12,7 +12,15 @@ import { Cherries } from '../scenes/Friends'
 import { Meter, skillLook } from './look'
 import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
 
-export const daysToExam = (now = new Date()) => Math.max(0, Math.ceil((examDate.getTime() - now.getTime()) / 86_400_000))
+export const daysToExam = (now = new Date()) => Math.max(0, daysUntil(examDate, now))
+
+/** Wie lange es noch dauert, auch am Prüfungstag und danach. `oral`: Tag der mündlichen Prüfung */
+export function countdown(oral?: string, now = new Date()): string {
+  const days = daysUntil(examDate, now)
+  if (days > 0) return t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days })
+  if (days === 0) return t('Heute ist die Prüfung')
+  return oral && daysUntil(new Date(`${oral}T00:00`), now) < 0 ? t('Die Prüfung ist geschafft') : t('Der schriftliche Teil ist geschafft')
+}
 
 const round = (value: number) => Math.round(value)
 
@@ -76,9 +84,12 @@ function Forecast() {
         ))}
       </div>
       <p className="hint">
-        {t('Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18,75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.', {
-          goalPoints,
-        })}
+        {t(
+          'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18.75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.',
+          {
+            goalPoints,
+          },
+        )}
       </p>
     </section>
   )
@@ -197,8 +208,7 @@ export function Progress({ tab }: { tab: string }) {
     <>
       <h1>{t('Dein Stand')}</h1>
       <p className="lead">
-        {t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: daysToExam() })}.{' '}
-        {t('Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.')}
+        {countdown(state.settings?.oral)}. {t('Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.')}
       </p>
       <div className="chips" role="navigation" aria-label={t('Dein Stand')}>
         {tabs.map(({ id, label }) => (
@@ -236,7 +246,10 @@ export function Progress({ tab }: { tab: string }) {
                       <strong role="rowheader">{t(skillLabels[skill])}</strong>
                       <div role="cell" className="steps" aria-label={entry?.level ?? t('offen')}>
                         {scale.map((level) => (
-                          <span key={level} className={`${entry && scale.indexOf(level) <= scale.indexOf(entry.level) ? 'on' : ''} ${level === 'B2' ? 'goal' : ''}`}>
+                          <span
+                            key={level}
+                            className={`${entry && scale.indexOf(level) <= scale.indexOf(entry.level) ? 'on' : ''} ${level === 'B2' ? 'goal' : ''}`}
+                          >
                             {level}
                           </span>
                         ))}

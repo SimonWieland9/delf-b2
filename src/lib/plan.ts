@@ -325,6 +325,10 @@ function partsPerDay({ log }: State, budget: Budget, now: Date): number {
 
 const oneDay = 86_400_000
 
+/** Ein ganzer Text oder ein Vortrag passt nie in 20 Minuten, und in der letzten Woche kommt kein ganzer Text mehr. */
+const fits = (kind: ExamKind, budget: Budget, quiet: boolean, now: Date) =>
+  !(quiet && kind === 'talk') && !(budget === 20 && (kind === 'writing' || kind === 'talk')) && (kind !== 'writing' || now < lastNewDay)
+
 /**
  * Zuerst der Prüfungsteil, dann fällige Karten, danach Kürzeres, solange es in die gewählte Zeit passt.
  * `quiet`: Heute ist lautes Sprechen nicht möglich, etwa im Zug. `done`: heute schon erledigte Schritte.
@@ -340,16 +344,12 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
   }
 
   const untilExam = examDate.getTime() - now.getTime()
-  const written = untilExam > 0
-  // In der letzten Woche kein ganzer Text mehr, am Tag davor nur noch Karten und eine Situation.
-  const wholeTexts = !written || now < lastNewDay
-  const rest = written && untilExam < 1.5 * oneDay
+  // Am Tag davor und am Prüfungstag nur noch Kurzes.
+  const rest = untilExam < 1.5 * oneDay && dayKey(now) <= dayKey(examDate)
   const order = rest
     ? []
     : examOrder(state, now)
-        .filter((kind) => !(quiet && kind === 'talk') && (wholeTexts || kind !== 'writing') && !did(kind))
-        // Ein ganzer Text oder ein Vortrag passt nie in 20 Minuten.
-        .filter((kind) => budget !== 20 || (kind !== 'writing' && kind !== 'talk'))
+        .filter((kind) => fits(kind, budget, quiet, now) && !did(kind))
         .map((kind) => examStep(state, kind))
   const wanted = partsPerDay(state, budget, now) - done.filter((step) => isExamPart(step)).length
   // Der erste Prüfungsteil kommt immer, auch wenn sie dafür länger braucht. Dann fällt anderes weg.
@@ -455,12 +455,13 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   if (step.kind === 'atelier') next = workshopStep(state, step.ref)
   else if (step.kind === 'life') next = lifeStep(state, now, step.ref)
   else if (isSpoken(step)) {
-    const choices: Step[] = [speakingStep(state, now), examStep(state, 'talk'), wheelStep(state), oralStep(state), huntStep(state)]
+    const talk = fits('talk', plan.budget, plan.quiet ?? false, now) ? [examStep(state, 'talk')] : []
+    const choices: Step[] = [speakingStep(state, now), ...talk, wheelStep(state), oralStep(state), huntStep(state)]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
     next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
   } else {
     // Reihum durch die Prüfungsteile, damit mehrmaliges Tauschen alle anbietet.
-    const order = examOrder(state, now).filter((kind) => !plan.quiet || kind !== 'talk')
+    const order = examOrder(state, now).filter((kind) => kind === step.kind || fits(kind, plan.budget, plan.quiet ?? false, now))
     const position = order.indexOf(step.kind as ExamKind)
     const kind = [...order.slice(position + 1), ...order.slice(0, position)].find((entry) => !kinds.includes(entry))
     next = kind && examStep(state, kind)

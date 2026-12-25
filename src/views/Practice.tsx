@@ -1,4 +1,4 @@
-import { ArrowRight, Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
+import { ChevronRight, Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
@@ -18,7 +18,7 @@ import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
 import { LifeCard } from './Life'
 import { GroupPay, Pay } from './Pay'
-import { Back, Done, PageHead, useStart } from './ui'
+import { Back, Done, Fold, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
 
 // Übersicht ------------------------------------------------------------------
@@ -116,7 +116,7 @@ export function PracticeHub() {
           <strong>{t('Prüfungsstoff')}</strong>
           <span>{t('Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz')}</span>
         </span>
-        <ArrowRight aria-hidden="true" />
+        <ChevronRight aria-hidden="true" />
       </a>
       <h2>{t('Die vier Prüfungsteile')}</h2>
       <div className="exam-parts">
@@ -163,24 +163,28 @@ export function PracticeHub() {
 
 const lastResult = (log: LogEntry[], id: string) => log.findLast((entry) => entry.ref === id && (entry.kind === 'exercise' || entry.kind === 'assisted'))
 
-function ExerciseList({ entries, path }: { entries: { id: string; title: string; theme: string }[]; path: string }) {
+function ExerciseList({ name, entries, path }: { name: string; entries: { id: string; title: string; theme: string }[]; path: string }) {
   const { log } = useStore()
   return (
-    <ul className="list">
-      {entries.map((entry) => {
-        const last = lastResult(log, entry.id)
-        return (
-          <li key={entry.id}>
-            <a href={`#/ueben/${path}/${entry.id}`}>
-              <strong lang="fr">{entry.title}</strong>
-              <span>{tc(entry.theme)}</span>
-              <Pay href={`ueben/${path}/${entry.id}`} />
-              {last && <em>{t('{correct} von {total}', { correct: last.correct, total: last.total })}</em>}
-            </a>
-          </li>
-        )
-      })}
-    </ul>
+    <Fold name={name} entries={entries} isDone={(entry) => !!lastResult(log, entry.id)}>
+      {(shown) => (
+        <ul className="list">
+          {shown.map((entry) => {
+            const last = lastResult(log, entry.id)
+            return (
+              <li key={entry.id}>
+                <a href={`#/ueben/${path}/${entry.id}`}>
+                  <strong lang="fr">{entry.title}</strong>
+                  <span>{tc(entry.theme)}</span>
+                  <Pay href={`ueben/${path}/${entry.id}`} />
+                  {last && <em>{t('{correct} von {total}', { correct: last.correct, total: last.total })}</em>}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Fold>
   )
 }
 
@@ -198,9 +202,9 @@ export function ListeningList() {
     <>
       <PageHead area="hoeren" />
       <h2>{t('Lange Dokumente')}</h2>
-      <ExerciseList path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'long')} />
+      <ExerciseList name="lang" path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'long')} />
       <h2>{t('Drei kurze Dokumente')}</h2>
-      <ExerciseList path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'short')} />
+      <ExerciseList name="kurz" path="hoeren" entries={trainingListening.filter((entry) => entry.format === 'short')} />
       <h2>{t('Echtes Radio und Fernsehen')}</h2>
       <p>{t('Zehn Minuten am Tag gewöhnen dein Ohr an echtes Tempo und echte Stimmen.')}</p>
       <ul className="list">
@@ -216,9 +220,9 @@ export function ReadingList() {
     <>
       <PageHead area="lesen" />
       <h2>{t('Artikel mit Fragen')}</h2>
-      <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'text')} />
+      <ExerciseList name="artikel" path="lesen" entries={trainingReading.filter((entry) => entry.format === 'text')} />
       <h2>{t('Meinungen zuordnen')}</h2>
-      <ExerciseList path="lesen" entries={trainingReading.filter((entry) => entry.format === 'opinions')} />
+      <ExerciseList name="meinungen" path="lesen" entries={trainingReading.filter((entry) => entry.format === 'opinions')} />
     </>
   )
 }
@@ -469,7 +473,9 @@ export function OwnCards() {
   const words = own.filter((word) => !word.hidden)
   return (
     <>
-      <PageHead area="karten">{t('Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.')}</PageHead>
+      <PageHead area="karten">
+        {t('Wörter und Wendungen, die du unterwegs triffst. Sie kommen beim Wiederholen mit dran. Schreib Nomen immer mit Artikel.')}
+      </PageHead>
       <form
         className="panel"
         onSubmit={(event) => {
@@ -502,7 +508,9 @@ export function OwnCards() {
             <button
               type="button"
               aria-label={t('{fr} entfernen', { fr: word.fr })}
-              onClick={() => update((current) => ({ ...current, own: current.own.map((entry) => (entry.id === word.id ? { ...entry, hidden: true } : entry)) }))}
+              onClick={() =>
+                update((current) => ({ ...current, own: current.own.map((entry) => (entry.id === word.id ? { ...entry, hidden: true } : entry)) }))
+              }
             >
               {t('Entfernen')}
             </button>
@@ -566,7 +574,11 @@ export function LessonPage({ id }: { id: string }) {
               <li key={point}>{tc(point)}</li>
             ))}
           </ul>
-          {lessonQuiz[lesson.id]?.filter(({ after }) => after === index).map((quiz) => <QuickQuestion key={quiz.question} quiz={quiz} />)}
+          {lessonQuiz[lesson.id]
+            ?.filter(({ after }) => after === index)
+            .map((quiz) => (
+              <QuickQuestion key={quiz.question} quiz={quiz} />
+            ))}
         </section>
       ))}
       <button
