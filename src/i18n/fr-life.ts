@@ -244,4 +244,46 @@ export const lifeContent: Record<string, string> = {
     '« Avant que » demande le subjonctif ; le « ne » qui suit est explétif et ne nie rien. Avec « pas », la phrase n’a plus de sens.',
   'Für etwas Gutes sagt man «grâce à». Nach «faire» steht der Infinitiv.':
     'Pour quelque chose de positif, on dit « grâce à ». Après « faire », on met l’infinitif.',
+  'Die zweite Antwort weist ihn ab, die dritte verrät etwas Privates. Nur die erste sucht mit ihm eine Lösung.':
+    'La deuxième réponse le repousse, la troisième révèle sa vie privée. Seule la première cherche une solution avec lui.',
+  'Die Qualität schliesst sie ausdrücklich aus, und zurückgeschickt wird so wenig wie nie.':
+    'Elle écarte clairement la qualité, et les clients n’ont jamais renvoyé aussi peu de sacs.',
+  '«Ni … ni»: An Personal und Maschinen fehlt es gerade nicht.':
+    '« Ni… ni » : ce n’est justement ni le personnel ni les machines qui manquent.',
+  '«Je vous l’accorde» räumt den höheren Preis ein, «mais» bringt den Vorteil: Er hielt Wort.':
+    '« Je vous l’accorde » concède le prix plus élevé, « mais » introduit l’avantage : il tenait parole.',
+  'Nach «à moins que» steht der subjonctif: «puisse». Das «ne» davor ist gehobener Stil und verneint nichts.':
+    'Après « à moins que », on met le subjonctif : « puisse ». Le « ne » appartient au style soigné et ne nie rien.',
+  '«Pas, comme on pourrait le croire»: Der gesparte Arbeitsweg steht gerade nicht an erster Stelle.':
+    '« Pas, comme on pourrait le croire » : le trajet économisé n’arrive justement pas en tête.',
+  'Sie finden es ungerecht, wollen es den anderen aber nicht wegnehmen.':
+    'Ils trouvent la situation injuste, mais ne veulent pas en priver les autres.',
+  'Die zweite Antwort ist eine Drohung, die dritte gibt alles auf. Das conditionnel in der ersten bleibt fest und höflich.':
+    'La deuxième réponse est une menace, la troisième abandonne tout. Dans la première, le conditionnel reste ferme et poli.',
+  'Erfahrung hat sie zehn Jahre, und wütende Leute mag sie sogar. Ihr fehlt nur das Programm.':
+    'Elle a dix ans d’expérience et aime même les gens en colère. Il ne lui manque que le logiciel.',
+  'Bei der Versicherung arbeitete Hélène Aubert. David Roux kommt frisch aus der Ausbildung, kann aber sofort anfangen.':
+    'C’est Hélène Aubert qui a travaillé pour une assurance. David Roux sort de l’école, mais il peut commencer tout de suite.',
+  'Die zweite verletzt, die dritte ist unklar und unhöflich, denn die Wahl ist getroffen. Die erste sagt es deutlich und freundlich.':
+    'La deuxième blesse, la troisième est floue et impolie, car le choix est fait. La première le dit clairement et avec amabilité.',
+  'Die zwei Monate sind die Frist für die Kündigung. Verlängert wird um ein ganzes Jahr.':
+    'Les deux mois sont le délai pour résilier. Le contrat, lui, est renouvelé pour une année entière.',
+  '«Suspendre» heisst unterbrechen, nicht beenden. Die Zeit wird angehängt, Geld gibt es keines zurück.':
+    '« Suspendre », c’est interrompre, pas arrêter. Le temps perdu est ajouté à la fin, mais rien n’est remboursé.',
+  'Die Kündigung gilt laut Vertrag auf Ende des folgenden Monats. Auf April folgt Mai.':
+    'D’après le contrat, la résiliation prend effet à la fin du mois suivant. Après avril vient mai.',
+  'Gegen Musik hat er nichts, er sang selbst im Chor. Ihn stört nur der Zeitpunkt.':
+    'Il n’a rien contre la musique, il a lui-même chanté dans un chœur. Seule l’heure le dérange.',
+  'Ihr Vorwurf gilt dem Vorgehen: gleich ein Einschreiben statt eines Gesprächs.':
+    'Elle critique sa façon de faire : une lettre recommandée au lieu d’une conversation.',
+  'Die zweite und die dritte Frage klingen wie ein Vorwurf. Nur die erste führt zu einer Lösung.':
+    'La deuxième et la troisième question sonnent comme des reproches. Seule la première mène à une solution.',
+  'Die zweite nimmt das Angebot an, die dritte bricht das Gespräch ab. «Un premier pas» lehnt ab und verhandelt weiter.':
+    'La deuxième accepte l’offre, la troisième met fin à la discussion. « Un premier pas » refuse tout en continuant à négocier.',
+  'Das plus-que-parfait («il avait parlé») zeigt, was vorher war. Auf die Uhr schaute der Zeuge selbst.':
+    'Le plus-que-parfait (« il avait parlé ») indique ce qui s’est passé avant. C’est le témoin lui-même qui a regardé l’horloge.',
+  'Jacke und Zettel hat er gesehen. Dass der Mann ein Dieb war, schliesst er nur daraus.':
+    'Il a vu la veste et le papier. Que l’homme soit un voleur, il ne fait que le déduire.',
+  '«Voleur» wertet und «invente» wirft ihm eine Lüge vor. «Déclare avoir vu» gibt nur wieder, was er sagt.':
+    '« Voleur » est un jugement et « invente » l’accuse de mentir. « Déclare avoir vu » rapporte simplement ce qu’il dit.',
 }

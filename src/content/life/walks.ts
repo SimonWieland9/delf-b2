@@ -50,6 +50,8 @@ export const jobs: { id: JobId; fr: string; de: string; text: Text }[] = [
   { id: 'infirmiere', fr: 'l’infirmière', de: 'die Pflegefachfrau', text: 'Ängste nehmen, Übergaben verstehen, den Dienstplan retten' },
   { id: 'journaliste', fr: 'la journaliste', de: 'die Journalistin', text: 'Interviews, Schlagzeilen und falsche Nachrichten' },
   { id: 'hotel', fr: 'la réceptionniste', de: 'die Rezeptionistin', text: 'Nächtliche Beschwerden, volle Häuser und fehlende Croissants' },
+  { id: 'manager', fr: 'le/la manager', de: 'Managerin oder Manager', text: 'Schwierige Gespräche, sinkende Verkäufe und die Frage nach dem Homeoffice' },
+  { id: 'juriste', fr: 'le/la juriste', de: 'Juristin oder Jurist', text: 'Verträge verständlich erklären, Streit schlichten, geschickt verhandeln. Alle Fälle sind erfunden.' },
 ]
 
 export const illnessNames: Record<IllnessId, { fr: string; text: Text }> = {

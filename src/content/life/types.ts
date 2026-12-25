@@ -1,10 +1,10 @@
 import type { Gloss, Line, VoiceId } from '../../lib/types'
 
-export const jobIds = ['enseignante', 'vendeuse', 'infirmiere', 'journaliste', 'hotel'] as const
+export const jobIds = ['enseignante', 'vendeuse', 'infirmiere', 'journaliste', 'hotel', 'manager', 'juriste'] as const
 export type JobId = (typeof jobIds)[number]
 export type Strand = 'hund' | 'alltag' | JobId
 export type IllnessId = 'ventre' | 'patte' | 'oreille'
-export type PlaceId = 'parc' | 'veto' | 'rue' | 'magasin' | 'marche' | 'maison' | 'train' | 'ecole' | 'hopital' | 'bureau' | 'hotel' | 'resto'
+export type PlaceId = 'parc' | 'veto' | 'rue' | 'magasin' | 'marche' | 'maison' | 'train' | 'ecole' | 'hopital' | 'bureau' | 'hotel' | 'resto' | 'reunion' | 'etude'
 export type CastId = 'dame' | 'jeune' | 'homme' | 'monsieur' | 'medecin' | 'chic' | 'ado' | 'sportif'
 
 /** Prüfungsfertigkeit, die eine Situation übt. Texte dazu in goals.ts */

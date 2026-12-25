@@ -360,6 +360,62 @@ export const places: Record<PlaceId, ReactNode> = {
       <Lamp x={212} y={30} />
     </>
   ),
+  reunion: (
+    <>
+      <Floor />
+      <Window x={16} y={36} w={70} h={66} />
+      <g>
+        <rect className="iron" x="112" y="32" width="104" height="66" rx="3" />
+        <rect className="white" x="116" y="36" width="96" height="58" />
+        <path className="stone" d="M124 84h80v2h-80zM124 70h80v1h-80zM124 56h80v1h-80z" />
+        <path className="mid" d="M130 50h10v34h-10z" />
+        <path className="gold" d="M148 56h10v28h-10z" />
+        <path className="copper" d="M166 63h10v21h-10z" />
+        <path className="pop" d="M184 71h10v13h-10z" />
+      </g>
+      <Plant x={330} y={154} size={1.1} />
+      <Row from={226} to={330} step={36}>
+        {(x) => (
+          <g>
+            <rect className="slate" x={x} y="106" width="24" height="32" rx="6" />
+            <path className="dark" d={`M${x + 10} 138h4v24h-4z`} />
+          </g>
+        )}
+      </Row>
+      <g>
+        <rect className="warm" x="206" y="126" width="140" height="8" rx="3" />
+        <path className="iron" d="M218 134h7v32h-7zM326 134h7v32h-7z" />
+        <path className="white" d="M232 123h20v3h-20zM292 123h20v3h-20z" />
+        <rect className="pop" x="266" y="115" width="9" height="11" rx="2" />
+      </g>
+      <Lamp x={252} y={30} />
+    </>
+  ),
+  etude: (
+    <>
+      <Floor />
+      <g>
+        <rect className="iron" x="16" y="34" width="84" height="126" rx="3" />
+        <path className="shade" d="M22 40h72v32h-72zM22 78h72v32h-72zM22 116h72v38h-72z" />
+        <Books x={26} y={72} count={10} />
+        <Books x={26} y={110} count={8} />
+        <Books x={38} y={154} count={9} />
+      </g>
+      <Window x={128} y={38} w={62} h={60} />
+      <Frame x={226} y={40} w={56} h={42}>
+        <path className="slate" d="M12 11h32v2H12zM12 17h32v2H12zM12 23h22v2H12z" />
+        <circle className="pop" cx="42" cy="31" r="4" />
+      </Frame>
+      <g>
+        <rect className="warm" x="208" y="124" width="132" height="7" rx="2" />
+        <path className="iron" d="M216 131h7v33h-7zM325 131h7v33h-7z" />
+        <path className="gold" d="M300 88h3v32h-3zM291 120h21v4h-21zM282 91h39v2.500h-39zM275 107h17q-2 7-8.500 7t-8.500-7zM311 107h17q-2 7-8.500 7t-8.500-7z" />
+        <path className="dark" d="M283 93l-7 14h1.500l6-12 6 12h1.500l-7-14zM319 93l-7 14h1.500l6-12 6 12h1.500l-7-14z" />
+        <path className="white" d="M222 118h26v6h-26zM225 114h22v4h-22z" />
+      </g>
+      <Lamp x={206} y={24} />
+    </>
+  ),
 }
 
 /** Stimmung je Ort. Innenräume haben eigene Wandfarben. */
@@ -376,6 +432,8 @@ export const placeMoods: Record<PlaceId, string> = {
   bureau: 'innen puder',
   hotel: 'innen minze',
   resto: 'innen honig',
+  reunion: 'innen nebel',
+  etude: 'innen honig',
 }
 
 const look = (change: Partial<Look>): Look => ({ skin: skins[1], hair: 'kurz', hairColor: hairColors[1], eyes: eyeColors[0], figure: 'mittel', wear: {}, ...change })
