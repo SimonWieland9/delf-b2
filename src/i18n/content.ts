@@ -13,11 +13,13 @@ import { lessonQuiz } from '../content/lesson-quiz'
 import { lessons } from '../content/lessons'
 import { encounters, lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
+import { examParts, grammarGroups, topicUse } from '../content/programme'
 import { pronunciation } from '../content/pronunciation'
 import { writingRubric } from '../content/rubric'
 import { placementTexts, speakingChecklist } from '../content/texts'
 import { theory } from '../content/theory'
 import { vocabThemes } from '../content/vocab'
+import { wordThemes } from '../content/wordlist'
 import { modelTexts, phraseGroups } from '../content/writing'
 import { recipes } from '../lib/tenses'
 
@@ -48,6 +50,12 @@ export const germanContent = {
     ...allReading.flatMap(({ theme, questions }) => [theme, ...questions.map(({ explain }) => explain)]),
     ...placementTexts.flatMap(({ questions }) => questions.map(({ explain }) => explain)),
     ...vocabThemes.map(({ title }) => title),
+    ...wordThemes.map(({ title }) => title),
+  ],
+  programme: [
+    ...examParts.flatMap(({ intro, demands }) => [intro, ...demands.flatMap(({ title, text }) => [title, text])]),
+    ...grammarGroups.map(({ title }) => title),
+    ...Object.values(topicUse),
   ],
   life: [
     ...lifeScenes.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'pick' ? [beat.why] : 'questions' in beat ? beat.questions.map(({ why }) => why) : []))),

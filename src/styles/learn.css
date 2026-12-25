@@ -58,3 +58,19 @@
   .dice span { font-size: 0.95rem; min-block-size: 3.8rem; }
   .insight { grid-template-columns: 3rem 1fr; gap: 0.8rem; padding: 1rem; }
 }
+
+/* Prüfungsstoff */
+.rules .sample > small { display: block; font-size: 0.92rem; }
+.rules .sample > span { color: var(--ink); }
+.glosses.heard li { grid-template-columns: 1fr 1fr auto auto; }
+.glosses .listen { min-inline-size: 2.75rem; padding-inline: 0.6rem; border-color: transparent; background: none; }
+.glosses .listen .lucide { color: var(--brand); }
+.forms { inline-size: 100%; border-collapse: collapse; margin-block-end: 1.5rem; }
+.forms :is(th, td) { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--line); text-align: start; }
+.forms tbody th { font-weight: 600; }
+@media (width < 40rem) {
+  .glosses.heard li { grid-template-columns: 1fr auto auto; }
+  .glosses.heard li .listen { grid-row: 1 / 3; grid-column: 2; }
+  .glosses.heard li button:last-child { grid-column: 3; }
+}
+input[type='search'] + :is(.list, .hint) { margin-block-start: 1rem; }

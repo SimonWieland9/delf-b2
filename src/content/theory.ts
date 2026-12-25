@@ -1,4 +1,5 @@
 import type { TheoryStep } from '../lib/types'
+import { examTheory } from './theory-exam'
 
 /**
  * Theorie zum Entdecken: erst zwei Beispiele mit *Hervorhebung*, dann eine Frage, dann die Regel.
@@ -1089,4 +1090,5 @@ export const theory: Record<string, TheoryStep[]> = {
       rule: 'Vor Vokal oder stummem h: nouvel, bel, vieil. So stossen keine zwei Vokale zusammen.',
     },
   ],
+  ...examTheory,
 }
