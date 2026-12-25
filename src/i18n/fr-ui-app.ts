@@ -94,6 +94,29 @@ export const app = {
   'Zusätzlich legt die Seite jeden Lerntag eine Kopie auf diesem Gerät ab, zuletzt am {date}.':
     'En plus, le site garde chaque jour d’étude une copie sur cet appareil. Dernière copie : {date}.',
 
+  // Konto erstellen
+  'Konto erstellen': 'Créer un compte',
+  'Neu hier? Konto erstellen': 'Pas encore de compte ? En créer un',
+  'Ich habe schon ein Konto': 'J’ai déjà un compte',
+  'Mit einem eigenen Konto ist dein Lernstand gesichert und auf Handy und Laptop gleich.':
+    'Avec ton propre compte, tes progrès sont sauvegardés et identiques sur le téléphone et l’ordinateur.',
+  'Mindestens {n} Zeichen.': 'Au moins {n} caractères.',
+  'Passwort anzeigen': 'Afficher le mot de passe',
+  'Fast geschafft': 'C’est presque fini',
+  'Wir haben eine Mail an {email} geschickt. Öffne den Link darin auf diesem Gerät, dann bist du angemeldet. Schau auch im Spam nach.':
+    'Nous avons envoyé un e-mail à {email}. Ouvre le lien sur cet appareil pour te connecter. Regarde aussi dans les spams.',
+  'Bestätige zuerst deine E-Mail-Adresse. Der Link dazu steht in der Mail, die du beim Erstellen des Kontos bekommen hast.':
+    'Confirme d’abord ton adresse e-mail. Le lien se trouve dans l’e-mail reçu à la création du compte.',
+  'Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich damit an.': 'Il existe déjà un compte avec cette adresse e-mail. Connecte-toi.',
+  'Dieses Passwort ist zu einfach. Nimm ein längeres, am besten aus mehreren Wörtern.':
+    'Ce mot de passe est trop simple. Choisis-en un plus long, par exemple composé de plusieurs mots.',
+  'Diese E-Mail-Adresse ist ungültig.': 'Cette adresse e-mail n’est pas valide.',
+  'Neue Konten sind im Moment gesperrt.': 'La création de comptes est fermée pour le moment.',
+  'An diese Adresse kann die Seite keine Bestätigungsmail schicken. Das Konto wurde nicht erstellt.':
+    'Le site ne peut pas envoyer d’e-mail de confirmation à cette adresse. Le compte n’a pas été créé.',
+  'Gerade wurden zu viele Konten erstellt. Versuche es in einer Stunde noch einmal.': 'Trop de comptes viennent d’être créés. Réessaie dans une heure.',
+  'Das Konto konnte nicht erstellt werden. Prüfe die Internetverbindung.': 'Le compte n’a pas pu être créé. Vérifie ta connexion Internet.',
+
   // Profil
   Profil: 'Profil',
   Angemeldet: 'Connectée',
