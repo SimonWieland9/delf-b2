@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { CastId, PlaceId } from '../content/life/types'
+import type { CastId, JobId, PlaceId } from '../content/life/types'
 import { eyeColors, hairColors, skins, type Look } from '../lib/avatar'
 import { hills, Row, wide } from './shapes'
 
@@ -448,6 +448,17 @@ export const cast: Record<CastId, Look> = {
   chic: look({ skin: skins[0], hair: 'bob', hairColor: hairColors[4], eyes: eyeColors[4], figure: 'schmal', wear: { oben: 'chemisier-soie', jacke: 'tweed', unten: 'jupe-plissee', schuhe: 'ballerines' } }),
   ado: look({ skin: skins[5], hair: 'zoepfe', hairColor: hairColors[0], figure: 'schmal', wear: { oben: 'sweat', unten: 'legging', schuhe: 'baskets' } }),
   sportif: look({ skin: skins[3], hair: 'zopf', hairColor: hairColors[1], wear: { oben: 'debardeur', unten: 'legging', schuhe: 'baskets-noires' } }),
-  cadre: look({ skin: skins[2], hair: 'kurz', hairColor: hairColors[3], eyes: eyeColors[1], wear: { oben: 'chemisier-soie', jacke: 'tweed', unten: 'jean', schuhe: 'ballerines' } }),
+  cadre: look({ skin: skins[2], hair: 'wellen', hairColor: hairColors[3], eyes: eyeColors[1], wear: { oben: 'chemisier-soie', jacke: 'tweed', unten: 'jean', schuhe: 'ballerines' } }),
   avocate: look({ skin: skins[4], hair: 'dutt', hairColor: hairColors[0], wear: { oben: 'chemisier-soie', jacke: 'gilet', unten: 'jean', schuhe: 'ballerines', gesicht: 'lunettes' } }),
+}
+
+/** Wer in der Berufsauswahl auf der Karte steht: immer eine Frau und ein Mann */
+export const workers: Record<JobId, [woman: Look, man: Look]> = {
+  enseignante: [cast.dame, look({ body: 'mann', beard: 'vollbart', skin: skins[1], hair: 'scheitel', hairColor: hairColors[2], eyes: eyeColors[2], wear: { oben: 'carreaux', gesicht: 'lunettes' } })],
+  vendeuse: [cast.chic, look({ body: 'mann', skin: skins[5], hair: 'kurzlocken', hairColor: hairColors[0], wear: { oben: 'pull-bordeaux' } })],
+  infirmiere: [cast.medecin, look({ body: 'mann', beard: 'stoppeln', skin: skins[3], hair: 'undercut', hairColor: hairColors[0], eyes: eyeColors[1], wear: { oben: 'tshirt', jacke: 'veste-chef' } })],
+  journaliste: [cast.sportif, look({ body: 'mann', skin: skins[0], hair: 'strubbel', hairColor: hairColors[6], eyes: eyeColors[3], freckles: true, wear: { oben: 'tshirt-noir' } })],
+  hotel: [cast.ado, look({ body: 'mann', beard: 'schnauz', skin: skins[2], hair: 'tolle', hairColor: hairColors[1], wear: { oben: 'manches', jacke: 'gilet' } })],
+  manager: [cast.cadre, look({ body: 'mann', beard: 'kinnbart', skin: skins[6], hair: 'raspel', hairColor: hairColors[0], wear: { oben: 'manches', jacke: 'blazer' } })],
+  juriste: [cast.avocate, look({ body: 'mann', skin: skins[1], hair: 'kurz', hairColor: hairColors[9], eyes: eyeColors[4], wear: { oben: 'manches', jacke: 'gilet', gesicht: 'lunettes' } })],
 }
