@@ -1,6 +1,6 @@
-import { BookHeart, BriefcaseBusiness, Check, Footprints, House, PawPrint, Play, RefreshCw, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
+import { BookHeart, BriefcaseBusiness, ChartNoAxesCombined, Check, ConciergeBell, Footprints, House, Newspaper, PawPrint, Play, Presentation, RefreshCw, Scale, ShoppingBag, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { goals, jobs, jobTitle, lifeScenes, type LifeScene } from '../content/life'
+import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
 import { locale, t, type Text } from '../i18n'
 import { healthOf } from '../lib/cerise'
 import { fit } from '../lib/forms'
@@ -48,6 +48,17 @@ function Today() {
   )
 }
 
+/** Zeichen hinter den beiden Personen auf der Berufskarte */
+const signs: Record<JobId, LucideIcon> = {
+  enseignante: Presentation,
+  vendeuse: ShoppingBag,
+  infirmiere: Stethoscope,
+  journaliste: Newspaper,
+  hotel: ConciergeBell,
+  manager: ChartNoAxesCombined,
+  juriste: Scale,
+}
+
 function Job() {
   const state = useStore()
   const job = jobOf(state)
@@ -75,7 +86,7 @@ function Job() {
         <>
           <p>{t('Womit verdient deine Figur ihr Geld? Jeder Beruf hat eigene Situationen, wechseln kannst du jederzeit.')}</p>
           <div className="shelf jobs" role="group" aria-label={t('Dein Beruf')}>
-            {jobs.map((entry) => ({ ...entry, titles: [jobTitle(entry), jobTitle(entry, 'mann')] })).map(({ id, titles, text }) => (
+            {jobs.map((entry) => ({ ...entry, titles: [jobTitle(entry), jobTitle(entry, 'mann')], Sign: signs[entry.id] })).map(({ id, titles, text, Sign }) => (
               <button
                 key={id}
                 type="button"
@@ -86,6 +97,7 @@ function Job() {
                 }}
               >
                 <span className="pair">
+                  <Sign aria-hidden="true" />
                   {workers[id].map((look, index) => (
                     <Avatar key={index} look={look} view="face" className="still" />
                   ))}
