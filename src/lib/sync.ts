@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { changeOwner, getOwner, ownerChanged, shelve } from './account'
 import { mergeStates, sameState } from './merge'
@@ -89,6 +89,10 @@ export async function syncNow(): Promise<void> {
   return running
 }
 
+/** Merkt sich bis zum Klick auf die Bestätigungsmail, wer den Lernstand ohne Konto mitnimmt. Gehört zum Gerät, deshalb ohne «delf-b2» am Anfang. */
+const carryKey = 'konto-uebernahme-delf-b2'
+const takesAlong = (user: User) => localStorage.getItem(carryKey) === user.email?.toLowerCase()
+
 /** Ab hier gehört der Speicher einer anderen Person, deshalb beginnt die Seite von vorn. */
 function startOver() {
   signedIn = false
@@ -108,10 +112,11 @@ export async function startSync() {
     const user = session?.user
     signedIn = user !== undefined && user.id === getOwner()?.id
     if (user && !signedIn) {
-      // Beim Start kann das nur ein unterbrochener Wechsel sein. Sonst regelt es signIn, auch für andere Fenster.
+      // Beim Start ist das ein unterbrochener Wechsel oder der Link aus der Bestätigungsmail. Sonst regelt es signIn, auch für andere Fenster.
       if (event !== 'INITIAL_SESSION') return
       try {
-        changeOwner({ id: user.id, email: user.email ?? '' }, isEmptyState(getState()) && !getOwner())
+        changeOwner({ id: user.id, email: user.email ?? '' }, !getOwner() && (isEmptyState(getState()) || takesAlong(user)))
+        localStorage.removeItem(carryKey)
         startOver()
       } catch {
         setStatus('signed-out')
@@ -135,17 +140,71 @@ export const hasGuestState = () => !getOwner() && !isEmptyState(getState())
 export async function signIn(email: string, password: string, carry: boolean): Promise<string | null> {
   if (!client) return t('Der Abgleich ist nicht eingerichtet.')
   const { data, error } = await client.auth.signInWithPassword({ email, password })
-  if (error)
-    return error.code === 'invalid_credentials' ? t('E-Mail oder Passwort stimmt nicht.') : t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
-  if (data.user.id === getOwner()?.id) return null
+  if (error) {
+    if (error.code === 'invalid_credentials') return t('E-Mail oder Passwort stimmt nicht.')
+    if (error.code === 'email_not_confirmed') return t('Bestätige zuerst deine E-Mail-Adresse. Der Link dazu steht in der Mail, die du beim Erstellen des Kontos bekommen hast.')
+    return t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
+  }
+  return open(client, data.user, carry)
+}
+
+/** Öffnet den Lernstand der eben angemeldeten Person. */
+async function open(db: SupabaseClient, user: User, carry: boolean): Promise<string | null> {
+  if (user.id === getOwner()?.id) return null
   try {
-    changeOwner({ id: data.user.id, email: data.user.email ?? email }, !getOwner() && (carry || isEmptyState(getState())))
+    changeOwner({ id: user.id, email: user.email ?? '' }, !getOwner() && (carry || isEmptyState(getState())))
+    localStorage.removeItem(carryKey)
   } catch {
-    await client.auth.signOut({ scope: 'local' })
+    await db.auth.signOut({ scope: 'local' })
     return t('Der Speicher des Browsers ist voll. Es wurde nichts verändert.')
   }
   startOver()
   return null
+}
+
+export const minPassword = 8
+
+function signUpProblem(error: AuthError): string {
+  switch (error.code) {
+    case 'user_already_exists':
+    case 'email_exists':
+      return t('Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich damit an.')
+    case 'weak_password':
+      return t('Dieses Passwort ist zu einfach. Nimm ein längeres, am besten aus mehreren Wörtern.')
+    case 'email_address_invalid':
+    case 'validation_failed':
+      return t('Diese E-Mail-Adresse ist ungültig.')
+    case 'signup_disabled':
+    case 'email_provider_disabled':
+      return t('Neue Konten sind im Moment gesperrt.')
+    case 'email_address_not_authorized':
+      return t('An diese Adresse kann die Seite keine Bestätigungsmail schicken. Das Konto wurde nicht erstellt.')
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return t('Gerade wurden zu viele Konten erstellt. Versuche es in einer Stunde noch einmal.')
+    default:
+      return t('Das Konto konnte nicht erstellt werden. Prüfe die Internetverbindung.')
+  }
+}
+
+/**
+ * Erstellt ein Konto und meldet gleich an. Verlangt Supabase eine Bestätigung per Mail, ist die Antwort «confirm»:
+ * Dann meldet erst der Link aus der Mail an, `carry` bleibt bis dahin gemerkt.
+ */
+export async function signUp(email: string, password: string, carry: boolean): Promise<{ confirm: true } | { problem: string | null }> {
+  if (!client) return { problem: t('Der Abgleich ist nicht eingerichtet.') }
+  const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+  if (error) return { problem: signUpProblem(error) }
+  if (data.user && data.session) return { problem: await open(client, data.user, carry) }
+  // Mit Bestätigung verrät Supabase ein vorhandenes Konto nur dadurch, dass die Identitäten fehlen.
+  if (data.user?.identities?.length === 0) return { problem: t('Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich damit an.') }
+  try {
+    if (carry && hasGuestState()) localStorage.setItem(carryKey, email.toLowerCase())
+    else localStorage.removeItem(carryKey)
+  } catch {
+    // Ohne Speicher bleibt der Lernstand ohne Konto einfach für sich.
+  }
+  return { confirm: true }
 }
 
 /**

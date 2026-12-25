@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { getOwner } from '../lib/account'
-import { hasGuestState, signIn, signOut, syncNow, useSync } from '../lib/sync'
+import { hasGuestState, minPassword, signIn, signOut, signUp, syncNow, useSync } from '../lib/sync'
 
 /** Fragt nach, wenn beim Abmelden noch etwas nicht hochgeladen ist. */
 function SignOut() {
@@ -39,20 +39,33 @@ function SignOut() {
   )
 }
 
-function SignIn({ expired }: { expired: string }) {
+/** Anmelden oder, mit `create`, ein neues Konto erstellen. */
+function SignIn({ expired, create, onSwitch }: { expired: string; create: boolean; onSwitch?: () => void }) {
   const [email, setEmail] = useState(expired)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [sent, setSent] = useState(false)
 
   async function enter(carry: boolean) {
     setBusy(true)
     setError('')
-    const problem = await signIn(email.trim(), password, carry)
-    setError(problem ?? '')
+    const result = create ? await signUp(email.trim(), password, carry) : { problem: await signIn(email.trim(), password, carry) }
     setBusy(false)
-    if (problem) setAsking(false)
+    if ('confirm' in result) return setSent(true)
+    setError(result.problem ?? '')
+    if (result.problem) setAsking(false)
+  }
+
+  if (sent) {
+    return (
+      <div role="status">
+        <h3>{t('Fast geschafft')}</h3>
+        <p>{t('Wir haben eine Mail an {email} geschickt. Öffne den Link darin auf diesem Gerät, dann bist du angemeldet. Schau auch im Spam nach.', { email: email.trim() })}</p>
+      </div>
+    )
   }
 
   if (asking) {
@@ -86,7 +99,25 @@ function SignIn({ expired }: { expired: string }) {
       </label>
       <label>
         {t('Passwort')}
-        <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <input
+          type={visible ? 'text' : 'password'}
+          autoComplete={create ? 'new-password' : 'current-password'}
+          autoCapitalize="none"
+          spellCheck={false}
+          minLength={create ? minPassword : undefined}
+          aria-describedby={create ? 'password-hint' : undefined}
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      {create && (
+        <p className="hint" id="password-hint">
+          {t('Mindestens {n} Zeichen.', { n: minPassword })}
+        </p>
+      )}
+      <label className="switch">
+        <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} /> {t('Passwort anzeigen')}
       </label>
       {error && (
         <p className="notice" role="alert">
@@ -95,8 +126,21 @@ function SignIn({ expired }: { expired: string }) {
       )}
       <div className="row">
         <button className="primary" disabled={busy}>
-          {busy ? t('Einen Moment …') : t('Anmelden')}
+          {busy ? t('Einen Moment …') : create ? t('Konto erstellen') : t('Anmelden')}
         </button>
+        {onSwitch && (
+          <button
+            type="button"
+            className="quiet"
+            disabled={busy}
+            onClick={() => {
+              setError('')
+              onSwitch()
+            }}
+          >
+            {create ? t('Ich habe schon ein Konto') : t('Neu hier? Konto erstellen')}
+          </button>
+        )}
       </div>
     </form>
   )
@@ -105,18 +149,21 @@ function SignIn({ expired }: { expired: string }) {
 export function Account() {
   const status = useSync()
   const owner = getOwner()
+  const [create, setCreate] = useState(false)
 
   if (status === 'off') return owner && <p className="hint">{t('Angemeldet als {email}', { email: owner.email })}</p>
   if (status === 'signed-out') {
     return (
       <section className="panel">
-        <h2>{owner ? t('Bitte neu anmelden') : t('Anmelden')}</h2>
+        <h2>{owner ? t('Bitte neu anmelden') : create ? t('Konto erstellen') : t('Anmelden')}</h2>
         <p>
           {owner
             ? t('Die Anmeldung von {email} ist abgelaufen. Der Lernstand auf diesem Gerät ist noch da.', { email: owner.email })
-            : t('Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.')}
+            : create
+              ? t('Mit einem eigenen Konto ist dein Lernstand gesichert und auf Handy und Laptop gleich.')
+              : t('Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.')}
         </p>
-        <SignIn expired={owner?.email ?? ''} />
+        <SignIn expired={owner?.email ?? ''} create={create && !owner} onSwitch={owner ? undefined : () => setCreate(!create)} />
         {owner && <SignOut />}
       </section>
     )

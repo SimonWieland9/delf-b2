@@ -26,6 +26,7 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - `backup.ts` legt täglich eine Kopie des Lernstands in IndexedDB ab, sieben Tage zurück. Ist der Lernstand unlesbar, bietet `Rescue.tsx` sie an.
 - Der Build schreibt `dateien.json`, die Liste, die `public/sw.js` für den Betrieb ohne Netz vorlädt.
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
+- Konten erstellt man in der App unter «Profil» (`signUp` in `sync.ts`). Es funktioniert mit und ohne «Confirm email» in Supabase. Mit Bestätigung braucht es einen eigenen SMTP-Server, sonst gehen Mails nur an Mitglieder der Supabase-Organisation, und die Adresse der Seite muss unter «URL Configuration» stehen.
 - `src/lib/recognition.ts` lässt den Browser Gesprochenes mitschreiben (Web Speech API, freiwillig zuschaltbar). Auf Handys läuft die Erkennung anstelle der Aufnahme, weil sich beide das Mikrofon oft nicht teilen.
 - KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.
 
