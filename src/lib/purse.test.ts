@@ -1,9 +1,10 @@
 import { Rating } from 'ts-fsrs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { foods, garments, toys } from '../content/boutique'
+import { foods, garments, sortFor, toys } from '../content/boutique'
 import { stations } from '../content/route'
+import { broadPath } from '../scenes/broad'
 import { clothes } from '../scenes/clothes'
-import { lookOf, putOn, startLook } from './avatar'
+import { changeBody, hairFor, lookOf, putOn, startLook } from './avatar'
 import { breeds, choose, dogOf, scarves, startDog } from './dog'
 import { happiness } from './cerise'
 import { dayStreak } from './journey'
@@ -143,6 +144,32 @@ describe('Figur', () => {
   it('übersteht unbekannte Werte', () => {
     const odd = { ...base, hair: 'neu', skin: 'x', figure: 'y', at: '' } as unknown as State['avatar']
     expect(lookOf({ ...emptyState(), avatar: odd }).hair).toBe('lang')
+  })
+
+  it('gibt es weiblich und männlich, ohne Angabe weiblich', () => {
+    setAvatar({}, base, now)
+    expect(lookOf(getState()).body).toBe('frau')
+    const man = { ...base, ...changeBody(startLook, 'mann'), beard: 'vollbart' as const }
+    setAvatar(man, base, later(1))
+    expect(lookOf(getState())).toMatchObject({ body: 'mann', hair: 'scheitel', beard: 'vollbart' })
+    // Eine selbst gewählte Frisur bleibt, der Bart nicht.
+    expect(changeBody({ ...man, hair: 'afro' }, 'frau')).toEqual({ body: 'frau', hair: 'afro', beard: undefined })
+    expect(changeBody(man, 'frau').hair).toBe('lang')
+    expect([...hairFor('mann')].sort()).toEqual([...hairFor('frau')].sort())
+  })
+
+  it('findet zuerst, was für sie geschnitten ist, und verliert dabei kein Stück', () => {
+    for (const body of ['frau', 'mann'] as const) {
+      const sorted = sortFor(body, garments)
+      expect(sorted).toHaveLength(garments.length)
+      expect(sorted.at(-1)!.cut).not.toBe(body)
+    }
+    expect(sortFor('mann', garments)[0].cut).toBe('mann')
+  })
+
+  it('bekommt breitere Umrisse, die Mitte und der Saum bleiben', () => {
+    expect(broadPath('M80 100L103 138V178H80z')).toBe('M80 100L107.37 138L104 178L80 178z')
+    expect(broadPath('M50 240Q80 246 110 240')).toBe('M50 240Q80 246 110 240')
   })
 })
 
