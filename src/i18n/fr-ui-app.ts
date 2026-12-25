@@ -35,6 +35,38 @@ export const app = {
   'Heute ist die Prüfung': 'C’est le jour de l’examen',
   'Die Prüfung ist geschafft': 'L’examen est passé',
   'Alle {n} zeigen': 'Tout afficher ({n})',
+
+  // Nochmals lösen
+  'Nochmals lösen': 'Refaire',
+  'Erledigte nochmals lösen': 'Refaire les exercices terminés',
+  '{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis':
+    '{n} exercice terminé, avec ton dernier résultat | {n} exercices terminés, avec tes derniers résultats',
+  'Hier sammelt sich, was du erledigt hast': 'Ici s’affiche tout ce que tu as terminé',
+  'Alles, was du schon gemacht hast. Deine früheren Ergebnisse bleiben erhalten, das neue kommt dazu.':
+    'Tout ce que tu as déjà fait. Tes anciens résultats sont conservés, le nouveau s’y ajoute.',
+  Alles: 'Tout',
+  'Alltag und Reise': 'Quotidien et voyage',
+  Reihenfolge: 'Ordre',
+  'Neueste zuerst': 'Les plus récents',
+  'Schwächste zuerst': 'Les moins réussis',
+  'Hier ist noch nichts. Sobald du eine Übung gemacht hast, findest du sie hier wieder.':
+    'Il n’y a encore rien ici. Dès que tu auras fait un exercice, tu le retrouveras ici.',
+  'Zuletzt am {date}': 'Dernière fois le {date}',
+  '{n} Karte bekannt | {n} Karten bekannt': '{n} carte connue | {n} cartes connues',
+  '{n} wackelt | {n} wackeln': '{n} fragile | {n} fragiles',
+  'schon {n} Mal': 'déjà {n} fois',
+  'zuletzt {score} am {date}': 'dernier résultat : {score} le {date}',
+  'zuletzt am {date}': 'dernière fois le {date}',
+  'am besten {score}': 'meilleur résultat : {score}',
+  'Letztes Mal: {score}': 'La dernière fois : {score}',
+  'beim ersten Mal {points}': 'la première fois : {points}',
+  '20 Minuten, ohne Hilfe. Zählt nicht für deine Prognose, weil du die Übung noch kennst.':
+    '20 minutes, sans aide. Ne compte pas pour ton pronostic, car tu connais encore l’exercice.',
+  'Normales Tempo, begrenzte Durchgänge. Zählt nicht für deine Prognose, weil du die Übung noch kennst.':
+    'Vitesse normale, nombre d’écoutes limité. Ne compte pas pour ton pronostic, car tu connais encore l’exercice.',
+  'Dasselbe Thema nochmals schreiben': 'Réécrire sur le même sujet',
+  'Du beginnst mit einem leeren Blatt. Dieser Text bleibt erhalten.': 'Tu commences avec une page blanche. Ce texte est conservé.',
+  'Nochmals schreiben': 'Réécrire',
   'Der schriftliche Teil ist geschafft': 'Les épreuves écrites sont passées',
   'Mündlich in {n} Tag | Mündlich in {n} Tagen': 'Oral dans {n} jour | Oral dans {n} jours',
   'Sichere deinen Lernstand': 'Protège tes progrès',

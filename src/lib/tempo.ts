@@ -43,6 +43,7 @@ const typeOfPage: Record<string, PaceType> = {
   wendungen: 'theorie',
   grammatik: 'karten',
   wortschatz: 'karten',
+  nochmals: 'karten',
   schwach: 'karten',
   fehlerrunde: 'karten',
   jagd: 'spiel',

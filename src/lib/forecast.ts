@@ -21,6 +21,22 @@ const kinds: Record<Exclude<Part, 'writing'>, LogEntry['kind'][]> = {
   speaking: ['checklist', 'mock'],
 }
 
+/** So lange gilt eine Hör- oder Leseübung als bekannt. Wer die Lösungen noch im Kopf hat, misst nicht sein Können. */
+export const knownDays = 28
+
+/** Wurde dieselbe Hör- oder Leseübung kurz vorher schon einmal aufgelöst? */
+export const isRepeat = (log: LogEntry[], { ref, skill, at }: Pick<LogEntry, 'ref' | 'skill' | 'at'>) =>
+  !!ref &&
+  (skill === 'listening' || skill === 'reading') &&
+  log.some(
+    (entry) =>
+      entry.ref === ref &&
+      entry.skill === skill &&
+      (entry.kind === 'exercise' || entry.kind === 'assisted' || entry.kind === 'mock') &&
+      entry.at < at &&
+      new Date(at).getTime() - new Date(entry.at).getTime() < knownDays * 86_400_000,
+  )
+
 /** Erreichter Anteil je Ergebnis, ältestes zuerst */
 function shares(state: State, part: Part): number[] {
   if (part === 'writing') {
@@ -29,7 +45,9 @@ function shares(state: State, part: Part): number[] {
       .flatMap((writing) => writingPoints(writing) ?? [])
       .map((points) => points / 25)
   }
-  return state.log.filter((entry) => entry.skill === part && kinds[part].includes(entry.kind) && entry.total > 0).map((entry) => entry.correct / entry.total)
+  return state.log
+    .filter((entry) => entry.skill === part && kinds[part].includes(entry.kind) && entry.total > 0 && !isRepeat(state.log, entry))
+    .map((entry) => entry.correct / entry.total)
 }
 
 const clamp = (value: number) => Math.min(25, Math.max(0, value))

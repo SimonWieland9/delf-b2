@@ -3,12 +3,13 @@ import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
-import { enter, origin, positionOf, useRoute } from './lib/route'
+import { enter, origin, positionOf, useRoute, useRuns } from './lib/route'
 import { useDay, useNewVersion } from './lib/version'
 import { openPage } from './lib/stopwatch'
 import { hasSaveFailed, useStore } from './lib/store'
 import { balance } from './lib/purse'
 import { Cherries } from './scenes/Friends'
+import { AgainList, AgainTopic } from './views/Again'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
 import { Journey, MissionRun } from './views/Journey'
 import { Life } from './views/Life'
@@ -76,6 +77,8 @@ const practice: Record<string, (id: string) => ReactNode> = {
   karten: () => <OwnCards />,
   fehler: () => <Notebook />,
   schwach: () => <WeakRun />,
+  erledigt: (id) => <AgainList area={id} />,
+  nochmals: (id) => <AgainTopic id={id} />,
   fehlerrunde: () => <MistakeRun />,
   jagd: () => <HuntRun />,
   blitz: () => <BlitzRun />,
@@ -123,6 +126,7 @@ const parents: Record<string, string> = {
   diktat: 'rechtschreibung',
   fehlerrunde: 'fehler',
   lektion: 'lektionen',
+  nochmals: 'erledigt',
   wuerfel: 'verben',
   zeitreise: 'verben',
   formen: 'verben',
@@ -136,7 +140,7 @@ function exitOf([page, first, second]: string[]): string | null {
   if (page !== 'ueben' || !first) return null
   const list = atelierExit(first, second)
   if (list) return list
-  if (first === 'programm' || first === 'stoff' || first === 'woerter') return null
+  if (first === 'programm' || first === 'stoff' || first === 'woerter' || first === 'erledigt') return null
   if (parents[first]) return `ueben/${parents[first]}`
   if (first === 'jagd' || first === 'blitz' || first === 'schwach') return 'ueben'
   return second ? `ueben/${first}` : null
@@ -145,6 +149,7 @@ function exitOf([page, first, second]: string[]): string | null {
 export function App() {
   const route = useRoute()
   const path = route.join('/')
+  const runs = useRuns()
   const state = useStore()
   const { log } = state
   const cherries = balance(state)
@@ -159,11 +164,11 @@ export function App() {
   const outdated = useNewVersion()
   useLayoutEffect(() => {
     scrollTo(0, positionOf(path))
-  }, [path])
+  }, [path, runs])
   useEffect(() => {
     openPage(path)
     return stopAudio
-  }, [path])
+  }, [path, runs])
   useEffect(() => {
     document.documentElement.lang = locale()
   }, [chosen])
@@ -233,7 +238,7 @@ export function App() {
             </button>
           </p>
         )}
-        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room ? route[0] : path}>
+        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room ? route[0] : `${path} ${runs}`}>
           <Guard>{view(route)}</Guard>
         </main>
       </div>

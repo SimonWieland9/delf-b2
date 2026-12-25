@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
 import { forecast, goalPoints, mockResult, parts, type Part } from '../lib/forecast'
+import { pastOf } from '../lib/past'
 import { mockDates } from '../lib/plan'
 import { skillLabels } from '../lib/profile'
 import { go } from '../lib/route'
@@ -126,6 +127,7 @@ function Overview({ exam }: { exam: MockExam }) {
       <ul className="list">
         {parts.map((part) => {
           const open = part === 'writing' && text && points.writing === undefined
+          const past = pastOf(`pruefung/${exam.number}/${slugs[part]}`, state)
           return (
             <li key={part}>
               <a href={part === 'writing' && text ? `#/ueben/text/${text.id}` : `#/pruefung/${exam.number}/${slugs[part]}`}>
@@ -133,6 +135,7 @@ function Overview({ exam }: { exam: MockExam }) {
                 <strong>{t(skillLabels[part])}</strong>
                 <span>
                   {points[part] !== undefined ? t('{points} von 25', { points: format(points[part]) }) : open ? t('Abgegeben, noch bewerten') : t(partInfo[part])}
+                  {past?.first && past.times! > 1 && `, ${t('beim ersten Mal {points}', { points: format(past.first.correct) })}`}
                 </span>
                 {points[part] === undefined && !open && <Pay href={`pruefung/${exam.number}/${slugs[part]}`} time={false} />}
               </a>
