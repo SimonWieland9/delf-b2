@@ -1,4 +1,3 @@
-import { CalendarDays, GraduationCap, Layers, MessageCircle, Target, Timer } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { locale, t, type Text } from '../i18n'
 import { aimOf, ambitionOf, daysToExam, examOf, examOver, goalOf, goalRange, passPoints, type Aim, type Ambition } from '../lib/goal'
@@ -6,6 +5,7 @@ import { dayKey } from '../lib/journey'
 import { currentPhase, mocksOf, mockTarget, phasesOf, weeklyFor } from '../lib/plan'
 import { setSettings, useStore, type Settings, type State } from '../lib/store'
 import { Tile } from './look'
+import { CalendarDays, GraduationCap, Layers, MessageCircle, Target, Timer } from '../scenes/signs'
 
 const about: Record<Ambition, { title: Text; text: Text; cards: Text; time: Text }> = {
   pass: {

@@ -1,4 +1,3 @@
-import { AudioLines, Blocks, Drama, Footprints, Gavel, Layers, Lightbulb, ListChecks, Mic, PenLine, Pilcrow, type LucideIcon } from 'lucide-react'
 import { allWriting, trainingSpeaking, trainingWriting } from '../../content'
 import { pronunciation } from '../../content/pronunciation'
 import { modelTexts, phraseGroups } from '../../content/writing'
@@ -10,8 +9,9 @@ import { Meter, Tile } from '../look'
 import { GroupPay, Pay } from '../Pay'
 import { Back, Fold, PageHead } from '../ui'
 import { typeLabels, writingStatus } from '../Writing'
+import { AudioLines, Blocks, Drama, Footprints, Gavel, Layers, Lightbulb, ListChecks, Mic, PenLine, Pilcrow, type Sign } from '../../scenes/signs'
 
-const icons: Record<GroupId, LucideIcon> = {
+const icons: Record<GroupId, Sign> = {
   'theorie-schreiben': Lightbulb,
   saetze: Blocks,
   absaetze: Pilcrow,
@@ -75,7 +75,7 @@ export function WorkshopList({ id }: { id: GroupId }) {
   )
 }
 
-const NextUnit = ({ step, icon: Icon, label }: { step: Step; icon: LucideIcon; label: string }) => (
+const NextUnit = ({ step, icon: Icon, label }: { step: Step; icon: Sign; label: string }) => (
   <a className="button primary next-unit" href={`#/${step.href}`}>
     <Icon aria-hidden="true" />
     <span>

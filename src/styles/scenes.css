@@ -72,3 +72,35 @@
 .scene .outside { fill: var(--outside); }
 .scene .board { fill: light-dark(#2f6f5b, #1f4b41); }
 .scene .chalk { fill: none; stroke: rgb(255 255 255 / 0.8); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Zeichen für Bereiche und Übungen, siehe signs.tsx. Auf Farbfeldern sind sie gelb und weiss. */
+.sign {
+  --a: var(--tone, var(--brand)); --paper: var(--sign-paper, light-dark(#d5deee, #dfe3f2)); --paper-shade: var(--sign-paper-shade, light-dark(#a9b8d6, #a3acd0)); --stroke: var(--sign-line, light-dark(#262447, #6f6aa6));
+  inline-size: 1.6em; block-size: 1.6em; overflow: visible;
+}
+.sign .a { fill: var(--a); }
+.sign .b { fill: color-mix(in srgb, var(--a) 78%, #14102e); }
+.sign .p { fill: var(--paper); }
+.sign .q { fill: var(--paper-shade); }
+.sign .k { fill: var(--stroke); }
+.sign .y { fill: #ffc93d; }
+.sign .r { fill: light-dark(#d0123f, #f0365f); }
+.sign .g { fill: light-dark(#1d8a5b, #46b583); }
+.sign .w { fill: #ffffff; }
+.sign .glass { fill: light-dark(#bfe3f5, #a5d3ee); }
+.sign .shadow { fill: rgb(38 20 60 / 0.16); }
+.sign .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sign .line.a { stroke: var(--a); }
+.sign .line.k { stroke: var(--stroke); }
+.sign .line.p { stroke: var(--paper); }
+.sign .line.q { stroke: var(--paper-shade); }
+.sign .line.y { stroke: #ffc93d; }
+.sign .line.r { stroke: light-dark(#d0123f, #f0365f); }
+.sign .line.g { stroke: light-dark(#1d8a5b, #46b583); }
+.sign .line.w { stroke: #ffffff; }
+.sign .line.hole { stroke: var(--ground); }
+.sign text { font: 700 1em var(--display); text-anchor: middle; }
+.sign text.k { fill: #262447; }
+.tone-sun .sign { --a: #ffc93d; }
+.tone-plain .sign { --a: light-dark(#3a7bd0, #8dbcf5); }
+:is(.exam-parts, .page-head) .sign { --a: #ffc93d; --sign-paper: #ffffff; --sign-paper-shade: #cfd8ea; --sign-line: #17142c; }

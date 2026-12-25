@@ -1,4 +1,4 @@
-import { Bone, Check, Footprints, Lock, MapPin, PawPrint, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
+import { Check, Lock, MapPin, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { dailyMeal, foods, garmentById, garments, sortFor, toys, type Garment, type Slot } from '../content/boutique'
 import { illnessNames } from '../content/life'
@@ -18,6 +18,7 @@ import { Heart, Treat } from '../scenes/Treats'
 import { Confetti, Meter } from './look'
 import { PayTable } from './Pay'
 import { dogWords, Wellbeing } from './Wellbeing'
+import { Bone, Footprints, PawPrint, Shirt, Smile, Sparkles, Store as StoreIcon, type Sign } from '../scenes/signs'
 
 /** Kirschen mit Anzahl */
 export const Price = ({ value }: { value: number }) => (
@@ -775,7 +776,7 @@ function Offer({ choice, onBuy, onClose }: { choice: Choice; onBuy: () => void; 
 
 // Seite ----------------------------------------------------------------------
 
-const tabs: { id: string; label: Text; icon: LucideIcon }[] = [
+const tabs: { id: string; label: Text; icon: Sign }[] = [
   { id: '', label: 'Cerise', icon: Bone },
   { id: 'kleider', label: 'Kleider', icon: Shirt },
   { id: 'laden', label: 'Boutiquen', icon: StoreIcon },

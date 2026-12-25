@@ -1,4 +1,3 @@
-import { LifeBuoy, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { t, tc } from '../i18n'
 import { allReading } from '../content'
@@ -9,6 +8,7 @@ import { useSaved } from '../lib/use'
 import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
 import { Back, Countdown, Done, Glosses, Restart, SubmitButton, useStart } from './ui'
+import { LifeBuoy, Timer } from '../scenes/signs'
 
 /** Hebt Belegstellen im Text hervor. */
 function Marked({ text, marks }: { text: string; marks: string[] }) {

@@ -1,4 +1,3 @@
-import { Dices, Route, Table2, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { checkAnswer, type AnswerResult } from '../lib/answer'
@@ -14,6 +13,7 @@ import { Dog, Thumb } from '../scenes/Friends'
 import { AccentKeys, insertAt, Prompt } from './Exercises'
 import { Pay } from './Pay'
 import { Back, Done, PageHead, PlayButton, PlayerError, useStart } from './ui'
+import { Dices, Route, Table2, Zap } from '../scenes/signs'
 
 const back = 'ueben/verben'
 const tensesKey = 'delf-b2-zeiten'

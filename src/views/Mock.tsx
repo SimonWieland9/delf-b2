@@ -1,4 +1,4 @@
-import { ExternalLink, FileDown } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
@@ -22,6 +22,7 @@ import { Checklist, Debate, Ideas, Notes, sumPoints } from './Speaking'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Countdown, Done, Recorder, Restart, SubmitButton, useStart } from './ui'
 import { Editor, saveWriting } from './Writing'
+import { FileDown } from '../scenes/signs'
 
 const slugs: Record<Part, string> = { listening: 'hoeren', reading: 'lesen', writing: 'schreiben', speaking: 'sprechen' }
 const partInfo: Record<Part, Text> = {

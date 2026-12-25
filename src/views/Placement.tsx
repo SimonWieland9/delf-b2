@@ -1,4 +1,3 @@
-import { Smile } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { t, type Text } from '../i18n'
 import { grammarTopics } from '../content/grammar'
@@ -19,6 +18,7 @@ import { Pay } from './Pay'
 import { Checklist, Debate, sumPoints } from './Speaking'
 import { PlayerError, Recorder } from './ui'
 import { Editor, saveWriting, WritingDetail } from './Writing'
+import { Smile } from '../scenes/signs'
 
 type SectionId = keyof PlacementResult
 

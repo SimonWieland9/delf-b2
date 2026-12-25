@@ -1,4 +1,4 @@
-import { Blocks, BookText, Dices, Languages, MessagesSquare, Ruler, Speech, SpellCheck, Volume2 } from 'lucide-react'
+import { Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { grammarTopics } from '../content/grammar'
 import { examParts, grammarGroups, topicUse } from '../content/programme'
@@ -19,6 +19,7 @@ import { areas, Meter, Tile } from './look'
 import { CardSession } from './Practice'
 import { Highlighted } from './Theory'
 import { Back, Glosses, PageHead, PlayerError } from './ui'
+import { Blocks, BookText, Dices, Languages, MessagesSquare, Ruler, Speech, SpellCheck } from '../scenes/signs'
 
 /** So viele Wörter kommen aufs Mal in die eigenen Karten. */
 const perWords = 10

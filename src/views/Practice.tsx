@@ -1,4 +1,4 @@
-import { ChevronRight, Dices, HeartPulse, Repeat2, RotateCcw, Search, Zap } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
@@ -22,6 +22,7 @@ import { LifeCard } from './Life'
 import { GroupPay, Pay } from './Pay'
 import { Back, Done, Fold, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
+import { Dices, HeartPulse, Repeat2, RotateCcw, Search, Zap } from '../scenes/signs'
 
 // Übersicht ------------------------------------------------------------------
 
@@ -113,24 +114,6 @@ export function PracticeHub() {
   return (
     <>
       <h1>{t('Üben')}</h1>
-      <a className="panel callout" href="#/ueben/programm">
-        <Tile icon={areas.programm.icon} tone="sun" />
-        <span>
-          <strong>{t('Prüfungsstoff')}</strong>
-          <span>{t('Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz')}</span>
-        </span>
-        <ChevronRight aria-hidden="true" />
-      </a>
-      <a className="panel callout" href="#/ueben/erledigt">
-        <Tile icon={RotateCcw} tone="speaking" />
-        <span>
-          <strong>{t('Nochmals lösen')}</strong>
-          <span>
-            {past ? t('{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis', { n: past }) : t('Hier sammelt sich, was du erledigt hast')}
-          </span>
-        </span>
-        <ChevronRight aria-hidden="true" />
-      </a>
       <h2>{t('Die vier Prüfungsteile')}</h2>
       <div className="exam-parts">
         {exams.map(({ id, done, total, unit }) => {
@@ -145,6 +128,26 @@ export function PracticeHub() {
             </a>
           )
         })}
+      </div>
+      <div className="pair-row">
+        <a className="panel callout" href="#/ueben/programm">
+          <Tile icon={areas.programm.icon} tone="sun" />
+          <span>
+            <strong>{t('Prüfungsstoff')}</strong>
+            <span>{t('Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz')}</span>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </a>
+        <a className="panel callout" href="#/ueben/erledigt">
+          <Tile icon={RotateCcw} tone="speaking" />
+          <span>
+            <strong>{t('Nochmals lösen')}</strong>
+            <span>
+              {past ? t('{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis', { n: past }) : t('Hier sammelt sich, was du erledigt hast')}
+            </span>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </a>
       </div>
       <LifeCard />
       <h2>{t('Zwischendurch spielen')}</h2>

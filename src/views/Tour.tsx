@@ -1,31 +1,4 @@
-import {
-  BookOpen,
-  Bookmark,
-  Briefcase,
-  ChevronRight,
-  Compass,
-  Dices,
-  Footprints,
-  GraduationCap,
-  Headphones,
-  House,
-  Languages,
-  Layers,
-  ListChecks,
-  Mic,
-  PawPrint,
-  PenLine,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Ruler,
-  Shirt,
-  Stamp as StampIcon,
-  Target,
-  Timer,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { stations } from '../content/route'
 import { t, type Text } from '../i18n'
@@ -43,12 +16,13 @@ import { GoalPicker } from './Goal'
 import { Confetti, Tile, type Tone } from './look'
 import { sections } from './Placement'
 import { Create, OwnDog, Stage, useScenes } from './Room'
+import { BookOpen, ChartNoAxesColumn, Route, Bookmark, Briefcase, Compass, Dices, Footprints, GraduationCap, Headphones, House, Languages, Layers, ListChecks, Mic, PawPrint, PenLine, RotateCcw, Ruler, Shirt, Stamp as StampIcon, Target, Timer, type Sign } from '../scenes/signs'
 
 interface Page {
   id: string
   title: Text
   lead: Text
-  items: { icon: LucideIcon; tone: Tone; title: Text; text: Text }[]
+  items: { icon: Sign; tone: Tone; title: Text; text: Text }[]
 }
 
 /** Je Bereich eine Seite: was man dort lernt und wie man es braucht */
@@ -58,9 +32,9 @@ const pages: Page[] = [
     title: 'Heute: dein Tagesplan',
     lead: 'Hier beginnst du jeden Tag. Der Plan stellt zusammen, was du gerade am meisten brauchst.',
     items: [
-      { icon: Play, tone: 'speaking', title: 'Schritt für Schritt', text: 'Starte die heutige Einheit und mach einen Schritt nach dem anderen, von oben nach unten.' },
+      { icon: Route, tone: 'speaking', title: 'Schritt für Schritt', text: 'Starte die heutige Einheit und mach einen Schritt nach dem anderen, von oben nach unten.' },
       { icon: Timer, tone: 'listening', title: '20, 45 oder 90 Minuten', text: 'Wähle, wie viel Zeit du heute hast. Der Plan passt sich an.' },
-      { icon: RefreshCw, tone: 'plain', title: 'Etwas passt dir nicht?', text: 'Die zwei Pfeile neben einem Schritt schlagen dir eine andere Übung vor.' },
+      { icon: RotateCcw, tone: 'plain', title: 'Etwas passt dir nicht?', text: 'Die zwei Pfeile neben einem Schritt schlagen dir eine andere Übung vor.' },
       { icon: Layers, tone: 'sun', title: 'Karten', text: 'Wörter und Regeln kommen wieder, kurz bevor du sie vergisst. Darum lohnt es sich, fast jeden Tag kurz zu wiederholen.' },
       { icon: Target, tone: 'reading', title: 'Drei Tagesziele', text: 'Karten, ein Prüfungsteil und laut sprechen. Wer alle drei schafft, verdient am meisten Kirschen.' },
     ],
@@ -112,7 +86,7 @@ const pages: Page[] = [
     title: 'Stand: wie weit du bist',
     lead: 'Hier siehst du, was schon sitzt und was noch Übung braucht.',
     items: [
-      { icon: TrendingUp, tone: 'reading', title: 'Niveau und Prognose', text: 'Dein Niveau in jedem Bereich und die Punktzahl, mit der du heute rechnen könntest.' },
+      { icon: ChartNoAxesColumn, tone: 'reading', title: 'Niveau und Prognose', text: 'Dein Niveau in jedem Bereich und die Punktzahl, mit der du heute rechnen könntest.' },
       { icon: Target, tone: 'speaking', title: 'Dein eigenes Ziel', text: 'Hier siehst du, wie weit es noch bis zu deiner Punktzahl ist. Du kannst sie jederzeit ändern, und der Plan passt sich an.' },
     ],
   },
@@ -135,7 +109,7 @@ const freeStand: Page = {
   title: 'Stand: wie weit du bist',
   lead: 'Hier siehst du, was schon sitzt und was noch Übung braucht.',
   items: [
-    { icon: TrendingUp, tone: 'reading', title: 'Niveau und Woche', text: 'Dein Niveau in jedem Bereich, dein Pensum der Woche und deine Sprechzeit.' },
+    { icon: ChartNoAxesColumn, tone: 'reading', title: 'Niveau und Woche', text: 'Dein Niveau in jedem Bereich, dein Pensum der Woche und deine Sprechzeit.' },
     { icon: Target, tone: 'speaking', title: 'Doch noch eine Prüfung?', text: 'Unter «Mein Ziel» wechselst du jederzeit, zum Beispiel zur Prüfung mit deinem Datum. Dein Lernstand bleibt.' },
   ],
 }

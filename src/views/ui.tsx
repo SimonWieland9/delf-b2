@@ -41,14 +41,12 @@ export function Back({ to, children }: { to: string; children: ReactNode }) {
 export function PageHead({ area, children }: { area: AreaId; children?: ReactNode }) {
   const { title, icon: Icon, tone } = areas[area]
   return (
-    <>
+    <header className={`page-head tone-${tone}`}>
       <Back to="ueben">{t('Üben')}</Back>
-      <header className={`page-head tone-${tone}`}>
-        <Icon aria-hidden="true" />
-        <h1>{t(title)}</h1>
-        {children && <p>{children}</p>}
-      </header>
-    </>
+      <h1>{t(title)}</h1>
+      {children && <p>{children}</p>}
+      <Icon aria-hidden="true" />
+    </header>
   )
 }
 

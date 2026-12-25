@@ -1,4 +1,5 @@
-import { BookHeart, BriefcaseBusiness, ChartNoAxesCombined, Check, ConciergeBell, Footprints, House, Newspaper, PawPrint, Play, Presentation, RefreshCw, Scale, ShoppingBag, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
+import { BookHeart, ChartNoAxesCombined, ConciergeBell, Footprints, House, Newspaper, Play, Presentation, RefreshCw, Scale, ShoppingBag, Stethoscope, type LucideIcon } from 'lucide-react'
+import { Briefcase as BriefcaseSign, Check as CheckSign, PawPrint as PawSign, ShoppingBasket as BasketSign, Stethoscope as CaseSign, type Sign } from '../scenes/signs'
 import { useState } from 'react'
 import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
 import { locale, t, type Text } from '../i18n'
@@ -118,7 +119,7 @@ function Job() {
   )
 }
 
-function Entries({ title, icon: Icon, scenes }: { title: string; icon: LucideIcon; scenes: LifeScene[] }) {
+function Entries({ title, icon: Icon, scenes }: { title: string; icon: Sign; scenes: LifeScene[] }) {
   const { log } = useStore()
   return (
     <>
@@ -131,7 +132,7 @@ function Entries({ title, icon: Icon, scenes }: { title: string; icon: LucideIco
           return (
             <li key={scene.id}>
               <a href={`#/leben/${scene.id}`}>
-                <Tile {...(times ? { ...skillLook[scene.skill], icon: Check } : skillLook[scene.skill])} />
+                <Tile {...(times ? { ...skillLook[scene.skill], icon: CheckSign } : skillLook[scene.skill])} />
                 <strong lang="fr">{scene.title}</strong>
                 <span>{t(goals[scene.goal].title)}</span>
                 <Pay href={`leben/${scene.id}`} />
@@ -152,10 +153,10 @@ function Catalogue() {
   const listed = lifeScenes.filter((scene) => !scene.ill || scene.ill === ill || timesPlayed(state.log, scene.id) > 0)
   const done = listed.filter((scene) => timesPlayed(state.log, scene.id) > 0).length
   const chosen = jobs.find(({ id }) => id === job)
-  const strands: { id: LifeScene['strand']; title: string; icon: LucideIcon }[] = [
-    { id: 'hund', title: t('Mit Cerise'), icon: PawPrint },
-    { id: 'alltag', title: t('Einkaufen, Wohnen, Unterwegs'), icon: ShoppingBasket },
-    ...(chosen ? [{ id: chosen.id, title: `${t('Im Beruf')}: ${jobTitle(chosen, state.avatar?.body).fr}`, icon: BriefcaseBusiness }] : []),
+  const strands: { id: LifeScene['strand']; title: string; icon: Sign }[] = [
+    { id: 'hund', title: t('Mit Cerise'), icon: PawSign },
+    { id: 'alltag', title: t('Einkaufen, Wohnen, Unterwegs'), icon: BasketSign },
+    ...(chosen ? [{ id: chosen.id, title: `${t('Im Beruf')}: ${jobTitle(chosen, state.avatar?.body).fr}`, icon: BriefcaseSign }] : []),
   ]
   return (
     <details className="catalogue">
@@ -239,7 +240,7 @@ export function LifeCard() {
   const text: Text = ill ? 'Cerise ist krank' : 'Alltag mit Cerise'
   return (
     <a className="panel callout" href="#/leben">
-      <Tile icon={ill ? Stethoscope : PawPrint} tone="speaking" />
+      <Tile icon={ill ? CaseSign : PawSign} tone="speaking" />
       <span>
         <strong>{t(text)}</strong>
         <span lang="fr">{scene.title}</span>
