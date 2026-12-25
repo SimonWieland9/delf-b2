@@ -32,7 +32,7 @@ export const Price = ({ value }: { value: number }) => (
 type Action = { kind: 'feed' | 'throw' | 'fetch'; item: string } | { kind: 'love' } | { kind: 'dressed' } | { kind: 'bought' }
 
 /** Spielt kurze Szenen nacheinander ab. Eine neue ersetzt die laufende. */
-function useScenes() {
+export function useScenes() {
   const [action, setAction] = useState<(Action & { run: number }) | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const count = useRef(0)
@@ -57,7 +57,7 @@ const Hearts = () => (
   </span>
 )
 
-function Stage({ scene, look, outfit, dogLook, action, onPet, children }: { scene: string; look: Look; outfit?: OutfitId; dogLook?: DogLook; action: (Action & { run: number }) | null; onPet?: () => void; children?: ReactNode }) {
+export function Stage({ scene, look, outfit, dogLook, action, onPet, children }: { scene: string; look: Look; outfit?: OutfitId; dogLook?: DogLook; action: (Action & { run: number }) | null; onPet?: () => void; children?: ReactNode }) {
   const state = useStore()
   const { recovering } = healthOf(state)
   const kind = action?.kind
@@ -147,9 +147,23 @@ function Looks({ look, onChange }: { look: Look; onChange: (change: Partial<Look
   )
 }
 
-/** Rasse, Fell, Augen und Halstuch von Cerise */
-function DogLooks({ look, onChange }: { look: DogLook; onChange: (look: DogLook) => void }) {
-  const { coats } = breedOf(look.breed)
+/** Rasse, Fell, Augen und Halstuch von Cerise. Ist der Hund festgelegt (`fixed`), bleibt nur das Halstuch. */
+function DogLooks({ look, fixed, onChange }: { look: DogLook; fixed?: string; onChange: (look: DogLook) => void }) {
+  const { coats, fr } = breedOf(look.breed)
+  const scarf = <Swatches label="Halstuch" colors={scarves} value={look.scarf} onPick={(scarf) => onChange({ ...look, scarf })} />
+  if (fixed) {
+    return (
+      <>
+        <h2 lang="fr">{fr}</h2>
+        <p>
+          {t('Cerise gehört seit dem {date} zu dir und bleibt derselbe Hund. Das Halstuch darfst du jederzeit wechseln.', {
+            date: new Date(fixed).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }),
+          })}
+        </p>
+        {scarf}
+      </>
+    )
+  }
   return (
     <>
       <section>
@@ -185,7 +199,51 @@ function DogLooks({ look, onChange }: { look: DogLook; onChange: (look: DogLook)
         </section>
       )}
       <Swatches label="Augenfarbe" colors={dogEyes} value={look.eyes} onPick={(eyes) => onChange({ ...look, eyes })} />
-      <Swatches label="Halstuch" colors={scarves} value={look.scarf} onPick={(scarf) => onChange({ ...look, scarf })} />
+      {scarf}
+    </>
+  )
+}
+
+/** Den Hund aussuchen und nach einer Rückfrage für immer festlegen */
+export function DogChoice({ look, onChange, onFix, children }: { look: DogLook; onChange: (look: DogLook) => void; onFix: () => void; children?: ReactNode }) {
+  const [asking, setAsking] = useState(false)
+  const question = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!asking) return
+    question.current?.scrollIntoView({ block: 'center' })
+    question.current?.focus({ preventScroll: true })
+  }, [asking])
+  if (asking) {
+    return (
+      <section className="panel">
+        <h2 ref={question} tabIndex={-1}>
+          {t('Ist das deine Cerise?')}
+        </h2>
+        <p>
+          <strong lang="fr">{breedOf(look.breed).fr}</strong>
+        </p>
+        <p>{t('Rasse, Fell und Augenfarbe lassen sich danach nicht mehr ändern, denn Cerise soll immer derselbe Hund bleiben. Halstuch und Kleider kannst du weiterhin wechseln.')}</p>
+        <div className="row">
+          <button type="button" onClick={() => setAsking(false)}>
+            {t('Nochmals aussuchen')}
+          </button>
+          <button type="button" className="primary" onClick={onFix}>
+            {t('Ja, das ist Cerise')}
+          </button>
+        </div>
+      </section>
+    )
+  }
+  return (
+    <>
+      <p>{t('Welcher Hund soll Cerise sein? Überleg es dir gut: Du wählst nur einmal, danach bleibt sie derselbe Hund.')}</p>
+      <DogLooks look={look} onChange={onChange} />
+      <div className="row">
+        {children}
+        <button type="button" className="primary" onClick={() => setAsking(true)}>
+          {t('Diesen Hund nehmen')}
+        </button>
+      </div>
     </>
   )
 }
@@ -196,6 +254,31 @@ const NameField = ({ value, onChange }: { value: string; onChange: (name: string
     <input type="text" aria-labelledby="figur-name" value={value} maxLength={20} autoComplete="off" placeholder={t('Wie heisst du?')} onChange={(event) => onChange(event.target.value)} />
   </section>
 )
+
+/** Cerise, wie sie gespeichert ist. Bis zum Festlegen lässt sich alles ändern. */
+export function OwnDog({ onLove, onFix, children }: { onLove: () => void; onFix?: () => void; children?: ReactNode }) {
+  const state = useStore()
+  const look = dogOf(state)
+  const change = (next: DogLook) => {
+    setDog(next)
+    onLove()
+  }
+  if (state.dog?.fixed) return <DogLooks look={look} fixed={state.dog.fixed} onChange={change} />
+  return (
+    <DogChoice
+      look={look}
+      onChange={change}
+      onFix={() => {
+        setDog(look, true)
+        onLove()
+        scrollTo(0, 0)
+        onFix?.()
+      }}
+    >
+      {children}
+    </DogChoice>
+  )
+}
 
 // Kleider --------------------------------------------------------------------
 
@@ -276,16 +359,25 @@ function DogCloset() {
 
 // Erstes Mal -----------------------------------------------------------------
 
-function Create({ onDone }: { onDone: () => void }) {
+export function Create({ onDone }: { onDone: () => void }) {
   const [look, setLook] = useState<Look>(startLook)
   const [name, setName] = useState('')
   const [step, setStep] = useState<'look' | 'clothes' | 'dog'>('look')
   // Hat sie Cerise schon einmal verändert, bleibt es dabei.
-  const [dog, setDogLook] = useState(dogOf(useStore()))
+  const state = useStore()
+  const [dog, setDogLook] = useState(dogOf(state))
+  const settled = !!state.dog?.fixed
   const { action, show } = useScenes()
   const top = garmentById.get(look.wear.oben ?? '')
   const ready = !!top && !!look.wear.unten
   const free = garments.filter((garment) => garment.price === 0)
+
+  function finish() {
+    if (!settled) setDog(dog, true)
+    setAvatar({}, { ...look, name: name.trim() })
+    onDone()
+    scrollTo(0, 0)
+  }
 
   /** Hier darf man alles wieder ausziehen, fertig ist man erst angezogen. */
   function dress(id: string) {
@@ -305,7 +397,7 @@ function Create({ onDone }: { onDone: () => void }) {
         <ol className="create-steps">
           <li aria-current={step === 'look' ? 'step' : undefined}>{t('1. Aussehen')}</li>
           <li aria-current={step === 'clothes' ? 'step' : undefined}>{t('2. Anziehen')}</li>
-          <li aria-current={step === 'dog' ? 'step' : undefined}>{t('3. Cerise')}</li>
+          {!settled && <li aria-current={step === 'dog' ? 'step' : undefined}>{t('3. Cerise')}</li>}
         </ol>
         {step === 'look' ? (
           <>
@@ -324,33 +416,18 @@ function Create({ onDone }: { onDone: () => void }) {
             </button>
           </>
         ) : step === 'dog' ? (
-          <>
-            <p>{t('Welcher Hund soll Cerise sein? Auch das kannst du später ändern.')}</p>
-            <DogLooks
-              look={dog}
-              onChange={(next) => {
-                setDogLook(next)
-                show([{ kind: 'love' }, 1200])
-              }}
-            />
-            <div className="row">
-              <button type="button" onClick={() => setStep('clothes')}>
-                {t('Zurück')}
-              </button>
-              <button
-                type="button"
-                className="primary"
-                onClick={() => {
-                  setDog(dog)
-                  setAvatar({}, { ...look, name: name.trim() })
-                  onDone()
-                  scrollTo(0, 0)
-                }}
-              >
-                {t('Fertig')}
-              </button>
-            </div>
-          </>
+          <DogChoice
+            look={dog}
+            onChange={(next) => {
+              setDogLook(next)
+              show([{ kind: 'love' }, 1200])
+            }}
+            onFix={finish}
+          >
+            <button type="button" onClick={() => setStep('clothes')}>
+              {t('Zurück')}
+            </button>
+          </DogChoice>
         ) : (
           <>
             <p>{t('Such dir ein Oberteil und etwas für unten aus. Der Anfang ist schlicht, schönere Kleider verdienst du dir mit Lernen.')}</p>
@@ -364,11 +441,12 @@ function Create({ onDone }: { onDone: () => void }) {
                 className="primary"
                 disabled={!ready}
                 onClick={() => {
+                  if (settled) return finish()
                   setStep('dog')
                   scrollTo(0, 0)
                 }}
               >
-                {ready ? t('Weiter zu Cerise') : !top ? t('Wähle noch ein Oberteil') : t('Wähle noch etwas für unten')}
+                {ready ? (settled ? t('Fertig') : t('Weiter zu Cerise')) : !top ? t('Wähle noch ein Oberteil') : t('Wähle noch etwas für unten')}
               </button>
             </div>
           </>
@@ -444,7 +522,7 @@ function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
         )}
         <p className="hint">{t('Streicheln darfst du sie immer, tippe sie einfach an.')}</p>
         <p>
-          <a href="#/zimmer/aussehen/cerise">{t('Rasse und Fell von Cerise ändern')}</a>
+          <a href="#/zimmer/aussehen/cerise">{state.dog?.fixed ? t('Halstuch von Cerise wechseln') : t('Cerise aussuchen und festlegen')}</a>
         </p>
       </section>
       <section>
@@ -725,13 +803,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
               </a>
             </div>
             {place === 'cerise' ? (
-              <DogLooks
-                look={dogOf(state)}
-                onChange={(next) => {
-                  setDog(next)
-                  show([{ kind: 'love' }, 1200])
-                }}
-              />
+              <OwnDog onLove={() => show([{ kind: 'love' }, 1200])} />
             ) : (
               <>
                 <Looks look={look} onChange={(change) => setAvatar(change, base)} />

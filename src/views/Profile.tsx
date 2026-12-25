@@ -97,6 +97,13 @@ export function Profile() {
           <Reminders />
         </div>
         <div>
+          <section className="panel">
+            <h2>{t('So funktioniert die Seite')}</h2>
+            <p>{t('Der Rundgang zeigt dir in wenigen Minuten, was du wo findest und wie du damit lernst.')}</p>
+            <a className="button" href="#/rundgang">
+              {t('Rundgang ansehen')}
+            </a>
+          </section>
           <CardSettings />
           <Offline />
           <Backup />

@@ -21,6 +21,7 @@ import { Pay } from './Pay'
 import { sections } from './Placement'
 import { countdown, daysToExam } from './Progress'
 import { RoomCard } from './Room'
+import { TourCard } from './Tour'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
@@ -232,6 +233,7 @@ export function Today() {
       </Scene>
       <div className="board">
         <div>
+          <TourCard />
           {placement && (tested > 0 || started) && (
             <a className="panel callout" href="#/einstufung">
               <Tile icon={Target} tone="sun" />

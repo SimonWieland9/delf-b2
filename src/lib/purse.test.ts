@@ -4,13 +4,13 @@ import { foods, garments, toys } from '../content/boutique'
 import { stations } from '../content/route'
 import { clothes } from '../scenes/clothes'
 import { lookOf, putOn, startLook } from './avatar'
-import { breeds, choose, dogOf, startDog } from './dog'
+import { breeds, choose, dogOf, scarves, startDog } from './dog'
 import { happiness } from './cerise'
 import { dayStreak } from './journey'
 import { mergeStates, sameState } from './merge'
 import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, incomeOf, isOpen, learnedWords, owns, play, stock } from './purse'
 import { newCard, review } from './schedule'
-import { emptyState, getState, replaceState, setAvatar, type LogEntry, type State } from './store'
+import { emptyState, getState, replaceState, setAvatar, setDog, type LogEntry, type State } from './store'
 import { worn } from './wardrobe'
 
 const now = new Date(2027, 0, 13, 12)
@@ -157,6 +157,31 @@ describe('Aussehen von Cerise', () => {
     expect(dogOf(mergeStates(old, recent)).breed).toBe('husky')
     expect(dogOf(mergeStates(recent, old)).breed).toBe('husky')
     expect(mergeStates(emptyState(), recent).dog).toEqual(recent.dog)
+  })
+
+  it('bleibt nach dem Festlegen derselbe Hund, nur das Halstuch wechselt', () => {
+    const husky = choose(startDog, 'husky', 1)
+    setDog(startDog, false, now)
+    setDog(husky, true, now)
+    setDog({ ...choose(husky, 'corgi'), scarf: scarves[2] }, true, now)
+    expect(dogOf(getState())).toEqual({ ...husky, scarf: scarves[2] })
+  })
+
+  it('zieht beim Abgleich den festgelegten Hund vor, von zweien den früheren', () => {
+    const husky = { ...emptyState(), dog: { ...choose(startDog, 'husky'), at: '2', fixed: '2' } }
+    const corgi = { ...emptyState(), dog: { ...choose(startDog, 'corgi'), scarf: scarves[3], at: '4', fixed: '3' } }
+    const loose = { ...emptyState(), dog: { ...choose(startDog, 'shiba'), at: '9' } }
+    for (const [a, b] of [[husky, loose], [loose, husky], [husky, corgi], [corgi, husky]]) expect(mergeStates(a, b).dog).toMatchObject({ breed: 'husky', fixed: '2' })
+    expect(mergeStates(husky, corgi)).toEqual(mergeStates(corgi, husky))
+    expect(mergeStates(husky, corgi).dog?.scarf).toBe(scarves[3])
+  })
+
+  it('zeigt den Rundgang nach dem Abgleich nicht noch einmal', () => {
+    const [begun, done] = (['begun', 'done'] as const).map((tour) => ({ ...emptyState(), tour }))
+    expect(mergeStates(begun, done).tour).toBe('done')
+    expect(mergeStates(done, begun).tour).toBe('done')
+    expect(mergeStates(emptyState(), begun).tour).toBe('begun')
+    expect(mergeStates(emptyState(), emptyState())).not.toHaveProperty('tour')
   })
 
   it('macht die Augen in dunklem Fell sichtbar', () => {

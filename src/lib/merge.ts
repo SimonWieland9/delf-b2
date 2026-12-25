@@ -25,6 +25,14 @@ function mergePurse(local: Purchase[], remote: Purchase[]): Purchase[] {
   return [...merged.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
 }
 
+/** Ein festgelegter Hund geht vor, von zweien der frühere. Das Halstuch kommt immer von der neueren Fassung. */
+function mergeDog(local: State['dog'], remote: State['dog']): State['dog'] {
+  if (!local || !remote) return local ?? remote
+  const recent = newer(local.at, remote.at) ? local : remote
+  const [first] = [local, remote].filter((dog) => dog.fixed).sort((a, b) => a.fixed!.localeCompare(b.fixed!))
+  return first ? { ...first, scarf: recent.scarf, at: recent.at } : recent
+}
+
 const logKey = (entry: LogEntry) => [entry.at, entry.skill, entry.kind, entry.ref].join(' ')
 
 /** Führt zwei Lernstände zusammen, ohne dass auf einem Gerät Gelerntes verloren geht. */
@@ -53,7 +61,8 @@ export function mergeStates(local: State, remote: State): State {
   for (const entry of local.log) if (entry.total >= (log.get(logKey(entry))?.total ?? 0)) log.set(logKey(entry), entry)
 
   const avatar = newer(local.avatar?.at, remote.avatar?.at) ? local.avatar : remote.avatar
-  const dog = newer(local.dog?.at, remote.dog?.at) ? local.dog : remote.dog
+  const dog = mergeDog(local.dog, remote.dog)
+  const tour = remote.tour === 'done' ? remote.tour : (local.tour ?? remote.tour)
   const settings = newer(local.settings?.at, remote.settings?.at) ? local.settings : remote.settings
 
   return {
@@ -75,6 +84,7 @@ export function mergeStates(local: State, remote: State): State {
     purse: mergePurse(local.purse, remote.purse),
     ...(avatar && { avatar }),
     ...(dog && { dog }),
+    ...(tour && { tour }),
   }
 }
 

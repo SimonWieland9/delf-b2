@@ -3,6 +3,7 @@ import { workshop } from './fr-ui-atelier'
 import { learn } from './fr-ui-learn'
 import { uiLife } from './fr-ui-life'
 import { room } from './fr-ui-room'
+import { tour } from './fr-ui-tour'
 
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
@@ -11,6 +12,7 @@ export const ui = {
   ...uiLife,
   ...workshop,
   ...room,
+  ...tour,
   // Navigation und Rahmen
   Heute: 'Aujourd’hui',
   Üben: 'S’entraîner',
