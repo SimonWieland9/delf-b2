@@ -383,9 +383,9 @@ const look = (change: Partial<Look>): Look => ({ skin: skins[1], hair: 'kurz', h
 /** Wer ihr gegenübersteht. Getragen werden Kleider aus der Boutique. */
 export const cast: Record<CastId, Look> = {
   dame: look({ skin: skins[4], hair: 'locken', hairColor: hairColors[0], figure: 'kraeftig', wear: { oben: 'pull-bordeaux', unten: 'jean', schuhe: 'baskets' } }),
-  jeune: look({ skin: skins[3], hair: 'raspel', hairColor: hairColors[0], figure: 'schmal', wear: { oben: 'tshirt-noir', unten: 'jean', schuhe: 'baskets-noires' } }),
-  homme: look({ skin: skins[2], hair: 'kurz', hairColor: hairColors[2], eyes: eyeColors[1], wear: { oben: 'carreaux', unten: 'velours', schuhe: 'randonnee' } }),
-  monsieur: look({ skin: skins[0], hair: 'kurz', hairColor: hairColors[9], eyes: eyeColors[3], figure: 'kraeftig', wear: { oben: 'manches', jacke: 'gilet', unten: 'velours', gesicht: 'lunettes', kopf: 'casquette' } }),
+  jeune: look({ body: 'mann', skin: skins[3], hair: 'raspel', hairColor: hairColors[0], figure: 'schmal', wear: { oben: 'tshirt-noir', unten: 'jean', schuhe: 'baskets-noires' } }),
+  homme: look({ body: 'mann', beard: 'stoppeln', skin: skins[2], hair: 'scheitel', hairColor: hairColors[2], eyes: eyeColors[1], wear: { oben: 'carreaux', unten: 'velours', schuhe: 'randonnee' } }),
+  monsieur: look({ body: 'mann', beard: 'schnauz', skin: skins[0], hair: 'kurz', hairColor: hairColors[9], eyes: eyeColors[3], figure: 'kraeftig', wear: { oben: 'manches', jacke: 'gilet', unten: 'velours', gesicht: 'lunettes', kopf: 'casquette' } }),
   medecin: look({ skin: skins[1], hair: 'dutt', hairColor: hairColors[3], eyes: eyeColors[2], wear: { oben: 'chemisier-soie', jacke: 'veste-chef', unten: 'jean', schuhe: 'baskets', gesicht: 'lunettes' } }),
   chic: look({ skin: skins[0], hair: 'bob', hairColor: hairColors[4], eyes: eyeColors[4], figure: 'schmal', wear: { oben: 'chemisier-soie', jacke: 'tweed', unten: 'jupe-plissee', schuhe: 'ballerines' } }),
   ado: look({ skin: skins[5], hair: 'zoepfe', hairColor: hairColors[0], figure: 'schmal', wear: { oben: 'sweat', unten: 'legging', schuhe: 'baskets' } }),

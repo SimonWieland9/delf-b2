@@ -869,4 +869,106 @@ export const clothes: Record<string, Drawing> = {
       <Star x={74} y={194} size={0.8} />
     </>,
   ),
+
+  // Für die männliche Figur geschnitten, tragen können sie alle
+  polo: top(
+    '#2f7a6b',
+    'short',
+    <>
+      <path d="M77 110H83V134H77z" fill="#286a5d" />
+      <path d="M66 98L80 110L72 117L62 103zM94 98L80 110L88 117L98 103z" fill="#3b8f7e" />
+      {buttons('#ffffff', 80, [120, 128])}
+    </>,
+    { high: true, cuff: '#3b8f7e' },
+  ),
+  chino: trousers('#c9a877', <Line d="M57 180Q60 187 58 194M69 192L69 234" color="rgb(80 50 10 / 0.22)" />, 1),
+  'chemise-lin': top(
+    '#dfeaf0',
+    'long',
+    <>
+      {shirtCollar('#f1f6f9')}
+      {buttons('#8fa6b3')}
+      <Line d="M88 128H98V138Q93 141 88 138z" />
+    </>,
+    { high: true, cuff: '#f1f6f9', w: 16.5 },
+  ),
+  blazer: jacket('#26355e', {
+    side: (
+      <>
+        <path d="M66 98L60 108L64 114L60 118L74 146Q74 124 70 108z" fill="#31457a" />
+        <Line d="M56 160H67" color="#18233f" w={2.4} />
+        <circle cx="70" cy="152" r="1.8" fill={gold} />
+        <circle cx="70" cy="164" r="1.8" fill={gold} />
+      </>
+    ),
+    cuff: '#1f2c50',
+  }),
+  cravate: {
+    body: (
+      <>
+        <path d="M75 105H85L83 114H77z" fill="#8f2342" />
+        <path d="M77 114H83L88 152L80 162L72 152z" fill="#b22c53" />
+        <Line d="M76 128L84 122M75 138L85.500 131M74 148L87 140" color="#f3b8c6" w={1.8} />
+      </>
+    ),
+  },
+  'chemise-wax': {
+    body: (
+      <>
+        <path d={collar} fill="#1d5fa8" />
+        {[
+          [66, 122],
+          [94, 122],
+          [66, 140],
+          [94, 140],
+          [66, 158],
+          [94, 158],
+          [66, 173],
+          [94, 173],
+        ].map(([x, y]) => waxTile(x, y))}
+        {shirtCollar('#ffc21f')}
+        {buttons('#ffffff')}
+      </>
+    ),
+    sleeve: <Sleeve color="#1d5fa8" length="short" w={17} cuff="#ffc21f" />,
+  },
+  'gilet-alsacien': {
+    body: (
+      <>
+        <path d="M65 100L58 101Q60 116 56 130L57 140Q57 152 55 166V180L80 186L105 180V166Q103 152 103 140L104 130Q100 116 102 101L95 100L80 128z" fill="#cf1f35" />
+        <Line d="M80 130V185M60 163H71M100 163H89" color="#8f1022" />
+        {buttons(gold, 76, [136, 146, 156, 166, 176])}
+        {buttons(gold, 84, [136, 146, 156, 166, 176])}
+      </>
+    ),
+  },
+  smoking: jacket('#221f2c', {
+    side: (
+      <>
+        <path d="M66 98Q56 108 60 122L74 152Q75 126 70 106z" fill="#4a4560" />
+        <Line d="M55 162H66" color="#4a4560" w={2.4} />
+        <path d="M55 126L63 124L62 131L57 132z" fill="#ffffff" />
+      </>
+    ),
+    front: <circle cx="73" cy="158" r="2" fill="#4a4560" />,
+    cuff: '#161420',
+  }),
+  'noeud-papillon': {
+    body: (
+      <>
+        <path d="M80 109L67 102Q64 109 67 117zM80 109L93 102Q96 109 93 117z" fill={red} />
+        <rect x="77" y="105.500" width="6" height="7.500" rx="2" fill="#a50c31" />
+      </>
+    ),
+  },
+  'pantalon-costume': trousers('#34314a', <Line d="M68 188L69 235" color="rgb(255 255 255 / 0.16)" />),
+  derbys: {
+    leg: (
+      <>
+        <path d={shoe} fill="#5a2f1c" />
+        <path d="M56 246H78.400V250H59Q55.500 249 56 246z" fill="#2a1710" />
+        <Line d="M63 239L71 240M62 242L70 243" color="#c9966f" w={1.2} />
+      </>
+    ),
+  },
 }

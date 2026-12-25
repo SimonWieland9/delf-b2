@@ -222,6 +222,7 @@ export interface Badge {
 
 export function badges(state: State, now = new Date()): Badge[] {
   const { log } = state
+  const man = state.avatar?.body === 'mann'
   const count = (...kinds: LogEntry['kind'][]) => log.filter((entry) => kinds.includes(entry.kind)).length
   const best = (test: (entry: LogEntry) => boolean) => log.filter(test).reduce((top, entry) => Math.max(top, entry.correct / entry.total), 0)
   const minutes = Math.floor(spokenSeconds(log) / 60)
@@ -231,9 +232,9 @@ export function badges(state: State, now = new Date()): Badge[] {
   const fullDays = [...byDay(log).values()].filter((entries) => reached(goalsOf(entries)) === 3).length
   return [
     { id: 'voice-1', title: 'Première voix', text: 'Zehn Minuten laut Französisch gesprochen', value: minutes, target: 10 },
-    { id: 'voice-2', title: 'Bavarde', text: 'Eine Stunde laut gesprochen', value: minutes, target: 60 },
+    { id: 'voice-2', title: man ? 'Bavard' : 'Bavarde', text: 'Eine Stunde laut gesprochen', value: minutes, target: 60 },
     { id: 'voice-3', title: 'Intarissable', text: 'Fünf Stunden laut gesprochen', value: minutes, target: 300 },
-    { id: 'stamps-3', title: 'Voyageuse', text: 'Drei Stempel gesammelt', value: stamps, target: 3 },
+    { id: 'stamps-3', title: man ? 'Voyageur' : 'Voyageuse', text: 'Drei Stempel gesammelt', value: stamps, target: 3 },
     { id: 'stamps-12', title: 'Tour complet', text: 'Alle zwölf Stationen besucht', value: stamps, target: 12 },
     { id: 'day', title: 'Carton plein', text: 'Alle drei Tagesziele an einem Tag', value: Math.min(fullDays, 1), target: 1 },
     { id: 'day-20', title: 'Vingt sur vingt', text: 'Zwanzig Tage mit allen drei Tageszielen', value: fullDays, target: 20 },

@@ -11,14 +11,28 @@ export interface Avatar {
   hairColor: string
   eyes: string
   figure: FigureId
+  /** Ohne Angabe ist es die weibliche Figur, die es zuerst gab. */
+  body?: BodyId
+  beard?: BeardId
   freckles?: boolean
   wear: Partial<Record<Slot, string>>
 }
 
 export type Look = Omit<Avatar, 'at' | 'name'>
 
-export const hairStyles = ['lang', 'wellen', 'pony', 'bob', 'kurz', 'raspel', 'locken', 'afro', 'dutt', 'zopf', 'zoepfe'] as const
+export const hairStyles = ['lang', 'wellen', 'pony', 'bob', 'kurz', 'raspel', 'locken', 'afro', 'dutt', 'zopf', 'zoepfe', 'scheitel', 'strubbel', 'tolle', 'undercut', 'kurzlocken', 'glatze'] as const
 export type HairId = (typeof hairStyles)[number]
+
+export type BodyId = 'frau' | 'mann'
+export const bodies: BodyId[] = ['frau', 'mann']
+
+export const beards = ['stoppeln', 'schnauz', 'kinnbart', 'vollbart'] as const
+export type BeardId = (typeof beards)[number]
+
+/** Alle Frisuren stehen allen offen. Zuerst kommen die, die zur gewählten Figur gezeichnet wurden. */
+const forMen: HairId[] = ['scheitel', 'strubbel', 'tolle', 'undercut', 'kurzlocken', 'kurz', 'raspel', 'glatze', 'afro', 'dutt']
+export const hairFor = (body: BodyId = 'frau'): HairId[] =>
+  body === 'mann' ? [...forMen, ...hairStyles.filter((hair) => !forMen.includes(hair))] : [...hairStyles]
 
 export const figures = { schmal: 0.9, mittel: 1, kraeftig: 1.13 }
 export type FigureId = keyof typeof figures
@@ -35,6 +49,13 @@ export const startLook: Look = {
   figure: 'mittel',
   // Angezogen wird sie von Hand, bis dahin trägt sie Unterwäsche.
   wear: {},
+}
+
+const firstHair: Record<BodyId, HairId> = { frau: startLook.hair, mann: 'scheitel' }
+
+/** Wechselt die Figur. Eine selbst gewählte Frisur bleibt, die vorgegebene wechselt mit, und der Bart fällt weg. */
+export function changeBody({ hair, body = 'frau' }: Look, next: BodyId): Partial<Look> {
+  return { body: next, beard: undefined, hair: hair === firstHair[body] ? firstHair[next] : hair }
 }
 
 /** Ohne Oberteil und Hose geht niemand aus dem Haus. */
@@ -54,6 +75,8 @@ export function lookOf(state: State): Look {
     hairColor: oneOf(hairColors, avatar.hairColor, startLook.hairColor),
     eyes: oneOf(eyeColors, avatar.eyes, startLook.eyes),
     figure: oneOf(Object.keys(figures) as FigureId[], avatar.figure, startLook.figure),
+    body: oneOf(bodies, avatar.body, 'frau'),
+    beard: oneOf<BeardId | undefined>(beards, avatar.beard, undefined),
     freckles: avatar.freckles === true,
     wear,
   }

@@ -1,10 +1,10 @@
 import { Bone, Check, Footprints, Lock, MapPin, PawPrint, Plus, Shirt, Smile, Sparkles, Store as StoreIcon, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { dailyMeal, foods, garmentById, garments, toys, type Garment, type Slot } from '../content/boutique'
+import { dailyMeal, foods, garmentById, garments, sortFor, toys, type Garment, type Slot } from '../content/boutique'
 import { illnessNames } from '../content/life'
 import { stations } from '../content/route'
 import { locale, spaced, t, type Text } from '../i18n'
-import { eyeColors, figures, hairColors, hairStyles, lookOf, putOn, skins, startLook, type FigureId, type HairId, type Look } from '../lib/avatar'
+import { beards, bodies, changeBody, eyeColors, figures, hairColors, hairFor, lookOf, putOn, skins, startLook, type BeardId, type BodyId, type FigureId, type HairId, type Look } from '../lib/avatar'
 import { breedOf, breeds, choose, dogEyes, dogOf, scarves, type DogLook } from '../lib/dog'
 import { learningDays, openStations } from '../lib/journey'
 import { dogMood, happiness, healthOf, poseOf, wouldOvereat } from '../lib/cerise'
@@ -95,7 +95,15 @@ const hairNames: Record<HairId, Text> = {
   dutt: 'Dutt',
   zopf: 'Pferdeschwanz',
   zoepfe: 'Zwei Zöpfe',
+  scheitel: 'Seitenscheitel',
+  strubbel: 'Verwuschelt',
+  tolle: 'Tolle',
+  undercut: 'Undercut',
+  kurzlocken: 'Kurze Locken',
+  glatze: 'Glatze',
 }
+const bodyNames: Record<BodyId, Text> = { frau: 'Frau', mann: 'Mann' }
+const beardNames: Record<BeardId, Text> = { stoppeln: 'Stoppeln', schnauz: 'Schnauz', kinnbart: 'Kinnbart', vollbart: 'Vollbart' }
 const figureNames: Record<FigureId, Text> = { schmal: 'Schmal', mittel: 'Mittel', kraeftig: 'Kräftig' }
 
 function Swatches({ label, colors, value, onPick }: { label: Text; colors: string[]; value: string; onPick: (color: string) => void }) {
@@ -114,12 +122,27 @@ function Swatches({ label, colors, value, onPick }: { label: Text; colors: strin
 }
 
 function Looks({ look, onChange }: { look: Look; onChange: (change: Partial<Look>) => void }) {
+  const body = look.body ?? 'frau'
   return (
     <>
       <section>
+        <h3>{t('Figur')}</h3>
+        <div className="shelf small bodies" role="group" aria-label={t('Figur')}>
+          {bodies.map((id) => {
+            const next = id === body ? look : { ...look, ...changeBody(look, id) }
+            return (
+              <button key={id} type="button" aria-pressed={body === id} onClick={() => id !== body && onChange(changeBody(look, id))}>
+                <Avatar look={{ ...next, wear: { oben: 'tshirt', unten: 'jean' } }} view="22 -10 116 160" className="still" />
+                <strong>{t(bodyNames[id])}</strong>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+      <section>
         <h3>{t('Frisur')}</h3>
         <div className="shelf small" role="group" aria-label={t('Frisur')}>
-          {hairStyles.map((hair) => (
+          {hairFor(body).map((hair) => (
             <button key={hair} type="button" aria-pressed={look.hair === hair} onClick={() => onChange({ hair })}>
               <Avatar look={{ ...look, hair, wear: {} }} view="face" className="still" />
               <strong>{t(hairNames[hair])}</strong>
@@ -127,12 +150,25 @@ function Looks({ look, onChange }: { look: Look; onChange: (change: Partial<Look
           ))}
         </div>
       </section>
+      {body === 'mann' && (
+        <section>
+          <h3>{t('Bart')}</h3>
+          <div className="shelf small" role="group" aria-label={t('Bart')}>
+            {[undefined, ...beards].map((beard) => (
+              <button key={beard ?? 'ohne'} type="button" aria-pressed={look.beard === beard} onClick={() => onChange({ beard })}>
+                <Avatar look={{ ...look, beard, wear: {} }} view="face" className="still" />
+                <strong>{beard ? t(beardNames[beard]) : t('Ohne Bart')}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <Swatches label="Haarfarbe" colors={hairColors} value={look.hairColor} onPick={(hairColor) => onChange({ hairColor })} />
       <Swatches label="Hautfarbe" colors={skins} value={look.skin} onPick={(skin) => onChange({ skin })} />
       <Swatches label="Augenfarbe" colors={eyeColors} value={look.eyes} onPick={(eyes) => onChange({ eyes })} />
       <section>
-        <h3>{t('Figur')}</h3>
-        <div className="chips" role="group" aria-label={t('Figur')}>
+        <h3>{t('Statur')}</h3>
+        <div className="chips" role="group" aria-label={t('Statur')}>
           {(Object.keys(figures) as FigureId[]).map((figure) => (
             <button key={figure} type="button" aria-pressed={look.figure === figure} onClick={() => onChange({ figure })}>
               {t(figureNames[figure])}
@@ -306,7 +342,7 @@ function Closet({ look, list, onPick }: { look: Look; list: Garment[]; onPick: (
   return (
     <>
       {slots.map((slot) => {
-        const items = list.filter((item) => item.slot === slot)
+        const items = sortFor(look.body, list).filter((item) => item.slot === slot)
         return (
           items.length > 0 && (
             <section key={slot}>
@@ -600,16 +636,16 @@ interface Choice {
 
 const cityOf = (station: string | undefined) => stations.find(({ mission }) => mission.id === station)?.mission.city
 
-function goodsOf(station: string | undefined): Choice[] {
+function goodsOf(station: string | undefined, body?: BodyId): Choice[] {
   return [
-    ...garments.filter((garment) => garment.price > 0 && garment.station === station).map((garment) => ({ item: garment.id, price: garment.price, station, garment })),
+    ...sortFor(body, garments.filter((garment) => garment.price > 0 && garment.station === station)).map((garment) => ({ item: garment.id, price: garment.price, station, garment })),
     ...outfits.filter((outfit) => outfit.price && outfit.station === station).map((outfit) => ({ item: dogItem(outfit.id), price: outfit.price!, station, outfit: outfit.id })),
   ]
 }
 
 function Shop({ place, look, chosen, onChoose }: { place: string | undefined; look: Look; chosen: Choice | null; onChoose: (choice: Choice) => void }) {
   const state = useStore()
-  const goods = goodsOf(place)
+  const goods = goodsOf(place, look.body)
   const open = isOpen(state, place)
   const city = cityOf(place)
   const bought = goods.filter(({ item }) => owns(state, item)).length
