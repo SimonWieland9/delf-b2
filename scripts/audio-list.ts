@@ -5,7 +5,7 @@ import { modelDebates, modelTalks } from '../src/content/atelier/models'
 import { reflexUnits } from '../src/content/atelier/reflexes'
 import { sentenceUnits } from '../src/content/atelier/sentences'
 import { allGrammarItems } from '../src/content/grammar'
-import { lifeScenes } from '../src/content/life'
+import { encounters, lifeScenes } from '../src/content/life'
 import { missions } from '../src/content/missions'
 import { pronunciation } from '../src/content/pronunciation'
 import { dictations, placementDictation, placementTexts } from '../src/content/texts'
@@ -13,15 +13,22 @@ import { allVocab } from '../src/content/vocab'
 import { wheelTopics } from '../src/content/wheel'
 import { phraseGroups } from '../src/content/writing'
 import { audioKey, complete, voiceFor } from '../src/lib/audio-key'
+import { masculine } from '../src/lib/forms'
 import { linesOf, walkLines } from '../src/lib/life'
 import type { VoiceId } from '../src/lib/types'
 
 /** Alles, was die Plattform vorliest. Reihenfolge und Gruppe dienen nur der Übersicht. */
 export function audioList(): { key: string; voice: VoiceId; text: string; group: string }[] {
   const list = new Map<string, { key: string; voice: VoiceId; text: string; group: string }>()
-  const add = (group: string, text: string, voice: VoiceId = voiceFor(text)) => {
+  const record = (group: string, text: string, voice: VoiceId) => {
     const key = audioKey(voice, text)
     list.set(key, { key, voice, text, group })
+  }
+  // Was für die männliche Figur anders lautet, braucht einen zweiten Ton. «own» sind ihre eigenen Sätze.
+  const add = (group: string, text: string, voice: VoiceId = voiceFor(text), own = false) => {
+    record(group, text, voice)
+    const other = masculine(text)
+    if (other !== text) record(own ? 'own' : group, other, own ? 'marc' : voice)
   }
   for (const exercise of allListening) for (const doc of exercise.docs) for (const line of doc.lines) add('listening', line.text, line.voice)
   for (const text of placementTexts) if (text.skill === 'listening') add('listening', text.text)
@@ -29,7 +36,7 @@ export function audioList(): { key: string; voice: VoiceId; text: string; group:
   for (const mission of missions) {
     for (const turn of mission.turns) {
       add('mission', turn.partner, mission.voice)
-      add('mission', turn.model, 'claire')
+      add('mission', turn.model, 'claire', true)
     }
   }
   for (const prompt of allSpeaking) for (const question of prompt.debate) add('debate', question, 'julie')
@@ -41,22 +48,23 @@ export function audioList(): { key: string; voice: VoiceId; text: string; group:
   for (const topic of wheelTopics) add('wheel', topic.fr)
   for (const item of allVocab) add('vocab', complete(item.sentence, item.gap))
   for (const item of allGrammarItems) if (!item.placement) add('grammar', complete(item.prompt, item.answers[0]))
-  for (const unit of sentenceUnits) for (const task of unit.tasks) add('atelier', task.models[0], 'claire')
+  for (const unit of sentenceUnits) for (const task of unit.tasks) add('atelier', task.models[0], 'claire', true)
   for (const unit of reflexUnits) {
     for (const { cue, answer } of unit.items) {
       add('atelier', cue, 'julie')
-      add('atelier', answer, 'claire')
+      add('atelier', answer, 'claire', true)
     }
   }
   for (const deck of speakDecks) {
     for (const { cue, model } of deck.cards) {
       add('atelier', cue, 'julie')
-      add('atelier', model, 'claire')
+      add('atelier', model, 'claire', true)
     }
   }
-  for (const answers of Object.values(debateAnswers)) for (const answer of answers) add('atelier', answer, 'claire')
+  for (const answers of Object.values(debateAnswers)) for (const answer of answers) add('atelier', answer, 'claire', true)
   for (const talk of modelTalks) for (const part of talk.parts) add('atelier', part.text, talk.voice)
-  for (const debate of modelDebates) for (const turn of debate.turns) add('atelier', turn.text, turn.who === 'jury' ? 'julie' : 'claire')
-  for (const { text, voice } of [...lifeScenes.flatMap(linesOf), ...walkLines()]) add('life', text, voice)
+  for (const debate of modelDebates) for (const turn of debate.turns) add('atelier', turn.text, turn.who === 'jury' ? 'julie' : 'claire', turn.who !== 'jury')
+  const said = new Set([...lifeScenes.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'say' ? [beat.model] : beat.kind === 'pick' ? [beat.options[0]] : []))), ...encounters.map(({ options }) => options[0])])
+  for (const { text, voice } of [...lifeScenes.flatMap(linesOf), ...walkLines(encounters)]) add('life', text, voice, voice === 'claire' && said.has(text))
   return [...list.values()]
 }

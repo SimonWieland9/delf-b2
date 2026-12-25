@@ -25,6 +25,7 @@ import {
 import { useState } from 'react'
 import { locale, t, tc } from '../i18n'
 import { stations } from '../content/route'
+import { fit, ownLine } from '../lib/forms'
 import { examOf } from '../lib/goal'
 import { badges, earned, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
 import { logResult, useStore } from '../lib/store'
@@ -200,7 +201,7 @@ export function Journey() {
               {reachable && <Pay href={`reise/${mission.id}`} />}
               {done && (
                 <p className="postcard" lang="fr">
-                  {mission.postcard}
+                  {fit(mission.postcard)}
                 </p>
               )}
               {reachable && !done && (
@@ -271,7 +272,7 @@ export function MissionRun({ id }: { id: string }) {
       </>
     )
   }
-  const { mission } = station
+  const mission = fit(station.mission)
   const turn = mission.turns[index]
   const partner = turn && [{ voice: mission.voice, text: turn.partner }]
   const visited = missionDone(log, mission.id)
@@ -400,7 +401,7 @@ export function MissionRun({ id }: { id: string }) {
           <div className="model">
             <h3>{t('So könnte es klingen')}</h3>
             <p lang="fr">{turn.model}</p>
-            <PlayButton player={player} id="model" lines={[{ voice: 'claire', text: turn.model }]}>
+            <PlayButton player={player} id="model" lines={[ownLine(turn.model)]}>
               {t('Anhören')}
             </PlayButton>
             <p className="hint">{t('Gefällt dir eine Wendung? Sprich deine Antwort noch einmal und baue sie ein.')}</p>

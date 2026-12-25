@@ -3,6 +3,7 @@ import { paragraphTasks } from '../../content/atelier/paragraphs'
 import type { Move } from '../../content/atelier/types'
 import { spaced, t, tc } from '../../i18n'
 import { countWords } from '../../lib/correction'
+import { fit } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import { useSaved } from '../../lib/use'
 import { insertAt, AccentKeys } from '../Exercises'
@@ -18,7 +19,7 @@ export function MoveField({ number, move, value, rows = 3, onChange }: { number:
       <h2>
         <span className="number">{number}</span> {tc(move.label)}
       </h2>
-      <p>{tc(move.tip)}</p>
+      <p>{fit(tc(move.tip))}</p>
       <div className="chips" lang="fr">
         {move.starters.map((starter) => (
           <button
@@ -41,7 +42,7 @@ export function MoveField({ number, move, value, rows = 3, onChange }: { number:
 }
 
 export function ParagraphRun({ id }: { id: string }) {
-  const task = paragraphTasks.find((entry) => entry.id === id)
+  const task = fit(paragraphTasks.find((entry) => entry.id === id))
   const start = useStart()
   const [texts, setTexts, clear] = useSaved<string[]>(`absatz-${id}`, [])
   const [stage, setStage] = useState<'write' | 'compare' | 'done'>('write')

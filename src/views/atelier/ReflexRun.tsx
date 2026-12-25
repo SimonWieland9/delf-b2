@@ -2,6 +2,7 @@ import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { reflexUnits } from '../../content/atelier/reflexes'
 import { t, tc } from '../../i18n'
+import { fit, ownLine } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import { usePlayer, useSaved } from '../../lib/use'
 import { Done, Equalizer, PlayButton, PlayerError, useStart } from '../ui'
@@ -12,7 +13,7 @@ type Phase = 'cue' | 'think' | 'answer' | 'repeat'
 
 /** Läuft ohne Tippen: Satz hören, in der Pause umbauen, Lösung hören, nachsprechen. */
 export function ReflexRun({ id }: { id: string }) {
-  const unit = reflexUnits.find((entry) => entry.id === id)
+  const unit = fit(reflexUnits.find((entry) => entry.id === id))
   const start = useStart()
   const player = usePlayer()
   const [seconds, setSeconds] = useSaved('reflex-pause', 6)
@@ -52,7 +53,7 @@ export function ReflexRun({ id }: { id: string }) {
       await wait(seconds)
       if (!live()) return
       setPhase('answer')
-      if (!(await player.play('answer', [{ voice: 'claire', text: answer }])) || !live()) return live() && setRunning(false)
+      if (!(await player.play('answer', [ownLine(answer)])) || !live()) return live() && setRunning(false)
       setPhase('repeat')
       await wait(Math.max(3, seconds * 0.7))
       if (!live()) return
@@ -167,7 +168,7 @@ export function ReflexRun({ id }: { id: string }) {
                   <br />
                   <strong>{answer}</strong>
                 </p>
-                <PlayButton player={player} id={cue} lines={[{ voice: 'claire', text: answer }]}>
+                <PlayButton player={player} id={cue} lines={[ownLine(answer)]}>
                   {t('Anhören')}
                 </PlayButton>
               </li>

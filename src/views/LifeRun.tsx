@@ -5,6 +5,7 @@ import { allVocab } from '../content/vocab'
 import { spaced, t, tc } from '../i18n'
 import { happiness, healthOf, poseOf, dogMood } from '../lib/cerise'
 import { countWords } from '../lib/correction'
+import { fit, ownLine } from '../lib/forms'
 import { choicesOf, needed, nextWalk, timesPlayed, type Choice } from '../lib/life'
 import { addErrors, addOwn, getState, logResult, setDraft, useStore } from '../lib/store'
 import { checkText } from '../lib/textcheck'
@@ -98,7 +99,7 @@ function Options({ choices, given, why, player, onPick }: { player: Player; choi
           <p>
             <strong>{right ? t('Richtig.') : t('Falsch.')}</strong> {tc(why)}
           </p>
-          <PlayButton player={player} id="answer" lines={[{ voice: 'claire', text: choices.find((choice) => choice.right)!.text }]}>
+          <PlayButton player={player} id="answer" lines={[ownLine(choices.find((choice) => choice.right)!.text)]}>
             {t('Richtige Antwort hören')}
           </PlayButton>
         </div>
@@ -141,7 +142,7 @@ function Model({ player, text, audio }: { player: Player; text: string; audio?: 
         </p>
       ))}
       {audio && (
-        <PlayButton player={player} id="model" lines={[{ voice: 'claire', text }]}>
+        <PlayButton player={player} id="model" lines={[ownLine(text)]}>
           {t('Anhören')}
         </PlayButton>
       )}
@@ -440,7 +441,7 @@ const firstLines = (scene: LifeScene, beat: Beat): Line[] => ('partner' in beat 
 const fresh = { index: -1, points: 0, total: 0, free: 0 }
 
 export function LifeRun({ id }: { id: string }) {
-  const scene = sceneById.get(id)
+  const scene = fit(sceneById.get(id))
   const state = useStore()
   const start = useStart()
   const player = usePlayer()

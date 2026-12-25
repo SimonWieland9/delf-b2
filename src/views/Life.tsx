@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
 import { locale, t, type Text } from '../i18n'
 import { healthOf } from '../lib/cerise'
+import { fit } from '../lib/forms'
 import { careerOf, diary, jobOf, playedToday, sceneOfDay, timesPlayed } from '../lib/life'
 import { isDone, storedPlan } from '../lib/plan'
 import { setSettings, useStore } from '../lib/store'
@@ -27,7 +28,7 @@ function Today() {
       <div>
         <p className="meta">{done ? t('Heute schon geschafft: {title}', { title: done.title }) : t('Deine Situation für heute')}</p>
         <h2 lang="fr">{scene.title}</h2>
-        <p lang="fr">{scene.situation}</p>
+        <p lang="fr">{fit(scene.situation)}</p>
         <p className="purpose">
           <strong>{t(goals[scene.goal].title)}.</strong> {t(goals[scene.goal].text)}
         </p>

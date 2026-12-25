@@ -21,10 +21,10 @@ export interface Correction {
 }
 
 /** Auftrag für Gesprochenes. Die Erkennung schreibt ohne Satzzeichen und wählt manchmal ein gleich klingendes Wort. */
-export function speechPrompt(task: string, passages: { question: string; text: string }[]): string {
+export function speechPrompt(task: string, passages: { question: string; text: string }[], man = false): string {
   const explain = language() === 'fr' ? 'einfachem Französisch' : 'Deutsch'
   const types = Object.keys(mistakeTypes).filter((type) => type !== 'accent' && type !== 'spelling')
-  return `Du korrigierst, was eine Lernende auf Niveau B2 in einer mündlichen Übung auf Französisch gesagt hat. Eine Spracherkennung hat es aufgeschrieben.
+  return `Du korrigierst, was ${man ? 'ein Lernender' : 'eine Lernende'} auf Niveau B2 in einer mündlichen Übung auf Französisch gesagt hat. Eine Spracherkennung hat es aufgeschrieben.
 
 Regeln:
 - Der Text hat keine Satzzeichen. Teile ihn zuerst für dich in Sätze ein. Prüfe dann jeden Satz auf Satzstellung, Verbform und Zeit, Pronomen, Präpositionen, Artikel, Verneinung und wörtlich aus dem Deutschen übersetzte Wendungen.
