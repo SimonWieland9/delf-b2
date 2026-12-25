@@ -2,6 +2,8 @@ import { CalendarPlus } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import { calendarFile, googleLink } from '../lib/calendar'
+import { examOf } from '../lib/goal'
+import { dayKey } from '../lib/journey'
 import { storedPlan } from '../lib/plan'
 import { setSettings, useStore } from '../lib/store'
 import { readLocal, removeLocal, writeLocal } from '../lib/use'
@@ -12,13 +14,16 @@ const timeKey = 'delf-b2-lernzeit'
 
 /** Lernzeit und Prüfungstermine für den eigenen Kalender. Er erinnert auch, wenn die Seite zu ist. */
 export function Reminders() {
-  const { settings, placement } = useStore()
+  const state = useStore()
+  const { settings, placement } = state
+  const exam = examOf(state)
+  const around = (days: number) => exam && dayKey(new Date(exam.getTime() + days * 86_400_000))
   const [time, setTime] = useState(() => readLocal(timeKey) ?? '18:30')
   const minutes = storedPlan()?.budget ?? placement.self?.minutes ?? 45
   return (
     <section className="panel">
       <h2>{t('Termine und Erinnerung')}</h2>
-      <p>{t('Dein Kalender erinnert dich jeden Tag ans Lernen, an die Probeprüfungen und an die Prüfung. Eine feste Zeit hilft mehr als gute Vorsätze.')}</p>
+      <p>{exam ? t('Dein Kalender erinnert dich jeden Tag ans Lernen, an die Probeprüfungen und an die Prüfung. Eine feste Zeit hilft mehr als gute Vorsätze.') : t('Dein Kalender erinnert dich jeden Tag ans Lernen. Eine feste Zeit hilft mehr als gute Vorsätze.')}</p>
       <div className="fields">
         <label>
           {t('Tägliche Lernzeit')}
@@ -33,23 +38,25 @@ export function Reminders() {
             }}
           />
         </label>
-        <label>
-          {t('Mündliche Prüfung')}
-          <input
-            type="date"
-            min="2027-03-01"
-            max="2027-03-31"
-            value={settings?.oral ?? ''}
-            onChange={(event) => setSettings({ oral: event.target.value || undefined })}
-          />
-        </label>
+        {exam && (
+          <label>
+            {t('Mündliche Prüfung')}
+            <input
+              type="date"
+              min={around(-30)!}
+              max={around(30)!}
+              value={settings?.oral ?? ''}
+              onChange={(event) => setSettings({ oral: event.target.value || undefined })}
+            />
+          </label>
+        )}
       </div>
       <div className="row">
-        <button type="button" onClick={() => download('delf-b2.ics', 'text/calendar', calendarFile(time, minutes, settings?.oral))}>
+        <button type="button" onClick={() => download('delf-b2.ics', 'text/calendar', calendarFile(time, minutes, state))}>
           <CalendarPlus aria-hidden="true" />
           {t('Kalenderdatei laden')}
         </button>
-        <a className="button" href={googleLink(time, minutes)} target="_blank" rel="noreferrer">
+        <a className="button" href={googleLink(time, minutes, state)} target="_blank" rel="noreferrer">
           {t('Lernzeit in Google Kalender')}
         </a>
       </div>

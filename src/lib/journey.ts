@@ -1,5 +1,6 @@
 import { mockExams } from '../content'
 import { stations } from '../content/route'
+import { daysToExam } from './goal'
 import { mockResult } from './forecast'
 import type { Text } from '../i18n'
 import type { LogEntry, State } from './store'
@@ -96,9 +97,15 @@ export function counted(log: LogEntry[]): LogEntry[] {
 
 export const totalKilometres = (log: LogEntry[]) => Math.round(counted(log).reduce((sum, entry) => sum + kilometres(entry), 0))
 
-export function openStations(log: LogEntry[], now = new Date()): number {
+/**
+ * Offene Stationen, nach Kilometern. Vor einer Prüfung öffnet sich zuletzt alle zwei Tage eine von selbst, damit keine
+ * verschlossen bleibt. Was sie schon besucht hat, bleibt offen, auch wenn sich das Ziel ändert.
+ */
+export function openStations({ log, settings }: Pick<State, 'log' | 'settings'>, now = new Date()): number {
   const total = totalKilometres(log)
-  return stations.filter((station) => station.km <= total || station.opens <= now).length
+  const days = daysToExam({ settings }, now)
+  const visited = stations.findLastIndex((station) => missionDone(log, station.mission.id)) + 1
+  return Math.max(visited, stations.filter((station) => station.km <= total || days <= station.daysBefore).length)
 }
 
 export const missionDone = (log: LogEntry[], id: string) => log.find((entry) => entry.kind === 'mission' && entry.ref === id)

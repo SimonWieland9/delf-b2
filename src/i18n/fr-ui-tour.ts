@@ -2,8 +2,8 @@
 export const tour = {
   // Ankommen
   'Willkommen bei DELF B2': 'Bienvenue sur DELF B2',
-  'Hier bereitest du dich Schritt für Schritt auf die Prüfung vor, begleitet von der Hündin Cerise.':
-    'Ici, tu prépares l’examen pas à pas, en compagnie de la chienne Cerise.',
+  'Hier lernst du Französisch auf dem Niveau B2, mit oder ohne Prüfung, begleitet von der Hündin Cerise.':
+    'Ici, tu apprends le français au niveau B2, avec ou sans examen, en compagnie de la chienne Cerise.',
   'Ohne Konto weiter': 'Continuer sans compte',
   'Ohne Konto liegt dein Lernstand nur auf diesem Gerät. Ein Konto kannst du später unter «Profil» erstellen und alles mitnehmen.':
     'Sans compte, tes progrès restent uniquement sur cet appareil. Tu pourras créer un compte plus tard sous « Profil » et tout emporter.',
