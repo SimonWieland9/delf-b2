@@ -5,6 +5,7 @@ import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
 import { useRoute } from './lib/route'
 import { useDay, useNewVersion } from './lib/version'
+import { openPage } from './lib/stopwatch'
 import { hasSaveFailed, useStore } from './lib/store'
 import { balance } from './lib/purse'
 import { Cherries } from './scenes/Friends'
@@ -151,6 +152,7 @@ export function App() {
   const outdated = useNewVersion()
   useEffect(() => {
     scrollTo(0, 0)
+    openPage(path)
     return stopAudio
   }, [path])
   useEffect(() => {

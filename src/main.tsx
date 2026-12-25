@@ -5,6 +5,7 @@ import { loadLanguage } from './i18n'
 import { initOwner, ownerChanged } from './lib/account'
 import { backUp, keepStorage, lastBackup } from './lib/backup'
 import { getState, initStore, localStorageAdapter } from './lib/store'
+import { startStopwatch } from './lib/stopwatch'
 import { watchOtherTabs } from './lib/tabs'
 import { Rescue } from './views/Rescue'
 import { startSync } from './lib/sync'
@@ -46,6 +47,7 @@ const ready = readable()
 await loadLanguage()
 if (ready) {
   watchOtherTabs()
+  startStopwatch()
   void startSync().catch(() => undefined)
   // Sichert beim Start und jedes Mal, wenn die Seite in den Hintergrund geht.
   void backUp(getState())

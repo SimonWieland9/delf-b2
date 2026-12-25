@@ -1,13 +1,15 @@
+import { Timer } from 'lucide-react'
 import { locale, t, type Text } from '../i18n'
 import { forecast, goalPoints } from '../lib/forecast'
 import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
-import { currentPhase, phases, weekCounts, type ExamKind } from '../lib/plan'
+import { currentPhase, examStep, phases, weekCounts, type ExamKind } from '../lib/plan'
 import { buildProfile, scale, skillLabels } from '../lib/profile'
 import { examDate } from '../lib/schedule'
 import { useStore } from '../lib/store'
+import { examPace } from '../lib/tempo'
 import type { Skill } from '../lib/types'
 import { Cherries } from '../scenes/Friends'
-import { skillLook } from './look'
+import { Meter, skillLook } from './look'
 import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
 
 export const daysToExam = (now = new Date()) => Math.max(0, Math.ceil((examDate.getTime() - now.getTime()) / 86_400_000))
@@ -144,6 +146,49 @@ const tabs: { id: string; label: Text }[] = [
   { id: 'themen', label: 'Was sitzt' },
 ]
 
+const paceText: Record<'fast' | 'tight' | 'slow', Text> = {
+  fast: 'Du hast genug Zeit.',
+  tight: 'Das reicht, aber knapp.',
+  slow: 'In der Prüfung würde die Zeit nicht reichen.',
+}
+
+/** Vergleich ihrer Zeiten mit der Prüfungszeit. Steht nur hier, nie während einer Übung. */
+function ExamPace() {
+  const state = useStore()
+  return (
+    <section className="panel pace">
+      <h2>{t('Deine Zeit in der Prüfung')}</h2>
+      {examPace(state.tempo).map(({ part, allowed, needed, verdict }) => {
+        const skill = part === 'lesen' ? 'reading' : 'writing'
+        return (
+          <div key={part} className={`tone-${skillLook[skill].tone}`}>
+            <p>
+              <strong>{part === 'lesen' ? t('Lesen, je Übung') : t('Schreiben, ganzer Text')}</strong>
+              <span>{needed ? t('{needed} Min., erlaubt {allowed}', { needed, allowed }) : t('{minutes} Min.', { minutes: allowed })}</span>
+            </p>
+            {needed && <Meter share={Math.min(1, needed / allowed)} />}
+            <p className="hint">
+              {verdict
+                ? t(paceText[verdict])
+                : part === 'lesen'
+                  ? t('Der Vergleich kommt nach zwei Leseübungen «Wie in der Prüfung».')
+                  : t('Der Vergleich kommt nach zwei Texten mit etwa 250 Wörtern.')}
+            </p>
+            {(verdict === 'slow' || verdict === 'tight') && (
+              <a className="button" href={`#/${examStep(state, skill).href}`}>
+                <Timer aria-hidden="true" />
+                {part === 'lesen' ? t('Leseübung auf Zeit') : t('Text mit Prüfungszeit schreiben')}
+              </a>
+            )}
+          </div>
+        )
+      })}
+      <p className="hint">{t('Beim Hören gibt der Ton das Tempo vor, beim Sprechen die Prüfungskommission.')}</p>
+      <p className="hint">{t('Die Zeitangaben in der App passen sich deinem Tempo an. Pausen zählen nicht mit.')}</p>
+    </section>
+  )
+}
+
 export function Progress({ tab }: { tab: string }) {
   const state = useStore()
   const profile = buildProfile(state)
@@ -170,6 +215,7 @@ export function Progress({ tab }: { tab: string }) {
           </div>
           <div>
             <Roadmap />
+            <ExamPace />
             <Voice />
           </div>
         </div>

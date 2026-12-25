@@ -183,7 +183,7 @@ export function minutesFor(href: string, state: State): number | undefined {
   const step = storedPlan()?.steps.find((entry) => entry.href === href)
   if (!step) return
   const left = remaining(step, state).length
-  return left ? (step.kind === 'new' ? newMinutes(left) : reviewMinutes(left)) : undefined
+  return left ? (step.kind === 'new' ? newMinutes(left, state) : reviewMinutes(left, state)) : undefined
 }
 
 /** Höchster Verdienst je Übung in einer Gruppe, für Übersichten */

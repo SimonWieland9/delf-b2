@@ -276,3 +276,9 @@ a:hover .pay .cherries { rotate: -14deg; }
 .needs .low .lucide { color: var(--wrong); }
 .notice.sick p { margin-block-end: 0.8rem; }
 .mood > .button, .mood > button { margin-block: 0.25rem; margin-inline-end: 0.4rem; }
+
+/* Vergleich mit der Prüfungszeit */
+.pace > div { margin-block: 0.9rem 1.2rem; }
+.pace > div > p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin-block-end: 0.35rem; }
+.pace .hint { margin-block: 0.4rem 0; }
+.pace .button { margin-block-start: 0.6rem; }
