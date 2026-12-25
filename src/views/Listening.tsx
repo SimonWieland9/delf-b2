@@ -2,7 +2,8 @@ import { Headphones, LifeBuoy, Play, Square, Timer } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { t, tc, type Text } from '../i18n'
 import { allListening } from '../content'
-import { logResult } from '../lib/store'
+import { isRepeat } from '../lib/forecast'
+import { getState, logResult } from '../lib/store'
 import type { ListeningDoc, ListeningExercise } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
@@ -220,7 +221,9 @@ export function ListeningRun({ id }: { id: string }) {
             <button type="button" onClick={() => setMode('exam')}>
               <Tile icon={Timer} tone="listening" />
               <strong>{t('Wie in der Prüfung')}</strong>
-              <span>{t('Normales Tempo, begrenzte Durchgänge. Zählt für deine Prognose.')}</span>
+              <span>{isRepeat(getState().log, { ref: id, skill: 'listening', at: new Date().toISOString() })
+                  ? t('Normales Tempo, begrenzte Durchgänge. Zählt nicht für deine Prognose, weil du die Übung noch kennst.')
+                  : t('Normales Tempo, begrenzte Durchgänge. Zählt für deine Prognose.')}</span>
             </button>
             <button type="button" onClick={() => setMode('help')}>
               <Tile icon={LifeBuoy} tone="sun" />

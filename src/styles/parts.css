@@ -1,7 +1,7 @@
 /* Listen */
 .list { list-style: none; padding: 0.35rem; margin: 0 0 1.5rem; background: var(--card); border-radius: var(--round); box-shadow: var(--shadow); }
 .fold > :is(.list, .topic-map) { margin-block-end: 0.8rem; }
-.fold > button { margin-block-end: 1rem; }
+.fold > .row { margin-block: 0 1rem; }
 .list :is(a, button) {
   position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; justify-content: stretch; gap: 0.15rem 0.9rem; inline-size: 100%; min-block-size: 3.6rem;
   padding: 0.75rem 2.6rem 0.75rem 1rem; background: none; border: 0; border-radius: 1.1rem; color: inherit; text-align: start; text-decoration: none; font-weight: 400;
@@ -214,3 +214,10 @@ kbd { display: none; }
 .submit { flex-wrap: wrap; }
 .submit .ask { order: -1; flex: 1 0 100%; margin: 0.4rem 0 0; font-size: 0.95rem; font-weight: 550; }
 .ear { margin-block-end: 0.8rem; }
+
+/* Nochmals lösen */
+.past-line { display: flex; align-items: flex-start; gap: 0.5rem; margin-block: 0 1rem; color: var(--soft); font-size: 0.95rem; }
+.past-line .lucide { flex: none; inline-size: 1.15rem; block-size: 1.15rem; margin-block-start: 0.2rem; }
+.again-order { inline-size: fit-content; margin-block: 1rem; background: var(--card); }
+.again-order [aria-pressed='true'] { background: var(--ground); }
+.list em.low { color: var(--wrong); background: var(--wrong-wash); }

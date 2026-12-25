@@ -14,6 +14,26 @@ export const go = (path: string) => {
   location.hash = `#/${path}`
 }
 
+// Neustart ------------------------------------------------------------------
+
+let runs = 0
+const runListeners = new Set<() => void>()
+
+/** Beginnt die offene Übung von vorn. */
+export function restart() {
+  runs++
+  runListeners.forEach((listener) => listener())
+}
+
+export const useRuns = () =>
+  useSyncExternalStore(
+    (listener) => {
+      runListeners.add(listener)
+      return () => runListeners.delete(listener)
+    },
+    () => runs,
+  )
+
 // Herkunft ------------------------------------------------------------------
 // Eine Übung lässt sich vom Tagesplan, aus einer Liste oder vom Prüfungsstoff aus öffnen. Zurück geht es dorthin.
 

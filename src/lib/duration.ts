@@ -10,9 +10,11 @@ import { vocabThemes } from '../content/vocab'
 import { modelTexts, phraseGroups } from '../content/writing'
 import { allUnits } from './atelier'
 import { countWords } from './correction'
+import { isRepeat } from './forecast'
 import { walkLength } from './life'
 import { mistakeCards, weakCards } from './mastery'
-import { nextOrder, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, travelStops } from './rounds'
+import { cardsOfTopic } from './past'
+import { nextOrder, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, pickSeen, travelStops } from './rounds'
 import type { LogKind, State } from './store'
 import { paceOf, paceType, type PaceType } from './tempo'
 import type { Dictation, ListeningExercise, ReadingExercise } from './types'
@@ -97,6 +99,7 @@ const practice: Record<string, (id: string, state: State) => number | undefined 
       )
     )
   },
+  nochmals: (id, { cards }) => perReview * pickSeen(cardsOfTopic(id), cards).length,
   schwach: (_, state) => perReview * weakCards(state, perWeak).length,
   fehlerrunde: (_, state) => perReview * mistakeCards(state, perMistakes).length,
   lektion: (id) => find(lessons, id)?.minutes,
@@ -148,7 +151,7 @@ const finished: Record<string, LogKind[]> = {
   zeitreise: ['verbs'],
   lektion: ['lesson'],
 }
-const cardPages = ['grammatik', 'wortschatz', 'schwach', 'fehlerrunde']
+const cardPages = ['grammatik', 'wortschatz', 'nochmals', 'schwach', 'fehlerrunde']
 
 export interface Run {
   /** Beginn der Übung */
@@ -179,9 +182,9 @@ export function finishedMinutes(href: string, state: State, { since, known }: Ru
   return times * (baseMinutes(href, state) ?? 0)
 }
 
-/** Wurde die Übung unter Prüfungsbedingungen gelöst? Texte zählen erst mit ungefähr der verlangten Länge. */
+/** Wurde die Übung unter Prüfungsbedingungen gelöst? Texte zählen erst mit ungefähr der verlangten Länge, bekannte Lesetexte gar nicht. */
 export function underExamRules(href: string, state: State, since: string): boolean {
   const [, first, id] = href.split('/')
-  if (first === 'lesen') return state.log.some((entry) => entry.at >= since && entry.kind === 'exercise' && entry.ref === id)
+  if (first === 'lesen') return state.log.some((entry) => entry.at >= since && entry.kind === 'exercise' && entry.ref === id && !isRepeat(state.log, entry))
   return first === 'schreiben' && state.writings.some((entry) => entry.at >= since && entry.promptId === id && countWords(entry.text) >= 230)
 }

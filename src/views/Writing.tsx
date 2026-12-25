@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { language, spaced, t, tc, type Text } from '../i18n'
 import { allWriting } from '../content'
@@ -356,6 +357,16 @@ export function WritingPage({ id }: { id: string }) {
         </p>
       </details>
       <WritingDetail key={writing.id} writing={writing} prompt={prompt} />
+      {writing.promptId !== 'w-placement' && (
+        <section>
+          <h2>{t('Dasselbe Thema nochmals schreiben')}</h2>
+          <p>{t('Du beginnst mit einem leeren Blatt. Dieser Text bleibt erhalten.')}</p>
+          <a className="button" href={`#/${prompt.mock ? `pruefung/${prompt.mock}/schreiben` : `ueben/schreiben/${prompt.id}`}`}>
+            <RotateCcw aria-hidden="true" />
+            {t('Nochmals schreiben')}
+          </a>
+        </section>
+      )}
     </>
   )
 }
