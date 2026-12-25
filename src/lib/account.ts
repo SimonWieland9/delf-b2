@@ -65,6 +65,14 @@ export function shelve() {
   localStorage.setItem(shelfKey(owner), JSON.stringify(personalItems()))
 }
 
+/** Entfernt alles, was auf diesem Gerät zur offenen Person gehört. Danach muss die Seite neu laden. */
+export function forgetOwner() {
+  const gone = owner
+  for (const key of Object.keys(personalItems())) localStorage.removeItem(key)
+  changeOwner(null)
+  localStorage.removeItem(shelfKey(gone))
+}
+
 /**
  * Wechselt die Person im Speicher. Danach muss die Seite neu laden.
  * Mit `carry` nimmt sie den offenen Lernstand ins neue Konto mit, sonst bleibt er in der Ablage.

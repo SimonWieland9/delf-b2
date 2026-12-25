@@ -1,8 +1,9 @@
 import { language, t } from '../i18n'
 import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
-import { changeOwner, getOwner, ownerChanged, shelve } from './account'
+import { changeOwner, forgetOwner, getOwner, ownerChanged, shelve } from './account'
 import { CorrectionError, setAsk, type Ask } from './ai'
+import { dropBackups } from './backup'
 import { mergeStates, sameState } from './merge'
 import { closeStore, getState, isEmptyState, onUpdate, parseState, replaceState } from './store'
 
@@ -94,6 +95,39 @@ export async function syncNow(): Promise<void> {
 const carryKey = 'konto-uebernahme-delf-b2'
 const takesAlong = (user: User) => localStorage.getItem(carryKey) === user.email?.toLowerCase()
 
+// Links aus Mails -------------------------------------------------------------
+
+/** Übersteht das Neuladen, wenn der Link zu einem anderen Konto wechselt. */
+const recoveryKey = 'passwort-neu'
+export type MailLink = 'new-password' | 'expired' | null
+let mailLink: MailLink = null
+
+function setMailLink(next: MailLink) {
+  mailLink = next
+  if (next === 'new-password') sessionStorage.setItem(recoveryKey, '1')
+  else sessionStorage.removeItem(recoveryKey)
+  listeners.forEach((listener) => listener())
+}
+
+/** Liest den Link, bevor Supabase ihn aus der Adresse entfernt. */
+function readMailLink() {
+  if (/^#error/.test(location.hash)) setMailLink('expired')
+  else if (/[#&]type=recovery(&|$)/.test(location.hash) || sessionStorage.getItem(recoveryKey)) setMailLink('new-password')
+}
+
+export const endMailLink = () => setMailLink(null)
+
+/** Kam die Person über einen Link aus einer Mail, der sie zum Profil führt? */
+export function useMailLink(): MailLink {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => mailLink,
+  )
+}
+
 /** Ab hier gehört der Speicher einer anderen Person, deshalb beginnt die Seite von vorn. */
 function startOver() {
   signedIn = false
@@ -104,6 +138,7 @@ function startOver() {
 /** Lädt die Bibliothek erst nach dem Start, damit die Seite nicht darauf wartet. */
 export async function startSync() {
   if (!url || !publishableKey) return
+  readMailLink()
   const { createClient } = await import('@supabase/supabase-js')
   const db = createClient(url, publishableKey)
   client = db
@@ -114,6 +149,10 @@ export async function startSync() {
     const user = session?.user
     signedIn = user !== undefined && user.id === getOwner()?.id
     if (signedIn !== before) setAsk(signedIn ? askServer(db) : null)
+    if (event === 'INITIAL_SESSION' && mailLink) {
+      if (!user) setMailLink('expired')
+      location.replace('#/profil')
+    }
     if (user && !signedIn) {
       // Beim Start ist das ein unterbrochener Wechsel oder der Link aus der Bestätigungsmail. Sonst regelt es signIn, auch für andere Fenster.
       if (event !== 'INITIAL_SESSION') return
@@ -233,6 +272,66 @@ export async function signUp(email: string, password: string, carry: boolean): P
     // Ohne Speicher bleibt der Lernstand ohne Konto einfach für sich.
   }
   return { confirm: true }
+}
+
+/** Schickt einen Link, mit dem man ein neues Passwort setzt. Ob es zur Adresse ein Konto gibt, verrät die Antwort nicht. */
+export async function requestPassword(email: string): Promise<string | null> {
+  if (!client) return t('Der Abgleich ist nicht eingerichtet.')
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
+  switch (error?.code) {
+    case undefined:
+      return error ? t('Das hat nicht geklappt. Prüfe die Internetverbindung.') : null
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return t('Gerade wurden zu viele Mails verschickt. Versuche es in einer Stunde noch einmal.')
+    case 'email_address_invalid':
+    case 'validation_failed':
+      return t('Diese E-Mail-Adresse ist ungültig.')
+    default:
+      return t('Die Seite kann dir gerade keine Mail schicken. Melde dich bei der Person, von der du den Link zur Seite hast.')
+  }
+}
+
+export async function changePassword(password: string): Promise<string | null> {
+  if (!client) return t('Der Abgleich ist nicht eingerichtet.')
+  const { error } = await client.auth.updateUser({ password })
+  switch (error?.code) {
+    case undefined:
+      if (error) return t('Das hat nicht geklappt. Prüfe die Internetverbindung.')
+      endMailLink()
+      return null
+    case 'same_password':
+      return t('Das ist schon dein Passwort. Nimm ein anderes.')
+    case 'weak_password':
+      return t('Dieses Passwort ist zu einfach. Nimm ein längeres, am besten aus mehreren Wörtern.')
+    default:
+      return t('Das Passwort konnte nicht geändert werden. Melde dich ab und wieder an und versuche es noch einmal.')
+  }
+}
+
+/** Alles, was der Server über die angemeldete Person weiss, als lesbares JSON. */
+export async function myData(): Promise<string | null> {
+  if (!client || !signedIn) return null
+  await syncNow()
+  const { data, error } = await client.rpc('meine_daten')
+  return error || !data ? null : JSON.stringify(data, null, 2)
+}
+
+/** Löscht das Konto auf dem Server und alles, was auf diesem Gerät dazugehört. */
+export async function deleteAccount(): Promise<string | null> {
+  if (!client || !signedIn) return t('Der Abgleich ist nicht eingerichtet.')
+  clearTimeout(timer)
+  await running
+  const { error } = await client.rpc('konto_loeschen')
+  if (error) return t('Das Konto konnte nicht gelöscht werden. Es wurde nichts verändert.')
+  leaving = true
+  signedIn = false
+  closeStore()
+  await dropBackups()
+  await Promise.race([client.auth.signOut({ scope: 'local' }), new Promise((resolve) => setTimeout(resolve, 3000))]).catch(() => undefined)
+  forgetOwner()
+  startOver()
+  return null
 }
 
 /**

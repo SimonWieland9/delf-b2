@@ -155,17 +155,17 @@ export const app = {
 
   // Profil
   Profil: 'Profil',
-  Angemeldet: 'Connectée',
+  Angemeldet: 'Session ouverte',
   'Dein Konto': 'Ton compte',
-  'Angemeldet als': 'Connectée avec',
-  'Angemeldet als {email}': 'Connectée avec {email}',
+  'Angemeldet als': 'Compte utilisé :',
+  'Angemeldet als {email}': 'Compte utilisé : {email}',
   'Bitte neu anmelden': 'Reconnecte-toi',
   'Die Anmeldung von {email} ist abgelaufen. Der Lernstand auf diesem Gerät ist noch da.':
     'La connexion de {email} a expiré. Les progrès sur cet appareil sont toujours là.',
   'Dein letzter Stand ist noch nicht hochgeladen. Er bleibt auf diesem Gerät und wird abgeglichen, sobald du dich hier wieder anmeldest.':
     'Tes derniers progrès ne sont pas encore envoyés. Ils restent sur cet appareil et seront synchronisés dès que tu te reconnecteras ici.',
   'Trotzdem abmelden': 'Me déconnecter quand même',
-  'Angemeldet bleiben': 'Rester connectée',
+  'Angemeldet bleiben': 'Garder ma session ouverte',
   'Der Speicher des Browsers ist voll. Es wurde nichts verändert.': 'La mémoire du navigateur est pleine. Rien n’a été modifié.',
   'Wem gehört dieser Lernstand?': 'À qui sont ces progrès ?',
   'Auf diesem Gerät wurde schon ohne Anmeldung gelernt. Hast du das gelernt?': 'Quelqu’un a déjà étudié sur cet appareil sans se connecter. C’était toi ?',
@@ -209,5 +209,5 @@ export const app = {
   Kirschohrringe: 'Boucles d’oreilles cerises',
   Blumenkranz: 'Couronne de fleurs',
   Krone: 'Couronne',
-  Doktorhut: 'Chapeau de diplômée',
+  Doktorhut: 'Toque de fin d’études',
 }

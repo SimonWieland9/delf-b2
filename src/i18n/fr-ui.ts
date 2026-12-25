@@ -1,5 +1,6 @@
 import { app } from './fr-ui-app'
 import { workshop } from './fr-ui-atelier'
+import { account } from './fr-ui-account'
 import { goal } from './fr-ui-goal'
 import { learn } from './fr-ui-learn'
 import { uiLife } from './fr-ui-life'
@@ -9,6 +10,7 @@ import { tour } from './fr-ui-tour'
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
   ...app,
+  ...account,
   ...goal,
   ...learn,
   ...uiLife,
@@ -405,8 +407,8 @@ export const ui = {
   'Gerade ist viel los. Versuche es in einer Minute noch einmal.': 'Il y a beaucoup de demandes en ce moment. Réessaie dans une minute.',
   'Der Text ist zu lang für die direkte Korrektur.': 'Le texte est trop long pour la correction directe.',
   'Das dauert bis zu einer Minute.': 'Cela peut prendre une minute.',
-  'Eine KI korrigiert deinen Text. Sie kann Fehler übersehen oder sich irren. Der Text geht dafür an den Dienst Groq in den USA, unterschreibe also besser nicht mit deinem echten Namen.':
-    'Une IA corrige ton texte. Elle peut oublier des erreurs ou se tromper. Le texte est envoyé au service Groq aux États-Unis, alors évite de signer de ton vrai nom.',
+  'Die KI kann Fehler übersehen oder sich irren. Unterschreibe besser nicht mit deinem echten Namen.':
+    'L’IA peut laisser passer des fautes ou se tromper. Il vaut mieux ne pas signer de ton vrai nom.',
   'Mit einem Konto korrigiert die Seite deinen Text direkt.': 'Avec un compte, le site corrige ton texte directement.',
   'Lieber mit der Claude-App korrigieren': 'Corriger plutôt avec l’application Claude',
   'Kopieren ist in diesem Browser nicht erlaubt.': 'Ce navigateur ne permet pas de copier.',
@@ -630,7 +632,7 @@ export const ui = {
     '60 minutes pour un texte d’au moins 250 mots. Fais ton plan en 10 minutes, écris pendant 40 et relis-toi pendant 10.',
   'In der Prüfung ziehst du zwei Themen und wählst eines. Danach laufen 30 Minuten Vorbereitung.':
     'À l’examen, tu tires deux sujets au sort et tu en choisis un. Ensuite, tu as 30 minutes de préparation.',
-  'Bereit zum Vortrag': 'Prête pour l’exposé',
+  'Bereit zum Vortrag': 'C’est parti pour l’exposé',
   'Sprich fünf bis sieben Minuten am Stück. Sichere die Aufnahme, wenn jemand anderes sie beurteilen soll.':
     'Parle de cinq à sept minutes sans t’arrêter. Télécharge l’enregistrement si quelqu’un d’autre doit l’évaluer.',
 

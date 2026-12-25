@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { spaced, t } from '../i18n'
 import { CorrectionError, useAsk, type Submission } from '../lib/ai'
 import { criteria, mistakeTypes, totalPoints, type Correction } from '../lib/correction'
+import { setSettings, useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
 
 interface RequestProps {
@@ -16,6 +17,8 @@ interface RequestProps {
 export function CorrectionRequest({ prompt, onAnswer, direct }: RequestProps) {
   const ask = useAsk()
   const sync = useSync()
+  const { settings } = useStore()
+  const allowed = !!settings?.aiConsent
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [failed, setFailed] = useState(false)
@@ -90,14 +93,35 @@ export function CorrectionRequest({ prompt, onAnswer, direct }: RequestProps) {
     <section className="panel">
       {direct && ask ? (
         <>
-          <button className="primary" type="button" disabled={busy} onClick={() => void request()}>
-            {busy ? t('Dein Text wird korrigiert …') : t('Korrigieren lassen')}
+          {!allowed && (
+            <>
+              <h3>{t('Darf eine KI deinen Text korrigieren?')}</h3>
+              <p>
+                {t(
+                  'Dafür gehen dein Text und die Aufgabe an den Dienst Groq in den USA, ohne dein Konto und deine E-Mail-Adresse. Groq darf sie nicht zum Trainieren verwenden. Schreib nichts Vertrauliches und unterschreibe mit einem erfundenen Namen.',
+                )}
+              </p>
+              <p>
+                {t('Das ist freiwillig. Du kannst es jederzeit unter «Datenschutz» ausschalten.')} <a href="#/datenschutz">{t('Mehr dazu')}</a>
+              </p>
+            </>
+          )}
+          <button
+            className="primary"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (!allowed) setSettings({ aiConsent: new Date().toISOString() })
+              void request()
+            }}
+          >
+            {busy ? t('Dein Text wird korrigiert …') : allowed ? t('Korrigieren lassen') : t('Einverstanden, korrigieren lassen')}
           </button>
           <p className="hint" aria-live="polite">
             {busy
               ? t('Das dauert bis zu einer Minute.')
               : t(
-                  'Eine KI korrigiert deinen Text. Sie kann Fehler übersehen oder sich irren. Der Text geht dafür an den Dienst Groq in den USA, unterschreibe also besser nicht mit deinem echten Namen.',
+                  'Die KI kann Fehler übersehen oder sich irren. Unterschreibe besser nicht mit deinem echten Namen.',
                 )}
           </p>
         </>

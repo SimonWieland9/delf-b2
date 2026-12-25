@@ -35,9 +35,22 @@ async function ownDays(): Promise<string[]> {
   return keys.filter((key) => key.startsWith(prefix())).sort()
 }
 
+/** Nach dem Löschen des Kontos darf beim Verlassen der Seite keine neue Sicherung entstehen. */
+let dropped = false
+
+/** Löscht alle Sicherungen der offenen Person. */
+export async function dropBackups(): Promise<void> {
+  dropped = true
+  try {
+    for (const key of await ownDays()) await run('readwrite', (store) => store.delete(key))
+  } catch {
+    // Ohne IndexedDB gibt es nichts zu löschen.
+  }
+}
+
 /** Legt den Stand von heute ab und räumt alte weg. Fehlt IndexedDB, geht es ohne. */
 export async function backUp(state: State, now = new Date()): Promise<void> {
-  if (isEmptyState(state)) return
+  if (dropped || isEmptyState(state)) return
   try {
     await run('readwrite', (store) => store.put(JSON.stringify(state), prefix() + dayKey(now)))
     for (const key of (await ownDays()).slice(0, -keep)) await run('readwrite', (store) => store.delete(key))

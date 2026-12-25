@@ -25,3 +25,73 @@ create policy "Eigenen Lernstand anlegen" on public.learning_state
 drop policy if exists "Eigenen Lernstand ändern" on public.learning_state;
 create policy "Eigenen Lernstand ändern" on public.learning_state
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Löscht das eigene Konto. Lernstand und gezählte Korrekturen verschwinden mit (on delete cascade).
+create or replace function public.konto_loeschen()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+
+revoke all on function public.konto_loeschen() from public, anon;
+grant execute on function public.konto_loeschen() to authenticated;
+
+-- Alles, was über das eigene Konto gespeichert ist, für die Auskunft auf der Seite «Datenschutz».
+create or replace function public.meine_daten()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  ich uuid := auth.uid();
+begin
+  return (
+    select jsonb_build_object(
+      'konto', jsonb_build_object('email', u.email, 'erstellt', u.created_at, 'letzte_anmeldung', u.last_sign_in_at),
+      'anmeldungen', (
+        select coalesce(jsonb_agg(jsonb_build_object('seit', s.created_at, 'zuletzt', s.updated_at, 'geraet', s.user_agent, 'ip', s.ip)), '[]')
+        from auth.sessions s where s.user_id = ich
+      ),
+      'ki_korrekturen', (
+        select coalesce(jsonb_agg(jsonb_build_object('tag', k.tag, 'anzahl', k.anzahl)), '[]')
+        from public.korrektur_nutzung k where k.user_id = ich
+      ),
+      'ki_vorrang', exists (select from public.korrektur_vorrang v where v.user_id = ich),
+      'lernstand', (select l.state from public.learning_state l where l.user_id = ich)
+    )
+    from auth.users u where u.id = ich
+  );
+end;
+$$;
+
+revoke all on function public.meine_daten() from public, anon;
+grant execute on function public.meine_daten() to authenticated;
+
+-- Speicherfristen: Konten verschwinden zwölf Monate nach der letzten Nutzung, gezählte Korrekturen nach 30 Tagen.
+create or replace function public.aufraeumen()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.korrektur_nutzung where tag < current_date - 30;
+  delete from auth.users u
+  where greatest(
+    u.created_at,
+    u.last_sign_in_at,
+    (select max(s.updated_at) from auth.sessions s where s.user_id = u.id),
+    (select max(l.updated_at) from public.learning_state l where l.user_id = u.id)
+  ) < now() - interval '12 months';
+end;
+$$;
+
+revoke all on function public.aufraeumen() from public, anon, authenticated;
+
+-- Läuft jede Nacht. Ein zweiter Aufruf ersetzt den Auftrag.
+create extension if not exists pg_cron;
+select cron.schedule('aufraeumen', '20 3 * * *', 'select public.aufraeumen()');

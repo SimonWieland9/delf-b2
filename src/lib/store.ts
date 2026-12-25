@@ -109,6 +109,8 @@ export interface Settings {
   exam?: string
   /** angestrebte Punkte in der Prüfung, siehe goal.ts */
   goal?: number
+  /** Zeitpunkt, seit dem Texte zur direkten Korrektur an die KI gehen dürfen. Fehlt ohne Einwilligung. */
+  aiConsent?: string
   /** was Cerise trägt */
   outfit?: string
   /** Beruf in den Alltagssituationen, siehe content/life */

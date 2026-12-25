@@ -1,7 +1,20 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { getOwner } from '../lib/account'
-import { hasGuestState, minPassword, signIn, signOut, signUp, syncNow, useSync } from '../lib/sync'
+import {
+  changePassword,
+  deleteAccount,
+  endMailLink,
+  hasGuestState,
+  minPassword,
+  requestPassword,
+  signIn,
+  signOut,
+  signUp,
+  syncNow,
+  useMailLink,
+  useSync,
+} from '../lib/sync'
 
 /** Fragt nach, wenn beim Abmelden noch etwas nicht hochgeladen ist. */
 function SignOut() {
@@ -39,6 +52,157 @@ function SignOut() {
   )
 }
 
+/** Schickt den Link für ein neues Passwort. */
+function Forgotten({ known, onBack }: { known: string; onBack: () => void }) {
+  const [email, setEmail] = useState(known)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  async function send() {
+    setBusy(true)
+    const problem = await requestPassword(email.trim())
+    setBusy(false)
+    setError(problem ?? '')
+    setSent(!problem)
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void send()
+      }}
+    >
+      <h3>{t('Passwort vergessen')}</h3>
+      {sent ? (
+        <p role="status">
+          {t('Gibt es ein Konto mit {email}, bekommst du gleich eine Mail. Über den Link darin setzt du ein neues Passwort. Schau auch im Spam nach.', {
+            email: email.trim(),
+          })}
+        </p>
+      ) : (
+        <>
+          <p>{t('Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.')}</p>
+          <label>
+            {t('E-Mail')}
+            <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </label>
+        </>
+      )}
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="row">
+        {!sent && (
+          <button className="primary" disabled={busy}>
+            {busy ? t('Einen Moment …') : t('Link schicken')}
+          </button>
+        )}
+        <button type="button" className="quiet" onClick={onBack}>
+          {t('Zurück zur Anmeldung')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function NewPassword({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function save() {
+    setBusy(true)
+    const problem = await changePassword(password)
+    setBusy(false)
+    setError(problem ?? '')
+    if (!problem) onDone()
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+    >
+      {/* Damit der Passwortspeicher weiss, zu welchem Konto das neue Passwort gehört. */}
+      <input className="hidden" type="email" autoComplete="username" readOnly tabIndex={-1} aria-hidden="true" value={getOwner()?.email ?? ''} />
+      <label>
+        {t('Neues Passwort')}
+        <input
+          type={visible ? 'text' : 'password'}
+          autoComplete="new-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          minLength={minPassword}
+          aria-describedby="new-password-hint"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      <p className="hint" id="new-password-hint">
+        {t('Mindestens {n} Zeichen.', { n: minPassword })}
+      </p>
+      <label className="switch">
+        <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} /> {t('Passwort anzeigen')}
+      </label>
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="primary" disabled={busy}>
+        {busy ? t('Einen Moment …') : t('Passwort speichern')}
+      </button>
+    </form>
+  )
+}
+
+function DeleteAccount() {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function remove() {
+    setBusy(true)
+    setError((await deleteAccount()) ?? '')
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <h3>{t('Konto löschen')}</h3>
+      <p>{t('Löscht dein Konto, deinen Lernstand und deine Texte, auf dem Server und auf diesem Gerät. Das lässt sich nicht rückgängig machen.')}</p>
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      {asking ? (
+        <div className="row" role="group" aria-label={t('Wirklich alles löschen?')}>
+          <strong>{t('Wirklich alles löschen?')}</strong>
+          <button type="button" disabled={busy} onClick={() => void remove()}>
+            {busy ? t('Einen Moment …') : t('Ja, endgültig löschen')}
+          </button>
+          <button type="button" className="primary" disabled={busy} onClick={() => setAsking(false)}>
+            {t('Konto behalten')}
+          </button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAsking(true)}>
+          {t('Konto löschen …')}
+        </button>
+      )}
+    </>
+  )
+}
+
 /** Anmelden oder, mit `create`, ein neues Konto erstellen. */
 function SignIn({ expired, create, onSwitch }: { expired: string; create: boolean; onSwitch?: () => void }) {
   const [email, setEmail] = useState(expired)
@@ -48,6 +212,7 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
   const [asking, setAsking] = useState(false)
   const [visible, setVisible] = useState(false)
   const [sent, setSent] = useState(false)
+  const [forgotten, setForgotten] = useState(false)
 
   async function enter(carry: boolean) {
     setBusy(true)
@@ -67,6 +232,8 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
       </div>
     )
   }
+
+  if (forgotten) return <Forgotten known={email} onBack={() => setForgotten(false)} />
 
   if (asking) {
     return (
@@ -119,6 +286,11 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
       <label className="switch">
         <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} /> {t('Passwort anzeigen')}
       </label>
+      {create && (
+        <p className="hint">
+          {t('Dein Lernstand und deine Texte werden dann beim Dienst Supabase gespeichert.')} <a href="#/datenschutz">{t('Datenschutz')}</a>
+        </p>
+      )}
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -141,6 +313,11 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
             {create ? t('Ich habe schon ein Konto') : t('Neu hier? Konto erstellen')}
           </button>
         )}
+        {!create && (
+          <button type="button" className="quiet" disabled={busy} onClick={() => setForgotten(true)}>
+            {t('Passwort vergessen?')}
+          </button>
+        )}
       </div>
     </form>
   )
@@ -150,7 +327,9 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
 export function Account({ newcomer = false }: { newcomer?: boolean }) {
   const status = useSync()
   const owner = getOwner()
+  const link = useMailLink()
   const [create, setCreate] = useState(newcomer)
+  const [changed, setChanged] = useState(false)
 
   if (status === 'off') return owner && <p className="hint">{t('Angemeldet als {email}', { email: owner.email })}</p>
   if (status === 'signed-out') {
@@ -164,8 +343,25 @@ export function Account({ newcomer = false }: { newcomer?: boolean }) {
               ? t('Mit einem eigenen Konto ist dein Lernstand gesichert und auf Handy und Laptop gleich.')
               : t('Melde dich auf beiden Geräten an, dann ist dein Lernstand überall gleich.')}
         </p>
+        {link === 'expired' && (
+          <p className="notice" role="alert">
+            {t('Der Link aus der Mail ist abgelaufen oder wurde schon benutzt. Melde dich an oder lass dir unter «Passwort vergessen?» einen neuen schicken.')}
+          </p>
+        )}
         <SignIn expired={owner?.email ?? ''} create={create && !owner} onSwitch={owner ? undefined : () => setCreate(!create)} />
         {owner && <SignOut />}
+      </section>
+    )
+  }
+  if (link === 'new-password') {
+    return (
+      <section className="panel">
+        <h2>{t('Neues Passwort setzen')}</h2>
+        <p>{t('Für das Konto {email}. Danach lernst du weiter, wo du aufgehört hast.', { email: owner?.email ?? '' })}</p>
+        <NewPassword onDone={() => setChanged(true)} />
+        <button type="button" className="quiet" onClick={endMailLink}>
+          {t('Altes Passwort behalten')}
+        </button>
       </section>
     )
   }
@@ -189,6 +385,12 @@ export function Account({ newcomer = false }: { newcomer?: boolean }) {
         <SignOut />
       </div>
       <p className="hint">{t('Nach dem Abmelden ist die Seite leer, damit sich jemand anderes anmelden kann. Bei deiner nächsten Anmeldung ist alles wieder da.')}</p>
+      {changed && <p role="status">{t('Dein neues Passwort gilt ab sofort.')}</p>}
+      <details>
+        <summary>{t('Passwort ändern oder Konto löschen')}</summary>
+        {!changed && <NewPassword onDone={() => setChanged(true)} />}
+        <DeleteAccount />
+      </details>
     </section>
   )
 }
