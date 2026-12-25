@@ -13,3 +13,5 @@ await call('Funktion ohne Anmeldung', '/functions/v1/korrektur', { method: 'POST
 // Erwartet: 42501, die Funktion gibt es, sie ist aber gesperrt. PGRST202 heisst: SQL fehlt.
 await call('Tageslimit', '/rest/v1/rpc/korrektur_zaehlen', { method: 'POST', body: '{}' })
 await call('Zahlen gesperrt', '/rest/v1/korrektur_nutzung?select=*', { method: 'GET' })
+// Zum Vergleich: Diese Tabelle gibt es sicher, sie ist ohne Anmeldung ebenso gesperrt.
+await call('Lernstand gesperrt', '/rest/v1/learning_state?select=user_id', { method: 'GET' })
