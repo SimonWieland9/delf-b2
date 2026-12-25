@@ -286,6 +286,11 @@ function SignIn({ expired, create, onSwitch }: { expired: string; create: boolea
       <label className="switch">
         <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} /> {t('Passwort anzeigen')}
       </label>
+      {create && (
+        <p className="hint">
+          {t('Dein Lernstand und deine Texte werden dann beim Dienst Supabase gespeichert.')} <a href="#/datenschutz">{t('Datenschutz')}</a>
+        </p>
+      )}
       {error && (
         <p className="notice" role="alert">
           {error}

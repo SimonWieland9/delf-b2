@@ -1,54 +1,112 @@
-import { t, type Text } from '../i18n'
+import { useState } from 'react'
+import { locale, t, type Text } from '../i18n'
+import { dayKey } from '../lib/journey'
+import { getState, setSettings, useStore } from '../lib/store'
+import { myData, useSync } from '../lib/sync'
+import { download } from './ui'
 
 const parts: { title: Text; text: Text[] }[] = [
   {
-    title: 'Wer steht dahinter?',
+    title: 'Wer ist verantwortlich?',
     text: [
-      'Simon Wieland betreibt die Seite privat und gratis. Es gibt keine Werbung und keine Statistik über Besuche.',
-      'Fragen dazu stellst du am besten dort, wo du den Link bekommen hast.',
+      'Simon Wieland in der Schweiz betreibt die Seite privat und gratis. Für Fragen und Wünsche zu deinen Daten schreibst du ihm dort, wo du den Link bekommen hast.',
+      'Die Daten dienen nur dazu, dass du hier lernen kannst. Es gibt keine Werbung, keine Besuchsstatistik und keinen Verkauf von Daten.',
     ],
   },
   {
     title: 'Ohne Konto',
-    text: ['Dein Lernstand und deine Texte bleiben im Browser auf deinem Gerät, solange du nichts korrigieren oder mitschreiben lässt.'],
+    text: [
+      'Dein Lernstand und deine Texte bleiben im Browser auf deinem Gerät. Die Seite verwendet dafür seinen Speicher, aber keine Cookies zur Verfolgung.',
+    ],
   },
   {
     title: 'Mit Konto',
     text: [
-      'Gespeichert werden deine E-Mail-Adresse, dein verschlüsseltes Passwort und dein Lernstand: Ergebnisse, Karten, geschriebene Texte, Figur und Einstellungen. So ist auf allen Geräten alles gleich.',
-      'Das liegt beim Dienst Supabase. Er kann Daten auch in den USA und in Singapur bearbeiten.',
-      'Andere Lernende sehen nichts davon. Simon könnte als Betreiber den Lernstand und die Texte in der Datenbank öffnen, dein Passwort aber nicht lesen.',
+      'Damit auf allen Geräten alles gleich ist, speichert der Dienst Supabase deine E-Mail-Adresse, dein Passwort in unlesbarer Form, deinen Lernstand mit deinen Texten sowie Zeit, Gerät und IP-Adresse deiner Anmeldungen.',
+      'Eine E-Mail-Adresse ist nötig, dein richtiger Name nicht. Deine Figur kannst du nennen, wie du willst.',
+      'Andere Lernende sehen nichts davon. Simon kann als Betreiber technisch auf Lernstand und Texte zugreifen. Er tut das nur, wenn du ihn darum bittest oder ein Fehler sich nicht anders beheben lässt. Dein Passwort kann er nicht lesen.',
     ],
   },
   {
-    title: 'Direkte Korrektur',
+    title: 'Korrektur durch die KI',
     text: [
-      'Tippst du auf «Korrigieren lassen», geht dein Text mit der Aufgabe an den KI-Dienst Groq in den USA, ohne Name und E-Mail-Adresse. Laut Groq wird er normalerweise nicht aufbewahrt, bei Störungen oder Verdacht auf Missbrauch höchstens 30 Tage.',
-      'Schreib deshalb nichts Vertrauliches und unterschreibe mit einem erfundenen Namen.',
+      'Erst wenn du zugestimmt hast und auf «Korrigieren lassen» tippst, gehen dein Text und die Aufgabe an den Dienst Groq, ohne dein Konto und deine E-Mail-Adresse. Supabase zählt nur, wie viele Korrekturen du pro Tag brauchst.',
+      'Groq darf die Texte nicht zum Trainieren verwenden und bewahrt sie normalerweise nicht auf, bei Störungen oder Verdacht auf Missbrauch höchstens 30 Tage.',
+      'Kopierst du einen Text selbst in die Claude-App, gelten die Regeln deines Kontos dort.',
     ],
   },
   {
-    title: 'Sprechen',
-    text: ['Aufnahmen bleiben auf deinem Gerät und verschwinden, wenn du die Seite schliesst. Nur wenn du das Mitschreiben einschaltest, kann deine Stimme je nach Gerät an Google, Apple oder Microsoft gehen.'],
-  },
-  {
-    title: 'Aufruf der Seite',
-    text: ['Die Seite liegt bei GitHub in den USA. GitHub sieht dabei wie jeder Anbieter deine IP-Adresse.'],
-  },
-  {
-    title: 'Löschen',
+    title: 'Mikrofon',
     text: [
-      'Unter «Profil» kannst du dein Konto mit allen Daten selbst löschen. Auf anderen Geräten, auf denen du angemeldet warst, meldest du dich danach ab und löschst im Browser die Daten dieser Seite.',
-      'Deinen Lernstand kannst du vorher unter «Lernstand sichern» als Datei speichern.',
+      'Aufnahmen bleiben auf deinem Gerät und verschwinden, wenn du die Seite schliesst. Nur wenn du das Mitschreiben einschaltest, kann deine Stimme je nach Gerät an Google, Apple oder Microsoft gehen.',
     ],
   },
 ]
 
-/** Was gespeichert wird und wer es sieht. Bei jedem neuen Dienst anpassen. */
+const services: { name: string; purpose: Text; place: Text }[] = [
+  {
+    name: 'Supabase',
+    purpose: 'Konto, Lernstand und Zählung der Korrekturen',
+    place: 'Rechenzentrum in Europa, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern',
+  },
+  { name: 'Groq', purpose: 'KI-Korrektur, nur mit deiner Zustimmung', place: 'USA' },
+  { name: 'GitHub', purpose: 'Liefert die Seite aus und speichert dabei aus Sicherheitsgründen deine IP-Adresse', place: 'USA' },
+]
+
+/** Zustimmung, Auskunft und Löschen an einem Ort */
+function Choices() {
+  const { settings } = useStore()
+  const status = useSync()
+  const signedIn = status === 'syncing' || status === 'synced' || status === 'failed'
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const consent = settings?.aiConsent
+
+  async function save() {
+    setBusy(true)
+    const data = signedIn ? await myData() : JSON.stringify(getState(), null, 2)
+    setBusy(false)
+    setFailed(!data)
+    if (data) download(`meine-daten-${dayKey(new Date())}.json`, 'application/json', data)
+  }
+
+  return (
+    <section className="panel">
+      <h2>{t('Deine Daten in deiner Hand')}</h2>
+      <label className="switch">
+        <input type="checkbox" checked={!!consent} onChange={(event) => setSettings({ aiConsent: event.target.checked ? new Date().toISOString() : undefined })} />{' '}
+        {t('Texte zur Korrektur an die KI schicken')}
+      </label>
+      <p className="hint">
+        {consent
+          ? t('Du hast am {date} zugestimmt.', { date: new Date(consent).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })
+          : t('Ausgeschaltet. Die Seite fragt dich vor der ersten Korrektur.')}
+      </p>
+      <div className="row">
+        <button type="button" disabled={busy} onClick={() => void save()}>
+          {busy ? t('Einen Moment …') : t('Alle meine Daten herunterladen')}
+        </button>
+        {signedIn && (
+          <a className="button" href="#/profil">
+            {t('Konto unter «Profil» löschen')}
+          </a>
+        )}
+      </div>
+      {failed && (
+        <p className="notice" role="alert">
+          {t('Das Herunterladen hat nicht geklappt. Versuche es später noch einmal.')}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** Was gespeichert wird, wo und wie lange. Bei jedem neuen Dienst und jeder neuen Art von Daten anpassen. */
 export function Privacy() {
   return (
-    <div className="tour">
+    <div className="tour privacy">
       <h1>{t('Datenschutz')}</h1>
+      <Choices />
       {parts.map(({ title, text }) => (
         <section key={title}>
           <h2>{t(title)}</h2>
@@ -57,7 +115,54 @@ export function Privacy() {
           ))}
         </section>
       ))}
-      <p className="hint">{t('Stand: 25. Dezember 2026')}</p>
+      <section>
+        <h2>{t('Wer bekommt was, und wo?')}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>{t('Dienst')}</th>
+              <th>{t('Wofür')}</th>
+              <th>{t('Land')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {services.map(({ name, purpose, place }) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{t(purpose)}</td>
+                <td>{t(place)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>{t('Für Supabase und Groq gelten Verträge mit den Standardklauseln der EU, die auch die Schweiz anerkennt. Trotzdem können Behörden in den USA unter Umständen auf Daten zugreifen.')}</p>
+      </section>
+      <section>
+        <h2>{t('Wie lange bleibt es gespeichert?')}</h2>
+        <p>{t('Dein Konto mit Lernstand bleibt, bis du es löschst. Nutzt du es zwölf Monate lang nicht, wird es automatisch gelöscht, ohne Mail davor.')}</p>
+        <p>{t('Die Zahl deiner Korrekturen pro Tag wird nach 30 Tagen gelöscht.')}</p>
+        <p>
+          {t(
+            'Was auf deinem Gerät liegt, bleibt dort, bis du die Daten dieser Seite im Browser löschst. Löschst du dein Konto, leert die Seite auch dieses Gerät, andere Geräte musst du selbst leeren.',
+          )}
+        </p>
+      </section>
+      <section>
+        <h2>{t('Deine Rechte')}</h2>
+        <p>
+          {t(
+            'Du kannst wissen, was über dich gespeichert ist, es berichtigen, herunterladen und löschen lassen und deine Zustimmung jederzeit zurücknehmen. Das meiste geht oben mit einem Klick. Sonst bekommst du kostenlos eine Antwort, in der Regel innert 30 Tagen.',
+          )}
+        </p>
+        <p>
+          {t('Bist du nicht zufrieden, kannst du dich an den Eidgenössischen Datenschutzbeauftragten wenden, in der EU an die Behörde deines Landes:')}{' '}
+          <a href="https://www.edoeb.admin.ch" target="_blank" rel="noreferrer">
+            edoeb.admin.ch
+          </a>
+        </p>
+        <p>{t('Bist du unter 16, frag bitte zuerst deine Eltern, bevor du ein Konto erstellst oder die KI verwendest.')}</p>
+      </section>
+      <p className="hint">{t('Stand: 25. Dezember 2026. Ändert sich etwas Wichtiges, steht es hier.')}</p>
       <a className="button" href="#/profil">
         {t('Zum Profil')}
       </a>

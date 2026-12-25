@@ -309,6 +309,14 @@ export async function changePassword(password: string): Promise<string | null> {
   }
 }
 
+/** Alles, was der Server über die angemeldete Person weiss, als lesbares JSON. */
+export async function myData(): Promise<string | null> {
+  if (!client || !signedIn) return null
+  await syncNow()
+  const { data, error } = await client.rpc('meine_daten')
+  return error || !data ? null : JSON.stringify(data, null, 2)
+}
+
 /** Löscht das Konto auf dem Server und alles, was auf diesem Gerät dazugehört. */
 export async function deleteAccount(): Promise<string | null> {
   if (!client || !signedIn) return t('Der Abgleich ist nicht eingerichtet.')

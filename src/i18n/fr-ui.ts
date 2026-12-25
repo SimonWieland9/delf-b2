@@ -407,8 +407,8 @@ export const ui = {
   'Gerade ist viel los. Versuche es in einer Minute noch einmal.': 'Il y a beaucoup de demandes en ce moment. Réessaie dans une minute.',
   'Der Text ist zu lang für die direkte Korrektur.': 'Le texte est trop long pour la correction directe.',
   'Das dauert bis zu einer Minute.': 'Cela peut prendre une minute.',
-  'Eine KI korrigiert deinen Text. Sie kann Fehler übersehen oder sich irren. Der Text geht dafür an den Dienst Groq in den USA, unterschreibe also besser nicht mit deinem echten Namen.':
-    'Une IA corrige ton texte. Elle peut oublier des erreurs ou se tromper. Le texte est envoyé au service Groq aux États-Unis, alors évite de signer de ton vrai nom.',
+  'Die KI kann Fehler übersehen oder sich irren. Unterschreibe besser nicht mit deinem echten Namen.':
+    'L’IA peut laisser passer des fautes ou se tromper. Il vaut mieux ne pas signer de ton vrai nom.',
   'Mit einem Konto korrigiert die Seite deinen Text direkt.': 'Avec un compte, le site corrige ton texte directement.',
   'Lieber mit der Claude-App korrigieren': 'Corriger plutôt avec l’application Claude',
   'Kopieren ist in diesem Browser nicht erlaubt.': 'Ce navigateur ne permet pas de copier.',
