@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildPlan, swapStep, storedPlan, todaysPlan } from './plan'
-import { daysUntil, examDate } from './schedule'
+import { daysUntil, defaultExam } from './schedule'
 import { emptyState } from './store'
 
 describe('Herkunft einer Übung', () => {
@@ -36,9 +36,9 @@ describe('Herkunft einer Übung', () => {
 
 describe('Rund um die Prüfung', () => {
   it('zählt Kalendertage, auch frühmorgens', () => {
-    expect(daysUntil(examDate, new Date(2027, 2, 19, 0, 30))).toBe(1)
-    expect(daysUntil(examDate, new Date(2027, 2, 19, 23))).toBe(1)
-    expect(daysUntil(examDate, new Date(2027, 2, 20, 18))).toBe(0)
+    expect(daysUntil(defaultExam, new Date(2027, 2, 19, 0, 30))).toBe(1)
+    expect(daysUntil(defaultExam, new Date(2027, 2, 19, 23))).toBe(1)
+    expect(daysUntil(defaultExam, new Date(2027, 2, 20, 18))).toBe(0)
   })
   it('plant am Prüfungstag keinen Prüfungsteil mehr', () => {
     for (const hour of [6, 18]) {

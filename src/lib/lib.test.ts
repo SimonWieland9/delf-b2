@@ -6,7 +6,7 @@ import { checkAnswer, cue } from './answer'
 import { countWords, criteria, parseCorrection, totalPoints } from './correction'
 import { compareDictation, dictationAccuracy } from './dictation'
 import { grammarLevel, nextPlacementItem, topicStatus, vocabLevel, type Answered } from './placement'
-import { dueCards, examDate, newCard, Rating, review, revive } from './schedule'
+import { dueCards, defaultExam, newCard, Rating, review, revive } from './schedule'
 
 describe('checkAnswer', () => {
   it('akzeptiert Apostroph- und Grossschreibvarianten', () => {
@@ -127,7 +127,7 @@ describe('Wiederholungsplan', () => {
   it('plant nichts nach der Prüfung ein', () => {
     let stored = newCard('x', start)
     while (stored.card.due < new Date('2027-03-10')) stored = review(stored, Rating.Easy, stored.card.due)
-    expect(stored.card.due.getTime()).toBeLessThan(examDate.getTime())
+    expect(stored.card.due.getTime()).toBeLessThan(defaultExam.getTime())
   })
   it('übersteht Speichern und Laden', () => {
     const stored = review(newCard('x', start), Rating.Good, start)

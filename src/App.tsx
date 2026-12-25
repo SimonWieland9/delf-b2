@@ -35,7 +35,8 @@ import {
 } from './views/Practice'
 import { Programme, TopicPage, WordPage } from './views/Programme'
 import { Profile, ProfileLink } from './views/Profile'
-import { countdown, daysToExam, Progress } from './views/Progress'
+import { daysToExam } from './lib/goal'
+import { countdown, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
@@ -161,7 +162,7 @@ export function App() {
   const exit = usual && (origin() ?? usual)
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
   const room = route[0] === 'zimmer'
-  const days = daysToExam()
+  const days = daysToExam(state)
   const chosen = useLanguage()
   const today = useDay()
   const touring = route[0] === 'rundgang'
@@ -218,14 +219,14 @@ export function App() {
           ))}
         </nav>
         <p className="side-note">
-          {days > 0 ? (
+          {days === Infinity ? null : days > 0 ? (
             <>
               <strong>{days}</strong> {t('Tag bis zur Prüfung | Tage bis zur Prüfung', { n: days })}
             </>
           ) : (
-            countdown(state.settings?.oral)
+            countdown(state)
           )}
-          <br />
+          {days !== Infinity && <br />}
           <strong>{totalKilometres(log).toLocaleString(locale())}</strong> {t('km gereist')}
         </p>
       </header>

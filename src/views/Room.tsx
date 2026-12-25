@@ -774,7 +774,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
     <div className="room">
       <div className="room-stage">
         <Stage
-          scene={(tab === 'laden' && station) || stations[openStations(state.log) - 1].mission.id}
+          scene={(tab === 'laden' && station) || stations[openStations(state) - 1].mission.id}
           look={tried}
           outfit={choice?.outfit}
           action={action}

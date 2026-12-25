@@ -28,19 +28,14 @@ export const goal = {
   Zeit: 'Temps',
   'Mein Ziel für die Prüfung': 'Mon objectif pour l’examen',
   'Mit genau 50 Punkten bleibt dir aber keine Reserve.': 'Mais avec 50 points tout juste, tu n’as aucune marge.',
-  'Zum Bestehen braucht es 50 Punkte und mindestens 5 in jedem Teil. Dein Ziel kannst du jederzeit ändern.':
-    'Pour réussir, il faut 50 points et au moins 5 dans chaque épreuve. Tu peux changer ton objectif à tout moment.',
   'Das ändert sich mit diesem Ziel': 'Ce que cet objectif change',
   'Ziel speichern': 'Enregistrer l’objectif',
   'Gespeichert. Ein Tagesplan, den du heute schon begonnen hast, bleibt bis morgen gleich.':
     'C’est enregistré. Si tu as déjà commencé le programme du jour, il reste le même jusqu’à demain.',
   'Ziel ändern': 'Changer d’objectif',
   'Leg dein Ziel fest': 'Fixe ton objectif',
-  'Wie viele Punkte möchtest du erreichen? Dein Lernplan passt sich an.': 'Combien de points veux-tu obtenir ? Ton programme s’adapte.',
   'Mein Ziel': 'Mon objectif',
   'Was ist dein Ziel?': 'Quel est ton objectif ?',
-  'Wähle die Punktzahl, die du erreichen möchtest. Danach richtet sich, was und wie viel du übst.':
-    'Choisis le nombre de points que tu veux obtenir. Il détermine ce que tu travailles et en quelle quantité.',
 
   // Stand und Probeprüfungen
   'Dein Ziel sind {goal} Punkte.': 'Ton objectif est de {goal} points.',
@@ -53,11 +48,55 @@ export const goal = {
   'Nahe am Minimum von 5 Punkten: {parts}. Das kommt jetzt zuerst dran.': 'Proche du minimum de 5 points : {parts}. On commence par là.',
   'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt {share} Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.':
     'Une estimation d’après tes derniers résultats, sans garantie. Le trait indique {share} points : c’est la moyenne nécessaire par épreuve pour arriver à {goalPoints}.',
-  'PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert {goal} Punkte': 'PDF et audio à télécharger, date conseillée : 7 mars, objectif {goal} points',
   'Dein Ziel von {goal} Punkten ist erreicht.': 'Ton objectif de {goal} points est atteint.',
   'Dein eigenes Ziel': 'Ton propre objectif',
   'Hier siehst du, wie weit es noch bis zu deiner Punktzahl ist. Du kannst sie jederzeit ändern, und der Plan passt sich an.':
     'Ici, tu vois ce qui te sépare encore du nombre de points visé. Tu peux le changer à tout moment, et le programme s’adapte.',
   'Jede Woche ganze Texte und Vorträge. Schwache Teile kommen öfter dran.':
     'Chaque semaine, des textes entiers et des exposés. Les épreuves les plus faibles reviennent plus souvent.',
+
+  // Prüfung oder nicht
+  'DELF-B2-Prüfung': 'Examen DELF B2',
+  'Mit deinem Datum, einem Punkteziel und Probeprüfungen': 'Avec ta date, un objectif de points et des examens blancs',
+  'Mein Französisch verbessern': 'Améliorer mon français',
+  'Ohne Prüfung und ohne Enddatum, in deinem Tempo': 'Sans examen ni date de fin, à ton rythme',
+  'Dein Ziel': 'Ton objectif',
+  'Alle Texte und Übungen haben Niveau B2, in beiden Fällen. Das passt, wenn du schon etwa B1 kannst.':
+    'Dans les deux cas, tous les textes et exercices sont de niveau B2. C’est adapté si tu as déjà à peu près le niveau B1.',
+  'Tag der schriftlichen Prüfung': 'Date des épreuves écrites',
+  'Wähle ein Datum ab heute. Es steht auf deiner Anmeldung.': 'Choisis une date à partir d’aujourd’hui. Elle figure sur ton inscription.',
+  'Zum Bestehen braucht es 50 Punkte und mindestens 5 in jedem Teil.': 'Pour réussir, il faut 50 points et au moins 5 dans chaque épreuve.',
+  'Du kannst jederzeit wechseln. Dein Lernstand bleibt erhalten.': 'Tu peux changer à tout moment. Tes progrès sont conservés.',
+  'Neue Karten kommen im üblichen Tempo, bekannte in immer grösseren Abständen, bis zu einem Jahr.':
+    'Les nouvelles cartes arrivent au rythme habituel, les cartes connues à intervalles de plus en plus longs, jusqu’à un an.',
+  'Freiwillig. Es gibt keinen Countdown und keine Punkteprognose.': 'Facultatifs. Il n’y a ni compte à rebours ni pronostic de points.',
+  'Der Richtwert liegt bei {to} Punkten.': 'Il faut viser {to} points.',
+  'Bis zu deinem Termin ist keine mehr eingeplant.': 'Aucun n’est plus prévu avant ta date.',
+  'So viel du willst: 20, 45 oder 90 Minuten am Tag. Ganze Texte und Vorträge brauchen 45.':
+    'Autant que tu veux : 20, 45 ou 90 minutes par jour. Les textes entiers et les exposés en demandent 45.',
+  'DELF-B2-Prüfung am {date}, {goal} von 100 Punkten': 'Examen DELF B2 le {date}, {goal} points sur 100',
+  'Wie geht es weiter?': 'Et maintenant ?',
+  'Dein Prüfungstermin ist vorbei. Lern ohne Prüfung weiter oder wähle ein neues Datum.':
+    'La date de ton examen est passée. Continue sans examen ou choisis une nouvelle date.',
+  'Prüfung mit deinem Datum oder einfach besser Französisch: Dein Lernplan passt sich an.':
+    'Un examen à ta date ou simplement un meilleur français : ton programme s’adapte.',
+  'Lernst du auf eine Prüfung hin oder für dich? Danach richtet sich, was und wie viel du übst.':
+    'Tu prépares un examen ou tu apprends pour toi ? Cela détermine ce que tu travailles et en quelle quantité.',
+  'Ohne Prüfung, in deinem Tempo': 'Sans examen, à ton rythme',
+  'Von allem etwas': 'Un peu de tout',
+  'Lesen, hören, schreiben und sprechen im Wechsel, dazu neue Wörter und Grammatik. Was dir schwerfällt, kommt öfter dran.':
+    'Lire, écouter, écrire et parler en alternance, avec de nouveaux mots et de la grammaire. Ce qui te pose problème revient plus souvent.',
+  'Noch {value} km bis {city}.': 'Encore {value} km jusqu’à {city}.',
+  'Dein Lernweg': 'Ton parcours',
+  'Grosse Übung': 'Grand exercice',
+  'Freiwillig, wann du willst': 'Facultatif, quand tu veux',
+  'PDF und Ton zum Herunterladen, Vorschlag: {date}, Richtwert {goal} Punkte': 'PDF et audio à télécharger, date conseillée : {date}, objectif {goal} points',
+  'PDF und Ton zum Herunterladen': 'PDF et audio à télécharger',
+  'Dein Kalender erinnert dich jeden Tag ans Lernen. Eine feste Zeit hilft mehr als gute Vorsätze.':
+    'Ton calendrier te rappelle chaque jour d’étudier. Une heure fixe aide plus que de bonnes résolutions.',
+  'Niveau und Woche': 'Niveau et semaine',
+  'Dein Niveau in jedem Bereich, dein Pensum der Woche und deine Sprechzeit.': 'Ton niveau dans chaque domaine, ton programme de la semaine et ton temps de parole.',
+  'Doch noch eine Prüfung?': 'Finalement, un examen ?',
+  'Unter «Mein Ziel» wechselst du jederzeit, zum Beispiel zur Prüfung mit deinem Datum. Dein Lernstand bleibt.':
+    'Sous « Mon objectif », tu peux changer à tout moment, par exemple pour préparer un examen à ta date. Tes progrès restent.',
 }

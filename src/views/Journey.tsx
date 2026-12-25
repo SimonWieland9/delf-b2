@@ -25,6 +25,7 @@ import {
 import { useState } from 'react'
 import { locale, t, tc } from '../i18n'
 import { stations } from '../content/route'
+import { examOf } from '../lib/goal'
 import { badges, earned, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
 import { logResult, useStore } from '../lib/store'
 import { usePlayer, useSaved } from '../lib/use'
@@ -131,7 +132,8 @@ export function Journey() {
   const state = useStore()
   const { log } = state
   const km = totalKilometres(log)
-  const open = openStations(log)
+  const open = openStations(state)
+  const exam = examOf(state)
   const list = badges(state)
   const next = stations[open]
   const minutes = Math.floor(spokenSeconds(log) / 60)
@@ -166,11 +168,13 @@ export function Journey() {
         <Line open={open} progress={progress} />
         {next && (
           <p className="hint">
-            {t('Noch {value} km bis {city}, spätestens am {date} geht es dort weiter.', {
-              value: (next.km - km).toLocaleString(locale()),
-              city: next.mission.city,
-              date: formatDay(next.opens),
-            })}
+            {exam && exam > new Date()
+              ? t('Noch {value} km bis {city}, spätestens am {date} geht es dort weiter.', {
+                  value: (next.km - km).toLocaleString(locale()),
+                  city: next.mission.city,
+                  date: formatDay(new Date(exam.getTime() - next.daysBefore * 86_400_000)),
+                })
+              : t('Noch {value} km bis {city}.', { value: (next.km - km).toLocaleString(locale()), city: next.mission.city })}
           </p>
         )}
       </section>
@@ -248,7 +252,8 @@ export function Journey() {
 const enough = 5
 
 export function MissionRun({ id }: { id: string }) {
-  const { log, avatar } = useStore()
+  const state = useStore()
+  const { log, avatar } = state
   const position = stations.findIndex((station) => station.mission.id === id)
   const start = useStart()
   const player = usePlayer()
@@ -258,7 +263,7 @@ export function MissionRun({ id }: { id: string }) {
   const [shown, setShown] = useState(false)
   const [hard, setHard] = useState(false)
   const station = stations[position]
-  if (!station || position >= openStations(log)) {
+  if (!station || position >= openStations(state)) {
     return (
       <>
         <Back to="reise">{t('Reise')}</Back>
@@ -413,9 +418,10 @@ export function MissionRun({ id }: { id: string }) {
 
 /** Wegmarke für die Startseite */
 export function JourneyStrip() {
-  const { log } = useStore()
+  const state = useStore()
+  const { log } = state
   const km = totalKilometres(log)
-  const open = openStations(log)
+  const open = openStations(state)
   const next = stations[open]
   const waiting = stations.slice(0, open).find((station) => !missionDone(log, station.mission.id))
   const from = stations[open - 1]?.km ?? 0

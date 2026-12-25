@@ -1,6 +1,7 @@
 import type { IllnessId } from '../content/life/types'
 import { sceneById } from '../content/life'
 import { dailyMeal, foods } from '../content/boutique'
+import { daysToExam } from './goal'
 import { dayKey, kilometres } from './journey'
 import type { State } from './store'
 
@@ -75,7 +76,7 @@ export function needsOf(state: State, now = new Date()): Needs {
 
 // Gesundheit -----------------------------------------------------------------
 
-/** Tage, an denen Cerise krank wird. In den letzten zwei Wochen vor der Prüfung bleibt sie gesund. */
+/** Tage, an denen Cerise krank wird. Danach geht es alle elf Tage weiter. */
 const calendar: [Date, IllnessId][] = [
   [new Date(2026, 11, 29, 6), 'ventre'],
   [new Date(2027, 0, 8, 6), 'patte'],
@@ -85,6 +86,21 @@ const calendar: [Date, IllnessId][] = [
   [new Date(2027, 1, 21, 6), 'oreille'],
   [new Date(2027, 2, 4, 6), 'ventre'],
 ]
+const cycle: IllnessId[] = ['patte', 'oreille', 'ventre']
+
+/** Was von allein kommt. In den letzten zwei Wochen vor der Prüfung bleibt sie gesund. */
+function onsetsUntil(state: State, now: Date): { time: number; ill: IllnessId }[] {
+  const list = calendar.map(([date, ill]) => ({ time: date.getTime(), ill }))
+  for (let round = 0; ; round++) {
+    const time = new Date(2027, 2, 4 + 11 * (round + 1), 6).getTime()
+    if (time > now.getTime()) break
+    list.push({ time, ill: cycle[round % cycle.length] })
+  }
+  return list.filter(({ time }) => {
+    const days = daysToExam(state, new Date(time))
+    return days < 0 || days > 14
+  })
+}
 /** So lange dauert es, bis sie ohne Tierärztin gesund wird */
 const healsAfter = 4 * day
 const stuffed = 150
@@ -112,7 +128,7 @@ export function healthOf(state: State, now = new Date()): Health {
   const time = now.getTime()
   const list = meals(state)
   const onsets = [
-    ...calendar.map(([date, ill]) => ({ time: date.getTime(), ill })),
+    ...onsetsUntil(state, now),
     ...list.filter((meal) => eatenBefore(list, meal.time) >= stuffed).map((meal) => ({ time: meal.time, ill: 'ventre' as const })),
   ].filter((onset) => onset.time <= time && time - onset.time < healsAfter)
   let recovering: IllnessId | undefined
