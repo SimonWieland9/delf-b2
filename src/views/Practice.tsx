@@ -9,6 +9,7 @@ import { dictations } from '../content/texts'
 import { allVocab, vocabThemes } from '../content/vocab'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
 import { verbs } from '../lib/conjugation'
+import { fit } from '../lib/forms'
 import { examStep, isDone, remaining, stepTitle, storedPlan } from '../lib/plan'
 import { solved } from '../lib/past'
 import { pickCards, pickSeen } from '../lib/rounds'
@@ -587,7 +588,7 @@ export function LessonPage({ id }: { id: string }) {
           <h2>{tc(section.title)}</h2>
           <ul className="plain">
             {section.points.map((point) => (
-              <li key={point}>{tc(point)}</li>
+              <li key={point}>{fit(tc(point))}</li>
             ))}
           </ul>
           {lessonQuiz[lesson.id]

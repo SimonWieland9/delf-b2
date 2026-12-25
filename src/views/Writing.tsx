@@ -6,6 +6,7 @@ import { writingPlans } from '../content/atelier/plans'
 import { writingRubric } from '../content/rubric'
 import { modelTexts } from '../content/writing'
 import { correctionPrompt, parseCorrection, countWords, criteria, totalPoints, type Correction } from '../lib/correction'
+import { fit } from '../lib/forms'
 import { dayKey } from '../lib/journey'
 import { payFor } from '../lib/pay'
 import { cherriesFor } from '../lib/purse'
@@ -381,7 +382,7 @@ export const writingStatus = (writing: Writing) =>
 // Mustertexte ----------------------------------------------------------------
 
 export function ModelPage({ id }: { id: string }) {
-  const model = modelTexts.find((entry) => entry.id === id)
+  const model = fit(modelTexts.find((entry) => entry.id === id))
   const [notes, setNotes] = useState(false)
   if (!model) return <p>{t('Diesen Text gibt es nicht.')}</p>
   return (
@@ -400,7 +401,7 @@ export function ModelPage({ id }: { id: string }) {
         {model.paragraphs.map((paragraph) => (
           <div key={paragraph.text}>
             <p lang="fr">{paragraph.text}</p>
-            {notes && <p className="note">{tc(paragraph.note)}</p>}
+            {notes && <p className="note">{fit(tc(paragraph.note))}</p>}
           </div>
         ))}
       </div>

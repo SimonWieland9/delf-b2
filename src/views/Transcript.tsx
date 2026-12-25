@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { spaced, t } from '../i18n'
 import { mistakeTypes, parseSpeechCorrection, speechPrompt, type SpeechCorrection } from '../lib/correction'
+import { isMan } from '../lib/forms'
 import { addErrors } from '../lib/store'
 import { checkText } from '../lib/textcheck'
 import { useSaved } from '../lib/use'
@@ -134,7 +135,7 @@ export function SpeechReview({ task, passages, mixed }: { task: string; passages
         </>
       ) : (
         <CorrectionRequest
-          prompt={speechPrompt(task, spoken)}
+          prompt={speechPrompt(task, spoken, isMan())}
           onAnswer={(answer) => {
             const result = parseSpeechCorrection(answer, spoken.map((entry) => entry.text).join('\n'))
             addErrors(result.mistakes.map(({ wrong, right, rule }) => ({ source: 'speaking' as const, wrong, right, rule })))

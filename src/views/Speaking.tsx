@@ -8,6 +8,7 @@ import { checklistPoints, speakingChecklist } from '../content/texts'
 import { wheelTopics } from '../content/wheel'
 import { phraseGroups } from '../content/writing'
 import { voiceFor } from '../lib/audio-key'
+import { fit, ownLine } from '../lib/forms'
 import { addOwn, logResult, setDraft, useStore } from '../lib/store'
 import { perPairs } from '../lib/rounds'
 import type { Recording } from '../lib/recorder'
@@ -102,7 +103,7 @@ export function Debate({
           <div className="model">
             <h3>{t('Mögliche Antwort')}</h3>
             <p lang="fr">{answers[index]}</p>
-            <PlayButton player={player} id={`a-${index}`} lines={[{ voice: 'claire', text: answers[index] }]}>
+            <PlayButton player={player} id={`a-${index}`} lines={[ownLine(answers[index])]}>
               {t('Anhören')}
             </PlayButton>
             <p className="hint">{t('Übernimm eine Wendung daraus und antworte noch einmal.')}</p>
@@ -251,7 +252,7 @@ export function Ideas({ prompt }: { prompt: SpeakingPrompt }) {
 const talkStages: Text[] = ['Vorbereiten', 'Vortragen', 'Debattieren', 'Auswerten']
 
 export function TalkRun({ id }: { id: string }) {
-  const prompt = allSpeaking.find((entry) => entry.id === id)
+  const prompt = fit(allSpeaking.find((entry) => entry.id === id))
   const start = useStart()
   const [saved, setSaved, clear] = useSaved<{ stage: number; since: number; minutes: number }>(`thema-${id}`, { stage: 0, since: 0, minutes: 0 })
   const [finished, setFinished] = useState(false)
@@ -345,7 +346,7 @@ export function TalkRun({ id }: { id: string }) {
           <Debate
             prompt={prompt}
             heard={heard}
-            answers={debateAnswers[prompt.id]}
+            answers={fit(debateAnswers[prompt.id])}
             onDone={() => {
               logResult('speaking', 1, 1, { kind: 'talk', ref: prompt.id })
               stage(3)

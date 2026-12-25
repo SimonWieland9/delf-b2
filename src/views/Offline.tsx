@@ -1,23 +1,24 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { allListening } from '../content'
-import { lifeScenes } from '../content/life'
+import { encounters, lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
 import { prefetch } from '../lib/audio'
+import { fit, ownLine } from '../lib/forms'
 import { linesOf, walkLines } from '../lib/life'
 import type { Line } from '../lib/types'
 
 /** Hörübungen und Reiseszenen, die ohne Netz am ehesten gebraucht werden */
 const lines = (): Line[] => [
   ...allListening.filter((exercise) => !exercise.mock).flatMap((exercise) => exercise.docs.flatMap((doc) => doc.lines)),
-  ...missions.flatMap((mission) =>
+  ...fit(missions).flatMap((mission) =>
     mission.turns.flatMap((turn): Line[] => [
       { voice: mission.voice, text: turn.partner },
-      { voice: 'claire', text: turn.model },
+      ownLine(turn.model),
     ]),
   ),
-  ...lifeScenes.flatMap(linesOf),
-  ...walkLines(),
+  ...fit(lifeScenes).flatMap(linesOf),
+  ...walkLines(fit(encounters)),
 ]
 
 export function Offline() {

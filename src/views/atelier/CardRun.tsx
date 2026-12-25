@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { speakDecks } from '../../content/atelier/cards'
 import { t, tc } from '../../i18n'
+import { fit, ownLine } from '../../lib/forms'
 import { perDeck } from '../../lib/rounds'
 import { getState, logResult } from '../../lib/store'
 import { usePlayer } from '../../lib/use'
@@ -21,7 +22,7 @@ function pick(deckId: string): string[] {
 }
 
 export function CardRun({ id }: { id: string }) {
-  const deck = speakDecks.find((entry) => entry.id === id)
+  const deck = fit(speakDecks.find((entry) => entry.id === id))
   const start = useStart()
   const player = usePlayer()
   const [chosen] = useState(() => pick(id))
@@ -90,7 +91,7 @@ export function CardRun({ id }: { id: string }) {
           <div className="model">
             <h3>{t('Mögliche Antwort')}</h3>
             <p lang="fr">{card.model}</p>
-            <PlayButton player={player} id="model" lines={[{ voice: 'claire', text: card.model }]}>
+            <PlayButton player={player} id="model" lines={[ownLine(card.model)]}>
               {t('Anhören')}
             </PlayButton>
             <p className="hint">{t('Übernimm eine Wendung daraus und antworte noch einmal.')}</p>

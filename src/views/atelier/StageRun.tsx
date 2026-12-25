@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { allSpeaking } from '../../content'
 import { talkStages } from '../../content/atelier/stages'
 import { t } from '../../i18n'
+import { fit } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import { useSaved } from '../../lib/use'
 import { SpeechReview, usePassages } from '../Transcript'
@@ -20,7 +21,7 @@ export function StageRun({ id }: { id: string }) {
   if (!prompt?.plan) return <Unknown />
   const parts = prompt.plan.map((line) => {
     const [label, ...rest] = line.split(/\s*:\s*/u)
-    const known = talkStages[label]
+    const known = fit(talkStages[label])
     return { label: known ? label : '', idea: known ? rest.join('\u00a0: ') : line, ...(known ?? { starters: [], seconds: 60 }) }
   })
   const part = parts[at]
