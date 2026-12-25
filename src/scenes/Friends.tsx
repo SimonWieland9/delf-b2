@@ -175,9 +175,13 @@ export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood
     '--ear': coat.ear,
     '--iris': eyes,
     '--scarf': scarf,
+    ...(coat.muzzle && { '--muzzle': coat.muzzle }),
+    ...(coat.nose && { '--snout': coat.nose }),
     ...(coat.deep && { '--on-fur': '#efe6dc' }),
   } as CSSProperties
   const size = breed.size ?? 1
+  // Ein Harlekin hat einen dunkleren Kopf auf weissem Körper.
+  const headFur = breed.mark === 'harlekin' ? 'patch' : 'fur'
   if (mood === 'sleep') {
     return (
       <svg className={`dog sleep ${className}`} style={colors} viewBox="0 0 160 110" aria-hidden="true">
@@ -185,11 +189,12 @@ export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood
         <g className="breath">
           <path className="fur" d="M22 98Q6 60 52 42T138 62Q156 98 128 100H34q-8 0-12-2z" />
           {breed.mark === 'fleck' && <path className="patch" d="M84 38Q112 34 130 54Q118 74 94 66Q78 56 84 38z" />}
+          {breed.mark === 'harlekin' && <path className="patch spot" d="M88 41Q112 38 126 52Q118 68 100 62Q86 54 88 41z" />}
           {breed.mark === 'punkte' && <path className="spots" d="M88 50h0M104 46h0M120 58h0M98 66h0M114 76h0M132 78h0M92 84h0" />}
         </g>
         <path className="fur-dark" d="M134 92Q152 78 146 60Q158 68 154 86T128 101H84q-6-9 6-10z" />
         <path className="scarf" d="M50 66Q62 78 78 74L74 90Q56 94 44 84z" />
-        <path className="fur" d="M14 84Q14 58 40 56T70 78Q72 98 46 100H24q-10-4-10-16z" />
+        <path className={headFur} d="M14 84Q14 58 40 56T70 78Q72 98 46 100H24q-10-4-10-16z" />
         <SleepingEar ears={breed.ears} />
         <path className="line eyes" d="M27 80q5 4 10 0M20 92q5 3 9 0" />
         <ellipse className="nose" cx="17" cy="86" rx="5" ry="4" />
@@ -206,10 +211,10 @@ export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood
       <g transform={size === 1 ? undefined : `translate(${60 - 60 * size} ${144 - 144 * size}) scale(${size})`}>
         {tails[breed.tail]}
         <path className="fur" d="M36 88Q24 118 28 142H92Q96 118 84 88z" />
-        <path className="fur-light" d="M48 96Q60 104 72 96Q76 122 70 142H50Q44 122 48 96z" />
+        {breed.mark !== 'toller' && <path className="fur-light" d="M48 96Q60 104 72 96Q76 122 70 142H50Q44 122 48 96z" />}
         <path className="fur" d="M36 116Q34 132 32 138q-1 6 6 6h14q3-14 0-28zM84 116q2 16 4 22q1 6-6 6H68q-3-14 0-28z" />
         {breed.mark && bodyMarks[breed.mark]}
-        <path className={breed.mark === 'blesse' || breed.mark === 'dreifarbig' ? 'line' : 'line on-fur'} d="M40 138v5M45 138v5M75 138v5M80 138v5" />
+        <path className={breed.mark && ['blesse', 'dreifarbig', 'harlekin', 'toller'].includes(breed.mark) ? 'line' : 'line on-fur'} d="M40 138v5M45 138v5M75 138v5M80 138v5" />
         <path className="fur" d="M40 74h40v16H40z" />
         {(wearing && neckwear[wearing]) ?? (
           <>
@@ -220,11 +225,11 @@ export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood
         <g className="head">
           {cone && <path className="cone" d="M60 88Q30 86 8 34Q30 2 60 2T112 34Q90 86 60 88z" />}
           {earsBehind[breed.ears]}
-          <path className="fur" d="M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z" />
+          <path className="fur" d={breed.slim ? 'M60 13Q88 13 90 44Q89 66 77 78Q70 89 60 89T43 78Q31 66 30 44Q32 13 60 13z' : 'M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z'} />
           {breed.mark && marks[breed.mark]}
-          {breed.fluff && <Fluff kind={breed.fluff} />}
+          {breed.fluff && <Fluff kind={breed.fluff} className={headFur} />}
           {earsFront[breed.ears]}
-          <path className={breed.flat ? 'patch' : 'fur-light'} d={breed.flat ? 'M60 50Q84 50 85 68Q84 86 72 84Q64 82 60 78Q56 82 48 84Q36 86 35 68Q36 50 60 50z' : 'M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z'} />
+          <path className={breed.flat ? 'patch' : 'muzzle-fur'} d={breed.flat ? 'M60 50Q84 50 85 68Q84 86 72 84Q64 82 60 78Q56 82 48 84Q36 86 35 68Q36 50 60 50z' : breed.slim ? 'M60 46Q71 50 75 68Q75 87 60 87T45 68Q49 50 60 46z' : 'M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z'} />
           {mood === 'happy' || mood === 'eat' ? (
             <path className={breed.mark === 'maske' ? 'line' : 'line eyes'} d="M40 48q5.5-8 11 0M69 48q5.5-8 11 0" />
           ) : mood === 'sad' || mood === 'sick' ? (

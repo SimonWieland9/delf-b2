@@ -25,11 +25,11 @@ function mergePurse(local: Purchase[], remote: Purchase[]): Purchase[] {
   return [...merged.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
 }
 
-/** Ein festgelegter Hund geht vor, von zweien der frühere. Das Halstuch kommt immer von der neueren Fassung. */
+/** Ein festgelegter Hund geht vor, von zweien der neu gewählte, sonst der frühere. Das Halstuch kommt immer von der neueren Fassung. */
 function mergeDog(local: State['dog'], remote: State['dog']): State['dog'] {
   if (!local || !remote) return local ?? remote
   const recent = newer(local.at, remote.at) ? local : remote
-  const [first] = [local, remote].filter((dog) => dog.fixed).sort((a, b) => a.fixed!.localeCompare(b.fixed!))
+  const [first] = [local, remote].filter((dog) => dog.fixed).sort((a, b) => Number(!!b.again) - Number(!!a.again) || a.fixed!.localeCompare(b.fixed!))
   return first ? { ...first, scarf: recent.scarf, at: recent.at } : recent
 }
 

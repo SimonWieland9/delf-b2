@@ -62,6 +62,20 @@ export const earsFront: Partial<Record<Breed['ears'], ReactNode>> = {
       </g>
     </Pair>
   ),
+  feder: (
+    <Pair>
+      <path className="ear" d="M38 20Q18 19 14 42Q11 56 13 66L17 63Q17 72 20 75L24 70Q26 75 29 74Q33 62 32 48Q33 34 42 24z" />
+      <path className="gloss" d="M21 40Q19 48 20 57" />
+    </Pair>
+  ),
+  locken: (
+    <Pair>
+      <g className="ear">
+        <path d="M38 20Q22 20 15 36Q8 52 10 68Q8 78 16 82Q24 88 30 80Q36 72 33 58Q31 40 40 28z" />
+        <path className="curl" d="M22 34q6-4 9 1M16 47q6-5 10 0M15 60q6-5 10 0M16 72q6-5 10 0" />
+      </g>
+    </Pair>
+  ),
 }
 
 export const tails: Record<Breed['tail'], ReactNode> = {
@@ -75,6 +89,7 @@ export const tails: Record<Breed['tail'], ReactNode> = {
       <circle cx="101" cy="98" r="10" />
     </g>
   ),
+  fahne: <path className="tail" d="M84 128Q104 130 114 118Q122 116 119 108Q126 102 119 96Q122 86 112 86Q104 78 99 88Q92 92 97 100Q92 110 82 112z" />,
 }
 
 /** Muster im Gesicht */
@@ -114,6 +129,29 @@ export const marks: Partial<Record<NonNullable<Breed['mark']>, ReactNode>> = {
       ))}
     </g>
   ),
+  harlekin: (
+    <>
+      <path className="patch" d="M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z" />
+      <Pair>
+        <ellipse className="brow" cx="45" cy="36" rx="5" ry="3" transform="rotate(-14 45 36)" />
+        <path className="brow" d="M31 56q5-3 8 2q3 6-1 11q-6 1-8-5q-1-5 1-8z" />
+      </Pair>
+      <path className="brow" d="M54 19q6-4 12 0q3 6-2 10q-6 1-9-3q-3-4-1-7z" />
+    </>
+  ),
+  glanz: (
+    <>
+      <path className="gloss" d="M47 25Q53 19 61 19" />
+      <Pair>
+        <path className="gloss" d="M41 36q4-3 8-1" />
+      </Pair>
+    </>
+  ),
+  toller: (
+    <Pair>
+      <ellipse className="patch" cx="45" cy="35" rx="5" ry="3.2" transform="rotate(-14 45 35)" />
+    </Pair>
+  ),
   brauen: (
     <Pair>
       <ellipse className="patch" cx="45" cy="36" rx="4.6" ry="3.4" />
@@ -137,6 +175,42 @@ export const bodyMarks: Partial<Record<NonNullable<Breed['mark']>, ReactNode>> =
       ))}
     </g>
   ),
+  harlekin: (
+    <>
+      <Pair>
+        <g className="fur">
+          {[
+            [34, 100, 5],
+            [31, 111, 6],
+            [30, 123, 6],
+            [31, 134, 5],
+          ].map(([x, y, r]) => (
+            <circle key={y} cx={x} cy={y} r={r} />
+          ))}
+        </g>
+      </Pair>
+      <path className="patch spot" d="M35 92Q29 104 30 114Q38 118 42 108Q44 98 41 90zM85 92Q90 102 91 112Q84 114 80 104Q79 96 81 90z" />
+      <path className="curl" d="M50 104q4-4 8 0M62 112q4-4 8 0M51 120q4-4 8 0M62 128q4-4 8 0M35 124q4-4 8 0M77 122q4-4 8 0M36 134q4-4 8 0M76 133q4-4 8 0" />
+    </>
+  ),
+  glanz: (
+    <>
+      <path className="fur-dark" d="M45 94Q60 104 75 94L74 108L70 106L70 118L65 115L62 126L58 116L52 119L51 107L46 109z" />
+      <Pair>
+        <path className="fur-dark" d="M33 104Q29 114 29 122L24 122Q26 129 29 130L25 133Q28 139 34 139L37 120z" />
+        <path className="gloss" d="M39 100Q36 110 37 121M44 122Q42 128 43 133" />
+      </Pair>
+    </>
+  ),
+  toller: (
+    <>
+      <path className="fur-light" d="M42 92Q60 104 78 92Q81 104 74 108Q75 118 67 120Q65 129 59 131Q54 126 53 119Q45 117 46 108Q39 103 42 92z" />
+      <Pair>
+        <path className="fur-dark" d="M36 90Q30 98 33 104L28 104Q29 112 34 114L27 116Q30 124 37 122Q42 104 41 90z" />
+        <path className="fur-light" d="M32.4 136Q31 144 38 144h14q.8-4 1-7q-5-3-10 0t-10.6-1z" />
+      </Pair>
+    </>
+  ),
   dreifarbig: (
     <Pair>
       <path className="patch" d="M33.5 126Q32 134 32 138q-1 6 6 6h14q1.5-9 1-18z" />
@@ -150,27 +224,36 @@ export const bodyMarks: Partial<Record<NonNullable<Breed['mark']>, ReactNode>> =
   ),
 }
 
-export const Fluff = ({ kind }: { kind: NonNullable<Breed['fluff']> }) => (
-  <g className="fur">
-    {(kind === 'krone'
-      ? [
-          [44, 16, 10],
-          [56, 9, 11],
-          [70, 10, 11],
-          [79, 18, 9],
-        ]
-      : [
-          [40, 22, 11],
-          [52, 14, 11],
-          [68, 14, 11],
-          [80, 22, 11],
-          [31, 72, 9],
-          [89, 72, 9],
-          [40, 82, 9],
-          [80, 82, 9],
-          [60, 87, 9],
-        ]
-    ).map(([x, y, r]) => (
+const tufts: Record<NonNullable<Breed['fluff']>, number[][]> = {
+  krone: [
+    [44, 16, 10],
+    [56, 9, 11],
+    [70, 10, 11],
+    [79, 18, 9],
+  ],
+  rundum: [
+    [40, 22, 11],
+    [52, 14, 11],
+    [68, 14, 11],
+    [80, 22, 11],
+    [31, 72, 9],
+    [89, 72, 9],
+    [40, 82, 9],
+    [80, 82, 9],
+    [60, 87, 9],
+  ],
+  wuschel: [
+    [37, 23, 9],
+    [47, 15, 10],
+    [60, 12, 10],
+    [73, 15, 10],
+    [83, 23, 9],
+  ],
+}
+
+export const Fluff = ({ kind, className = 'fur' }: { kind: NonNullable<Breed['fluff']>; className?: string }) => (
+  <g className={className}>
+    {tufts[kind].map(([x, y, r]) => (
       <circle key={`${x} ${y}`} cx={x} cy={y} r={r} />
     ))}
   </g>
@@ -179,7 +262,7 @@ export const Fluff = ({ kind }: { kind: NonNullable<Breed['fluff']> }) => (
 /** Ohr des schlafenden Hundes, der zur Seite liegt */
 export function SleepingEar({ ears }: { ears: Breed['ears'] }) {
   if (ears === 'spitz' || ears === 'gross' || ears === 'kipp') return <path className="ear" d="M38 60Q44 36 56 32Q66 42 66 66Q52 56 38 60z" />
-  if (ears === 'puschel')
+  if (ears === 'puschel' || ears === 'locken')
     return (
       <g className="ear">
         {[

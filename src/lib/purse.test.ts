@@ -5,13 +5,13 @@ import { stations } from '../content/route'
 import { broadPath } from '../scenes/broad'
 import { clothes } from '../scenes/clothes'
 import { changeBody, hairFor, lookOf, putOn, startLook } from './avatar'
-import { breeds, choose, dogOf, scarves, startDog } from './dog'
+import { breeds, canRechoose, choose, dogOf, scarves, startDog } from './dog'
 import { happiness } from './cerise'
 import { dayStreak } from './journey'
 import { mergeStates, sameState } from './merge'
 import { balance, buy, dailyLeft, dogItem, earnedCherries, feed, incomeOf, isOpen, learnedWords, owns, play, stock } from './purse'
 import { newCard, review } from './schedule'
-import { emptyState, getState, replaceState, setAvatar, setDog, type LogEntry, type State } from './store'
+import { emptyState, getState, replaceState, rechooseDog, setAvatar, setDog, type LogEntry, type State } from './store'
 import { worn } from './wardrobe'
 
 const now = new Date(2027, 0, 13, 12)
@@ -201,6 +201,26 @@ describe('Aussehen von Cerise', () => {
     for (const [a, b] of [[husky, loose], [loose, husky], [husky, corgi], [corgi, husky]]) expect(mergeStates(a, b).dog).toMatchObject({ breed: 'husky', fixed: '2' })
     expect(mergeStates(husky, corgi)).toEqual(mergeStates(corgi, husky))
     expect(mergeStates(husky, corgi).dog?.scarf).toBe(scarves[3])
+  })
+
+  it('lässt einen früher festgelegten Hund genau einmal neu wählen', () => {
+    const early = new Date('2026-12-25T10:00:00Z')
+    const later = new Date('2027-01-05T10:00:00Z')
+    const toller = choose(startDog, 'toller')
+    replaceState(emptyState())
+    rechooseDog(toller, later)
+    expect(getState().dog).toBeUndefined()
+    setDog(choose(startDog, 'husky'), true, early)
+    const before = getState()
+    rechooseDog(toller, later)
+    expect(dogOf(getState())).toEqual(toller)
+    // Ein Gerät, das noch den alten Hund kennt, holt ihn nicht zurück.
+    for (const merged of [mergeStates(before, getState()), mergeStates(getState(), before)]) expect(merged.dog).toEqual(getState().dog)
+    rechooseDog(choose(startDog, 'corgi'), later)
+    expect(dogOf(getState()).breed).toBe('toller')
+    replaceState(emptyState())
+    setDog(toller, true, later)
+    expect(canRechoose(getState())).toBe(false)
   })
 
   it('zeigt den Rundgang nach dem Abgleich nicht noch einmal', () => {

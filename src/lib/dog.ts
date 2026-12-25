@@ -18,6 +18,10 @@ export interface Coat {
   /** Flecken, Brauen, Backen */
   patch: string
   ear: string
+  /** Schnauze, wenn sie anders ist als die Brust */
+  muzzle?: string
+  /** Nase, sonst schwarz */
+  nose?: string
   /** dunkles Fell: Augenlinien und Pfoten hell zeichnen */
   deep?: true
 }
@@ -26,17 +30,19 @@ export interface Breed {
   id: BreedId
   fr: string
   de: string
-  ears: 'schlapp' | 'lang' | 'spitz' | 'gross' | 'kipp' | 'puschel'
-  tail: 'normal' | 'ring' | 'stummel' | 'busch' | 'pompon'
-  mark?: 'fleck' | 'maske' | 'backen' | 'blesse' | 'dreifarbig' | 'punkte' | 'brauen'
+  ears: 'schlapp' | 'lang' | 'spitz' | 'gross' | 'kipp' | 'puschel' | 'locken' | 'feder'
+  tail: 'normal' | 'ring' | 'stummel' | 'busch' | 'pompon' | 'fahne'
+  mark?: 'fleck' | 'maske' | 'backen' | 'blesse' | 'dreifarbig' | 'punkte' | 'brauen' | 'harlekin' | 'toller' | 'glanz'
   /** Locken oder langes Fell am Kopf */
-  fluff?: 'krone' | 'rundum'
+  fluff?: 'krone' | 'rundum' | 'wuschel'
   flat?: true
+  /** schmaler Kopf mit langer Schnauze */
+  slim?: true
   size?: number
   coats: Coat[]
 }
 
-export type BreedId = 'croise' | 'labrador' | 'bouvier' | 'husky' | 'caniche' | 'teckel' | 'bouledogue' | 'corgi' | 'dalmatien' | 'shiba' | 'collie' | 'bichon'
+export type BreedId = 'croise' | 'labrador' | 'bouvier' | 'husky' | 'caniche' | 'teckel' | 'bouledogue' | 'corgi' | 'dalmatien' | 'shiba' | 'collie' | 'bichon' | 'arlequin-noir' | 'arlequin-argent' | 'toller' | 'flat'
 
 const cream = '#fff6e4'
 const white = '#ffffff'
@@ -200,6 +206,51 @@ export const breeds: Breed[] = [
       { fur: '#f3dfc0', light: '#fff8ea', dark: '#dfc59d', patch: '#dfc59d', ear: '#e4cca6' },
     ],
   },
+  {
+    id: 'arlequin-noir',
+    fr: 'le caniche arlequin noir et blanc',
+    de: 'der Harlekin-Pudel, schwarz-weiss',
+    ears: 'locken',
+    tail: 'pompon',
+    mark: 'harlekin',
+    fluff: 'wuschel',
+    size: 0.9,
+    coats: [{ fur: '#f3f1f2', light: white, dark: '#d3d0d6', patch: '#55535d', ear: '#35333b', muzzle: '#8d8a94', deep: true }],
+  },
+  {
+    id: 'arlequin-argent',
+    fr: 'le caniche arlequin argent et blanc',
+    de: 'der Harlekin-Pudel, silber-weiss',
+    ears: 'locken',
+    tail: 'fahne',
+    mark: 'harlekin',
+    fluff: 'wuschel',
+    size: 0.95,
+    coats: [{ fur: '#faf8f6', light: white, dark: '#ebe7e6', patch: '#cbc9cf', ear: '#9b99a2', muzzle: '#f4f2f3' }],
+  },
+  {
+    id: 'toller',
+    fr: 'le retriever de la Nouvelle-Écosse',
+    de: 'der Toller',
+    ears: 'schlapp',
+    tail: 'busch',
+    mark: 'toller',
+    coats: [{ fur: '#bd6430', light: white, dark: '#a04f22', patch: '#d3854d', ear: '#96481f', muzzle: '#d3854d', nose: '#e09a98' }],
+  },
+  {
+    id: 'flat',
+    fr: 'le retriever à poil plat',
+    de: 'der Flat Coated Retriever',
+    ears: 'feder',
+    tail: 'busch',
+    mark: 'glanz',
+    slim: true,
+    size: 1.2,
+    coats: [
+      { fur: '#322e39', light: '#3f3a48', dark: '#24212a', patch: '#625c70', ear: '#25222b', muzzle: '#4c4756', deep: true },
+      { fur: '#5f3826', light: '#70452f', dark: '#472818', patch: '#96664a', ear: '#4a2a1a', muzzle: '#80523a', deep: true },
+    ],
+  },
 ]
 
 export const dogEyes = ['#3a2a35', '#8f5628', '#d09032', '#4f9fdc', '#5d9a55']
@@ -222,9 +273,15 @@ export function dogOf(state: State): DogLook {
   }
 }
 
+/** Am 26.12.2026 kamen vier Hunde dazu. Wer sich vorher festgelegt hat, darf einmal neu wählen. */
+const newDogs = '2026-12-28T00:00:00.000Z'
+export const canRechoose = ({ dog }: State) => !!dog?.fixed && !dog.again && dog.fixed < newDogs
+
 /** Dunkle Augen gingen in dunklem Fell unter, deshalb bringt jede Rasse eine passende Augenfarbe mit. */
 export function choose(look: DogLook, breed: BreedId, coat = 0): DogLook {
   const { deep } = breedOf(breed).coats[coat]
-  const eyes = breed === 'husky' && look.breed !== 'husky' ? dogEyes[3] : deep && look.eyes === dogEyes[0] ? dogEyes[1] : look.eyes
+  // Das Blau des Huskys bleibt beim Husky.
+  const own = look.breed === 'husky' && breed !== 'husky' && look.eyes === dogEyes[3] ? dogEyes[0] : look.eyes
+  const eyes = breed === 'husky' && look.breed !== 'husky' ? dogEyes[3] : deep && own === dogEyes[0] ? dogEyes[1] : own
   return { ...look, breed, coat, eyes }
 }
