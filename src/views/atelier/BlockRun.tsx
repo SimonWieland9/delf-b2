@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { theoryBlocks, type TheoryCard } from '../../content/atelier/theory'
 import { t, tc } from '../../i18n'
+import { fit } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import { Thumb } from '../../scenes/Friends'
 import { shuffle } from '../Games'
@@ -135,7 +136,7 @@ function Order({ card, onSolved }: TaskProps<'order'>) {
 }
 
 export function BlockRun({ id }: { id: string }) {
-  const block = theoryBlocks.find((entry) => entry.id === id)
+  const block = fit(theoryBlocks.find((entry) => entry.id === id))
   const start = useStart()
   const [index, setIndex] = useState(0)
   const [solved, setSolved] = useState<{ correct: number; total: number } | null>(null)
@@ -144,7 +145,7 @@ export function BlockRun({ id }: { id: string }) {
   const card = block.cards[index]
 
   if (!card) {
-    const next = theoryBlocks.find((entry, position) => entry.skill === block.skill && position > theoryBlocks.indexOf(block))
+    const next = theoryBlocks.find((entry, position) => entry.skill === block.skill && position > theoryBlocks.findIndex(({ id }) => id === block.id))
     return (
       <Done start={start} title={t('{correct} von {total} richtig', { correct: score.correct, total: score.total })} back={listOf(id)} cheer={score.correct * 2 >= score.total}>
         <p className="lead">{t('Wende es heute noch einmal an, dann bleibt es.')}</p>

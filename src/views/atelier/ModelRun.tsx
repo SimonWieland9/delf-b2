@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { modelDebates, modelTalks } from '../../content/atelier/models'
 import type { ModelDebate, ModelTalk } from '../../content/atelier/types'
 import { t, tc } from '../../i18n'
+import { fit, ownLine } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import type { Line } from '../../lib/types'
 import { usePlayer } from '../../lib/use'
@@ -115,7 +116,7 @@ function DebateModel({ debate, onDone }: { debate: ModelDebate; onDone: (correct
   const [at, setAt] = useState(-1)
   const [open, setOpen] = useState(false)
   const [spoken, setSpoken] = useState(0)
-  const lines: Line[] = debate.turns.map((turn) => ({ voice: turn.who === 'jury' ? 'julie' : 'claire', text: turn.text }))
+  const lines: Line[] = debate.turns.map((turn) => (turn.who === 'jury' ? { voice: 'julie', text: turn.text } : ownLine(turn.text)))
   // Jede Frage der Prüferin mit der Antwort, die darauf folgt
   const rounds = debate.turns.flatMap((turn, index) => (turn.who === 'jury' && debate.turns[index + 1]?.who === 'candidate' ? [index] : []))
   const first = rounds[at]
@@ -222,8 +223,8 @@ function DebateModel({ debate, onDone }: { debate: ModelDebate; onDone: (correct
 }
 
 export function ModelRun({ id }: { id: string }) {
-  const talk = modelTalks.find((entry) => entry.id === id)
-  const debate = modelDebates.find((entry) => entry.id === id)
+  const talk = fit(modelTalks.find((entry) => entry.id === id))
+  const debate = fit(modelDebates.find((entry) => entry.id === id))
   const start = useStart()
   const [result, setResult] = useState<{ correct: number; total: number } | null>(null)
   const model = talk ?? debate

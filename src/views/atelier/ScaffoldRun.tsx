@@ -5,6 +5,7 @@ import { scaffolds, type PlanPart } from '../../content/atelier/scaffold'
 import type { WritingPlan } from '../../content/atelier/types'
 import { spaced, t, tc } from '../../i18n'
 import { countWords } from '../../lib/correction'
+import { fit } from '../../lib/forms'
 import { go } from '../../lib/route'
 import { logResult, setDraft, useStore } from '../../lib/store'
 import { useSaved } from '../../lib/use'
@@ -43,7 +44,7 @@ export function ScaffoldRun({ id }: { id: string }) {
   const [saved, setSaved, clear] = useSaved<{ at: number; texts: string[] }>(`geruest-${id}`, { at: 0, texts: [] })
   const [asked, setAsked] = useState(false)
   if (!prompt || !plan) return <Unknown />
-  const steps = scaffolds[prompt.type]
+  const steps = fit(scaffolds[prompt.type])
   const step = steps[saved.at]
   const texts = steps.map((_, index) => (saved.texts[index] ?? '').trim())
   const whole = texts.filter(Boolean).join('\n\n')

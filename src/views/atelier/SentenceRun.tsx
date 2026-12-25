@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { sentenceUnits } from '../../content/atelier/sentences'
 import { t, tc } from '../../i18n'
+import { fit, ownLine } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import { checkSentence } from '../../lib/workshop'
 import { useWords } from './text'
@@ -12,7 +13,7 @@ import { listOf, UnitHead, Unknown } from './parts'
 
 /** Einfache Sätze verbinden. Zwei Versuche, danach das Muster zum Vergleichen. */
 export function SentenceRun({ id }: { id: string }) {
-  const unit = sentenceUnits.find((entry) => entry.id === id)
+  const unit = fit(sentenceUnits.find((entry) => entry.id === id))
   const start = useStart()
   const player = usePlayer()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -130,7 +131,7 @@ export function SentenceRun({ id }: { id: string }) {
                 {model}
               </p>
             ))}
-            <PlayButton player={player} id={task.id} lines={[{ voice: 'claire', text: task.models[0] }]}>
+            <PlayButton player={player} id={task.id} lines={[ownLine(task.models[0])]}>
               {t('Anhören')}
             </PlayButton>
             <PlayerError player={player} />

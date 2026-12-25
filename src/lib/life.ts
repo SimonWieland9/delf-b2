@@ -1,5 +1,6 @@
 import { encounters, jobIds, lifeScenes, type Encounter, type JobId, type LifeScene, type Strand } from '../content/life'
 import { healthOf } from './cerise'
+import { fit, ownLine } from './forms'
 import { dayKey } from './journey'
 import type { LogEntry, State } from './store'
 import type { Line } from './types'
@@ -57,25 +58,23 @@ export const walkLength = 3
 /** Die nächsten drei Begegnungen, reihum durch alle */
 export function nextWalk(log: LogEntry[]): Encounter[] {
   const from = log.filter((entry) => entry.kind === 'walk').length * walkLength
-  return Array.from({ length: walkLength }, (_, index) => encounters[(from + index) % encounters.length])
+  return Array.from({ length: walkLength }, (_, index) => fit(encounters[(from + index) % encounters.length]))
 }
 
 /** So viele freie Antworten braucht es, damit die Situation zählt */
 export const needed = (scene: LifeScene) => Math.max(1, Math.ceil(scene.beats.filter(({ kind }) => kind === 'say' || kind === 'write').length / 2))
 
-const answer = (options: string[]): Line => ({ voice: 'claire', text: options[0] })
-
 /** Alles, was in einer Situation gesprochen wird, samt Beispielantworten */
 export const linesOf = ({ beats, voice }: LifeScene): Line[] =>
   beats.flatMap((beat): Line[] => {
     const partner = 'partner' in beat ? [{ voice, text: beat.partner }] : []
-    if (beat.kind === 'say') return [...partner, { voice: 'claire', text: beat.model }]
-    if (beat.kind === 'pick') return [...partner, answer(beat.options)]
+    if (beat.kind === 'say') return [...partner, ownLine(beat.model)]
+    if (beat.kind === 'pick') return [...partner, ownLine(beat.options[0])]
     if (beat.kind === 'fork') return [...partner, ...beat.ways.map(({ reply }) => ({ voice, text: reply }))]
     return beat.kind === 'hear' ? beat.lines : []
   })
 
-export const walkLines = (): Line[] => encounters.flatMap(({ voice, line, options }) => [{ voice, text: line }, answer(options)])
+export const walkLines = (list: Encounter[]): Line[] => list.flatMap(({ voice, line, options }) => [{ voice, text: line }, ownLine(options[0])])
 
 const hash = (text: string) => [...text].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7)
 
