@@ -1,7 +1,8 @@
-import { t } from '../i18n'
+import { language, t } from '../i18n'
 import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { changeOwner, getOwner, ownerChanged, shelve } from './account'
+import { CorrectionError, setAsk, type Ask } from './ai'
 import { mergeStates, sameState } from './merge'
 import { closeStore, getState, isEmptyState, onUpdate, parseState, replaceState } from './store'
 
@@ -104,13 +105,15 @@ function startOver() {
 export async function startSync() {
   if (!url || !publishableKey) return
   const { createClient } = await import('@supabase/supabase-js')
-  client = createClient(url, publishableKey)
+  const db = createClient(url, publishableKey)
+  client = db
   setStatus('signed-out')
   client.auth.onAuthStateChange((event, session) => {
     if (leaving) return
     const before = signedIn
     const user = session?.user
     signedIn = user !== undefined && user.id === getOwner()?.id
+    if (signedIn !== before) setAsk(signedIn ? askServer(db) : null)
     if (user && !signedIn) {
       // Beim Start ist das ein unterbrochener Wechsel oder der Link aus der Bestätigungsmail. Sonst regelt es signIn, auch für andere Fenster.
       if (event !== 'INITIAL_SESSION') return
@@ -133,6 +136,30 @@ export async function startSync() {
   addEventListener('online', () => void syncNow())
 }
 
+function correctionProblem(code: unknown): string {
+  switch (code) {
+    case 'eigenes-limit':
+      return t('Für heute sind deine Korrekturen aufgebraucht. Morgen geht es weiter.')
+    case 'limit':
+      return t('Für heute sind alle Korrekturen aufgebraucht. Morgen geht es weiter.')
+    case 'warten':
+      return t('Gerade ist viel los. Versuche es in einer Minute noch einmal.')
+    case 'zu-lang':
+      return t('Der Text ist zu lang für die direkte Korrektur.')
+    default:
+      return t('Die Korrektur ist gerade nicht erreichbar.')
+  }
+}
+
+/** Fragt die Funktion «korrektur» bei Supabase. Sie kennt den Schlüssel der KI und zählt die Korrekturen pro Tag. */
+const askServer =
+  (db: SupabaseClient): Ask =>
+  async (submission, signal) => {
+    const { data, error } = await db.functions.invoke('korrektur', { body: { ...submission, language: language() }, signal, timeout: 90_000 })
+    if (!error && typeof data?.answer === 'string') return data.answer
+    throw new CorrectionError(correctionProblem(data?.problem))
+  }
+
 /** Liegt auf dem Gerät ein Lernstand ohne Konto, muss die Person sagen, ob er ihr gehört. */
 export const hasGuestState = () => !getOwner() && !isEmptyState(getState())
 
@@ -142,7 +169,8 @@ export async function signIn(email: string, password: string, carry: boolean): P
   const { data, error } = await client.auth.signInWithPassword({ email, password })
   if (error) {
     if (error.code === 'invalid_credentials') return t('E-Mail oder Passwort stimmt nicht.')
-    if (error.code === 'email_not_confirmed') return t('Bestätige zuerst deine E-Mail-Adresse. Der Link dazu steht in der Mail, die du beim Erstellen des Kontos bekommen hast.')
+    if (error.code === 'email_not_confirmed')
+      return t('Bestätige zuerst deine E-Mail-Adresse. Der Link dazu steht in der Mail, die du beim Erstellen des Kontos bekommen hast.')
     return t('Die Anmeldung ist gerade nicht möglich. Prüfe die Internetverbindung.')
   }
   return open(client, data.user, carry)

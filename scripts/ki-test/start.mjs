@@ -5,24 +5,19 @@ const key = process.env.GROQ_API_KEY
 if (!key) throw new Error('GROQ_API_KEY fehlt.')
 const modelle = (process.env.MODELLE || 'openai/gpt-oss-120b,qwen/qwen3.8-27b').split(',')
 const anzahl = Number(process.env.ANZAHL || 99)
-const aufwand = process.env.AUFWAND || 'medium'
+const nur = process.env.NUR || ''
+const aufwand = process.env.AUFWAND || 'high'
 const warte = (sekunden) => new Promise((fertig) => setTimeout(fertig, sekunden * 1000))
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
-const { texte, auftrag, bewerte, schema } = await server.ssrLoadModule('/scripts/ki-test/auswertung.ts')
+const { texte, anfrage, bewerte } = await server.ssrLoadModule('/scripts/ki-test/auswertung.ts')
 
 async function frage(modell, test) {
   for (let versuch = 1; versuch <= 4; versuch++) {
     const antwort = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: modell,
-        messages: [{ role: 'user', content: auftrag(test) }],
-        max_completion_tokens: 7000,
-        ...(modell.includes('gpt-oss') ? { reasoning_effort: aufwand } : {}),
-        response_format: { type: 'json_schema', json_schema: { name: 'korrektur', strict: true, schema: schema(test.art) } },
-      }),
+      body: JSON.stringify(anfrage(test, modell, aufwand)),
     })
     const daten = await antwort.json().catch(() => ({}))
     if (antwort.ok) return daten
@@ -40,7 +35,7 @@ async function frage(modell, test) {
 
 async function pruefe(modell) {
   const zeilen = []
-  for (const test of texte.slice(0, anzahl)) {
+  for (const test of texte.filter(({ id }) => id.startsWith(nur)).slice(0, anzahl)) {
     const start = Date.now()
     try {
       const daten = await frage(modell, test)

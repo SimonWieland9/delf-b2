@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { spaced, t, tc, type Text } from '../i18n'
+import { language, spaced, t, tc, type Text } from '../i18n'
 import { allWriting } from '../content'
 import { writingPlans } from '../content/atelier/plans'
 import { writingRubric } from '../content/rubric'
@@ -240,7 +240,8 @@ export function WritingDetail({ writing, prompt }: { writing: Writing; prompt: W
         <>
           <h2>{t('Genaue Korrektur')}</h2>
           <CorrectionRequest
-            prompt={correctionPrompt(prompt.task, writing.text)}
+            prompt={correctionPrompt(prompt.task, writing.text, language())}
+            direct={{ task: prompt.task, text: writing.text }}
             onAnswer={(answer) => {
               const result = parseCorrection(answer, writing.text)
               patch(writing.id, { correction: result })

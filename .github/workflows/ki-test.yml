@@ -11,7 +11,10 @@ on:
         default: '99'
       aufwand:
         description: Denkaufwand (low, medium, high)
-        default: medium
+        default: high
+      nur:
+        description: Nur Texte, deren Kennung so beginnt
+        default: ''
 
 permissions:
   contents: read
@@ -33,3 +36,4 @@ jobs:
           MODELLE: ${{ inputs.modelle }}
           ANZAHL: ${{ inputs.anzahl }}
           AUFWAND: ${{ inputs.aufwand }}
+          NUR: ${{ inputs.nur }}

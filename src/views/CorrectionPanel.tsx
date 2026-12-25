@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { spaced, t } from '../i18n'
-import { getAsk } from '../lib/ai'
+import { CorrectionError, useAsk, type Submission } from '../lib/ai'
 import { criteria, mistakeTypes, totalPoints, type Correction } from '../lib/correction'
+import { useSync } from '../lib/sync'
 
 interface RequestProps {
   prompt: string
   /** Übernimmt die Antwort. Wirft, wenn sie nicht zu lesen ist. */
   onAnswer: (answer: string) => void
+  /** Text, den die Seite selbst korrigieren lassen kann */
+  direct?: Submission
 }
 
 /** Holt die Korrektur direkt oder über Kopieren und Einfügen in der Claude-App. */
-export function CorrectionRequest({ prompt, onAnswer }: RequestProps) {
-  const ask = getAsk()
+export function CorrectionRequest({ prompt, onAnswer, direct }: RequestProps) {
+  const ask = useAsk()
+  const sync = useSync()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [failed, setFailed] = useState(false)
   const [answer, setAnswer] = useState('')
   const [copied, setCopied] = useState(false)
   const controller = useRef<AbortController | null>(null)
@@ -28,14 +33,17 @@ export function CorrectionRequest({ prompt, onAnswer }: RequestProps) {
   }
 
   async function request() {
-    if (!ask) return
-    controller.current = new AbortController()
+    if (!ask || !direct) return
+    const { signal } = (controller.current = new AbortController())
     setBusy(true)
     setError('')
     try {
-      accept(await ask(prompt, controller.current.signal))
-    } catch {
-      if (!controller.current.signal.aborted) setError(t('Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.'))
+      const raw = await ask(direct, signal)
+      if (!signal.aborted) accept(raw)
+    } catch (cause) {
+      if (signal.aborted) return
+      setError(`${cause instanceof CorrectionError ? cause.message : t('Die Korrektur ist gerade nicht erreichbar.')} ${t('Dein Text ist gespeichert.')}`)
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -50,44 +58,70 @@ export function CorrectionRequest({ prompt, onAnswer }: RequestProps) {
     }
   }
 
+  const steps = (
+    <>
+      <ol>
+        <li>
+          <button type="button" onClick={() => void copy()}>
+            {copied ? t('Kopiert') : t('Text mit Auftrag kopieren')}
+          </button>
+        </li>
+        <li>
+          {t('In einem neuen Chat auf')}{' '}
+          <a href="https://claude.ai/new" target="_blank" rel="noreferrer">
+            claude.ai
+          </a>{' '}
+          {t('einfügen und absenden.')}
+        </li>
+        <li>
+          <label>
+            {t('Die ganze Antwort hier einfügen:')}
+            <textarea rows={4} value={answer} onChange={(event) => setAnswer(event.target.value)} />
+          </label>
+        </li>
+      </ol>
+      <button className={direct && ask ? '' : 'primary'} type="button" disabled={!answer.trim()} onClick={() => accept(answer)}>
+        {t('Korrektur übernehmen')}
+      </button>
+    </>
+  )
+
   return (
     <section className="panel">
-      {ask ? (
-        <button className="primary" type="button" disabled={busy} onClick={() => void request()}>
-          {busy ? t('Claude liest deinen Text …') : t('Korrigieren lassen')}
-        </button>
+      {direct && ask ? (
+        <>
+          <button className="primary" type="button" disabled={busy} onClick={() => void request()}>
+            {busy ? t('Dein Text wird korrigiert …') : t('Korrigieren lassen')}
+          </button>
+          <p className="hint" aria-live="polite">
+            {busy
+              ? t('Das dauert bis zu einer Minute.')
+              : t(
+                  'Eine KI korrigiert deinen Text. Sie kann Fehler übersehen oder sich irren. Der Text geht dafür an den Dienst Groq in den USA, unterschreibe also besser nicht mit deinem echten Namen.',
+                )}
+          </p>
+        </>
       ) : (
         <>
           <h3>{t('Korrektur mit der Claude-App')}</h3>
-          <ol>
-            <li>
-              <button type="button" onClick={() => void copy()}>
-                {copied ? t('Kopiert') : t('Text mit Auftrag kopieren')}
-              </button>
-            </li>
-            <li>
-              {t('In einem neuen Chat auf')}{' '}
-              <a href="https://claude.ai/new" target="_blank" rel="noreferrer">
-                claude.ai
-              </a>{' '}
-              {t('einfügen und absenden.')}
-            </li>
-            <li>
-              <label>
-                {t('Die ganze Antwort hier einfügen:')}
-                <textarea rows={4} value={answer} onChange={(event) => setAnswer(event.target.value)} />
-              </label>
-            </li>
-          </ol>
-          <button className="primary" type="button" disabled={!answer.trim()} onClick={() => accept(answer)}>
-            {t('Korrektur übernehmen')}
-          </button>
+          {direct && sync === 'signed-out' && (
+            <p className="hint">
+              {t('Mit einem Konto korrigiert die Seite deinen Text direkt.')} <a href="#/profil">{t('Anmelden')}</a>
+            </p>
+          )}
+          {steps}
         </>
       )}
       {error && (
         <p className="notice" role="alert">
           {error}
         </p>
+      )}
+      {direct && ask && (
+        <details open={failed}>
+          <summary>{t('Lieber mit der Claude-App korrigieren')}</summary>
+          {steps}
+        </details>
       )}
     </section>
   )

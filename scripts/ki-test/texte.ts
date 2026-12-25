@@ -262,4 +262,24 @@ Je ne m’oppose pas à toute exception. À l’approche de Noël, par exemple, 
     aufgabe: 'Présentez votre opinion : faut-il manger moins de viande ?',
     text: `franchement je pense que oui parce que la production de viande demande énormément d’eau ma mère m’a dit qu’elle en achetait deux fois moins qu’avant et qu’elle ne s’en portait pas plus mal après chacun fait comme il veut je n’aime pas trop qu’on me dise ce que je dois manger`,
   },
+  {
+    id: 'L1 volle Länge',
+    art: 'schreiben',
+    aufgabe: lettre,
+    text: `Monsieur le Maire,
+
+Je me permets de vous écrire au nom d’un groupe de parents qui [[habite=>habitent]] le quartier de la gare. Nous avons appris par le journal que la bibliothèque allait fermer au mois de juin. Cette nouvelle nous a profondément déçus.
+
+Tout d’abord, cette bibliothèque joue un rôle essentiel dans la vie du quartier. Chaque mercredi, une trentaine d’enfants [[participe à=>participent à]] l’heure du conte. Pour les familles qui n’ont pas les moyens [[à acheter=>d’acheter]] des livres, c’est souvent le seul accès à la lecture. Mes propres enfants y ont appris à lire avec plaisir.
+
+Ensuite, la bibliothèque est aussi un lieu de rencontre. Les personnes âgées y viennent le matin pour discuter autour [[un café=>d’un café]]. Si l’on fermait cet endroit, beaucoup d’entre elles se [[retrouveront=>retrouveraient]] seules. Je pense par exemple à ma voisine, qui m’a dit qu’elle ne [[connaît=>connaissait]] personne avant d’y aller.
+
+Je comprends bien que la commune doit réduire ses dépenses. Cependant, il existe d’autres moyens d’y parvenir. On pourrait par exemple partager les locaux avec une association ou réduire les heures d’ouverture en été. Plusieurs habitants sont également prêts à donner quelques heures par semaine, à condition [[qu’ils sont=>qu’ils soient]] bien encadrés.
+
+Enfin, je voudrais vous rappeler que vous aviez promis de soutenir la culture pendant votre campagne. Nous [[comptons à=>comptons sur]] vous pour tenir cette promesse.
+
+Nous serions heureux de vous rencontrer afin de vous présenter nos propositions. En vous remerciant par avance de [[la attention=>l’attention]] que vous porterez à cette lettre, je vous prie d’agréer, Monsieur le Maire, l’expression de mes salutations distinguées.
+
+Une habitante du quartier`,
+  },
 ]
