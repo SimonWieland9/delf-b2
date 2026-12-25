@@ -6,7 +6,7 @@ if (!key) throw new Error('GROQ_API_KEY fehlt.')
 const modelle = (process.env.MODELLE || 'openai/gpt-oss-120b,qwen/qwen3.8-27b').split(',')
 const anzahl = Number(process.env.ANZAHL || 99)
 const nur = process.env.NUR || ''
-const aufwand = process.env.AUFWAND || 'high'
+const aufwand = process.env.AUFWAND || 'medium'
 const warte = (sekunden) => new Promise((fertig) => setTimeout(fertig, sekunden * 1000))
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
@@ -22,12 +22,13 @@ async function frage(modell, test) {
     const daten = await antwort.json().catch(() => ({}))
     if (antwort.ok) return daten
     // Manchmal bricht das Modell mitten im JSON ab, ein zweiter Versuch gelingt meist.
-    if (antwort.status === 400 && /JSON/.test(daten.error?.message ?? '')) {
+    if (antwort.status === 400 && /JSON|valid document/.test(daten.error?.message ?? '')) {
       console.log(`${modell} ${test.id}: kein gültiges JSON, Versuch ${versuch}`)
       await warte(45)
       continue
     }
     if (antwort.status !== 429 && antwort.status < 500) throw new Error(`${antwort.status}: ${daten.error?.message}`)
+    console.log(`${modell} ${test.id}: ${antwort.status}, warte ${antwort.headers.get('retry-after')} s, ${daten.error?.message}`)
     await warte(Number(antwort.headers.get('retry-after')) || 60)
   }
   throw new Error('Nach vier Versuchen keine Antwort')

@@ -11,7 +11,7 @@ on:
         default: '99'
       aufwand:
         description: Denkaufwand (low, medium, high)
-        default: high
+        default: medium
       nur:
         description: Nur Texte, deren Kennung so beginnt
         default: ''

@@ -115,13 +115,13 @@ var correctionSchema = object({
 	next: string
 });
 /** Anfrage an Groq. `schema` erzwingt die Form, die `parseCorrection` erwartet. */
-var groqRequest = (prompt, schema = correctionSchema, model = "openai/gpt-oss-120b", effort = "high") => ({
+var groqRequest = (prompt, schema = correctionSchema, model = "openai/gpt-oss-120b", effort = "medium") => ({
 	model,
 	messages: [{
 		role: "user",
 		content: prompt
 	}],
-	max_completion_tokens: 6e3,
+	max_completion_tokens: 5500,
 	...model.includes("gpt-oss") && { reasoning_effort: effort },
 	response_format: {
 		type: "json_schema",

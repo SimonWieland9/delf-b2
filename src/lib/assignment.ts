@@ -80,11 +80,12 @@ const correctionSchema = object({
 })
 
 /** Anfrage an Groq. `schema` erzwingt die Form, die `parseCorrection` erwartet. */
-export const groqRequest = (prompt: string, schema: object = correctionSchema, model = 'openai/gpt-oss-120b', effort = 'high') => ({
+export const groqRequest = (prompt: string, schema: object = correctionSchema, model = 'openai/gpt-oss-120b', effort = 'medium') => ({
   model,
   messages: [{ role: 'user', content: prompt }],
   // Gratis sind 8000 Tokens pro Minute erlaubt, Auftrag und Antwort zusammen.
-  max_completion_tokens: 6000,
+  max_completion_tokens: 5500,
+  // Mit «high» brach im Test fast jeder zweite Text ab, weil das Nachdenken das Limit aufbrauchte.
   ...(model.includes('gpt-oss') && { reasoning_effort: effort }),
   response_format: { type: 'json_schema', json_schema: { name: 'korrektur', strict: true, schema } },
 })
