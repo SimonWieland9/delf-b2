@@ -126,8 +126,10 @@ export interface State {
   tempo: Sample[]
   /** eigene Figur, solange sie eine gemacht hat */
   avatar?: Avatar
-  /** Rasse und Aussehen von Cerise */
-  dog?: DogLook & { at: string }
+  /** Rasse und Aussehen von Cerise. Seit `fixed` lässt sich nur noch das Halstuch ändern. */
+  dog?: DogLook & { at: string; fixed?: string }
+  /** Rundgang beim ersten Mal, fehlt bis zum Beginn */
+  tour?: 'begun' | 'done'
 }
 
 export const emptyState = (): State => ({
@@ -249,8 +251,18 @@ export function setAvatar(change: Partial<Omit<Avatar, 'at'>>, base: Omit<Avatar
   update((current) => ({ ...current, avatar: { ...base, ...current.avatar, ...change, at: now.toISOString() } }))
 }
 
-export function setDog(look: DogLook, now = new Date()) {
-  update((current) => ({ ...current, dog: { ...look, at: now.toISOString() } }))
+/** Mit `fix` legt sie den Hund fest. Danach bleibt es derselbe, nur das Halstuch wechselt noch. */
+export function setDog(look: DogLook, fix = false, now = new Date()) {
+  const at = now.toISOString()
+  update((current) => ({
+    ...current,
+    dog: current.dog?.fixed ? { ...current.dog, scarf: look.scarf, at } : { ...look, at, ...(fix && { fixed: at }) },
+  }))
+}
+
+export function setTour(tour: 'begun' | 'done') {
+  const { tour: before } = state
+  if (before !== tour && before !== 'done') update((current) => ({ ...current, tour }))
 }
 
 export const getState = () => state
