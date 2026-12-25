@@ -4,7 +4,7 @@ import { isTypo } from './answer'
 import { calendarFile, googleLink } from './calendar'
 import { dueForecast, topicMastery, weakCards } from './mastery'
 import { mergeStates } from './merge'
-import { buildPlan, canSwap, examOrder, lastNewDay, newCardLimits, storedPlan, swapStep, todaysPlan } from './plan'
+import { buildPlan, canSwap, examOrder, newCardLimits, storedPlan, swapStep, todaysPlan } from './plan'
 import { mistakeCounts, weekNumbers } from './review'
 import { newCard, Rating, type StoredCard } from './schedule'
 import { addErrors, emptyState, forgiveTypo, getState, gradeCard, hideError, logCard, replaceState, type LogEntry, type State } from './store'
@@ -95,8 +95,8 @@ describe('neue Karten', () => {
     const bad = newCardLimits({ ...emptyState(), log: log(20) }, 45, now)
     expect(good.grammar).toBeLessThanOrEqual(8)
     expect(bad.grammar).toBeLessThan(good.grammar)
-    expect(newCardLimits(emptyState(), 90, lastNewDay)).toEqual({ grammar: 0, vocab: 0 })
-    expect(buildPlan(emptyState(), 45, lastNewDay).some((step) => step.kind === 'new')).toBe(false)
+    expect(newCardLimits(emptyState(), 90, new Date(2027, 2, 13))).toEqual({ grammar: 0, vocab: 0 })
+    expect(buildPlan(emptyState(), 45, new Date(2027, 2, 13)).some((step) => step.kind === 'new')).toBe(false)
   })
 })
 
@@ -157,14 +157,14 @@ describe('Rückblick', () => {
 
 describe('Kalender', () => {
   it('schreibt gültige Zeilen und Termine', () => {
-    const file = calendarFile('18:30', 45, '2027-03-24', now)
+    const file = calendarFile('18:30', 45, { ...emptyState(), settings: { at: '', oral: '2027-03-24' } }, now)
     expect(file.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true)
     expect(file).toContain('DTSTART:20270113T183000\r\nDURATION:PT45M\r\nRRULE:FREQ=DAILY;UNTIL=20270319T235959')
     expect(file).toContain('DTSTART;VALUE=DATE:20270320')
     expect(file).toContain('DTSTART;VALUE=DATE:20270324')
     expect(file.match(/BEGIN:VEVENT/g)).toHaveLength(file.match(/END:VEVENT/g)!.length)
     for (const line of file.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
-    expect(googleLink('23:30', 45, now)).toContain('20270113T233000%2F20270114T001500')
+    expect(googleLink('23:30', 45, emptyState(), now)).toContain('20270113T233000%2F20270114T001500')
   })
 })
 

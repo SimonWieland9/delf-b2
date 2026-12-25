@@ -31,6 +31,7 @@ import { stations } from '../content/route'
 import { t, type Text } from '../i18n'
 import { getOwner } from '../lib/account'
 import { lookOf } from '../lib/avatar'
+import { examOf } from '../lib/goal'
 import { go } from '../lib/route'
 import { setTour, useStore, type State } from '../lib/store'
 import { useSync } from '../lib/sync'
@@ -128,8 +129,20 @@ const pages: Page[] = [
   },
 ]
 
+/** Ohne Prüfung entfällt die Seite dazu, und beim Stand geht es nicht um Punkte. */
+const freeStand: Page = {
+  id: 'stand',
+  title: 'Stand: wie weit du bist',
+  lead: 'Hier siehst du, was schon sitzt und was noch Übung braucht.',
+  items: [
+    { icon: TrendingUp, tone: 'reading', title: 'Niveau und Woche', text: 'Dein Niveau in jedem Bereich, dein Pensum der Woche und deine Sprechzeit.' },
+    { icon: Target, tone: 'speaking', title: 'Doch noch eine Prüfung?', text: 'Unter «Mein Ziel» wechselst du jederzeit, zum Beispiel zur Prüfung mit deinem Datum. Dein Lernstand bleibt.' },
+  ],
+}
+const pagesOf = (state: State) => (examOf(state) ? pages : pages.filter(({ id }) => id !== 'pruefung').map((page) => (page.id === 'stand' ? freeStand : page)))
+
 /** Figur und Hund kommen nur vor, solange sie noch fehlen. */
-const stepsOf = (state: State) => ['start', ...(!state.avatar ? ['figur'] : !state.dog?.fixed ? ['hund'] : []), 'ziel', ...pages.map(({ id }) => id), 'los']
+const stepsOf = (state: State) => ['start', ...(!state.avatar ? ['figur'] : !state.dog?.fixed ? ['hund'] : []), 'ziel', ...pagesOf(state).map(({ id }) => id), 'los']
 
 // Ankommen -------------------------------------------------------------------
 
@@ -197,7 +210,7 @@ const Door = () => (
   <div className="tour">
     <Friends scene="m-1" />
     <h1>{t('Willkommen bei DELF B2')}</h1>
-    <p className="lead">{t('Hier bereitest du dich Schritt für Schritt auf die Prüfung vor, begleitet von der Hündin Cerise.')}</p>
+    <p className="lead">{t('Hier lernst du Französisch auf dem Niveau B2, mit oder ohne Prüfung, begleitet von der Hündin Cerise.')}</p>
     <Account newcomer />
     <div className="row">
       <button type="button" onClick={() => go('rundgang/start')}>
@@ -267,7 +280,7 @@ function ChooseGoal({ back, next }: { back: string; next: string }) {
   return (
     <div className="tour">
       <h1>{t('Was ist dein Ziel?')}</h1>
-      <p className="lead">{t('Wähle die Punktzahl, die du erreichen möchtest. Danach richtet sich, was und wie viel du übst.')}</p>
+      <p className="lead">{t('Lernst du auf eine Prüfung hin oder für dich? Danach richtet sich, was und wie viel du übst.')}</p>
       <GoalPicker label="Weiter" onSave={() => go(`rundgang/${next}`)}>
         <a className="button" href={`#/rundgang/${back}`}>
           {t('Zurück')}
@@ -278,6 +291,7 @@ function ChooseGoal({ back, next }: { back: string; next: string }) {
 }
 
 function Explain({ page, back, next }: { page: Page; back: string; next: string }) {
+  const pages = pagesOf(useStore())
   const index = pages.indexOf(page)
   return (
     <div className="tour">
@@ -358,7 +372,7 @@ export function Tour({ step }: { step: string }) {
   const id = steps.includes(step) ? step : step ? 'ziel' : 'start'
   const at = steps.indexOf(id)
   const next = steps[at + 1]
-  const page = pages.find((entry) => entry.id === id)
+  const page = pagesOf(state).find((entry) => entry.id === id)
   if (page) return <Explain key={id} page={page} back={steps[at - 1]} next={next} />
   if (id === 'figur') return <Create onDone={() => go(`rundgang/${next}`)} />
   if (id === 'hund') return <ChooseDog next={next} />

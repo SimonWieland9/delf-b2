@@ -4,7 +4,7 @@ import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
 import type { DogLook } from './dog'
 import type { Purchase } from './purse'
-import { goalOf, retentionFor } from './goal'
+import { examOf, goalOf, retentionFor, type Aim } from './goal'
 import { trimSamples, type Sample } from './tempo'
 import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
@@ -103,6 +103,10 @@ export interface Settings {
   at: string
   /** Tag der mündlichen Prüfung, «JJJJ-MM-TT» */
   oral?: string
+  /** auf eine Prüfung hin lernen oder einfach besser werden */
+  aim?: Aim
+  /** Tag der schriftlichen Prüfung, «JJJJ-MM-TT» */
+  exam?: string
   /** angestrebte Punkte in der Prüfung, siehe goal.ts */
   goal?: number
   /** was Cerise trägt */
@@ -281,10 +285,13 @@ export function useStore(): State {
   )
 }
 
+/** Was am Ziel hängt, wenn eine Karte ihren nächsten Termin bekommt */
+const pacing = (current: State) => [retentionFor(goalOf(current)), examOf(current)] as const
+
 export function gradeCard(id: string, grade: Grade, now = new Date()) {
   update((current) => ({
     ...current,
-    cards: { ...current.cards, [id]: review(current.cards[id] ?? newCard(id, now), grade, now, retentionFor(goalOf(current))) },
+    cards: { ...current.cards, [id]: review(current.cards[id] ?? newCard(id, now), grade, now, ...pacing(current)) },
   }))
 }
 
@@ -339,7 +346,7 @@ export function forgiveTypo(before: State, cardId: string, skill: Skill, now = n
     const entry = current.log[index]
     return {
       ...current,
-      cards: { ...current.cards, [cardId]: review(before.cards[cardId] ?? newCard(cardId, now), Rating.Hard, now, retentionFor(goalOf(current))) },
+      cards: { ...current.cards, [cardId]: review(before.cards[cardId] ?? newCard(cardId, now), Rating.Hard, now, ...pacing(current)) },
       errors: current.errors.map((error) => (known.has(error.id) ? error : { ...error, hidden: true })),
       log: entry ? current.log.with(index, { ...entry, correct: Math.min(entry.total, entry.correct + 1) }) : current.log,
     }

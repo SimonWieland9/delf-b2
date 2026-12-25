@@ -1,12 +1,11 @@
 import { Timer } from 'lucide-react'
 import { locale, t, type Text } from '../i18n'
 import { forecast, nearMinimum } from '../lib/forecast'
-import { ambitionOf, goalOf, type Ambition } from '../lib/goal'
+import { ambitionOf, daysToExam, examOf, examOver, goalOf, type Ambition } from '../lib/goal'
 import { dayKey, spokenSeconds, weekDays } from '../lib/journey'
-import { currentPhase, examStep, phases, weekCounts, weeklyFor, type ExamKind } from '../lib/plan'
+import { currentPhase, examStep, phasesOf, weekCounts, weeklyFor, type ExamKind } from '../lib/plan'
 import { buildProfile, scale, skillLabels } from '../lib/profile'
-import { daysUntil, examDate } from '../lib/schedule'
-import { useStore } from '../lib/store'
+import { useStore, type State } from '../lib/store'
 import { examPace } from '../lib/tempo'
 import type { Skill } from '../lib/types'
 import { Cherries } from '../scenes/Friends'
@@ -14,14 +13,13 @@ import { GoalTab } from './Goal'
 import { Meter, skillLook } from './look'
 import { DueReview, MistakeReview, TopicMap, WeekReview } from './Review'
 
-export const daysToExam = (now = new Date()) => Math.max(0, daysUntil(examDate, now))
-
-/** Wie lange es noch dauert, auch am Prüfungstag und danach. `oral`: Tag der mündlichen Prüfung */
-export function countdown(oral?: string, now = new Date()): string {
-  const days = daysUntil(examDate, now)
+/** Wie lange es noch dauert, auch am Prüfungstag und danach */
+export function countdown(state: State, now = new Date()): string {
+  if (!examOf(state)) return t('Ohne Prüfung, in deinem Tempo')
+  const days = daysToExam(state, now)
   if (days > 0) return t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days })
   if (days === 0) return t('Heute ist die Prüfung')
-  return oral && daysUntil(new Date(`${oral}T00:00`), now) < 0 ? t('Die Prüfung ist geschafft') : t('Der schriftliche Teil ist geschafft')
+  return state.settings?.oral && examOver(state, now) ? t('Die Prüfung ist geschafft') : t('Der schriftliche Teil ist geschafft')
 }
 
 const round = (value: number) => Math.round(value)
@@ -120,18 +118,19 @@ function Roadmap() {
   const state = useStore()
   const { log } = state
   const now = new Date()
-  const phase = currentPhase(now)
+  const phase = currentPhase(state, now)
+  const phases = phasesOf(state, now)
   const counts = weekCounts(log, now)
   const weekly = weeklyFor(phase, goalOf(state))
   return (
     <section className="panel">
-      <h2>{t('Weg bis zur Prüfung')}</h2>
+      <h2>{phase.until ? t('Weg bis zur Prüfung') : t('Dein Lernweg')}</h2>
       <ol className="phases">
         {phases.map((entry) => (
-          <li key={entry.id} aria-current={entry === phase ? 'step' : undefined}>
+          <li key={entry.id} aria-current={entry.id === phase.id ? 'step' : undefined}>
             <strong>{t(entry.title)}</strong>
-            <span>{t('{date} bis {until}', { date: formatDay(entry.from), until: formatDay(entry.until) })}</span>
-            {entry === phase && <p>{t(entry.text)}</p>}
+            {entry.until && <span>{t('{date} bis {until}', { date: formatDay(entry.from), until: formatDay(entry.until) })}</span>}
+            {entry.id === phase.id && <p>{t(entry.text)}</p>}
           </li>
         ))}
       </ol>
@@ -231,12 +230,13 @@ export function Progress({ tab }: { tab: string }) {
   const state = useStore()
   const profile = buildProfile(state)
   const goal = goalOf(state)
+  const exam = examOf(state)
 
   return (
     <>
       <h1>{t('Dein Stand')}</h1>
       <p className="lead">
-        {countdown(state.settings?.oral)}. {t('Dein Ziel sind {goal} Punkte.', { goal })} {t(reach[ambitionOf(goal)])}
+        {countdown(state)}. {exam ? `${t('Dein Ziel sind {goal} Punkte.', { goal })} ${t(reach[ambitionOf(goal)])}` : t('Hier siehst du, was schon sitzt und was noch Übung braucht.')}
       </p>
       <div className="chips" role="navigation" aria-label={t('Dein Stand')}>
         {tabs.map(({ id, label }) => (
@@ -248,13 +248,14 @@ export function Progress({ tab }: { tab: string }) {
       {tab === '' && (
         <div className="board even">
           <div>
-            <Forecast />
+            {exam && <Forecast />}
             <WeekReview />
+            {!exam && <Voice />}
           </div>
           <div>
             <Roadmap />
-            <ExamPace />
-            <Voice />
+            {exam && <ExamPace />}
+            {exam && <Voice />}
           </div>
         </div>
       )}

@@ -119,9 +119,9 @@ describe('Tagesplan', () => {
     expect(isDone(step, state([], { cards: { ...cards, [b]: review(cards[b], Rating.Again, now) } }), now)).toBe(true)
   })
   it('kennt die Phase zu jedem Datum', () => {
-    expect(currentPhase(new Date(2026, 11, 24)).id).toBe('basis')
-    expect(currentPhase(new Date(2027, 0, 18)).id).toBe('training')
-    expect(currentPhase(new Date(2027, 2, 25)).id).toBe('exam')
+    expect(currentPhase(emptyState(), new Date(2026, 11, 24)).id).toBe('basis')
+    expect(currentPhase(emptyState(), new Date(2027, 0, 18)).id).toBe('training')
+    expect(currentPhase(emptyState(), new Date(2027, 2, 25)).id).toBe('exam')
   })
   it('mischt Listen vollständig', () => {
     expect(interleave([1, 2, 3], [9], [])).toEqual([1, 9, 2, 3])
@@ -134,9 +134,9 @@ describe('Reise', () => {
     expect(totalKilometres([{ at: at(4), skill: 'vocab', correct: 3, total: 10 }])).toBe(6)
   })
   it('öffnet Stationen nach Kilometern und spätestens im Februar', () => {
-    expect(openStations([], now)).toBe(1)
-    expect(openStations([speech(at(4), 1200), speech(at(5), 1200)], now)).toBe(2)
-    expect(openStations([], new Date(2027, 1, 28))).toBe(stations.length)
+    expect(openStations(emptyState(), now)).toBe(1)
+    expect(openStations(state([speech(at(4), 1200), speech(at(5), 1200)]), now)).toBe(2)
+    expect(openStations(emptyState(), new Date(2027, 1, 28))).toBe(stations.length)
   })
   it('zählt Lerntage und Wochen, ohne die laufende Woche abzubrechen', () => {
     const days = [28, 29, 30, 31].map((day) => speech(new Date(2026, 11, day, 9).toISOString(), 300))

@@ -4,8 +4,8 @@ import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
 import { forecast, mockResult, parts, type Part } from '../lib/forecast'
 import { pastOf } from '../lib/past'
-import { goalOf } from '../lib/goal'
-import { mockDates, mockTarget } from '../lib/plan'
+import { examOf, goalOf } from '../lib/goal'
+import { mocksOf, mockTarget, officialMock } from '../lib/plan'
 import { skillLabels } from '../lib/profile'
 import { go } from '../lib/route'
 import { logResult, useStore } from '../lib/store'
@@ -37,6 +37,9 @@ export function MockList() {
   const state = useStore()
   const { total } = forecast(state)
   const goal = goalOf(state)
+  const goalExam = examOf(state)
+  const planned = mocksOf(state)
+  const formatDate = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   return (
     <>
       <h1>{t('Probeprüfungen')}</h1>
@@ -44,8 +47,8 @@ export function MockList() {
       <ul className="exams">
         {mockExams.map((exam) => {
           const result = mockResult(state, exam.id)
-          const plan = mockDates.find((entry) => entry.id === exam.id)!
-          const target = mockTarget(plan, goal)
+          const plan = planned.find((entry) => entry.id === exam.id)
+          const target = plan && mockTarget(plan, goal)
           const done = Object.keys(result.points).length
           return (
             <li key={exam.id}>
@@ -59,8 +62,10 @@ export function MockList() {
                     ? t('{points} Punkte', { points: format(result.total) })
                     : done
                       ? t('{done} von 4 Teilen', { done })
-                      : t('Vorschlag: {value}, {value2}', {
-                          value: plan.date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
+                      : !plan
+                        ? t('Freiwillig, wann du willst')
+                        : t('Vorschlag: {value}, {value2}', {
+                          value: formatDate(plan.date),
                           value2: target ? t('Richtwert {target} Punkte', { target }) : t('zum Einschätzen, ohne Richtwert'),
                         })}
                 </span>
@@ -89,11 +94,11 @@ export function MockList() {
         <Tile icon={FileDown} tone="sun" />
         <span>
           <strong>{t('Offizielle Beispielprüfungen')}</strong>
-          <span>{t('PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert {goal} Punkte', { goal })}</span>
+          <span>{goalExam ? t('PDF und Ton zum Herunterladen, Vorschlag: {date}, Richtwert {goal} Punkte', { goal, date: formatDate(officialMock(goalExam)) }) : t('PDF und Ton zum Herunterladen')}</span>
         </span>
         <ExternalLink aria-hidden="true" />
       </a>
-      {total && (
+      {goalExam && total && (
         <p>
           {t('Nach deinen letzten Ergebnissen lägst du heute bei etwa {points} Punkten. Mehr dazu unter', { points: Math.round(total[1]) })}{' '}
           <a href="#/stand">{t('Stand')}</a>.
@@ -122,7 +127,7 @@ function Overview({ exam }: { exam: MockExam }) {
               : total < 50
                 ? t('Noch nicht bestanden: Es braucht 50 Punkte.')
                 : t('Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.')}{' '}
-            {total >= goal
+            {!examOf(state) ? null : total >= goal
               ? passed && t('Dein Ziel von {goal} Punkten ist erreicht.', { goal })
               : passed && t('Bis zu deinem Ziel fehlen {points} Punkte.', { points: format(goal - total) })}
           </p>
