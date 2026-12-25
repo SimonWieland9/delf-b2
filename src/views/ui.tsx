@@ -325,7 +325,7 @@ const snapshot = (route: string): Snapshot => {
   return {
     km: totalKilometres(state.log),
     income: incomeOf(state),
-    open: openStations(state.log),
+    open: openStations(state),
     badges: badges(state)
       .filter(earned)
       .map((badge) => badge.id),

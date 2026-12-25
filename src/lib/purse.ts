@@ -62,7 +62,7 @@ export const stock = (state: State, food: string) => state.purse.filter((entry) 
 
 /** Die Boutique eines Ortes öffnet mit seiner Station. */
 export const isOpen = (state: State, station: string | undefined, now = new Date()) =>
-  !station || stations.findIndex(({ mission }) => mission.id === station) < openStations(state.log, now)
+  !station || stations.findIndex(({ mission }) => mission.id === station) < openStations(state, now)
 
 /** Preis und Ort kommen aus dem Angebot, nie aus der Ansicht. */
 function offer(item: string): { price: number; station?: string; once: boolean } | undefined {

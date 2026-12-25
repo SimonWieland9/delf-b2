@@ -6,9 +6,9 @@ import { stations } from '../content/route'
 import { healthOf } from '../lib/cerise'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
-import { goalOf } from '../lib/goal'
+import { daysToExam, examOf, goalOf } from '../lib/goal'
 import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, spokenSeconds, totalKilometres, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
-import { canSwap, currentPhase, isDone, mockDates, mockTarget, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
+import { canSwap, currentPhase, isDone, mocksOf, mockTarget, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
 import { daysUntil } from '../lib/schedule'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
@@ -21,14 +21,15 @@ import { GoalCard } from './Goal'
 import { Meter, stepLook, Tile } from './look'
 import { Pay } from './Pay'
 import { sections } from './Placement'
-import { countdown, daysToExam } from './Progress'
+import { countdown } from './Progress'
 import { RoomCard } from './Room'
 import { TourCard } from './Tour'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
 function Goals({ short }: { short: boolean }) {
-  const { log } = useStore()
+  const state = useStore()
+  const { log } = state
   const today = dayKey(new Date())
   const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today), short)
   const list = [
@@ -39,7 +40,7 @@ function Goals({ short }: { short: boolean }) {
       goal: goals.cards,
       text: t('{value} von {target}', { value: goals.cards.value, target: goals.cards.target }),
     },
-    { title: t('Prüfungsteil'), icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? t('gemacht') : t('eine Übung') },
+    { title: examOf(state) ? t('Prüfungsteil') : t('Grosse Übung'), icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? t('gemacht') : t('eine Übung') },
     {
       title: t('Sprechen'),
       icon: Mic,
@@ -182,22 +183,22 @@ export function Today() {
   const next = plan.find((step) => !step.extra && !isDone(step, state))
   const started = plan.some((step) => isDone(step, state))
   const now = new Date()
-  const days = daysToExam()
+  const days = daysToExam(state, now)
   // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
-  const mock = days > 2 && mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
+  const mock = days > 2 && mocksOf(state, now).find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
   const target = mock && mockTarget(mock, goalOf(state))
   const exam = mockExams.find((entry) => mock && entry.id === mock.id)
-  const oral = daysToOral(state.settings?.oral, now)
+  const oral = daysToOral(examOf(state) ? state.settings?.oral : undefined, now)
   // In der letzten Woche lohnt sich die Einstufung nicht mehr, kurz vor der Prüfung auch keine ganze Probeprüfung.
   const placement = days > 7 && tested < sections.length
-  const station = stations[openStations(state.log) - 1]
+  const station = stations[openStations(state) - 1]
 
   return (
     <>
       <Scene id={station.mission.id} className="hero">
         <div className="hero-text">
           <p className="countdown">
-            {countdown(state.settings?.oral, now)}
+            {countdown(state, now)}
             {oral !== null && (
               <>
                 <br />
@@ -216,7 +217,7 @@ export function Today() {
               t('Für heute geschafft')
             )}
           </h1>
-          <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
+          <p>{next ? `${t(currentPhase(state, now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
             {placement && tested === 0 && !started && (
               <a className="button primary" href="#/einstufung">

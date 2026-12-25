@@ -1,5 +1,5 @@
 import { allUnits, dailySpeaking, dailyWriting, timesDone, type Unit } from './atelier'
-import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
+import { trainingListening, trainingReading, trainingSpeaking, trainingWriting, mockExams } from '../content'
 import { allGrammarItems, grammarTopics } from '../content/grammar'
 import { pronunciation } from '../content/pronunciation'
 import { stations } from '../content/route'
@@ -9,12 +9,12 @@ import { t, tc, type Text } from '../i18n'
 import { sceneById } from '../content/life'
 import { cardsWithin, minutesOf, newMinutes, reviewMinutes } from './duration'
 import { forecastPart, nearMinimum, type Part } from './forecast'
-import { ambitionOf, goalOf } from './goal'
+import { ambitionOf, examOf, goalOf } from './goal'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { sceneOfDay } from './life'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { recentAccuracy } from './mastery'
-import { dueCards, examDate } from './schedule'
+import { daysUntil, defaultExam, dueAt, dueCards } from './schedule'
 import type { LogEntry, State } from './store'
 import { writeLocal } from './use'
 import type { ListeningExercise, ReadingExercise } from './types'
@@ -73,61 +73,104 @@ export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
 // Lernweg --------------------------------------------------------------------
 
 export interface Phase {
-  id: 'basis' | 'training' | 'exam'
+  id: 'basis' | 'training' | 'exam' | 'free'
   title: Text
   text: Text
   from: Date
-  until: Date
+  /** fehlt ohne Prüfung: Die Phase läuft weiter. */
+  until?: Date
   /** Einheiten pro Woche bei einem mittleren Ziel, siehe `weeklyFor` */
   weekly: Record<ExamKind, number>
 }
 
-export const phases: Phase[] = [
-  {
-    id: 'basis',
-    title: 'Grundlagen festigen',
-    text: 'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.',
-    from: new Date(2026, 11, 24),
-    until: new Date(2027, 0, 18),
-    weekly: { listening: 2, reading: 2, writing: 1, talk: 1, dictation: 1 },
-  },
-  {
-    id: 'training',
-    title: 'Prüfungsteile trainieren',
-    text: 'Jede Woche ganze Texte und Vorträge. Schwache Teile kommen öfter dran.',
-    from: new Date(2027, 0, 18),
-    until: new Date(2027, 1, 22),
-    weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 },
-  },
-  {
-    id: 'exam',
-    title: 'Unter Prüfungsbedingungen',
-    text: 'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.',
-    from: new Date(2027, 1, 22),
-    until: new Date(2027, 2, 20),
-    weekly: { listening: 2, reading: 2, writing: 2, talk: 2, dictation: 1 },
-  },
-]
+const midnight = (date: Date, days = 0) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 
-export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
+/** Beginn des Lernwegs. Für den gemeinsamen Termin steht er fest, sonst zählt der erste Lerntag. */
+const startOf = ({ log }: State, exam: Date | null, now: Date) =>
+  isDefaultDay(exam) ? new Date(2026, 11, 24) : midnight(log.length ? new Date(log[0].at) : now)
+const isDefaultDay = (exam: Date | null) => !!exam && dayKey(exam) === dayKey(defaultExam)
+
+/** Der Weg bis zur Prüfung, aufgeteilt nach der Zeit, die bleibt. Unter sechs Wochen beginnt er gleich mit dem Training. */
+export function phasesOf(state: State, now = new Date()): Phase[] {
+  const exam = examOf(state)
+  const start = startOf(state, exam, now)
+  if (!exam)
+    return [
+      {
+        id: 'free',
+        title: 'Von allem etwas',
+        text: 'Lesen, hören, schreiben und sprechen im Wechsel, dazu neue Wörter und Grammatik. Was dir schwerfällt, kommt öfter dran.',
+        from: start,
+        weekly: { listening: 2, reading: 2, writing: 1, talk: 2, dictation: 1 },
+      },
+    ]
+  const span = Math.max(1, daysUntil(exam, start))
+  const training = midnight(start, span < 42 ? 0 : Math.round((span * 25) / 86))
+  const last = midnight(exam, -Math.min(26, Math.round((span * 26) / 86)))
+  const phases: Phase[] = [
+    {
+      id: 'basis',
+      title: 'Grundlagen festigen',
+      text: 'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.',
+      from: start,
+      until: training,
+      weekly: { listening: 2, reading: 2, writing: 1, talk: 1, dictation: 1 },
+    },
+    {
+      id: 'training',
+      title: 'Prüfungsteile trainieren',
+      text: 'Jede Woche ganze Texte und Vorträge. Schwache Teile kommen öfter dran.',
+      from: training,
+      until: last,
+      weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 },
+    },
+    {
+      id: 'exam',
+      title: 'Unter Prüfungsbedingungen',
+      text: 'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.',
+      from: last,
+      until: midnight(exam),
+      weekly: { listening: 2, reading: 2, writing: 2, talk: 2, dictation: 1 },
+    },
+  ]
+  return phases.filter((phase) => phase.id === 'exam' || phase.from < phase.until!)
+}
+
+export function currentPhase(state: State, now = new Date()): Phase {
+  const phases = phasesOf(state, now)
+  return phases.find((phase) => !phase.until || now < phase.until) ?? phases[phases.length - 1]
+}
 
 /** Wochenpensum nach dem Ziel: Hohe Ziele entscheiden sich beim Schreiben und Sprechen, zum Bestehen genügt weniger davon. */
-export function weeklyFor({ weekly }: Phase, goal: number): Record<ExamKind, number> {
+export function weeklyFor({ id, weekly }: Phase, goal: number): Record<ExamKind, number> {
+  if (id === 'free') return weekly
   const ambition = ambitionOf(goal)
   if (ambition === 'top') return { ...weekly, writing: weekly.writing + 1, talk: weekly.talk + 1 }
   if (ambition === 'pass') return { ...weekly, listening: Math.min(2, weekly.listening), writing: 1, talk: 1 }
   return weekly
 }
 
-/** Probeprüfungen. `below`: so viele Punkte liegt der Richtwert noch unter dem Ziel. Die erste ist eine Standortbestimmung. Am 7. März kommt das offizielle Muster zum Ausdrucken dazu. */
-export const mockDates: { id: string; date: Date; below?: number }[] = [
-  { id: 'mock-1', date: new Date(2027, 0, 3) },
-  { id: 'mock-2', date: new Date(2027, 0, 17), below: 20 },
-  { id: 'mock-3', date: new Date(2027, 0, 31), below: 15 },
-  { id: 'mock-4', date: new Date(2027, 1, 14), below: 10 },
-  { id: 'mock-5', date: new Date(2027, 1, 28), below: 5 },
-  { id: 'mock-6', date: new Date(2027, 2, 14), below: 0 },
-]
+/** So viele Tage vor der Prüfung ist Zeit für eine Probeprüfung. 13 Tage vorher kommt das offizielle Muster zum Ausdrucken dazu. */
+const mockDays = [76, 62, 48, 34, 20, 6]
+export const officialMock = (exam: Date) => midnight(exam, -13)
+
+export interface PlannedMock {
+  id: string
+  date: Date
+  /** so viele Punkte liegt der Richtwert noch unter dem Ziel */
+  below?: number
+}
+
+/** Probeprüfungen, für die bis zum Termin Zeit bleibt. Die erste ist eine Standortbestimmung ohne Richtwert. Ohne Prüfung ist keine geplant. */
+export function mocksOf(state: State, now = new Date()): PlannedMock[] {
+  const exam = examOf(state)
+  if (!exam) return []
+  const start = startOf(state, exam, now)
+  return mockDays
+    .map((days) => midnight(exam, -days))
+    .filter((date) => date >= start)
+    .map((date, index, dates) => ({ id: mockExams[index].id, date, ...((index > 0 || dates.length === 1) && { below: 5 * (dates.length - 1 - index) }) }))
+}
 
 /** Richtwert einer Probeprüfung auf dem Weg zum Ziel */
 export const mockTarget = ({ below }: { below?: number }, goal: number) => (below === undefined ? undefined : Math.max(40, goal - below))
@@ -145,7 +188,7 @@ const isHidden = (cardId: string, state: State) =>
   /^[oe]:/.test(cardId) && (cardId.startsWith('o:') ? state.own : state.errors).some((entry) => entry.hidden && entry.id === cardId.slice(2))
 
 /** In der letzten Woche kommt nichts Neues mehr dazu, es wird nur noch gefestigt. */
-export const lastNewDay = new Date(2027, 2, 13)
+const lastNewDay = (exam: Date | null) => exam && midnight(exam, -7)
 
 /** Karten der Themen, die bis zur Prüfung drankommen sollen. Der Rest ist Zugabe und treibt das Tempo nicht an. */
 const cardsOf = (extra: boolean) => [
@@ -161,11 +204,12 @@ const everyCard = cardsOf(true)
  * das übliche Mass. Sitzt zu wenig, wird es halbiert.
  */
 export function newCardLimits(state: State, budget: Budget, now = new Date()): { grammar: number; vocab: number } {
-  if (now >= lastNewDay) return { grammar: 0, vocab: 0 }
   const { grammar, vocab } = limits[budget]
+  const last = lastNewDay(examOf(state))
+  if (last && now >= last) return { grammar: 0, vocab: 0 }
   // Gerechnet mit fünf Lerntagen pro Woche.
-  const days = Math.max(1, ((lastNewDay.getTime() - now.getTime()) / 86_400_000) * (5 / 7))
-  const ambition = ambitionOf(goalOf(state))
+  const days = Math.max(1, ((last ? last.getTime() - now.getTime() : Infinity) / 86_400_000) * (5 / 7))
+  const ambition = last ? ambitionOf(goalOf(state)) : 'pass'
   const wantedCards = ambition === 'top' ? everyCard : coreCards
   const pace = (usual: number, left: number) => ambition === 'pass' ? usual : Math.min(Math.ceil(usual * 1.5), Math.max(usual, Math.ceil(left / days)))
   const wanted = {
@@ -225,9 +269,10 @@ export function weekCounts(log: LogEntry[], now = new Date()): Record<ExamKind, 
  */
 export function examOrder(state: State, now = new Date()): ExamKind[] {
   // Nach der schriftlichen Prüfung zählt nur noch die mündliche.
-  if (now > examDate) return ['talk']
+  const exam = examOf(state)
+  if (exam && now > exam) return ['talk']
   const goal = goalOf(state)
-  const weekly = weeklyFor(currentPhase(now), goal)
+  const weekly = weeklyFor(currentPhase(state, now), goal)
   const counts = weekCounts(state.log, now)
   const profile = buildProfile(state)
   const partOf = (kind: ExamKind): Part | null => (kind === 'talk' ? 'speaking' : kind === 'dictation' ? null : kind)
@@ -241,13 +286,13 @@ export function examOrder(state: State, now = new Date()): ExamKind[] {
   const towardsGoal = (kind: ExamKind) => {
     const part = partOf(kind)
     const known = part && forecastPart(state, part)
-    if (!known?.range || known.rough) return 0
+    if (!exam || !known?.range || known.rough) return 0
     return nearMinimum(known) ? 0.5 : known.range[1] * 4 >= goal ? -0.4 : 0
   }
   const last = state.log.findLast((entry) => examKindOf(entry))
   const order: ExamKind[] = ['listening', 'reading', 'writing', 'talk', 'dictation']
   // Bei einem hohen Ziel gehört ein knapper Tag dem Schreiben und Sprechen, das Diktat wartet.
-  const later = (kind: ExamKind) => (kind === 'dictation' && ambitionOf(goal) === 'top' ? 0.55 : 0)
+  const later = (kind: ExamKind) => (exam && kind === 'dictation' && ambitionOf(goal) === 'top' ? 0.55 : 0)
   const score = (kind: ExamKind) => (weekly[kind] - counts[kind]) / weekly[kind] - strength(kind) / 4 + towardsGoal(kind) - later(kind) - (last && examKindOf(last) === kind ? 0.6 : 0)
   return order.sort((a, b) => score(b) - score(a))
 }
@@ -300,7 +345,7 @@ const wheelStep = (state: State): Step => ({ kind: 'wheel', ...timed('ueben/rad'
 export function speakingStep(state: State, now = new Date()): Step {
   const { log } = state
   const last = log.findLast((entry) => spokenKinds.includes(entry.kind))?.kind
-  const open = stations.slice(0, openStations(log, now)).map((station) => station.mission)
+  const open = stations.slice(0, openStations(state, now)).map((station) => station.mission)
   const next = open.find((mission) => !missionDone(log, mission.id))
   if (next && last !== 'mission') return { kind: 'mission', ref: next.id, ...timed(`reise/${next.id}`, state) }
   const count = (kind: LogEntry['kind']) => log.filter((entry) => entry.kind === kind).length
@@ -328,8 +373,10 @@ const oralStep = (state: State): Step => unitStep('oral', dailySpeaking, state)
 export const workshopStep = (state: State, skip?: string): Step => unitStep('atelier', dailyWriting, state, skip)
 
 /** Jeden zweiten Tag, bei viel Zeit immer, wenn kein ganzer Text ansteht */
-function workshopDue({ log }: State, budget: Budget, now: Date): boolean {
-  if (now > examDate) return false
+function workshopDue(state: State, budget: Budget, now: Date): boolean {
+  const { log } = state
+  const exam = examOf(state)
+  if (exam && now > exam) return false
   const last = log.findLast((entry) => entry.kind === 'atelier' || entry.kind === 'text')
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   return budget === 90 || !last || new Date(last.at) < yesterday
@@ -356,8 +403,8 @@ function partsPerDay({ log }: State, budget: Budget, now: Date): number {
 const oneDay = 86_400_000
 
 /** Ein ganzer Text oder ein Vortrag passt nie in 20 Minuten, und in der letzten Woche kommt kein ganzer Text mehr. */
-const fits = (kind: ExamKind, budget: Budget, quiet: boolean, now: Date) =>
-  !(quiet && kind === 'talk') && !(budget === 20 && (kind === 'writing' || kind === 'talk')) && (kind !== 'writing' || now < lastNewDay)
+const fits = (kind: ExamKind, budget: Budget, quiet: boolean, now: Date, last: Date | null) =>
+  !(quiet && kind === 'talk') && !(budget === 20 && (kind === 'writing' || kind === 'talk')) && (kind !== 'writing' || !last || now < last)
 
 /**
  * Zuerst der Prüfungsteil, dann fällige Karten, danach Kürzeres, solange es in die gewählte Zeit passt.
@@ -373,13 +420,14 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
     return [step]
   }
 
-  const untilExam = examDate.getTime() - now.getTime()
+  const exam = examOf(state)
+  const last = lastNewDay(exam)
   // Am Tag davor und am Prüfungstag nur noch Kurzes.
-  const rest = untilExam < 1.5 * oneDay && dayKey(now) <= dayKey(examDate)
+  const rest = !!exam && exam.getTime() - now.getTime() < 1.5 * oneDay && dayKey(now) <= dayKey(exam)
   const order = rest
     ? []
     : examOrder(state, now)
-        .filter((kind) => fits(kind, budget, quiet, now) && !did(kind))
+        .filter((kind) => fits(kind, budget, quiet, now, last) && !did(kind))
         .map((kind) => examStep(state, kind))
   const wanted = partsPerDay(state, budget, now) - done.filter((step) => isExamPart(step)).length
   // Der erste Prüfungsteil kommt immer, auch wenn sie dafür länger braucht. Dann fällt anderes weg.
@@ -391,7 +439,7 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
 
   const cards: Step[] = []
   // Heute schon Geübtes ruht bis morgen, sonst stünden mehr Karten im Titel, als dann kommen.
-  const due = dueCards(Object.values(state.cards), now).filter(({ id, card }) => !isHidden(id, state) && !(card.last_review && dayKey(card.last_review) === dayKey(now)))
+  const due = dueCards(Object.values(state.cards), now, exam).filter(({ id, card }) => !isHidden(id, state) && !(card.last_review && dayKey(card.last_review) === dayKey(now)))
   const batch = due.slice(0, Math.min(limit.review, cardsWithin(left, state)))
   if (batch.length && !did('review')) {
     const group = (...kinds: string[]) => batch.filter((stored) => kinds.includes(stored.id.slice(0, 2))).map((stored) => stored.id)
@@ -440,7 +488,7 @@ export function remaining(step: Step, state: State, now = new Date()): string[] 
     if (isHidden(id, state)) return false
     const last = state.cards[id]?.card.last_review
     // Auf dem anderen Gerät Wiederholtes ist nicht mehr fällig.
-    return step.kind === 'new' ? !state.cards[id] : state.cards[id] && (!last || (dayKey(last) !== today && state.cards[id].card.due <= now))
+    return step.kind === 'new' ? !state.cards[id] : state.cards[id] && (!last || (dayKey(last) !== today && dueAt(state.cards[id], examOf(state)) <= now.getTime()))
   })
 }
 
@@ -482,17 +530,18 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   const plan = storedPlan(now)
   if (!plan) return
   const kinds = plan.steps.map((entry) => entry.kind)
+  const last = lastNewDay(examOf(state))
   let next: Step | undefined
   if (step.kind === 'atelier') next = workshopStep(state, step.ref)
   else if (step.kind === 'life') next = lifeStep(state, now, step.ref)
   else if (isSpoken(step)) {
-    const talk = fits('talk', plan.budget, plan.quiet ?? false, now) ? [examStep(state, 'talk')] : []
+    const talk = fits('talk', plan.budget, plan.quiet ?? false, now, last) ? [examStep(state, 'talk')] : []
     const choices: Step[] = [speakingStep(state, now), ...talk, wheelStep(state), oralStep(state), huntStep(state)]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
     next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
   } else {
     // Reihum durch die Prüfungsteile, damit mehrmaliges Tauschen alle anbietet.
-    const order = examOrder(state, now).filter((kind) => kind === step.kind || fits(kind, plan.budget, plan.quiet ?? false, now))
+    const order = examOrder(state, now).filter((kind) => kind === step.kind || fits(kind, plan.budget, plan.quiet ?? false, now, last))
     const position = order.indexOf(step.kind as ExamKind)
     const kind = [...order.slice(position + 1), ...order.slice(0, position)].find((entry) => !kinds.includes(entry))
     next = kind && examStep(state, kind)
