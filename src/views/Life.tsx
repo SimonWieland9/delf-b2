@@ -1,4 +1,4 @@
-import { BookHeart, BriefcaseBusiness, Check, Footprints, House, PawPrint, Play, RefreshCw, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
+import { BookHeart, BriefcaseBusiness, ChartNoAxesCombined, Check, ConciergeBell, Footprints, House, Newspaper, PawPrint, Play, Presentation, RefreshCw, Scale, ShoppingBag, ShoppingBasket, Stethoscope, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
 import { locale, t, type Text } from '../i18n'
@@ -8,7 +8,7 @@ import { careerOf, diary, jobOf, playedToday, sceneOfDay, timesPlayed } from '..
 import { isDone, storedPlan } from '../lib/plan'
 import { setSettings, useStore } from '../lib/store'
 import { Avatar } from '../scenes/Avatar'
-import { cast } from '../scenes/places'
+import { workers } from '../scenes/places'
 import { Meter, skillLook, Tile } from './look'
 import { LifeStage } from './LifeRun'
 import { Pay } from './Pay'
@@ -48,8 +48,16 @@ function Today() {
   )
 }
 
-/** Wer im Beruf auf der Karte steht */
-const faces: Record<JobId, keyof typeof cast> = { enseignante: 'dame', vendeuse: 'chic', infirmiere: 'medecin', journaliste: 'sportif', hotel: 'ado', manager: 'cadre', juriste: 'avocate' }
+/** Zeichen hinter den beiden Personen auf der Berufskarte */
+const signs: Record<JobId, LucideIcon> = {
+  enseignante: Presentation,
+  vendeuse: ShoppingBag,
+  infirmiere: Stethoscope,
+  journaliste: Newspaper,
+  hotel: ConciergeBell,
+  manager: ChartNoAxesCombined,
+  juriste: Scale,
+}
 
 function Job() {
   const state = useStore()
@@ -78,7 +86,7 @@ function Job() {
         <>
           <p>{t('Womit verdient deine Figur ihr Geld? Jeder Beruf hat eigene Situationen, wechseln kannst du jederzeit.')}</p>
           <div className="shelf jobs" role="group" aria-label={t('Dein Beruf')}>
-            {jobs.map((entry) => ({ ...entry, ...jobTitle(entry, state.avatar?.body) })).map(({ id, fr, de, text }) => (
+            {jobs.map((entry) => ({ ...entry, titles: [jobTitle(entry), jobTitle(entry, 'mann')], Sign: signs[entry.id] })).map(({ id, titles, text, Sign }) => (
               <button
                 key={id}
                 type="button"
@@ -88,9 +96,18 @@ function Job() {
                   setChoosing(false)
                 }}
               >
-                <Avatar look={cast[faces[id]]} view="face" className="still" />
-                <strong lang="fr">{fr}</strong>
-                <span lang="de">{de}</span>
+                <span className="pair">
+                  <Sign aria-hidden="true" />
+                  {workers[id].map((look, index) => (
+                    <Avatar key={index} look={look} view="face" className="still" />
+                  ))}
+                </span>
+                {titles.map(({ fr }) => (
+                  <strong key={fr} lang="fr">
+                    {fr}
+                  </strong>
+                ))}
+                <span lang="de">{titles.map(({ de }) => de.replace(' ', '\u00a0')).join(', ')}</span>
                 <span>{t(text)}</span>
               </button>
             ))}
