@@ -4,6 +4,7 @@ import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
 import type { DogLook } from './dog'
 import type { Purchase } from './purse'
+import { trimSamples, type Sample } from './tempo'
 import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
 import type { Level, Skill } from './types'
@@ -119,6 +120,8 @@ export interface State {
   settings?: Settings
   /** Einkäufe, Futter und Spiele, siehe purse.ts */
   purse: Purchase[]
+  /** gemessene Dauer von Übungen, siehe tempo.ts */
+  tempo: Sample[]
   /** eigene Figur, solange sie eine gemacht hat */
   avatar?: Avatar
   /** Rasse und Aussehen von Cerise */
@@ -136,6 +139,7 @@ export const emptyState = (): State => ({
   log: [],
   own: [],
   purse: [],
+  tempo: [],
 })
 
 /** Speicherort auf diesem Gerät. Den Abgleich mit dem Server macht sync.ts. */
@@ -269,6 +273,10 @@ export function gradeCard(id: string, grade: Grade, now = new Date()) {
 
 export function logResult(skill: Skill, correct: number, total: number, extra: Pick<LogEntry, 'kind' | 'ref' | 'seconds'> = {}, now = new Date()) {
   update((current) => ({ ...current, log: [...current.log, { at: now.toISOString(), skill, correct, total, ...extra }] }))
+}
+
+export function addSample(sample: Omit<Sample, 'id' | 'at'>, now = new Date()) {
+  update((current) => ({ ...current, tempo: trimSamples([{ ...sample, id: crypto.randomUUID(), at: now.toISOString() }, ...current.tempo]) }))
 }
 
 const sameSession = 10 * 60 * 1000

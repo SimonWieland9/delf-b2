@@ -1,4 +1,5 @@
 import type { Purchase } from './purse'
+import { trimSamples } from './tempo'
 import type { LogEntry, PlacementResult, State } from './store'
 
 const newer = (a: string | undefined, b: string | undefined) => (a ?? '') >= (b ?? '')
@@ -69,6 +70,8 @@ export function mergeStates(local: State, remote: State): State {
     log: [...log.values()].sort((a, b) => a.at.localeCompare(b.at) || logKey(a).localeCompare(logKey(b))),
     own: mergeById(local.own, remote.own),
     ...(settings && { settings }),
+    // Von einem Gerät mit älterer Fassung kann das Feld fehlen.
+    tempo: trimSamples(mergeById(local.tempo ?? [], remote.tempo ?? [])),
     purse: mergePurse(local.purse, remote.purse),
     ...(avatar && { avatar }),
     ...(dog && { dog }),
