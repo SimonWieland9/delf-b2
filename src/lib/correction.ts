@@ -59,7 +59,8 @@ Kriterien:
 
 Regeln:
 - Passt der Text nicht zum Thema, höchstens 3 Punkte bei task und lexis. Passt die Textsorte nicht, höchstens 1 Punkt bei task und coherence.
-- Führe jeden echten Fehler einzeln auf. «wrong» ist die kürzeste eindeutige Stelle und muss Zeichen für Zeichen so im Text stehen. Erfinde keine Fehler und melde keine blossen Stilfragen.
+- Führe jeden echten Fehler einzeln auf. «wrong» ist die kürzeste eindeutige Stelle und muss Zeichen für Zeichen so im Text stehen. «right» ersetzt genau diese Stelle, der ganze Satz muss danach richtig sein.
+- Prüfe jeden Satz einzeln. Erfinde keine Fehler und melde keine blossen Stilfragen. Sind beide Formen erlaubt, ist es kein Fehler.
 - «rule» erklärt auf ${explain} in einem Satz, warum es falsch ist, ohne die Lösung zu verraten.
 - «type» ist eines von: ${Object.keys(mistakeTypes).join(', ')}.
 - Schreibe Begründungen, «strength» und «next» auf ${explain}, höchstens zwei Sätze, Begründungen mit einem kurzen Zitat aus dem Text. Verwende «ss» statt «ß».
@@ -83,11 +84,13 @@ export function speechPrompt(task: string, passages: { question: string; text: s
   return `Du korrigierst, was eine Lernende auf Niveau B2 in einer mündlichen Übung auf Französisch gesagt hat. Eine Spracherkennung hat es aufgeschrieben.
 
 Regeln:
-- Prüfe Satzstellung, Grammatik und Wortwahl. Führe jeden echten Fehler einzeln auf, die Satzstellung zuerst.
+- Der Text hat keine Satzzeichen. Teile ihn zuerst für dich in Sätze ein. Prüfe dann jeden Satz auf Satzstellung, Verbform und Zeit, Pronomen, Präpositionen, Artikel, Verneinung und wörtlich aus dem Deutschen übersetzte Wendungen.
+- Führe jeden echten Fehler einzeln auf, die Satzstellung zuerst. Fehlende Satzzeichen oder Bindewörter zwischen zwei Sätzen sind nie ein Fehler.
 - Rechtschreibung, Akzente, Gross- und Kleinschreibung, Satzzeichen, Füllwörter und Wiederholungen sind keine Fehler. Was gleich klingt, schreibt die Erkennung manchmal falsch: Melde nichts, was man nicht hören könnte.
 - Ergibt eine Stelle keinen Sinn, hat sich vermutlich die Erkennung verhört. Lass sie weg.
 - Gesprochene Sprache darf einfach sein. Melde keine blossen Stilfragen und erfinde keine Fehler.
-- «wrong» ist die kürzeste eindeutige Stelle und muss Zeichen für Zeichen so im Text stehen.
+- «wrong» ist die kürzeste eindeutige Stelle und muss Zeichen für Zeichen so im Text stehen. «right» ersetzt genau diese Stelle, der ganze Satz muss danach richtig sein.
+- Sind beide Formen erlaubt, ist es kein Fehler.
 - «rule» erklärt auf ${explain} in einem Satz, warum es falsch ist, ohne die Lösung zu verraten.
 - «type» ist eines von: ${types.join(', ')}.
 - «strength» und «next» auf ${explain}, höchstens zwei Sätze. Verwende «ss» statt «ß».
@@ -137,7 +140,14 @@ export type SpeechCorrection = Omit<Correction, 'criteria'>
 export function parseSpeechCorrection(answer: string, text: string): SpeechCorrection {
   const data = readAnswer<SpeechCorrection>(answer)
   if (!Array.isArray(data.mistakes)) throw new Error(t('Die Antwort enthält keine Korrektur.'))
-  return { mistakes: readMistakes(data.mistakes, text), strength: String(data.strength ?? ''), next: String(data.next ?? '') }
+  // Satzzeichen, Akzente und Grossschreibung hört man nicht.
+  const heard = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[^\p{L}\p{N}]/gu, '')
+      .toLowerCase()
+  const mistakes = readMistakes(data.mistakes, text).filter(({ wrong, right }) => heard(wrong) !== heard(right))
+  return { mistakes, strength: String(data.strength ?? ''), next: String(data.next ?? '') }
 }
 
 /** Liest die Antwort der KI und verwirft alles, was nicht zum Text passt. */

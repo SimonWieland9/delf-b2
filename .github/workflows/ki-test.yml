@@ -8,7 +8,10 @@ on:
         default: openai/gpt-oss-120b,qwen/qwen3.8-27b
       anzahl:
         description: Anzahl Texte
-        default: '20'
+        default: '99'
+      aufwand:
+        description: Denkaufwand (low, medium, high)
+        default: medium
 
 permissions:
   contents: read
@@ -29,3 +32,4 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MODELLE: ${{ inputs.modelle }}
           ANZAHL: ${{ inputs.anzahl }}
+          AUFWAND: ${{ inputs.aufwand }}
