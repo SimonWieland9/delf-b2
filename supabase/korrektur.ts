@@ -47,7 +47,7 @@ async function handle(request: Request): Promise<Response> {
     const data = await answer.json().catch(() => ({}))
     const choice = data.choices?.[0]
     if (answer.ok && choice?.finish_reason === 'stop') return reply({ answer: choice.message.content })
-    if (answer.status === 429) return reply({ problem: 'warten' })
+    if (answer.status === 429) return reply({ problem: /per day/.test(data.error?.message) ? 'limit' : 'warten' })
     console.error('Groq', answer.status, choice?.finish_reason, data.error?.message)
   }
   return reply({ problem: 'ki' })

@@ -61,6 +61,8 @@ describe('Funktion «korrektur»', () => {
   it('meldet Fehler, ohne Einzelheiten zu verraten', async () => {
     server.mockResolvedValueOnce(Response.json('ok')).mockResolvedValueOnce(Response.json({}, { status: 429 }))
     expect(await send(text)).toEqual({ problem: 'warten' })
+    server.mockResolvedValueOnce(Response.json('ok')).mockResolvedValueOnce(Response.json({ error: { message: 'tokens per day (TPD)' } }, { status: 429 }))
+    expect(await send(text)).toEqual({ problem: 'limit' })
     server.mockResolvedValueOnce(Response.json('ok')).mockRejectedValueOnce(new Error('geheim'))
     expect(await send(text)).toEqual({ problem: 'fehler' })
     expect(await send({ task: 'x', text: 'a'.repeat(6001) })).toEqual({ problem: 'zu-lang' })
