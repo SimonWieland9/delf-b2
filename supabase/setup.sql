@@ -60,6 +60,7 @@ begin
         select coalesce(jsonb_agg(jsonb_build_object('tag', k.tag, 'anzahl', k.anzahl)), '[]')
         from public.korrektur_nutzung k where k.user_id = ich
       ),
+      'ki_vorrang', exists (select from public.korrektur_vorrang v where v.user_id = ich),
       'lernstand', (select l.state from public.learning_state l where l.user_id = ich)
     )
     from auth.users u where u.id = ich
