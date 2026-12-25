@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Mic, Play, Plus, Square } from 'lucide-react'
+import { ArrowLeft, Check, Mic, Play, Plus, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { t } from '../i18n'
 import { missions } from '../content/missions'
@@ -7,7 +7,8 @@ import { stopAudio } from '../lib/audio'
 import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
 import { isDone, stepTitle, storedPlan } from '../lib/plan'
 import { areas, Confetti, Count, type AreaId } from './look'
-import { origin, useRoute } from '../lib/route'
+import { pastOf, type Past, type PastArea } from '../lib/past'
+import { origin, restart, useRoute } from '../lib/route'
 import { canRecognize, setWantsRecognition, sharesMicrophone, startRecognition, wantsRecognition, type ActiveRecognition } from '../lib/recognition'
 import { countWords } from '../lib/correction'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
@@ -16,6 +17,7 @@ import { addOwn, getState, logResult, useStore } from '../lib/store'
 import type { Gloss, Line } from '../lib/types'
 import { Avatar } from '../scenes/Avatar'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
+import { PastLine, scoreText } from './Past'
 import { PayLine } from './Pay'
 import { TranscriptField, type SpeechSlot } from './Transcript'
 import { clock, useSeconds, type usePlayer } from '../lib/use'
@@ -30,6 +32,7 @@ export function Back({ to, children }: { to: string; children: ReactNode }) {
         <ArrowLeft aria-hidden="true" /> {!from || from === to ? children : from === 'heute' ? t('Heute') : t('Zurück')}
       </a>
       <PayLine href={route} key={route} />
+      <PastLine href={route} key={`${route} past`} />
     </>
   )
 }
@@ -313,9 +316,11 @@ export interface Snapshot {
   income: Income
   open: number
   badges: string[]
+  /** Was von dieser Übung schon da war */
+  past?: Past
 }
 
-const snapshot = (): Snapshot => {
+const snapshot = (route: string): Snapshot => {
   const state = getState()
   return {
     km: totalKilometres(state.log),
@@ -324,16 +329,21 @@ const snapshot = (): Snapshot => {
     badges: badges(state)
       .filter(earned)
       .map((badge) => badge.id),
+    past: pastOf(route, state),
   }
 }
 
 /** Merkt sich den Stand zu Beginn, damit am Schluss sichtbar ist, was dazukam. */
-export const useStart = () => useState(snapshot)[0]
+export function useStart(): Snapshot {
+  const route = useRoute().join('/')
+  return useState(() => snapshot(route))[0]
+}
 
 /** `cheer` ist aus, wenn das Ergebnis schwach war: Konfetti wäre dann unpassend. */
 export function Done({ start, title, back, cheer = true, children }: { start: Snapshot; title: string; back?: string; cheer?: boolean; children?: ReactNode }) {
   const state = useStore()
-  const now = snapshot()
+  const route = useRoute().join('/')
+  const now = snapshot(route)
   const gained = now.km - start.km
   const parts = [
     { count: now.income.practice - start.income.practice, text: t('fürs Üben') },
@@ -345,7 +355,6 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   // Das schönste Stück, das neu in Reichweite ist
   const treat = picked > 0 ? affordable(state).toSorted((a, b) => b.price - a.price)[0] : undefined
   const fresh = badges(state).filter((badge) => earned(badge) && !start.badges.includes(badge.id))
-  const route = useRoute().join('/')
   const next = storedPlan()?.steps.find((step) => !step.extra && !isDone(step, state) && step.href !== route)
   const upcoming = stations.find((station) => station.km > now.km)
   const home = !back || origin() === 'heute'
@@ -361,6 +370,7 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
         <Dog mood={cheer ? 'happy' : 'sit'} />
       )}
       <h1 tabIndex={-1}>{title}</h1>
+      {start.past?.last && <p className="hint">{t('Letztes Mal: {score}', { score: scoreText(start.past.last) })}</p>}
       {children}
       {gained > 0 && (
         <p className="gain">
@@ -407,6 +417,13 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
         <a className={next ? 'button' : 'button primary'} href={`#/${home ? 'heute' : (origin() ?? back)}`}>
           {home ? t('Zur Übersicht') : t('Weiter üben')}
         </a>
+        {/* Nur wenn dieser Durchgang gezählt hat */}
+        {now.past && now.past.times !== start.past?.times && (
+          <button type="button" onClick={restart}>
+            <RotateCcw aria-hidden="true" />
+            {t('Nochmals lösen')}
+          </button>
+        )}
       </div>
     </section>
   )
@@ -478,12 +495,15 @@ const unfolded = new Set<string>()
 /** Kürzt eine lange Liste auf das, was als Nächstes kommt. Was einmal aufgeklappt ist, bleibt es bis zum Neuladen. */
 export function Fold<T>({
   name,
+  area,
   entries,
   isDone,
   show = 5,
   children,
 }: {
   name: string
+  /** Wo das Erledigte zum Wiederholen steht, das hier eingeklappt ist */
+  area?: PastArea
   entries: T[]
   isDone: (entry: T) => boolean
   show?: number
@@ -495,15 +515,23 @@ export function Fold<T>({
   return (
     <div className="fold">
       {children((fresh.length ? fresh : entries).slice(0, show))}
-      <button
-        type="button"
-        onClick={() => {
-          unfolded.add(name)
-          setOpen(true)
-        }}
-      >
-        {t('Alle {n} zeigen', { n: entries.length })}
-      </button>
+      <div className="row">
+        <button
+          type="button"
+          onClick={() => {
+            unfolded.add(name)
+            setOpen(true)
+          }}
+        >
+          {t('Alle {n} zeigen', { n: entries.length })}
+        </button>
+        {area && fresh.length > 0 && fresh.length < entries.length && (
+          <a className="button" href={`#/ueben/erledigt/${area}`}>
+            <RotateCcw aria-hidden="true" />
+            {t('Erledigte nochmals lösen')}
+          </a>
+        )}
+      </div>
     </div>
   )
 }

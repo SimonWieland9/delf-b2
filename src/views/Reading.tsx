@@ -2,7 +2,8 @@ import { LifeBuoy, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { t, tc } from '../i18n'
 import { allReading } from '../content'
-import { logResult } from '../lib/store'
+import { isRepeat } from '../lib/forecast'
+import { getState, logResult } from '../lib/store'
 import type { ReadingExercise } from '../lib/types'
 import { useSaved } from '../lib/use'
 import { Tile } from './look'
@@ -148,7 +149,9 @@ export function ReadingRun({ id }: { id: string }) {
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'exam', since: Date.now() }))}>
               <Tile icon={Timer} tone="reading" />
               <strong>{t('Wie in der Prüfung')}</strong>
-              <span>{t('20 Minuten, ohne Hilfe. Zählt für deine Prognose.')}</span>
+              <span>{isRepeat(getState().log, { ref: id, skill: 'reading', at: new Date().toISOString() })
+                  ? t('20 Minuten, ohne Hilfe. Zählt nicht für deine Prognose, weil du die Übung noch kennst.')
+                  : t('20 Minuten, ohne Hilfe. Zählt für deine Prognose.')}</span>
             </button>
             <button type="button" onClick={() => setSaved((current) => ({ ...current, mode: 'help' }))}>
               <Tile icon={LifeBuoy} tone="sun" />

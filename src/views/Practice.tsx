@@ -1,4 +1,4 @@
-import { ChevronRight, Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
+import { ChevronRight, Dices, HeartPulse, Repeat2, RotateCcw, Search, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
@@ -10,7 +10,8 @@ import { allVocab, vocabThemes } from '../content/vocab'
 import { spellingErrorLabels, type DictationToken } from '../lib/dictation'
 import { verbs } from '../lib/conjugation'
 import { examStep, isDone, remaining, stepTitle, storedPlan } from '../lib/plan'
-import { pickCards } from '../lib/rounds'
+import { solved } from '../lib/past'
+import { pickCards, pickSeen } from '../lib/rounds'
 import { addErrors, addOwn, logResult, update, useStore, type LogEntry } from '../lib/store'
 import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
@@ -38,6 +39,7 @@ const doneCount = (log: LogEntry[], ids: string[], kinds: LogEntry['kind'][]) =>
 export function PracticeHub() {
   const state = useStore()
   const { log, cards, errors, own } = state
+  const past = solved(state).length
   const started = (prefix: string) => Object.keys(cards).filter((id) => id.startsWith(prefix)).length
   const exams = [
     {
@@ -118,6 +120,16 @@ export function PracticeHub() {
         </span>
         <ChevronRight aria-hidden="true" />
       </a>
+      <a className="panel callout" href="#/ueben/erledigt">
+        <Tile icon={RotateCcw} tone="speaking" />
+        <span>
+          <strong>{t('Nochmals lösen')}</strong>
+          <span>
+            {past ? t('{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis', { n: past }) : t('Hier sammelt sich, was du erledigt hast')}
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" />
+      </a>
       <h2>{t('Die vier Prüfungsteile')}</h2>
       <div className="exam-parts">
         {exams.map(({ id, done, total, unit }) => {
@@ -163,10 +175,10 @@ export function PracticeHub() {
 
 const lastResult = (log: LogEntry[], id: string) => log.findLast((entry) => entry.ref === id && (entry.kind === 'exercise' || entry.kind === 'assisted'))
 
-function ExerciseList({ name, entries, path }: { name: string; entries: { id: string; title: string; theme: string }[]; path: string }) {
+function ExerciseList({ name, entries, path }: { name: string; entries: { id: string; title: string; theme: string }[]; path: 'hoeren' | 'lesen' }) {
   const { log } = useStore()
   return (
-    <Fold name={name} entries={entries} isDone={(entry) => !!lastResult(log, entry.id)}>
+    <Fold name={name} area={path} entries={entries} isDone={(entry) => !!lastResult(log, entry.id)}>
       {(shown) => (
         <ul className="list">
           {shown.map((entry) => {
@@ -345,19 +357,21 @@ export function CardSession({ ids, back, empty }: { ids: string[]; back?: string
   )
 }
 
-export function GrammarRun({ id }: { id: string }) {
+/** `seen`: nur Karten, die sie schon kennt */
+export function GrammarRun({ id, seen }: { id: string; seen?: boolean }) {
   const { cards } = useStore()
   const [started, setStarted] = useState(false)
   const topic = grammarTopics.find((entry) => entry.id === id)
   if (!topic) return <p>{t('Dieses Thema gibt es nicht.')}</p>
-  const back = topic.group ? 'ueben/rechtschreibung' : 'ueben/grammatik'
+  const pick = seen ? pickSeen : pickCards
+  const back = seen ? 'ueben/erledigt' : topic.group ? 'ueben/rechtschreibung' : 'ueben/grammatik'
   return (
     <>
-      <Back to={back}>{topic.group ? t('Rechtschreibung') : t('Grammatik')}</Back>
+      <Back to={back}>{seen ? t('Nochmals lösen') : topic.group ? t('Rechtschreibung') : t('Grammatik')}</Back>
       {started ? (
         <CardSession
           back={back}
-          ids={pickCards(
+          ids={pick(
             topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`),
             cards,
           )}
@@ -369,16 +383,18 @@ export function GrammarRun({ id }: { id: string }) {
   )
 }
 
-export function VocabRun({ id }: { id: string }) {
+export function VocabRun({ id, seen }: { id: string; seen?: boolean }) {
   const { cards } = useStore()
   const theme = vocabThemes.find((entry) => entry.id === id)
   if (!theme) return <p>{t('Dieses Thema gibt es nicht.')}</p>
+  const pick = seen ? pickSeen : pickCards
+  const back = seen ? 'ueben/erledigt' : 'ueben/wortschatz'
   return (
     <>
-      <Back to="ueben/wortschatz">{t('Wortschatz')}</Back>
+      <Back to={back}>{seen ? t('Nochmals lösen') : t('Wortschatz')}</Back>
       <CardSession
-        back="ueben/wortschatz"
-        ids={pickCards(
+        back={back}
+        ids={pick(
           theme.items.map((item) => `v:${item.id}`),
           cards,
         )}

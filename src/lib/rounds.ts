@@ -12,10 +12,19 @@ export const perWeak = 15
 export const perMistakes = 12
 export const travelStops: Tense[] = ['plusqueparfait', 'imparfait', 'passe', 'present', 'futur', 'conditionnel', 'subjonctif']
 
+const seenAt = (id: string, known: State['cards']) => known[id].card.last_review?.getTime() ?? 0
+
+/** Bekannte Karten, die am längsten nicht mehr drankamen. So geht es bei jeder Runde weiter durchs Thema. */
+export const pickSeen = (ids: string[], known: State['cards']) =>
+  ids
+    .filter((id) => known[id])
+    .sort((a, b) => seenAt(a, known) - seenAt(b, known))
+    .slice(0, 10)
+
 /** Neues zuerst, sonst alles noch einmal. Höchstens zehn aufs Mal. */
 export const pickCards = (ids: string[], known: State['cards']) => {
   const fresh = ids.filter((id) => !known[id])
-  return (fresh.length ? fresh : ids).slice(0, 10)
+  return fresh.length ? fresh.slice(0, 10) : pickSeen(ids, known)
 }
 
 /** Der Mustertext, der beim Ordnen als nächster dran ist */

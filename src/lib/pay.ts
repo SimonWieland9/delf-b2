@@ -21,10 +21,11 @@ import { criteria } from './correction'
 import { mistakeCards, weakCards } from './mastery'
 import { minutesOf, newMinutes, reviewMinutes } from './duration'
 import { walkLength } from './life'
+import { cardsOfTopic } from './past'
 import { remaining, storedPlan } from './plan'
 import { dayKey, quickRounds } from './journey'
 import { cherriesFor } from './purse'
-import { nextOrder, perDeck, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, travelStops } from './rounds'
+import { nextOrder, perDeck, perDice, perHunt, perMistakes, perPairs, perWeak, pickCards, pickSeen, travelStops } from './rounds'
 import type { LogEntry, State } from './store'
 
 /** Was eine Übung an Kirschen bringt */
@@ -102,6 +103,7 @@ const practice: Record<string, Rule> = {
     )
   },
   diktat: (id) => find(dictations, id) && upTo('dictation', 100),
+  nochmals: (id, { cards }) => nonEmpty(pickSeen(cardsOfTopic(id), cards)),
   schwach: (_, state) => nonEmpty(weakCards(state, perWeak)),
   fehlerrunde: (_, state) => nonEmpty(mistakeCards(state, perMistakes)),
   jagd: () => upTo('hunt', perHunt * 2),

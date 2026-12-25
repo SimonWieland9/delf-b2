@@ -97,7 +97,7 @@ export function SpeakingHome() {
       <h2>{t('Werkstatt')}</h2>
       <Workshop area="sprechen" />
       <h2>{t('Vortrag und Debatte')}</h2>
-      <Fold name="vortrag" entries={trainingSpeaking} isDone={(prompt) => times(prompt.id, 'talk') > 0}>
+      <Fold name="vortrag" area="sprechen" entries={trainingSpeaking} isDone={(prompt) => times(prompt.id, 'talk') > 0}>
         {(shown) => (
           <ul className="list">
             {shown.map((prompt) => (
@@ -113,7 +113,7 @@ export function SpeakingHome() {
         )}
       </Fold>
       <h2>{t('Aussprache')}</h2>
-      <Fold name="aussprache" entries={pronunciation} isDone={(unit) => times(unit.id, 'sound') > 0}>
+      <Fold name="aussprache" area="sprechen" entries={pronunciation} isDone={(unit) => times(unit.id, 'sound') > 0}>
         {(shown) => (
           <ul className="list">
             {shown.map((unit) => (
@@ -182,7 +182,7 @@ export function WritingHome() {
       <h2>{t('Werkstatt')}</h2>
       <Workshop area="schreiben" />
       <h2>{t('Themen')}</h2>
-      <Fold name="schreiben" entries={trainingWriting} isDone={(prompt) => state.writings.some((entry) => entry.promptId === prompt.id)}>
+      <Fold name="schreiben" area="schreiben" entries={trainingWriting} isDone={(prompt) => state.writings.some((entry) => entry.promptId === prompt.id)}>
         {(shown) => (
           <ul className="list">
             {shown.map((prompt) => (
