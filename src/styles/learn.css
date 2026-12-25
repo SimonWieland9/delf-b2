@@ -24,8 +24,8 @@
 .rules .sample { margin-block-start: 0.35rem; }
 
 /* Verben */
-.dice { display: grid; grid-template-columns: 0.7fr 1fr 1.2fr; gap: 0.6rem; margin-block-end: 1.25rem; }
-.dice span { display: grid; place-items: center; text-align: center; min-block-size: 4.6rem; padding: 0.4rem; border-radius: 1.1rem; background: var(--sun); color: #2b2108; font: 700 1.05rem/1.15 var(--display); rotate: -3deg; overflow-wrap: anywhere; }
+.dice { display: grid; grid-template-columns: auto minmax(min-content, 1fr) minmax(min-content, 1fr); gap: 0.6rem; margin-block-end: 1.25rem; }
+.dice span { display: grid; place-items: center; text-align: center; min-block-size: 4.6rem; padding: 0.4rem 0.7rem; border-radius: 1.1rem; background: var(--sun); color: #2b2108; font: 700 1.05rem/1.15 var(--display); rotate: -3deg; }
 .dice span:nth-child(2) { rotate: 2deg; }
 .dice .still { rotate: none; animation: hop 0.35s var(--spring); }
 .streak { color: var(--brand); }
@@ -38,12 +38,14 @@
 .timeline li span { position: absolute; inset-block-start: 0.8rem; inline-size: 6rem; translate: -50% 0; text-align: center; font-size: 0.8rem; line-height: 1.15; color: var(--soft); }
 .timeline [aria-current] span { color: var(--ink); font-weight: 700; }
 .timeline ol { padding-block-end: 2.6rem; }
+.timeline li:first-child span { translate: -1.4rem 0; text-align: start; }
+.timeline li:last-child span { translate: calc(1.4rem - 100%) 0; text-align: end; }
 .walker { position: absolute; inset-block-end: calc(100% + 0.35rem); inline-size: 3.4rem; translate: -50% 0; transition: inset-inline-start 0.8s var(--ease); }
 .walker svg { display: block; inline-size: 100%; block-size: auto; }
 .recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.6rem; align-items: start; }
 .recipes details { margin: 0; padding: 0.35rem 1.1rem; border-radius: 1.1rem; background: var(--card); box-shadow: var(--shadow); }
 .recipes p { margin-block-end: 0.5rem; }
-.verb-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; }
+.verb-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem; }
 .verb-list a { display: grid; block-size: 100%; padding: 0.7rem 1rem; border-radius: 1rem; background: var(--card); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
 .verb-list a:hover strong { color: var(--brand); }
 .verb-list span { color: var(--soft); font-size: 0.92rem; line-height: 1.3; }

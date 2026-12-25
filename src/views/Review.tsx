@@ -5,6 +5,7 @@ import { dueForecast, topicMastery, weakCards, type Mastery, type TopicMastery }
 import { topicsByNeed } from '../lib/profile'
 import { mistakeCounts, weekNumbers, type WeekNumbers } from '../lib/review'
 import { useStore } from '../lib/store'
+import { Fold } from './ui'
 
 const percent = (share?: number) => (share === undefined ? '–' : `${Math.round(share * 100)} %`)
 
@@ -63,26 +64,35 @@ export function TopicMap() {
           </button>
         ))}
       </div>
-      <ul className="topic-map">
-        {topics
-          .filter((topic) => topic.area === area)
-          .map((topic) => (
-            <li key={topic.id}>
-              <a href={`#/ueben/${area === 'vocab' ? 'wortschatz' : 'grammatik'}/${topic.id}`}>
-                <strong>{tc(topic.title)}</strong>
-                <span className={`status ${statusClass[topic.status]}`}>{t(topic.status)}</span>
-                <span className="stack" aria-hidden="true">
-                  <i className="strong" style={{ inlineSize: `${(topic.strong / topic.total) * 100}%` }} />
-                  <i className="growing" style={{ inlineSize: `${((topic.started - topic.strong - topic.weak) / topic.total) * 100}%` }} />
-                  <i className="weak" style={{ inlineSize: `${(topic.weak / topic.total) * 100}%` }} />
-                </span>
-                <span className="hint">
-                  {t('{started} von {total} Karten begonnen, {strong} sicher', { started: topic.started, total: topic.total, strong: topic.strong })}
-                </span>
-              </a>
-            </li>
-          ))}
-      </ul>
+      {/* Begonnenes steht immer da, Neues erst auf Wunsch. */}
+      <Fold
+        key={area}
+        name={`stand-${area}`}
+        entries={topics.filter((topic) => topic.area === area).toSorted((a, b) => Number(b.started > 0) - Number(a.started > 0))}
+        isDone={() => false}
+        show={Math.max(5, topics.filter((topic) => topic.area === area && topic.started > 0).length)}
+      >
+        {(shown) => (
+          <ul className="topic-map">
+            {shown.map((topic) => (
+              <li key={topic.id}>
+                <a href={`#/ueben/${area === 'vocab' ? 'wortschatz' : 'grammatik'}/${topic.id}`}>
+                  <strong>{tc(topic.title)}</strong>
+                  <span className={`status ${statusClass[topic.status]}`}>{t(topic.status)}</span>
+                  <span className="stack" aria-hidden="true">
+                    <i className="strong" style={{ inlineSize: `${(topic.strong / topic.total) * 100}%` }} />
+                    <i className="growing" style={{ inlineSize: `${((topic.started - topic.strong - topic.weak) / topic.total) * 100}%` }} />
+                    <i className="weak" style={{ inlineSize: `${(topic.weak / topic.total) * 100}%` }} />
+                  </span>
+                  <span className="hint">
+                    {t('{started} von {total} Karten begonnen, {strong} sicher', { started: topic.started, total: topic.total, strong: topic.strong })}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
       {area !== 'vocab' && (
         <p>
           <strong>{t('Als Nächstes:')}</strong>{' '}

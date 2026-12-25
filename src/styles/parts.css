@@ -1,5 +1,7 @@
 /* Listen */
 .list { list-style: none; padding: 0.35rem; margin: 0 0 1.5rem; background: var(--card); border-radius: var(--round); box-shadow: var(--shadow); }
+.fold > :is(.list, .topic-map) { margin-block-end: 0.8rem; }
+.fold > button { margin-block-end: 1rem; }
 .list :is(a, button) {
   position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; justify-content: stretch; gap: 0.15rem 0.9rem; inline-size: 100%; min-block-size: 3.6rem;
   padding: 0.75rem 2.6rem 0.75rem 1rem; background: none; border: 0; border-radius: 1.1rem; color: inherit; text-align: start; text-decoration: none; font-weight: 400;
@@ -13,6 +15,7 @@
 .list span:not(.tile, .meter *) { grid-column: 2; }
 .list span { color: var(--soft); font-size: 0.93rem; }
 .list .tile { grid-column: 1; color: var(--tone); }
+.list em { white-space: nowrap; }
 .list .meter { max-inline-size: 16rem; margin-block-start: 0.35rem; }
 .list em { grid-column: 3; grid-row: 1 / 3; font-style: normal; font-size: 0.87rem; font-weight: 600; color: var(--right); background: var(--right-wash); padding: 0.2rem 0.7rem; border-radius: 1rem; }
 .callout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; color: inherit; text-decoration: none; transition: translate 0.25s var(--ease); }
@@ -192,11 +195,13 @@ sup { color: var(--wrong); font: 700 0.7em var(--body); }
   .split fieldset:first-of-type { margin-block-start: 0; }
 }
 @media (width < 40rem) {
+  .accents { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .accents button { min-inline-size: 0; }
   .glosses li { grid-template-columns: 1fr auto; }
   .glosses li span:nth-child(2) { grid-row: 2; }
   .glosses li button { grid-row: 1 / 3; grid-column: 2; }
   .glosses.two li { grid-template-columns: 1fr; }
-  .list .below { grid-area: auto / 2; justify-self: start; margin-block-start: 0.25rem; }
+  .list em { grid-area: auto / 2; justify-self: start; margin-block-start: 0.25rem; }
   .list:has(.tile) :is(a, button) { padding-inline-start: 0.75rem; }
   .reading, .task, .essay-text { padding: 1.15rem 1.2rem; }
 }

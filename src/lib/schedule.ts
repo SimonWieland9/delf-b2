@@ -3,6 +3,11 @@ import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Gra
 /** Prüfung am 20. März 2027. Kein Abstand reicht über den Vortag hinaus. */
 export const examDate = new Date('2027-03-20T08:00:00+01:00')
 
+const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/** Kalendertage bis zu einem Termin, danach negativ */
+export const daysUntil = (date: Date, now = new Date()) => Math.round((dayStart(date) - dayStart(now)) / 86_400_000)
+
 const day = 24 * 60 * 60 * 1000
 
 export interface StoredCard {

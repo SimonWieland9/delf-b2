@@ -28,7 +28,7 @@ function Today() {
         <p className="meta">{done ? t('Heute schon geschafft: {title}', { title: done.title }) : t('Deine Situation für heute')}</p>
         <h2 lang="fr">{scene.title}</h2>
         <p lang="fr">{scene.situation}</p>
-        <p className="goal">
+        <p className="purpose">
           <strong>{t(goals[scene.goal].title)}.</strong> {t(goals[scene.goal].text)}
         </p>
         <Pay href={`leben/${scene.id}`} />

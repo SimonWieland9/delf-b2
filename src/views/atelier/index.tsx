@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { groupOf, groups, isGroup } from '../../lib/atelier'
+import { groupOf, isGroup } from '../../lib/atelier'
 import { BlockRun } from './BlockRun'
 import { CardRun } from './CardRun'
 import { JudgeRun } from './JudgeRun'
@@ -31,8 +31,8 @@ export const atelier: Record<string, (id: string) => ReactNode> = {
 
 /** Wohin das Schliessen einer Übung der Werkstatt führt */
 export function atelierExit(page: string, id: string): string | null {
-  if (page === 'werkstatt') return isGroup(id) ? `ueben/${groups[id].area}` : 'ueben'
-  if (page === 'sprechen' || !(page in atelier)) return null
+  // Listen, keine Übungen
+  if (page === 'werkstatt' || page === 'sprechen' || !(page in atelier)) return null
   const prefix = page === 'geruest' ? 'gf-' : page === 'etappen' ? 'et-' : ''
   const group = groupOf(prefix + id)
   return group ? `ueben/werkstatt/${group}` : 'ueben'

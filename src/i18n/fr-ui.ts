@@ -667,7 +667,7 @@ export const ui = {
   '{points} bis {high} von 25 Punkten': '{points} à {high} points sur 25',
   'noch keine Ergebnisse': 'pas encore de résultats',
   ', unsicher ({n} Ergebnis) | , unsicher ({n} Ergebnisse)': ', incertain ({n} résultat) | , incertain ({n} résultats)',
-  'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18,75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.':
+  'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18.75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.':
     'Une estimation d’après tes derniers résultats, sans garantie. Le trait indique 18,75 points : c’est la moyenne nécessaire par épreuve pour arriver à {goalPoints}.',
   'Minuten laut gesprochen, pro Woche': 'Minutes de parole par semaine',
   'Niveau je Bereich': 'Niveau par domaine',

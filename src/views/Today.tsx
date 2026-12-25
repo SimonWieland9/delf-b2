@@ -6,9 +6,9 @@ import { stations } from '../content/route'
 import { healthOf } from '../lib/cerise'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
-import { examDate } from '../lib/schedule'
 import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, spokenSeconds, totalKilometres, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
 import { canSwap, currentPhase, isDone, mockDates, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
+import { daysUntil } from '../lib/schedule'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { clock } from '../lib/use'
@@ -19,7 +19,7 @@ import { JourneyStrip } from './Journey'
 import { Meter, stepLook, Tile } from './look'
 import { Pay } from './Pay'
 import { sections } from './Placement'
-import { daysToExam } from './Progress'
+import { countdown, daysToExam } from './Progress'
 import { RoomCard } from './Room'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
@@ -29,7 +29,13 @@ function Goals() {
   const today = dayKey(new Date())
   const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today))
   const list = [
-    { title: t('Karten'), icon: Layers, tone: 'sun', goal: goals.cards, text: t('{value} von {target}', { value: goals.cards.value, target: goals.cards.target }) },
+    {
+      title: t('Karten'),
+      icon: Layers,
+      tone: 'sun',
+      goal: goals.cards,
+      text: t('{value} von {target}', { value: goals.cards.value, target: goals.cards.target }),
+    },
     { title: t('Prüfungsteil'), icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? t('gemacht') : t('eine Übung') },
     {
       title: t('Sprechen'),
@@ -91,7 +97,9 @@ function Week() {
           {row.days > 0 && <strong>{t('{n} Lerntag in Folge. | {n} Lerntage in Folge.', { n: row.days })}</strong>}{' '}
           {row.today
             ? t('Morgen gibt es {n} Kirsche dazu. | Morgen gibt es {n} Kirschen dazu.', { n: row.days + 1 })
-            : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', { n: row.days + 1 })}
+            : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', {
+                n: row.days + 1,
+              })}
         </span>
       </p>
       <p className="hint">
@@ -152,11 +160,9 @@ function Summary() {
   )
 }
 
-const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
-
 /** Tage bis zur mündlichen Prüfung, solange sie bevorsteht */
 function daysToOral(oral: string | undefined, now: Date): number | null {
-  const days = oral ? Math.round((new Date(`${oral}T00:00`).getTime() - dayStart(now).getTime()) / 86_400_000) : -1
+  const days = oral ? daysUntil(new Date(`${oral}T00:00`), now) : -1
   return days >= 0 ? days : null
 }
 
@@ -172,12 +178,13 @@ export function Today() {
   const next = plan.find((step) => !step.extra && !isDone(step, state))
   const started = plan.some((step) => isDone(step, state))
   const now = new Date()
-  // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
-  const mock = mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
-  const exam = mockExams.find((entry) => entry.id === mock?.id)
   const days = daysToExam()
+  // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
+  const mock = days > 2 && mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
+  const exam = mockExams.find((entry) => mock && entry.id === mock.id)
   const oral = daysToOral(state.settings?.oral, now)
-  const written = now.getTime() < examDate.getTime() + 86_400_000
+  // In der letzten Woche lohnt sich die Einstufung nicht mehr, kurz vor der Prüfung auch keine ganze Probeprüfung.
+  const placement = days > 7 && tested < sections.length
   const station = stations[openStations(state.log) - 1]
 
   return (
@@ -185,7 +192,7 @@ export function Today() {
       <Scene id={station.mission.id} className="hero">
         <div className="hero-text">
           <p className="countdown">
-            {written ? t('Noch {n} Tag bis zur Prüfung | Noch {n} Tage bis zur Prüfung', { n: days }) : t('Der schriftliche Teil ist geschafft')}
+            {countdown(state.settings?.oral, now)}
             {oral !== null && (
               <>
                 <br />
@@ -193,16 +200,26 @@ export function Today() {
               </>
             )}
           </p>
-          <h1>{next ? started ? t('Weiter geht’s') : <span lang="fr">Bonjour{state.avatar?.name && ` ${state.avatar.name}`}&nbsp;!</span> : t('Für heute geschafft')}</h1>
+          <h1>
+            {next ? (
+              started ? (
+                t('Weiter geht’s')
+              ) : (
+                <span lang="fr">Bonjour{state.avatar?.name && ` ${state.avatar.name}`}&nbsp;!</span>
+              )
+            ) : (
+              t('Für heute geschafft')
+            )}
+          </h1>
           <p>{next ? `${t(currentPhase(now).title)}.` : t('Morgen wartet, was dein Gedächtnis dann braucht.')}</p>
           <div className="row">
-            {tested === 0 && !started && (
+            {placement && tested === 0 && !started && (
               <a className="button primary" href="#/einstufung">
                 {t('Einstufung beginnen')}
               </a>
             )}
             {next && (
-              <a className={tested === 0 && !started ? 'button' : 'button primary'} href={`#/${next.href}`}>
+              <a className={placement && tested === 0 && !started ? 'button' : 'button primary'} href={`#/${next.href}`}>
                 <Play aria-hidden="true" />
                 {started ? t('Weitermachen') : t('Heutige Einheit starten')}
               </a>
@@ -214,7 +231,7 @@ export function Today() {
       </Scene>
       <div className="board">
         <div>
-          {tested < sections.length && (tested > 0 || started) && (
+          {placement && (tested > 0 || started) && (
             <a className="panel callout" href="#/einstufung">
               <Tile icon={Target} tone="sun" />
               <span>
@@ -273,7 +290,7 @@ export function Today() {
                 )
               })}
             </ol>
-            {next && budget === 20 && written && (
+            {next && budget === 20 && days > 7 && (
               <p className="hint">{t('Ein ganzer Text oder ein Vortrag braucht mehr Zeit. Wähle dafür einmal pro Woche 45 Minuten.')}</p>
             )}
             {next && (
@@ -288,7 +305,7 @@ export function Today() {
               <h2>{t('Zeit für Probeprüfung {number}', { number: exam.number })}</h2>
               <p>
                 {t('Vier Teile, am besten am selben Wochenende.')}{' '}
-                {mock!.target ? t('Richtwert: {target} Punkte.', { target: mock!.target }) : t('Das Ergebnis zeigt, wo du stehst.')}{' '}
+                {mock && mock.target ? t('Richtwert: {target} Punkte.', { target: mock.target }) : t('Das Ergebnis zeigt, wo du stehst.')}{' '}
                 {t('An diesen Tagen genügen vom Plan die Wiederholungen.')}
               </p>
               <a className="button" href={`#/pruefung/${exam.number}`}>
@@ -312,7 +329,9 @@ export function Today() {
                 <span>
                   <strong>{t('Sichere deinen Lernstand')}</strong>
                   <span>
-                    {t('Er liegt nur auf diesem Gerät. Manche Browser löschen ihn, wenn du die Seite eine Woche nicht öffnest. Melde dich an, dann bleibt er erhalten.')}
+                    {t(
+                      'Er liegt nur auf diesem Gerät. Manche Browser löschen ihn, wenn du die Seite eine Woche nicht öffnest. Melde dich an, dann bleibt er erhalten.',
+                    )}
                   </span>
                 </span>
                 <ChevronRight aria-hidden="true" />
