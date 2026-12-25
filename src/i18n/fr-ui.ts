@@ -255,6 +255,7 @@ export const ui = {
   'Eine Minute, so viele Wörter wie möglich. Wer Wörter schnell erkennt, hat beim Hören und Lesen den Kopf frei.':
     'Une minute, le plus de mots possible. Quand on reconnaît vite les mots, on a la tête libre pour écouter et lire.',
   'Dein Rekord: {best} Wörter': 'Ton record de mots : {best}',
+  'Diese Wörter sassen noch nicht': 'Ces mots ne sont pas encore acquis',
   'Dein Rekord: {best}.': 'Ton record : {best}.',
   'Neuer Rekord.': 'Nouveau record.',
   '{correct} Wörter in einer Minute': 'Mots en une minute : {correct}',

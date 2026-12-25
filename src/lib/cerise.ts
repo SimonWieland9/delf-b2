@@ -16,8 +16,8 @@ const hour = 3_600_000
 const day = 24 * hour
 const start = 60
 const floor = 15
-/** Punkte je Stunde, die ein Balken sinkt */
-const fading: Needs = { futter: 2, auslauf: 1.8, naehe: 1.5 }
+/** Punkte je Stunde, die ein Balken sinkt. Wer sich täglich kümmert, findet sie am nächsten Tag noch zufrieden vor. */
+const fading: Needs = { futter: 1.5, auslauf: 1.4, naehe: 1.2 }
 const weight: Needs = { futter: 0.35, auslauf: 0.35, naehe: 0.3 }
 /** Mehr Nähe bringt das Lernen an einem Tag nicht, damit die übrigen Bedürfnisse zählen. */
 const studyMost = 45
@@ -75,7 +75,7 @@ export function needsOf(state: State, now = new Date()): Needs {
 
 // Gesundheit -----------------------------------------------------------------
 
-/** Tage, an denen Cerise krank wird. In der letzten Woche vor der Prüfung bleibt sie gesund. */
+/** Tage, an denen Cerise krank wird. In den letzten zwei Wochen vor der Prüfung bleibt sie gesund. */
 const calendar: [Date, IllnessId][] = [
   [new Date(2026, 11, 29, 6), 'ventre'],
   [new Date(2027, 0, 8, 6), 'patte'],

@@ -7,7 +7,7 @@ import { healthOf } from '../lib/cerise'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
 import { examDate } from '../lib/schedule'
-import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, kilometres, spokenSeconds, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
+import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, spokenSeconds, totalKilometres, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
 import { canSwap, currentPhase, isDone, mockDates, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
@@ -115,7 +115,7 @@ function Summary() {
   const figures = [
     { label: t('Karten richtig'), value: `${correct}/${total}` },
     { label: t('laut gesprochen'), value: clock(spokenSeconds(entries)) },
-    { label: t('Kilometer'), value: `+${Math.round(entries.reduce((sum, entry) => sum + kilometres(entry), 0))}` },
+    { label: t('Kilometer'), value: `+${totalKilometres(entries)}` },
   ]
   return (
     <section className="panel summary">
