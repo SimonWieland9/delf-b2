@@ -48,7 +48,7 @@ function Today() {
 }
 
 /** Wer im Beruf auf der Karte steht */
-const faces: Record<JobId, keyof typeof cast> = { enseignante: 'dame', vendeuse: 'chic', infirmiere: 'medecin', journaliste: 'sportif', hotel: 'ado' }
+const faces: Record<JobId, keyof typeof cast> = { enseignante: 'dame', vendeuse: 'chic', infirmiere: 'medecin', journaliste: 'sportif', hotel: 'ado', manager: 'cadre', juriste: 'avocate' }
 
 function Job() {
   const state = useStore()

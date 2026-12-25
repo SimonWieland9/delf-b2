@@ -59,6 +59,8 @@ export const jobs: Job[] = [
   { id: 'infirmiere', fr: 'l’infirmière', de: 'die Pflegefachfrau', man: { fr: 'l’infirmier', de: 'der Pflegefachmann' }, text: 'Ängste nehmen, Übergaben verstehen, den Dienstplan retten' },
   { id: 'journaliste', fr: 'la journaliste', de: 'die Journalistin', man: { fr: 'le journaliste', de: 'der Journalist' }, text: 'Interviews, Schlagzeilen und falsche Nachrichten' },
   { id: 'hotel', fr: 'la réceptionniste', de: 'die Rezeptionistin', man: { fr: 'le réceptionniste', de: 'der Rezeptionist' }, text: 'Nächtliche Beschwerden, volle Häuser und fehlende Croissants' },
+  { id: 'manager', fr: 'la manager', de: 'die Managerin', man: { fr: 'le manager', de: 'der Manager' }, text: 'Schwierige Gespräche, sinkende Verkäufe und die Frage nach dem Homeoffice' },
+  { id: 'juriste', fr: 'la juriste', de: 'die Juristin', man: { fr: 'le juriste', de: 'der Jurist' }, text: 'Verträge verständlich erklären, Streit schlichten, geschickt verhandeln. Alle Fälle sind erfunden.' },
 ]
 
 /** Berufsbezeichnung, die zur gewählten Figur passt */

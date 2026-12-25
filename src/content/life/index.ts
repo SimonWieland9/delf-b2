@@ -2,13 +2,14 @@ import { dailyScenes } from './daily'
 import { dogScenes } from './dog'
 import { jobScenesA } from './jobs-a'
 import { jobScenesB } from './jobs-b'
+import { jobScenesC } from './jobs-c'
 import type { Text } from '../../i18n'
 import type { GoalId, LifeScene } from './types'
 
 export * from './types'
 export * from './walks'
 
-export const lifeScenes: LifeScene[] = [...dogScenes, ...dailyScenes, ...jobScenesA, ...jobScenesB]
+export const lifeScenes: LifeScene[] = [...dogScenes, ...dailyScenes, ...jobScenesA, ...jobScenesB, ...jobScenesC]
 export const sceneById = new Map(lifeScenes.map((scene) => [scene.id, scene]))
 
 /** Wozu die Situation in der Prüfung nützt */

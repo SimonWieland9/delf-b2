@@ -31,6 +31,9 @@ export const uiLife = {
   'Heikle Kundschaft, gute Beratung und die Frage nach dem Sonntag': 'Clients difficiles, bons conseils et la question du dimanche',
   'Ängste nehmen, Übergaben verstehen, den Dienstplan retten': 'Rassurer, comprendre les transmissions, sauver le planning',
   'Interviews, Schlagzeilen und falsche Nachrichten': 'Interviews, gros titres et fausses nouvelles',
+  'Schwierige Gespräche, sinkende Verkäufe und die Frage nach dem Homeoffice': 'Entretiens délicats, ventes en baisse et la question du télétravail',
+  'Verträge verständlich erklären, Streit schlichten, geschickt verhandeln. Alle Fälle sind erfunden.':
+    'Expliquer un contrat, apaiser une dispute, négocier avec habileté. Tous les cas sont inventés.',
   'Nächtliche Beschwerden, volle Häuser und fehlende Croissants': 'Plaintes nocturnes, hôtel complet et croissants manquants',
 
   // Ziele
