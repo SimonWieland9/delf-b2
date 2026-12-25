@@ -397,9 +397,19 @@ export const ui = {
 
   // Korrektur
   '{message} Dein Text ist gespeichert, versuche es noch einmal.': '{message} Ton texte est enregistré, essaie encore une fois.',
-  'Die Korrektur ist gerade nicht erreichbar. Dein Text ist gespeichert.': 'La correction n’est pas accessible pour le moment. Ton texte est enregistré.',
+  'Die Korrektur ist gerade nicht erreichbar.': 'La correction n’est pas accessible pour le moment.',
+  'Dein Text ist gespeichert.': 'Ton texte est enregistré.',
+  'Für heute sind deine Korrekturen aufgebraucht. Morgen geht es weiter.': 'Tu as utilisé toutes tes corrections pour aujourd’hui. Ça reprend demain.',
+  'Für heute sind alle Korrekturen aufgebraucht. Morgen geht es weiter.': 'Toutes les corrections du jour sont utilisées. Ça reprend demain.',
+  'Gerade ist viel los. Versuche es in einer Minute noch einmal.': 'Il y a beaucoup de demandes en ce moment. Réessaie dans une minute.',
+  'Der Text ist zu lang für die direkte Korrektur.': 'Le texte est trop long pour la correction directe.',
+  'Das dauert bis zu einer Minute.': 'Cela peut prendre une minute.',
+  'Eine KI korrigiert deinen Text. Sie kann Fehler übersehen oder sich irren. Der Text geht dafür an den Dienst Groq in den USA, unterschreibe also besser nicht mit deinem echten Namen.':
+    'Une IA corrige ton texte. Elle peut oublier des erreurs ou se tromper. Le texte est envoyé au service Groq aux États-Unis, alors évite de signer de ton vrai nom.',
+  'Mit einem Konto korrigiert die Seite deinen Text direkt.': 'Avec un compte, le site corrige ton texte directement.',
+  'Lieber mit der Claude-App korrigieren': 'Corriger plutôt avec l’application Claude',
   'Kopieren ist in diesem Browser nicht erlaubt.': 'Ce navigateur ne permet pas de copier.',
-  'Claude liest deinen Text …': 'Claude lit ton texte…',
+  'Dein Text wird korrigiert …': 'Correction en cours…',
   'Korrigieren lassen': 'Faire corriger',
   'Korrektur mit der Claude-App': 'Correction avec l’application Claude',
   Kopiert: 'Copié',

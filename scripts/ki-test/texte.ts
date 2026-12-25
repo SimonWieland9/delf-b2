@@ -209,4 +209,77 @@ Je vous prie d’agréer, Monsieur le Maire, l’expression de mes sentiments re
     aufgabe: vacances,
     text: `je crois qu’on peut continuer à voyager mais autrement moi par exemple je suis partie deux semaines en Bretagne avec une amie et on y est allées en train c’était magnifique et on n’a pas eu besoin de voiture bon évidemment si on veut aller au Japon c’est plus compliqué mais on n’est pas obligé d’y aller tous les ans`,
   },
+  // Ab hier: erst nach dem ersten Lauf geschrieben, damit der Auftrag nicht nur zu den alten Texten passt.
+  {
+    id: 'N1 Brief',
+    art: 'schreiben',
+    aufgabe: 'Votre immeuble n’a pas de local à vélos. Vous écrivez au propriétaire pour en demander un (250 mots minimum).',
+    text: `Madame,
+
+Locataire dans votre immeuble depuis trois ans, je vous écris pour vous parler d’un problème qui [[concernent=>concerne]] plusieurs familles. Nous n’avons aucun endroit pour ranger nos vélos.
+
+Certains voisins les laissent dans l’entrée, ce qui gêne les personnes [[qu’ils=>qui]] passent avec une poussette. L’hiver dernier, deux vélos ont été [[volé=>volés]] devant la porte. Si vous nous [[permettriez=>permettiez]] d’utiliser la petite cave, ce problème serait vite réglé.
+
+Nous pourrions nous occuper [[les travaux=>des travaux]] nous-mêmes. Je reste à votre disposition pour en discuter.
+
+Je vous prie d’agréer, Madame, mes salutations distinguées.`,
+  },
+  {
+    id: 'N2 Artikel',
+    art: 'schreiben',
+    aufgabe: 'Le journal de votre ville demande si les magasins doivent ouvrir le dimanche. Donnez votre avis (250 mots minimum).',
+    text: `Faut-il ouvrir les magasins le dimanche ? La question revient [[chaque années=>chaque année]] et elle divise les habitants.
+
+D’un côté, les commerçants espèrent gagner [[plus de l’argent=>plus d’argent]]. De l’autre, les vendeurs craignent de ne plus voir leur famille. J’ai travaillé dans un supermarché [[depuis deux ans=>pendant deux ans]] et je me souviens de la fatigue de mes collègues.
+
+[[Grâce à=>À cause de]] ces horaires, plusieurs d’entre eux sont tombés malades. Je suis donc [[contre de cette=>contre cette]] idée, même si je comprends les clients qui n’ont pas le temps de faire leurs courses en semaine.`,
+  },
+  {
+    id: 'N3 fehlerfrei',
+    art: 'schreiben',
+    aufgabe: 'Le journal de votre ville demande si les magasins doivent ouvrir le dimanche. Donnez votre avis (250 mots minimum).',
+    text: `Depuis quelques mois, on parle beaucoup de l’ouverture des magasins le dimanche. Bien que cette idée séduise certains clients, elle me paraît discutable.
+
+Il est vrai que beaucoup de gens manquent de temps pendant la semaine. Cependant, rien ne les empêche de faire leurs achats le samedi. Quant aux vendeurs, ils ont besoin d’une journée qu’ils puissent consacrer à leurs proches.
+
+Je ne m’oppose pas à toute exception. À l’approche de Noël, par exemple, une ouverture limitée rendrait service à tout le monde, à condition que les employés soient volontaires et mieux payés.`,
+  },
+  {
+    id: 'N4 gesprochen',
+    art: 'sprechen',
+    aufgabe: 'Présentez votre opinion : les réseaux sociaux nous rendent-ils plus seuls ?',
+    text: `alors pour moi les réseaux sociaux ont des avantages et des inconvénients je les utilise tous les jours pour écrire à ma sœur qui habite au Canada mais je connais des gens [[qui leur manque=>à qui il manque]] de vrais amis et c’est triste hier [[j’ai resté=>je suis restée]] trois heures sur mon téléphone et après je [[suis sentie=>me suis sentie]] vide`,
+  },
+  {
+    id: 'N5 gesprochen',
+    art: 'sprechen',
+    aufgabe: 'Présentez votre opinion : faut-il manger moins de viande ?',
+    text: `moi je mange de la viande une fois par semaine et je crois que [[est=>c’est]] mieux pour ma santé mon père [[a habitude=>a l’habitude]] d’en manger tous les jours et [[je lui essaie expliquer=>j’essaie de lui expliquer]] que ce n’est pas nécessaire on peut remplacer la viande par des lentilles ou des œufs`,
+  },
+  {
+    id: 'N6 fehlerfrei',
+    art: 'sprechen',
+    aufgabe: 'Présentez votre opinion : faut-il manger moins de viande ?',
+    text: `franchement je pense que oui parce que la production de viande demande énormément d’eau ma mère m’a dit qu’elle en achetait deux fois moins qu’avant et qu’elle ne s’en portait pas plus mal après chacun fait comme il veut je n’aime pas trop qu’on me dise ce que je dois manger`,
+  },
+  {
+    id: 'L1 volle Länge',
+    art: 'schreiben',
+    aufgabe: lettre,
+    text: `Monsieur le Maire,
+
+Je me permets de vous écrire au nom d’un groupe de parents qui [[habite=>habitent]] le quartier de la gare. Nous avons appris par le journal que la bibliothèque allait fermer au mois de juin. Cette nouvelle nous a profondément déçus.
+
+Tout d’abord, cette bibliothèque joue un rôle essentiel dans la vie du quartier. Chaque mercredi, une trentaine d’enfants [[participe à=>participent à]] l’heure du conte. Pour les familles qui n’ont pas les moyens [[à acheter=>d’acheter]] des livres, c’est souvent le seul accès à la lecture. Mes propres enfants y ont appris à lire avec plaisir.
+
+Ensuite, la bibliothèque est aussi un lieu de rencontre. Les personnes âgées y viennent le matin pour discuter autour [[un café=>d’un café]]. Si l’on fermait cet endroit, beaucoup d’entre elles se [[retrouveront=>retrouveraient]] seules. Je pense par exemple à ma voisine, qui m’a dit qu’elle ne [[connaît=>connaissait]] personne avant d’y aller.
+
+Je comprends bien que la commune doit réduire ses dépenses. Cependant, il existe d’autres moyens d’y parvenir. On pourrait par exemple partager les locaux avec une association ou réduire les heures d’ouverture en été. Plusieurs habitants sont également prêts à donner quelques heures par semaine, à condition [[qu’ils sont=>qu’ils soient]] bien encadrés.
+
+Enfin, je voudrais vous rappeler que vous aviez promis de soutenir la culture pendant votre campagne. Nous [[comptons à=>comptons sur]] vous pour tenir cette promesse.
+
+Nous serions heureux de vous rencontrer afin de vous présenter nos propositions. En vous remerciant par avance de [[la attention=>l’attention]] que vous porterez à cette lettre, je vous prie d’agréer, Monsieur le Maire, l’expression de mes salutations distinguées.
+
+Une habitante du quartier`,
+  },
 ]

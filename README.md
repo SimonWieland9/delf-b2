@@ -32,7 +32,8 @@ Web-App für eine Lernende, Prüfung am 20. März 2027. Läuft auf https://simon
 - Der Lernstand liegt auf dem Gerät. Sind `VITE_SUPABASE_URL` und `VITE_SUPABASE_KEY` (Publishable Key) in `.env` gesetzt, gleicht `src/lib/sync.ts` ihn nach dem Login ab. `supabase/setup.sql` richtet das Projekt ein. Nie einen Secret Key eintragen.
 - Konten erstellt man in der App unter «Profil» (`signUp` in `sync.ts`). Es funktioniert mit und ohne «Confirm email» in Supabase. Mit Bestätigung braucht es einen eigenen SMTP-Server, sonst gehen Mails nur an Mitglieder der Supabase-Organisation, und die Adresse der Seite muss unter «URL Configuration» stehen.
 - `src/lib/recognition.ts` lässt den Browser Gesprochenes mitschreiben (Web Speech API, freiwillig zuschaltbar). Auf Handys läuft die Erkennung anstelle der Aufnahme, weil sich beide das Mikrofon oft nicht teilen.
-- KI wird mit `setAsk` in `src/lib/ai.ts` zugeschaltet. Ohne KI läuft die Korrektur über Kopieren und Einfügen in der Claude-App.
+- Direkte Korrektur beim Schreiben: Wer angemeldet ist, schickt den Text an die Funktion `korrektur` bei Supabase (`supabase/korrektur.ts`), und die fragt Groq. Der Schlüssel steht nur dort als Geheimnis `GROQ_API_KEY`. `supabase/korrektur.sql` begrenzt auf 8 Korrekturen pro Person und 40 insgesamt am Tag. Ohne Anmeldung oder bei einem Ausfall geht es über Kopieren und Einfügen in der Claude-App.
+- Der Auftrag an die KI steht in `src/lib/assignment.ts`. Nach einer Änderung `node scripts/funktion.mjs` ausführen und `supabase/functions/korrektur/index.ts` im Supabase-Dashboard neu einfügen. Der Workflow «KI-Korrektur testen» misst mit Testtexten, wie gut die Korrektur ist.
 
 ## Ton
 

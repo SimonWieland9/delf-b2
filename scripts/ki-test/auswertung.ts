@@ -1,5 +1,6 @@
 import { normalize } from '../../src/lib/answer'
-import { correctionPrompt, criteria, mistakeTypes, parseCorrection, parseSpeechCorrection, speechPrompt, type Mistake } from '../../src/lib/correction'
+import { groqRequest, mistakesSchema, object } from '../../src/lib/assignment'
+import { correctionPrompt, parseCorrection, totalPoints, parseSpeechCorrection, speechPrompt, type Mistake } from '../../src/lib/correction'
 import { texte, type Testtext } from './texte'
 
 export { texte }
@@ -34,16 +35,19 @@ function fundorte(text: string, wort: string): [number, number][] {
   return orte
 }
 
-export function auftrag(test: Testtext): string {
+function auftrag(test: Testtext): string {
   const { text } = zerlege(test.text)
-  return test.art === 'schreiben' ? correctionPrompt(test.aufgabe, text) : speechPrompt(test.aufgabe, [{ question: '', text }])
+  return test.art === 'schreiben' ? correctionPrompt(test.aufgabe, text, 'de') : speechPrompt(test.aufgabe, [{ question: '', text }])
 }
 
 export function bewerte(test: Testtext, antwort: string) {
   const { text, fehler } = zerlege(test.text)
-  const gemeldet: Mistake[] = (test.art === 'schreiben' ? parseCorrection(antwort, text) : parseSpeechCorrection(antwort, text)).mistakes
+  const korrektur = test.art === 'schreiben' ? parseCorrection(antwort, text) : parseSpeechCorrection(antwort, text)
+  const gemeldet: Mistake[] = korrektur.mistakes
   const trifft = (mistake: Mistake, stelle: Stelle) => fundorte(text, mistake.wrong).some(([von, bis]) => von < stelle.bis && bis > stelle.von)
   return {
+    ...('criteria' in korrektur && { punkte: totalPoints(korrektur) }),
+    tipp: korrektur.next,
     gefunden: fehler.flatMap((stelle) => {
       const mistake = gemeldet.find((eintrag) => trifft(eintrag, stelle))
       return mistake ? [{ falsch: stelle.falsch, erwartet: stelle.richtig, gemeldet: `${mistake.wrong} → ${mistake.right}`, regel: mistake.rule }] : []
@@ -55,15 +59,10 @@ export function bewerte(test: Testtext, antwort: string) {
   }
 }
 
-const zeichen = { type: 'string' }
-const objekt = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
-
-export function schema(art: Testtext['art']) {
-  const mistakes = {
-    type: 'array',
-    items: objekt({ wrong: zeichen, right: zeichen, type: { type: 'string', enum: Object.keys(mistakeTypes) }, rule: zeichen }),
-  }
-  if (art === 'sprechen') return objekt({ mistakes, strength: zeichen, next: zeichen })
-  const punkte = objekt({ id: { type: 'string', enum: criteria.map(({ id }) => id) }, points: { type: 'integer', enum: [0, 1, 3, 5] }, reason: zeichen })
-  return objekt({ criteria: { type: 'array', items: punkte }, mistakes, strength: zeichen, next: zeichen })
-}
+export const anfrage = (test: Testtext, modell: string, aufwand: string) =>
+  groqRequest(
+    auftrag(test),
+    test.art === 'sprechen' ? object({ mistakes: mistakesSchema, strength: { type: 'string' }, next: { type: 'string' } }) : undefined,
+    modell,
+    aufwand,
+  )

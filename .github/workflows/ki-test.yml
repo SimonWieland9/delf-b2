@@ -8,7 +8,17 @@ on:
         default: openai/gpt-oss-120b,qwen/qwen3.8-27b
       anzahl:
         description: Anzahl Texte
-        default: '20'
+        default: '99'
+      aufwand:
+        description: Denkaufwand (low, medium, high)
+        default: medium
+      nur:
+        description: Nur Texte, deren Kennung so beginnt
+        default: ''
+      einrichtung:
+        description: Nur die Einrichtung bei Supabase prüfen
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,9 +33,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: node scripts/ki-test/start.mjs
+      - if: inputs.einrichtung
+        run: node --env-file=.env scripts/ki-test/einrichtung.mjs
+      - if: ${{ !inputs.einrichtung }}
+        run: npm ci
+      - if: ${{ !inputs.einrichtung }}
+        run: node scripts/ki-test/start.mjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MODELLE: ${{ inputs.modelle }}
           ANZAHL: ${{ inputs.anzahl }}
+          AUFWAND: ${{ inputs.aufwand }}
+          NUR: ${{ inputs.nur }}
