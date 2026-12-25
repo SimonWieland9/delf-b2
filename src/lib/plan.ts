@@ -8,7 +8,8 @@ import { allVocab, vocabThemes } from '../content/vocab'
 import { t, tc, type Text } from '../i18n'
 import { sceneById } from '../content/life'
 import { cardsWithin, minutesOf, newMinutes, reviewMinutes } from './duration'
-import { forecastPart, type Part } from './forecast'
+import { forecastPart, nearMinimum, type Part } from './forecast'
+import { ambitionOf, goalOf } from './goal'
 import { dayKey, missionDone, openStations, weekDays } from './journey'
 import { sceneOfDay } from './life'
 import { buildProfile, scale, topicsByNeed } from './profile'
@@ -77,7 +78,7 @@ export interface Phase {
   text: Text
   from: Date
   until: Date
-  /** Einheiten pro Woche */
+  /** Einheiten pro Woche bei einem mittleren Ziel, siehe `weeklyFor` */
   weekly: Record<ExamKind, number>
 }
 
@@ -93,7 +94,7 @@ export const phases: Phase[] = [
   {
     id: 'training',
     title: 'Prüfungsteile trainieren',
-    text: 'Zwei Texte und zwei Vorträge pro Woche. Schwache Teile kommen öfter dran.',
+    text: 'Jede Woche ganze Texte und Vorträge. Schwache Teile kommen öfter dran.',
     from: new Date(2027, 0, 18),
     until: new Date(2027, 1, 22),
     weekly: { listening: 3, reading: 2, writing: 2, talk: 2, dictation: 1 },
@@ -110,15 +111,26 @@ export const phases: Phase[] = [
 
 export const currentPhase = (now = new Date()) => phases.find((phase) => now < phase.until) ?? phases[phases.length - 1]
 
-/** Probeprüfungen mit Richtwert. Die erste ist eine Standortbestimmung. Am 7. März kommt das offizielle Muster zum Ausdrucken dazu. */
-export const mockDates: { id: string; date: Date; target?: number }[] = [
+/** Wochenpensum nach dem Ziel: Hohe Ziele entscheiden sich beim Schreiben und Sprechen, zum Bestehen genügt weniger davon. */
+export function weeklyFor({ weekly }: Phase, goal: number): Record<ExamKind, number> {
+  const ambition = ambitionOf(goal)
+  if (ambition === 'top') return { ...weekly, writing: weekly.writing + 1, talk: weekly.talk + 1 }
+  if (ambition === 'pass') return { ...weekly, listening: Math.min(2, weekly.listening), writing: 1, talk: 1 }
+  return weekly
+}
+
+/** Probeprüfungen. `below`: so viele Punkte liegt der Richtwert noch unter dem Ziel. Die erste ist eine Standortbestimmung. Am 7. März kommt das offizielle Muster zum Ausdrucken dazu. */
+export const mockDates: { id: string; date: Date; below?: number }[] = [
   { id: 'mock-1', date: new Date(2027, 0, 3) },
-  { id: 'mock-2', date: new Date(2027, 0, 17), target: 55 },
-  { id: 'mock-3', date: new Date(2027, 0, 31), target: 60 },
-  { id: 'mock-4', date: new Date(2027, 1, 14), target: 65 },
-  { id: 'mock-5', date: new Date(2027, 1, 28), target: 70 },
-  { id: 'mock-6', date: new Date(2027, 2, 14), target: 75 },
+  { id: 'mock-2', date: new Date(2027, 0, 17), below: 20 },
+  { id: 'mock-3', date: new Date(2027, 0, 31), below: 15 },
+  { id: 'mock-4', date: new Date(2027, 1, 14), below: 10 },
+  { id: 'mock-5', date: new Date(2027, 1, 28), below: 5 },
+  { id: 'mock-6', date: new Date(2027, 2, 14), below: 0 },
 ]
+
+/** Richtwert einer Probeprüfung auf dem Weg zum Ziel */
+export const mockTarget = ({ below }: { below?: number }, goal: number) => (below === undefined ? undefined : Math.max(40, goal - below))
 
 // Karten ---------------------------------------------------------------------
 
@@ -136,24 +148,29 @@ const isHidden = (cardId: string, state: State) =>
 export const lastNewDay = new Date(2027, 2, 13)
 
 /** Karten der Themen, die bis zur Prüfung drankommen sollen. Der Rest ist Zugabe und treibt das Tempo nicht an. */
-const coreCards = [
-  ...grammarTopics.filter((topic) => !topic.extra).flatMap((topic) => topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`)),
-  ...vocabThemes.filter((theme) => !theme.extra).flatMap((theme) => theme.items.map((item) => `v:${item.id}`)),
+const cardsOf = (extra: boolean) => [
+  ...grammarTopics.filter((topic) => extra || !topic.extra).flatMap((topic) => topic.items.filter((item) => !item.placement).map((item) => `g:${item.id}`)),
+  ...vocabThemes.filter((theme) => extra || !theme.extra).flatMap((theme) => theme.items.map((item) => `v:${item.id}`)),
 ]
+const coreCards = cardsOf(false)
+const everyCard = cardsOf(true)
 
 /**
  * Wie viele neue Karten heute sinnvoll sind. Reicht das übliche Mass bis zur Prüfung nicht für das Wichtige,
- * steigt es um höchstens die Hälfte. Sitzt zu wenig, wird es halbiert.
+ * steigt es um höchstens die Hälfte. Bei einem hohen Ziel gehören die Zusatzthemen zum Wichtigen, zum Bestehen genügt
+ * das übliche Mass. Sitzt zu wenig, wird es halbiert.
  */
 export function newCardLimits(state: State, budget: Budget, now = new Date()): { grammar: number; vocab: number } {
   if (now >= lastNewDay) return { grammar: 0, vocab: 0 }
   const { grammar, vocab } = limits[budget]
   // Gerechnet mit fünf Lerntagen pro Woche.
   const days = Math.max(1, ((lastNewDay.getTime() - now.getTime()) / 86_400_000) * (5 / 7))
-  const pace = (usual: number, left: number) => Math.min(Math.ceil(usual * 1.5), Math.max(usual, Math.ceil(left / days)))
+  const ambition = ambitionOf(goalOf(state))
+  const wantedCards = ambition === 'top' ? everyCard : coreCards
+  const pace = (usual: number, left: number) => ambition === 'pass' ? usual : Math.min(Math.ceil(usual * 1.5), Math.max(usual, Math.ceil(left / days)))
   const wanted = {
-    grammar: pace(grammar, coreCards.filter((id) => id.startsWith('g:') && !state.cards[id]).length),
-    vocab: pace(vocab, coreCards.filter((id) => id.startsWith('v:') && !state.cards[id]).length),
+    grammar: pace(grammar, wantedCards.filter((id) => id.startsWith('g:') && !state.cards[id]).length),
+    vocab: pace(vocab, wantedCards.filter((id) => id.startsWith('v:') && !state.cards[id]).length),
   }
   if ((recentAccuracy(state, now) ?? 1) >= 0.7) return wanted
   return { grammar: Math.ceil(grammar / 2), vocab: Math.ceil(vocab / 2) }
@@ -202,23 +219,36 @@ export function weekCounts(log: LogEntry[], now = new Date()): Record<ExamKind, 
   return counts
 }
 
-/** Prüfungsteile nach Dringlichkeit: grösster Rückstand der Woche, bei Gleichstand der schwächere Teil. */
+/**
+ * Prüfungsteile nach Dringlichkeit: grösster Rückstand der Woche, bei Gleichstand der schwächere Teil.
+ * Was nahe am Minimum liegt, geht vor. Was das Ziel schon erreicht, tritt zurück.
+ */
 export function examOrder(state: State, now = new Date()): ExamKind[] {
   // Nach der schriftlichen Prüfung zählt nur noch die mündliche.
   if (now > examDate) return ['talk']
-  const { weekly } = currentPhase(now)
+  const goal = goalOf(state)
+  const weekly = weeklyFor(currentPhase(now), goal)
   const counts = weekCounts(state.log, now)
   const profile = buildProfile(state)
+  const partOf = (kind: ExamKind): Part | null => (kind === 'talk' ? 'speaking' : kind === 'dictation' ? null : kind)
   const strength = (kind: ExamKind) => {
-    const part: Part | null = kind === 'talk' ? 'speaking' : kind === 'dictation' ? null : kind
+    const part = partOf(kind)
     const range = part && forecastPart(state, part).range
     if (range) return range[1] / 25
     const level = profile.find((entry) => entry.skill === (part ?? 'spelling'))?.level
     return level ? scale.indexOf(level) / 5 : 0.5
   }
+  const towardsGoal = (kind: ExamKind) => {
+    const part = partOf(kind)
+    const known = part && forecastPart(state, part)
+    if (!known?.range || known.rough) return 0
+    return nearMinimum(known) ? 0.5 : known.range[1] * 4 >= goal ? -0.4 : 0
+  }
   const last = state.log.findLast((entry) => examKindOf(entry))
   const order: ExamKind[] = ['listening', 'reading', 'writing', 'talk', 'dictation']
-  const score = (kind: ExamKind) => (weekly[kind] - counts[kind]) / weekly[kind] - strength(kind) / 4 - (last && examKindOf(last) === kind ? 0.6 : 0)
+  // Bei einem hohen Ziel gehört ein knapper Tag dem Schreiben und Sprechen, das Diktat wartet.
+  const later = (kind: ExamKind) => (kind === 'dictation' && ambitionOf(goal) === 'top' ? 0.55 : 0)
+  const score = (kind: ExamKind) => (weekly[kind] - counts[kind]) / weekly[kind] - strength(kind) / 4 + towardsGoal(kind) - later(kind) - (last && examKindOf(last) === kind ? 0.6 : 0)
   return order.sort((a, b) => score(b) - score(a))
 }
 
