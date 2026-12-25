@@ -171,7 +171,7 @@ export function Recorder({ label, reference, limit, keep, speech, onDone }: Reco
       return false
     }
     const now = new Date()
-    logResult('speaking', 1, 1, { kind: 'speech', ref: reference, seconds: spoken }, now)
+    logResult('speaking', 1, 1, { kind: 'speech', ref: reference, seconds: spoken, ...(storedPlan()?.budget === 20 && { short: true as const }) }, now)
     setMessage(
       t('{time} gesprochen, +{points} km', {
         time: clock(spoken),

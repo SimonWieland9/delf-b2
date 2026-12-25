@@ -31,20 +31,27 @@ describe('Kirschen', () => {
     expect(earnedCherries(state)).toBe(15 + 5 + 10 + 1)
   })
 
-  it('gibt es für den n-ten Lerntag in Folge n dazu, nach einer Lücke wieder von vorn', () => {
-    const days = (...ago: number[]) => ago.map((day) => talk(300, new Date(2027, 2, 31 - day, 12)))
+  it('gibt es für den n-ten Lerntag der Serie n dazu, zwei Pausentage pro Woche schonen sie', () => {
+    // Montag, 1. März 2027, ist Tag 1.
+    const days = (...list: number[]) => list.map((day) => talk(300, new Date(2027, 2, day, 12)))
     const streak = (log: LogEntry[]) => incomeOf({ ...emptyState(), log }).streak
-    const at = new Date(2027, 2, 31, 12)
-    expect(streak(days(0))).toBe(1)
-    expect(streak(days(2, 1, 0))).toBe(1 + 2 + 3)
-    expect(streak(days(9, 8, 7, 6, 5, 4, 3, 2, 1, 0))).toBe(55)
-    expect(streak(days(4, 3, 1, 0))).toBe(1 + 2 + 1 + 2)
+    const on = (day: number) => new Date(2027, 2, day, 12)
+    expect(streak(days(1))).toBe(1)
+    expect(streak(days(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))).toBe(55)
+    expect(streak(days(1, 2, 4, 6))).toBe(1 + 2 + 3 + 4)
+    // Drei Pausen in einer Woche beginnen neu, danach gibt es wieder zwei.
+    expect(streak(days(1, 3, 5, 7))).toBe(1 + 2 + 3 + 1)
+    // Samstag und Sonntag frei, Montag und Dienstag auch: je zwei pro Woche
+    expect(streak(days(4, 5, 10))).toBe(1 + 2 + 3)
+    expect(streak(days(4, 5, 11))).toBe(1 + 2 + 1)
+    expect(dayStreak(days(1, 2), on(5))).toEqual({ days: 2, today: false })
+    expect(dayStreak(days(1, 2), on(6))).toEqual({ days: 0, today: false })
+    expect(dayStreak(days(1, 2), on(2))).toEqual({ days: 2, today: true })
+    expect(dayStreak([], on(2))).toEqual({ days: 0, today: false })
     // Über die Umstellung auf Sommerzeit am 28. März
-    expect(dayStreak(days(5, 4, 3, 2, 1), at)).toEqual({ days: 5, today: false })
-    expect(dayStreak(days(1, 0), at)).toEqual({ days: 2, today: true })
-    expect(dayStreak(days(3, 2), at)).toEqual({ days: 0, today: false })
+    expect(dayStreak(days(26, 27, 28, 29, 30), on(31))).toEqual({ days: 5, today: false })
     // Zu wenig gelernt zählt nicht als Lerntag.
-    expect(streak([talk(20, at)])).toBe(0)
+    expect(streak([talk(20, on(1))])).toBe(0)
   })
 
   it('gibt es für dieselbe Übung einmal am Tag mit dem besten Ergebnis', () => {

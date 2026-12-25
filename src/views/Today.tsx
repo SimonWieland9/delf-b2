@@ -24,10 +24,10 @@ import { RoomCard } from './Room'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-function Goals() {
+function Goals({ short }: { short: boolean }) {
   const { log } = useStore()
   const today = dayKey(new Date())
-  const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today))
+  const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today), short)
   const list = [
     {
       title: t('Karten'),
@@ -99,7 +99,8 @@ function Week() {
             ? t('Morgen gibt es {n} Kirsche dazu. | Morgen gibt es {n} Kirschen dazu.', { n: row.days + 1 })
             : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', {
                 n: row.days + 1,
-              })}
+              })}{' '}
+          {t('Zwei Pausentage pro Woche unterbrechen die Serie nicht.')}
         </span>
       </p>
       <p className="hint">
@@ -317,7 +318,7 @@ export function Today() {
         <div>
           <section className="panel">
             <h2>{t('Tagesziele')}</h2>
-            <Goals />
+            <Goals short={budget === 20} />
           </section>
           <RoomCard />
           <Week />

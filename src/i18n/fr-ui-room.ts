@@ -101,6 +101,7 @@ export const room = {
 
   // Verdienst
   'schon abgeholt': 'déjà gagné',
+  'Zwei Pausentage pro Woche unterbrechen die Serie nicht.': 'Deux jours de pause par semaine n’interrompent pas la série.',
   'heute schon abgeholt': 'déjà gagné aujourd’hui',
   'Kirschen heute schon abgeholt': 'Cerises déjà gagnées aujourd’hui',
   'Dieselbe Übung zählt einmal am Tag, mit dem besten Ergebnis. Von den Blitzrunden zählen täglich die drei besten.':
