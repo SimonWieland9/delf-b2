@@ -91,7 +91,8 @@ function Week() {
           {row.days > 0 && <strong>{t('{n} Lerntag in Folge. | {n} Lerntage in Folge.', { n: row.days })}</strong>}{' '}
           {row.today
             ? t('Morgen gibt es {n} Kirsche dazu. | Morgen gibt es {n} Kirschen dazu.', { n: row.days + 1 })
-            : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', { n: row.days + 1 })}
+            : t('Erreichst du heute ein Tagesziel, gibt es {n} Kirsche dazu. | Erreichst du heute ein Tagesziel, gibt es {n} Kirschen dazu.', { n: row.days + 1 })}{' '}
+          {t('Zwei Pausentage pro Woche unterbrechen die Serie nicht.')}
         </span>
       </p>
       <p className="hint">

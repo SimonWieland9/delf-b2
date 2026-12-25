@@ -144,23 +144,53 @@ export function learningDays(log: LogEntry[]): Set<string> {
   return new Set([...byDay(log)].filter(([, entries]) => reached(goalsOf(entries)) > 0).map(([key]) => key))
 }
 
-const dayBefore = (key: string) => {
+const dayAfter = (key: string, days = 1) => {
   const [year, month, day] = key.split('-').map(Number)
-  return dayKey(new Date(year, month - 1, day - 1))
+  return dayKey(new Date(year, month - 1, day + days))
 }
 
-/** Zu jedem Lerntag, der wievielte in Folge er ist. Nach einer Lücke beginnt es wieder bei 1. */
-export function dayStreaks(log: LogEntry[]): Map<string, number> {
+/** So viele Tage pro Kalenderwoche darf sie aussetzen, ohne dass die Serie neu beginnt. */
+export const restDays = 2
+
+/** Zählt die Pausen einer Serie je Woche. `skip` liefert false, sobald eine Woche zu viele hat. */
+function restCounter() {
+  const weeks = new Map<string, number>()
+  return {
+    skip(from: string, until: string): boolean {
+      for (let key = dayAfter(from); key < until; key = dayAfter(key)) {
+        const [year, month, day] = key.split('-').map(Number)
+        const [monday] = weekDays(new Date(year, month - 1, day))
+        const count = (weeks.get(monday) ?? 0) + 1
+        if (count > restDays) return false
+        weeks.set(monday, count)
+      }
+      return true
+    },
+  }
+}
+
+function runStreaks(log: LogEntry[]) {
   const streaks = new Map<string, number>()
-  for (const key of [...learningDays(log)].sort()) streaks.set(key, (streaks.get(dayBefore(key)) ?? 0) + 1)
-  return streaks
+  let rests = restCounter()
+  let last = ''
+  for (const key of [...learningDays(log)].sort()) {
+    const goesOn = last !== '' && rests.skip(last, key)
+    if (!goesOn) rests = restCounter()
+    streaks.set(key, goesOn ? streaks.get(last)! + 1 : 1)
+    last = key
+  }
+  return { streaks, last, rests }
 }
 
-/** Laufende Serie. Solange heute noch nicht gelernt ist, gilt der Stand von gestern. */
+/** Zu jedem Lerntag, der wievielte der Serie er ist. Zwei Pausentage pro Woche halten sie an, erst mehr beginnt sie neu. */
+export const dayStreaks = (log: LogEntry[]): Map<string, number> => runStreaks(log).streaks
+
+/** Laufende Serie. Solange heute noch nicht gelernt ist, gilt der Stand des letzten Lerntags. */
 export function dayStreak(log: LogEntry[], now = new Date()): { days: number; today: boolean } {
-  const streaks = dayStreaks(log)
-  const today = streaks.get(dayKey(now))
-  return { days: today ?? streaks.get(dayBefore(dayKey(now))) ?? 0, today: today !== undefined }
+  const { streaks, last, rests } = runStreaks(log)
+  const key = dayKey(now)
+  if (streaks.has(key)) return { days: streaks.get(key)!, today: true }
+  return { days: last && last < key && rests.skip(last, key) ? streaks.get(last)! : 0, today: false }
 }
 
 export function weekDays(now: Date): string[] {
