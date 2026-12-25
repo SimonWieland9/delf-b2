@@ -101,6 +101,10 @@ export const room = {
 
   // Verdienst
   'schon abgeholt': 'déjà gagné',
+  'heute schon abgeholt': 'déjà gagné aujourd’hui',
+  'Kirschen heute schon abgeholt': 'Cerises déjà gagnées aujourd’hui',
+  'Dieselbe Übung zählt einmal am Tag, mit dem besten Ergebnis. Von den Blitzrunden zählen täglich die drei besten.':
+    'Un même exercice compte une fois par jour, avec le meilleur résultat. Pour les manches éclair, les trois meilleures comptent chaque jour.',
   'Kirschen schon abgeholt': 'Cerises déjà gagnées',
   '1 Kirsche je {n} Richtige': '1 cerise pour {n} bonnes réponses',
   '{n} Kirsche | {n} Kirschen': '{n} cerise | {n} cerises',

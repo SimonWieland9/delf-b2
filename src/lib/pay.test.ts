@@ -86,6 +86,23 @@ describe('Verdienst je Übung', () => {
     expect(earnedCherries(getState())).toBeGreaterThanOrEqual(5)
   })
 
+  it('zeigt, was heute schon abgeholt ist', () => {
+    const pays = (href: string) => payFor(href, getState())
+    logResult('listening', 5, 7, { kind: 'assisted', ref: trainingListening[0].id })
+    logResult('speaking', 1, 1, { kind: 'life', ref: 'h-1' })
+    logResult('writing', 1, 1, { kind: 'text', ref: mockExams[0].writing.id })
+    for (const href of [`ueben/hoeren/${trainingListening[0].id}`, 'leben/h-1', 'pruefung/1/schreiben']) expect(pays(href), href).toMatchObject({ cherries: 0, today: true })
+    for (const href of [`ueben/hoeren/${trainingListening[1].id}`, 'pruefung/1/lesen']) expect(pays(href)!.cherries, href).toBeGreaterThan(0)
+    for (const unit of allUnits) {
+      replaceState(emptyState())
+      logResult('writing', 1, 1, { kind: 'atelier', ref: unit.id })
+      expect(pays(unit.href), unit.href).toMatchObject({ cherries: 0 })
+    }
+    for (let round = 0; round < 3; round++) logResult('vocab', 20, 25, { kind: 'blitz' })
+    expect(pays('ueben/blitz')).toMatchObject({ cherries: 0, today: true })
+    expect(pays('ueben/formen')!.today).toBeUndefined()
+  })
+
   it('fasst Gruppen zusammen', () => {
     const listening = topPay(
       trainingListening.map(({ id }) => `ueben/hoeren/${id}`),

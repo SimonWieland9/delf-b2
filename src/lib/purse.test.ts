@@ -47,6 +47,30 @@ describe('Kirschen', () => {
     expect(streak([talk(20, at)])).toBe(0)
   })
 
+  it('gibt es für dieselbe Übung einmal am Tag mit dem besten Ergebnis', () => {
+    const entry = (kind: LogEntry['kind'], correct: number, hours = 0, ref = 'x'): LogEntry => ({ at: later(hours).toISOString(), skill: 'reading', correct, total: 6, kind, ref })
+    const practice = (...log: LogEntry[]) => incomeOf({ ...emptyState(), log }).practice
+    expect(practice(entry('assisted', 2))).toBe(10)
+    expect(practice(entry('assisted', 2), entry('exercise', 6, 1), entry('exercise', 4, 2))).toBe(20)
+    expect(practice(entry('exercise', 6), entry('exercise', 6, 24))).toBe(40)
+    expect(practice(entry('exercise', 6), entry('exercise', 6, 0, 'y'))).toBe(40)
+    expect(practice(...[10, 20, 30, 40].map((correct, hour) => entry('blitz', correct, hour)))).toBe(45)
+    expect(practice(...[10, 20, 30, 40].map((correct, hour) => entry('verbs', correct, hour, 'blitz')))).toBe(45)
+    // Karten und Sprechzeit zählen immer, und vor dem 26. Dezember Verdientes bleibt.
+    expect(practice(talk(60), talk(60, later(1)))).toBe(15)
+    const early = { ...entry('exercise', 6), at: new Date(2026, 11, 25, 12).toISOString() }
+    expect(practice(early, early)).toBe(40)
+  })
+
+  it('richten sich beim Text nach der Länge und fehlen bei leer abgegebenen Prüfungen', () => {
+    const one = (kind: LogEntry['kind'], correct: number, total: number) => incomeOf({ ...emptyState(), log: [{ at: now.toISOString(), skill: 'writing', correct, total, kind }] }).practice
+    expect(one('text', 1, 1)).toBe(30)
+    expect(one('text', 0.1, 1)).toBe(3)
+    expect([one('mock', 0, 25), one('mock', 3, 25)]).toEqual([0, 40])
+    const day = (kind: LogEntry['kind'], correct: number) => incomeOf({ ...emptyState(), log: [{ at: now.toISOString(), skill: 'writing', correct, total: 1, kind }] }).days
+    expect([day('mock', 0), day('text', 0.1), day('text', 0.6)]).toEqual([0, 0, 10])
+  })
+
   it('kauft nur, was bezahlbar und offen ist, und jedes Kleid einmal', () => {
     expect(buy('echarpe', now)).toBe(false)
     replaceState(rich())

@@ -26,10 +26,12 @@ export function kilometres(entry: LogEntry): number {
     case 'talk':
     case 'revision':
       return 30
+    // Anteil an der verlangten Länge, damit zwanzig Wörter nicht so viel bringen wie ein ganzer Text
     case 'text':
-      return 60
+      return 60 * Math.min(1, entry.correct / entry.total)
+    // Unabhängig von der Punktzahl, sonst lohnte es sich, sich selbst zu gut zu bewerten. Leer abgegeben zählt nicht.
     case 'mock':
-      return 80
+      return entry.correct > 0 ? 80 : 0
     case 'lesson':
       return 10
     case 'wheel':
@@ -52,7 +54,6 @@ export function kilometres(entry: LogEntry): number {
   }
 }
 
-export const totalKilometres = (log: LogEntry[]) => Math.round(log.reduce((sum, entry) => sum + kilometres(entry), 0))
 
 export const spokenSeconds = (log: LogEntry[]) => log.reduce((sum, entry) => sum + (entry.seconds ?? 0), 0)
 
@@ -60,6 +61,40 @@ export const dayKey = (value: string | Date) => {
   const date = new Date(value)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
+
+/** Ab diesem Tag gilt `counted`. Was vorher verdient wurde, bleibt unverändert. */
+const countedFrom = '2026-12-26'
+/** So viele Blitzrunden zählen am Tag, je für Wörter und Formen. */
+export const quickRounds = 3
+
+const isQuick = ({ kind, ref }: LogEntry) => kind === 'blitz' || (kind === 'verbs' && ref === 'blitz')
+
+/** Was am selben Tag nur einmal zählt. Karten, Sprechzeit, Spaziergänge und Runden mit immer neuem Inhalt zählen jedes Mal. */
+function sameWork(entry: LogEntry): string | null {
+  const { kind, ref, skill } = entry
+  if (isQuick(entry)) return kind!
+  if (!kind || !ref || kind === 'speech' || kind === 'checklist' || kind === 'verbs') return null
+  return [kind === 'assisted' ? 'exercise' : kind, ref, skill].join(' ')
+}
+
+/**
+ * Einträge, die Kilometer und Kirschen bringen: dieselbe Übung einmal am Tag mit dem besten Ergebnis,
+ * von den Blitzrunden die drei besten. So lohnt sich Neues mehr als das Wiederholen bekannter Lösungen.
+ */
+export function counted(log: LogEntry[]): LogEntry[] {
+  const groups = new Map<string, LogEntry[]>()
+  const list: LogEntry[] = []
+  for (const entry of log) {
+    const work = sameWork(entry)
+    const day = work && dayKey(entry.at)
+    if (!day || day < countedFrom) list.push(entry)
+    else groups.set(`${day} ${work}`, [...(groups.get(`${day} ${work}`) ?? []), entry])
+  }
+  for (const entries of groups.values()) list.push(...entries.sort((a, b) => kilometres(b) - kilometres(a)).slice(0, isQuick(entries[0]) ? quickRounds : 1))
+  return list
+}
+
+export const totalKilometres = (log: LogEntry[]) => Math.round(counted(log).reduce((sum, entry) => sum + kilometres(entry), 0))
 
 export function openStations(log: LogEntry[], now = new Date()): number {
   const total = totalKilometres(log)
@@ -78,10 +113,13 @@ export interface Goals {
 
 const examKinds: LogEntry['kind'][] = ['exercise', 'assisted', 'dictation', 'talk', 'text', 'revision', 'mock']
 
+/** Leer Abgegebenes ist kein Prüfungsteil, ein Text zählt ab der halben Länge. */
+const isRealWork = ({ kind, correct, total }: LogEntry) => (kind === 'text' ? correct / total >= 0.5 : correct > 0)
+
 export function goalsOf(entries: LogEntry[]): Goals {
   return {
     cards: { value: entries.filter((entry) => !entry.kind).reduce((sum, entry) => sum + entry.total, 0), target: 15 },
-    exam: { value: entries.filter((entry) => examKinds.includes(entry.kind)).length, target: 1 },
+    exam: { value: entries.filter((entry) => examKinds.includes(entry.kind) && isRealWork(entry)).length, target: 1 },
     speech: { value: spokenSeconds(entries), target: dailySpeech },
   }
 }

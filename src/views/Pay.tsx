@@ -13,9 +13,11 @@ import { minutesFor, payFor, topPay, perMinute, type Pay as Worth } from '../lib
 import { useStore } from '../lib/store'
 import { Cherries } from '../scenes/Friends'
 
-const amount = ({ cherries, fixed, every }: Worth) =>
+const amount = ({ cherries, fixed, every, today }: Worth) =>
   cherries === 0
-    ? t('schon abgeholt')
+    ? today
+      ? t('heute schon abgeholt')
+      : t('schon abgeholt')
     : every
       ? t('1 Kirsche je {n} Richtige', { n: every })
       : fixed
@@ -90,7 +92,7 @@ export function PayLine({ href }: { href: string }) {
       {minutes && <Time from={minutes} />}
       <Cherries />
       <span>
-        <strong>{pay.cherries === 0 ? t('Kirschen schon abgeholt') : amount(pay)}</strong>
+        <strong>{pay.today ? t('Kirschen heute schon abgeholt') : pay.cherries === 0 ? t('Kirschen schon abgeholt') : amount(pay)}</strong>
         {extras.length > 0 && `, ${t('dazu')} ${extras.join(', ')}`}
       </span>
     </p>
@@ -137,5 +139,6 @@ export const PayTable = () => (
       ))}
     </ul>
     <p className="hint">{t('Eine Minute laut sprechen bringt {n} Kirschen dazu.', { n: perMinute.toLocaleString(locale()) })}</p>
+    <p className="hint">{t('Dieselbe Übung zählt einmal am Tag, mit dem besten Ergebnis. Von den Blitzrunden zählen täglich die drei besten.')}</p>
   </details>
 )

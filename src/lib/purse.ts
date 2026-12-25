@@ -1,6 +1,6 @@
 import { dailyMeal, foods, garmentById, garments, toys } from '../content/boutique'
 import { stations } from '../content/route'
-import { byDay, dayKey, dayStreaks, goalsOf, kilometres, openStations, reached } from './journey'
+import { byDay, counted, dayKey, dayStreaks, goalsOf, kilometres, openStations, reached } from './journey'
 import { getState, update, type LogEntry, type State } from './store'
 import { outfits } from './wardrobe'
 
@@ -39,7 +39,7 @@ export interface Income {
 export function incomeOf(state: State): Income {
   const perDay = [...byDay(state.log).values()].map((entries) => reached(goalsOf(entries)))
   return {
-    practice: Math.floor(state.log.reduce((sum, entry) => sum + cherriesFor(entry), 0)),
+    practice: Math.floor(counted(state.log).reduce((sum, entry) => sum + cherriesFor(entry), 0)),
     words: learnedWords(state) * reward.word,
     days: perDay.reduce((sum, goals) => sum + (goals > 0 ? reward.day : 0) + (goals === 3 ? reward.fullDay : 0), 0),
     streak: [...dayStreaks(state.log).values()].reduce((sum, days) => sum + days, 0),

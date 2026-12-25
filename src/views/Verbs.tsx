@@ -247,6 +247,8 @@ export function TimeRun() {
 // Formen-Blitz ---------------------------------------------------------------
 
 const seconds = 60
+/** So viele falsche Formen einer Runde werden Karten, sonst verdrängen sie beim Wiederholen alles andere. */
+const mostCards = 5
 const shuffle = <T,>(list: T[]) =>
   list
     .map((value) => ({ value, order: Math.random() }))
@@ -341,7 +343,7 @@ export function FormsRun() {
             onClick={() => {
               if (chosen !== null) return
               const correct = task.answers.includes(option)
-              if (!correct) record(task, 'wrong')
+              if (!correct && score.total - score.correct < mostCards) record(task, 'wrong')
               setScore({ correct: score.correct + (correct ? 1 : 0), total: score.total + 1 })
               setChosen(option)
             }}
