@@ -13,6 +13,7 @@ import { lessons } from '../content/lessons'
 import { sceneById } from '../content/life'
 import { allUnits } from './atelier'
 import { missions } from '../content/missions'
+import { outingById } from '../content/outings'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { theory } from '../content/theory'
@@ -182,6 +183,7 @@ function fetchedToday(href: string, { log }: State): boolean {
   const today = dayKey(new Date())
   const done = (test: (entry: LogEntry) => boolean) => log.filter((entry) => test(entry) && dayKey(entry.at) === today).length
   if (page === 'reise') return done(({ kind, ref }) => kind === 'mission' && ref === first) > 0
+  if (page === 'ausflug') return done(({ kind, ref }) => kind === 'outing' && ref === first) > 0
   if (page === 'leben') return done(({ kind, ref }) => kind === 'life' && ref === first) > 0
   if (page === 'pruefung') {
     const exam = second && mockExams.find(({ number }) => String(number) === first)
@@ -199,6 +201,7 @@ function fullPay(href: string, state: State): Pay | undefined {
   const [page, first = '', second = ''] = href.split('/')
   if (page === 'ueben') return (Object.hasOwn(practice, first) && practice[first](second, state)) || undefined
   if (page === 'reise') return find(missions, first) && exactly('mission', { speech: true })
+  if (page === 'ausflug') return outingById.has(first) ? exactly('outing', { speech: true }) : undefined
   if (page === 'leben') return first === 'balade' ? upTo('walk', walkLength) : sceneById.has(first) ? exactly('life', { speech: true }) : undefined
   if (page === 'pruefung' && mockExams.some(({ number }) => String(number) === first)) {
     if (second) return mockParts[second]

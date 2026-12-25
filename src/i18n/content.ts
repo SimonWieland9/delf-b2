@@ -13,6 +13,7 @@ import { lessonQuiz } from '../content/lesson-quiz'
 import { lessons } from '../content/lessons'
 import { encounters, lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
+import { outings } from '../content/outings'
 import { examParts, grammarGroups, topicUse } from '../content/programme'
 import { pronunciation } from '../content/pronunciation'
 import { writingRubric } from '../content/rubric'
@@ -61,6 +62,7 @@ export const germanContent = {
     ...lifeScenes.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'pick' ? [beat.why] : 'questions' in beat ? beat.questions.map(({ why }) => why) : []))),
     ...encounters.map(({ why }) => why),
   ],
+  outings: outings.flatMap(({ stops }) => stops.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'pick' ? [beat.why] : [])))),
   missions: missions.map(({ country }) => country),
   guides: [
     ...lessons.flatMap(({ title, intro, sections }) => [title, intro, ...sections.flatMap((section) => [section.title, ...section.points])]),

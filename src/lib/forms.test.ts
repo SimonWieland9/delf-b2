@@ -13,6 +13,7 @@ import { lessons } from '../content/lessons'
 import { encounters, lifeScenes } from '../content/life'
 import { marked, markedPatterns } from '../content/masculine'
 import { missions } from '../content/missions'
+import { outings } from '../content/outings'
 import { modelTexts } from '../content/writing'
 import { content as french } from '../i18n/fr-content'
 import { hasAudio } from './audio'
@@ -23,7 +24,7 @@ import { emptyState, replaceState, setAvatar } from './store'
 import type { Line } from './types'
 import { checkSentence } from './workshop'
 
-const everything = [allSpeaking, debateAnswers, speakDecks, modelDebates, paragraphTasks, reflexUnits, scaffolds, sentenceUnits, talkStages, theoryBlocks, lessons, encounters, lifeScenes, missions, modelTexts, french]
+const everything = [allSpeaking, debateAnswers, speakDecks, modelDebates, paragraphTasks, reflexUnits, scaffolds, sentenceUnits, talkStages, theoryBlocks, lessons, encounters, lifeScenes, missions, outings, modelTexts, french]
 const texts = new Set<string>()
 const patterns = new Set<string>()
 function collect(value: unknown) {
