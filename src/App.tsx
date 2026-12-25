@@ -1,9 +1,9 @@
 import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, X, type LucideIcon } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
-import { useRoute } from './lib/route'
+import { enter, origin, positionOf, useRoute } from './lib/route'
 import { useDay, useNewVersion } from './lib/version'
 import { openPage } from './lib/stopwatch'
 import { hasSaveFailed, useStore } from './lib/store'
@@ -34,7 +34,7 @@ import {
 } from './views/Practice'
 import { Programme, TopicPage, WordPage } from './views/Programme'
 import { Profile, ProfileLink } from './views/Profile'
-import { daysToExam, Progress } from './views/Progress'
+import { countdown, daysToExam, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
 import { ReadingRun } from './views/Reading'
 import { PhraseList, SoundRun, TalkRun, WheelRun } from './views/Speaking'
@@ -148,15 +148,19 @@ export function App() {
   const state = useStore()
   const { log } = state
   const cherries = balance(state)
-  const exit = exitOf(route)
+  const usual = exitOf(route)
+  enter(path, usual !== null)
+  const exit = usual && (origin() ?? usual)
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
   const room = route[0] === 'zimmer'
   const days = daysToExam()
   const chosen = useLanguage()
   const today = useDay()
   const outdated = useNewVersion()
+  useLayoutEffect(() => {
+    scrollTo(0, positionOf(path))
+  }, [path])
   useEffect(() => {
-    scrollTo(0, 0)
     openPage(path)
     return stopAudio
   }, [path])
@@ -204,7 +208,13 @@ export function App() {
           ))}
         </nav>
         <p className="side-note">
-          <strong>{days}</strong> {t('Tag bis zur Prüfung | Tage bis zur Prüfung', { n: days })}
+          {days > 0 ? (
+            <>
+              <strong>{days}</strong> {t('Tag bis zur Prüfung | Tage bis zur Prüfung', { n: days })}
+            </>
+          ) : (
+            countdown(state.settings?.oral)
+          )}
           <br />
           <strong>{totalKilometres(log).toLocaleString(locale())}</strong> {t('km gereist')}
         </p>

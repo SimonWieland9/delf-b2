@@ -7,7 +7,7 @@ import { stopAudio } from '../lib/audio'
 import { badges, earned, kilometres, openStations, totalKilometres } from '../lib/journey'
 import { isDone, stepTitle, storedPlan } from '../lib/plan'
 import { areas, Confetti, Count, type AreaId } from './look'
-import { useRoute } from '../lib/route'
+import { origin, useRoute } from '../lib/route'
 import { canRecognize, setWantsRecognition, sharesMicrophone, startRecognition, wantsRecognition, type ActiveRecognition } from '../lib/recognition'
 import { countWords } from '../lib/correction'
 import { startRecording, type ActiveRecording, type Recording } from '../lib/recorder'
@@ -23,10 +23,11 @@ import { clock, useSeconds, type usePlayer } from '../lib/use'
 /** Rückweg am Anfang einer Seite. Ist sie eine Übung, steht darunter, was sie einbringt. */
 export function Back({ to, children }: { to: string; children: ReactNode }) {
   const route = useRoute().join('/')
+  const from = origin()
   return (
     <>
-      <a className="back" href={`#/${to}`}>
-        <ArrowLeft aria-hidden="true" /> {children}
+      <a className="back" href={`#/${from ?? to}`}>
+        <ArrowLeft aria-hidden="true" /> {!from || from === to ? children : from === 'heute' ? t('Heute') : t('Zurück')}
       </a>
       <PayLine href={route} key={route} />
     </>
@@ -247,7 +248,8 @@ export function Recorder({ label, reference, limit, keep, speech, onDone }: Reco
             {t('Beim Sprechen mitschreiben')}
           </label>
           <p className="hint">
-            {!write && t('Danach siehst du deinen Text und kannst ihn korrigieren lassen. Je nach Gerät geht deine Stimme dafür an Google, Apple oder Microsoft.')}{' '}
+            {!write &&
+              t('Danach siehst du deinen Text und kannst ihn korrigieren lassen. Je nach Gerät geht deine Stimme dafür an Google, Apple oder Microsoft.')}{' '}
             {!sharesMicrophone() && t('Auf diesem Gerät gibt es dann keine Aufnahme zum Anhören.')}
           </p>
         </div>
@@ -283,9 +285,12 @@ export function SubmitButton({ open, disabled, onSubmit, children }: { open: num
       </button>
       {asked && (
         <p className="ask" role="alert">
-          {t('{n} Frage ist noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also. | {n} Fragen sind noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also.', {
-            n: open,
-          })}
+          {t(
+            '{n} Frage ist noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also. | {n} Fragen sind noch offen. Falsche Antworten geben keinen Abzug, raten lohnt sich also.',
+            {
+              n: open,
+            },
+          )}
         </p>
       )}
     </>
@@ -343,6 +348,7 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
   const route = useRoute().join('/')
   const next = storedPlan()?.steps.find((step) => !step.extra && !isDone(step, state) && step.href !== route)
   const upcoming = stations.find((station) => station.km > now.km)
+  const home = !back || origin() === 'heute'
   return (
     <section className="done">
       {((cheer && gained > 0) || fresh.length > 0) && <Confetti />}
@@ -398,8 +404,8 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
             {t('Weiter: {title}', { title: stepTitle(next) })}
           </a>
         )}
-        <a className={next ? 'button' : 'button primary'} href={`#/${back ?? 'heute'}`}>
-          {back ? t('Weiter üben') : t('Zur Übersicht')}
+        <a className={next ? 'button' : 'button primary'} href={`#/${home ? 'heute' : (origin() ?? back)}`}>
+          {home ? t('Zur Übersicht') : t('Weiter üben')}
         </a>
       </div>
     </section>
@@ -461,5 +467,43 @@ export function Restart({ onRestart }: { onRestart: () => void }) {
     <button className="quiet" type="button" onClick={onRestart}>
       {t('Abbrechen und später neu beginnen')}
     </button>
+  )
+}
+
+// Lange Listen ---------------------------------------------------------------
+
+const foldFrom = 8
+const unfolded = new Set<string>()
+
+/** Kürzt eine lange Liste auf das, was als Nächstes kommt. Was einmal aufgeklappt ist, bleibt es bis zum Neuladen. */
+export function Fold<T>({
+  name,
+  entries,
+  isDone,
+  show = 5,
+  children,
+}: {
+  name: string
+  entries: T[]
+  isDone: (entry: T) => boolean
+  show?: number
+  children: (shown: T[]) => ReactNode
+}) {
+  const [open, setOpen] = useState(() => unfolded.has(name))
+  const fresh = entries.filter((entry) => !isDone(entry))
+  if (open || entries.length <= Math.max(foldFrom, show)) return children(entries)
+  return (
+    <div className="fold">
+      {children((fresh.length ? fresh : entries).slice(0, show))}
+      <button
+        type="button"
+        onClick={() => {
+          unfolded.add(name)
+          setOpen(true)
+        }}
+      >
+        {t('Alle {n} zeigen', { n: entries.length })}
+      </button>
+    </div>
   )
 }

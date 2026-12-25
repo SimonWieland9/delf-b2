@@ -302,7 +302,7 @@ function Create({ onDone }: { onDone: () => void }) {
       </div>
       <div className="room-tools">
         <h1>{t('Wer reist mit Cerise?')}</h1>
-        <ol className="steps">
+        <ol className="create-steps">
           <li aria-current={step === 'look' ? 'step' : undefined}>{t('1. Aussehen')}</li>
           <li aria-current={step === 'clothes' ? 'step' : undefined}>{t('2. Anziehen')}</li>
           <li aria-current={step === 'dog' ? 'step' : undefined}>{t('3. Cerise')}</li>
@@ -679,7 +679,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
       </div>
       <div className="room-tools">
         <h1>{name ? t('{name} und Cerise', { name }) : t('Du und Cerise')}</h1>
-        <div className="chips" role="navigation" aria-label={t('Du und Cerise')}>
+        <div className="chips room-tabs" role="navigation" aria-label={t('Du und Cerise')}>
           {tabs.map(({ id, label, icon: Icon }) => (
             <a key={id} className="button" href={`#/zimmer${id && `/${id}`}`} aria-current={id === tab ? 'page' : undefined}>
               <Icon aria-hidden="true" />
@@ -755,7 +755,7 @@ export function RoomCard() {
   const made = !!state.avatar
   return (
     <a className="panel callout room-card" href={ill && made ? '#/leben' : '#/zimmer'}>
-      {ill && made ? <Dog mood="sick" /> : made ? <Avatar view="face" /> : <Dog />}
+      <Dog mood={made ? poseOf(dogMood(state)) : 'sit'} />
       <span>
         <strong>{made ? t(dogWords[dogMood(state)]) : t('Mach dir deine eigene Figur')}</strong>
         <span>

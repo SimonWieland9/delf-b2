@@ -92,6 +92,17 @@
 .who .button { min-block-size: 2.6rem; border-color: transparent; background: none; box-shadow: none; }
 .who [aria-current] { background: var(--brand-wash); color: var(--brand); }
 
+/* Am Handy stehen alle Bereiche in einer Reihe. */
+@media (width < 40rem) {
+  .room-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; gap: 0.2rem; padding: 0.35rem; border-radius: 1.2rem; background: var(--card); box-shadow: var(--shadow); }
+  .room-tabs .button { flex-direction: column; gap: 0.15rem; padding: 0.45rem 0.4rem; border: 0; border-radius: 0.95rem; background: none; box-shadow: none; font-size: 0.8rem; }
+  .room-tabs [aria-current] { background: var(--brand-wash); }
+}
+@media (width < 24rem) {
+  .room-tabs { padding: 0.25rem; }
+  .room-tabs .button { padding-inline: 0.25rem; font-size: 0.7rem; }
+}
+
 /* Regale */
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.8rem; }
 .shelf.small { grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); }
@@ -114,8 +125,8 @@
 .swatches button { inline-size: 2.9rem; min-block-size: 2.9rem; padding: 0; border: 3px solid var(--card); border-radius: 50%; color: #ffffff; box-shadow: 0 0 0 1.5px var(--line); }
 .swatches [aria-pressed='true'] { box-shadow: 0 0 0 3px var(--brand); }
 .swatches .lucide { filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.8)); }
-.steps { display: flex; gap: 1.2rem; list-style: none; padding: 0; margin-block: 0 1rem; color: var(--soft); font-weight: 600; }
-.steps [aria-current] { color: var(--brand); }
+.create-steps { display: flex; gap: 1.2rem; list-style: none; padding: 0; margin-block: 0 1rem; color: var(--soft); font-weight: 600; }
+.create-steps [aria-current] { color: var(--brand); }
 .places { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding: 0.3rem 1rem; scrollbar-width: none; }
 .places .button { flex: none; }
 .places .lucide { inline-size: 1em; }
@@ -150,7 +161,7 @@
 .earnings dl { margin: 0 0 0.8rem; }
 .earnings dl div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.5rem; }
 .earnings dl div + div { border-block-start: 1px solid var(--line); }
-.earnings dd { margin: 0; }
+.earnings dd { flex: none; margin: 0; }
 
 /* Ausserhalb des Zimmers */
 .room-card { grid-template-columns: auto 1fr; }
@@ -176,16 +187,12 @@
 .pay .time .lucide { flex: none; inline-size: 1.05rem; block-size: 1.05rem; position: static; opacity: 1; }
 .pay .cherries { flex: none; inline-size: 1.3rem; block-size: auto; transition: rotate 0.4s var(--spring); }
 a:hover .pay .cherries { rotate: -14deg; }
-.plan a > span:last-child:has(.pay) { text-align: end; }
 .plan .pay { font-size: 0.87rem; }
-.plan a > span:last-child .pay { justify-content: flex-end; }
 .route .pay { margin: 0.2rem 1rem 0.7rem; }
 :is(.exam-parts, .next-unit) .pay :is(.cherry, .leaf) { fill: currentColor; }
 :is(.exam-parts, .next-unit) .pay .stem { stroke: currentColor; }
 .exam-parts .pay .shine { stroke: transparent; }
 @media (width < 40rem) {
-  .plan a > span:last-child:has(.pay) { text-align: start; }
-  .plan a > span:last-child .pay { justify-content: flex-start; }
   .exam-parts a { min-block-size: 12.5rem; }
   .exam-parts a > .lucide:not(:lang(fr)) { inline-size: 3.4rem; block-size: 3.4rem; }
 }
@@ -248,8 +255,8 @@ a:hover .pay .cherries { rotate: -14deg; }
   .life-today { grid-template-columns: 1fr 1fr; align-items: center; padding: 0.9rem; }
   .life-today .life-stage.wide { block-size: 19rem; }
 }
-.goal { padding-inline-start: 0.9rem; border-inline-start: 4px solid var(--sun); color: var(--soft); }
-.goal strong { color: var(--ink); }
+.purpose { padding-inline-start: 0.9rem; border-inline-start: 4px solid var(--sun); color: var(--soft); }
+.purpose strong { color: var(--ink); }
 .strand { display: flex; align-items: center; gap: 0.5rem; margin-block: 1.4rem 0.6rem; }
 .catalogue summary { font: 650 1.15rem var(--display); }
 .jobs.shelf { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
@@ -275,6 +282,7 @@ a:hover .pay .cherries { rotate: -14deg; }
 .needs .low { --tone: var(--wrong); }
 .needs .low .lucide { color: var(--wrong); }
 .notice.sick p { margin-block-end: 0.8rem; }
+.mood > .pay { margin-block: 0.3rem 0.9rem; }
 .mood > .button, .mood > button { margin-block: 0.25rem; margin-inline-end: 0.4rem; }
 
 /* Vergleich mit der Prüfungszeit */

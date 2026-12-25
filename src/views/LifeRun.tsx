@@ -529,7 +529,7 @@ export function LifeRun({ id }: { id: string }) {
         <p className="lead" lang="fr">
           {scene.situation}
         </p>
-        <p className="goal">
+        <p className="purpose">
           <strong>{t(goals[scene.goal].title)}.</strong> {t(goals[scene.goal].text)}
         </p>
         <p>{t('Antworte laut oder schriftlich, wie es gerade passt. Bei freien Antworten gibt es nicht die eine richtige Lösung, hinterher siehst du ein Beispiel.')}</p>

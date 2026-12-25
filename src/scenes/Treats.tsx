@@ -76,7 +76,7 @@ const drawings: Record<string, ReactNode> = {
       </g>
     </>
   ),
-  os: <Bone color="#fff6e4" />,
+  os: <Bone color="#e9cfa0" />,
   balle: (
     <>
       <circle cx="24" cy="24" r="17" fill="#c8e04a" />

@@ -8,7 +8,7 @@ import { speakingStep, stepTitle, workshopStep, type Step } from '../../lib/plan
 import { useStore, type LogEntry } from '../../lib/store'
 import { Meter, Tile } from '../look'
 import { GroupPay, Pay } from '../Pay'
-import { Back, PageHead } from '../ui'
+import { Back, Fold, PageHead } from '../ui'
 import { typeLabels, writingStatus } from '../Writing'
 
 const icons: Record<GroupId, LucideIcon> = {
@@ -97,41 +97,57 @@ export function SpeakingHome() {
       <h2>{t('Werkstatt')}</h2>
       <Workshop area="sprechen" />
       <h2>{t('Vortrag und Debatte')}</h2>
-      <ul className="list">
-        {trainingSpeaking.map((prompt) => (
-          <li key={prompt.id}>
-            <a href={`#/ueben/thema/${prompt.id}`}>
-              <strong lang="fr">{prompt.title}</strong>
-              <Pay href={`ueben/thema/${prompt.id}`} />
-              <Times count={times(prompt.id, 'talk')} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Fold name="vortrag" entries={trainingSpeaking} isDone={(prompt) => times(prompt.id, 'talk') > 0}>
+        {(shown) => (
+          <ul className="list">
+            {shown.map((prompt) => (
+              <li key={prompt.id}>
+                <a href={`#/ueben/thema/${prompt.id}`}>
+                  <strong lang="fr">{prompt.title}</strong>
+                  <Pay href={`ueben/thema/${prompt.id}`} />
+                  <Times count={times(prompt.id, 'talk')} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
       <h2>{t('Aussprache')}</h2>
-      <ul className="list">
-        {pronunciation.map((unit) => (
-          <li key={unit.id}>
-            <a href={`#/ueben/aussprache/${unit.id}`}>
-              <strong>{tc(unit.title)}</strong>
-              <Pay href={`ueben/aussprache/${unit.id}`} />
-              <Times count={times(unit.id, 'sound')} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Fold name="aussprache" entries={pronunciation} isDone={(unit) => times(unit.id, 'sound') > 0}>
+        {(shown) => (
+          <ul className="list">
+            {shown.map((unit) => (
+              <li key={unit.id}>
+                <a href={`#/ueben/aussprache/${unit.id}`}>
+                  <strong>{tc(unit.title)}</strong>
+                  <Pay href={`ueben/aussprache/${unit.id}`} />
+                  <Times count={times(unit.id, 'sound')} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
       <h2>{t('Wendungen')}</h2>
-      <ul className="list">
-        {phraseGroups.map((group) => (
-          <li key={group.id}>
-            <a href={`#/ueben/wendungen/${group.id}`}>
-              <strong>{tc(group.title)}</strong>
-              <span>{t('{total} Wendungen', { total: group.phrases.length })}</span>
-              <Pay href={`ueben/wendungen/${group.id}`} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Fold
+        name="wendungen"
+        entries={phraseGroups}
+        isDone={(group) => group.phrases.every((phrase) => state.own.some((entry) => entry.fr === phrase.fr && !entry.hidden))}
+      >
+        {(shown) => (
+          <ul className="list">
+            {shown.map((group) => (
+              <li key={group.id}>
+                <a href={`#/ueben/wendungen/${group.id}`}>
+                  <strong>{tc(group.title)}</strong>
+                  <span>{t('{total} Wendungen', { total: group.phrases.length })}</span>
+                  <Pay href={`ueben/wendungen/${group.id}`} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
     </>
   )
 }
@@ -154,7 +170,7 @@ export function WritingHome() {
                     <a href={`#/ueben/text/${writing.id}`}>
                       <strong lang="fr">{prompt.title}</strong>
                       <span>{new Date(writing.at).toLocaleDateString(locale())}</span>
-                      <em className="below">{writingStatus(writing)}</em>
+                      <em>{writingStatus(writing)}</em>
                     </a>
                   </li>
                 )
@@ -166,18 +182,22 @@ export function WritingHome() {
       <h2>{t('Werkstatt')}</h2>
       <Workshop area="schreiben" />
       <h2>{t('Themen')}</h2>
-      <ul className="list">
-        {trainingWriting.map((prompt) => (
-          <li key={prompt.id}>
-            <a href={`#/ueben/schreiben/${prompt.id}`}>
-              <strong lang="fr">{prompt.title}</strong>
-              <span>{t(typeLabels[prompt.type])}</span>
-              <Pay href={`ueben/schreiben/${prompt.id}`} />
-              {state.drafts[prompt.id] && <em>{t('Entwurf vorhanden')}</em>}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Fold name="schreiben" entries={trainingWriting} isDone={(prompt) => state.writings.some((entry) => entry.promptId === prompt.id)}>
+        {(shown) => (
+          <ul className="list">
+            {shown.map((prompt) => (
+              <li key={prompt.id}>
+                <a href={`#/ueben/schreiben/${prompt.id}`}>
+                  <strong lang="fr">{prompt.title}</strong>
+                  <span>{t(typeLabels[prompt.type])}</span>
+                  <Pay href={`ueben/schreiben/${prompt.id}`} />
+                  {state.drafts[prompt.id] && <em>{t('Entwurf vorhanden')}</em>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
       <h2>{t('Mustertexte')}</h2>
       <ul className="list">
         <li>
