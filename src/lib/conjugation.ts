@@ -111,15 +111,15 @@ function simple(verb: Verb, tense: SimpleTense, person: Person): string {
   }
 }
 
-/** Ebenfalls gültige Formen: s’assoit, essaye und die Schreibung von 1990 (connait, préfèrera) */
+/** Ebenfalls gültige Formen: s’assoit, essaye, paye und die Schreibung von 1990 (connait, préfèrera) */
 function variants(verb: Verb, form: string): string[] {
   const other =
     verb.infinitive === 's’asseoir'
       ? form.replace('assiér', 'assoir').replace(/assied$/, 'assoit').replace('assied', 'assoi').replace(/assey(?=e$|es$|ent$)/, 'assoi').replace('assey', 'assoy')
-      : verb.infinitive === 'essayer'
-        ? form.replace(/essaie(?=$|s$|nt$|r)/, 'essaye')
-        : verb.infinitive.endsWith('érer') || verb.infinitive.endsWith('éger')
-          ? form.replace(/é(?=[rg]er(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)$)/, 'è')
+      : verb.infinitive.endsWith('ayer')
+        ? form.replace(/^(.*?)aie(?=$|s$|nt$|r)/, (match, start: string) => (`${start}ayer` === verb.infinitive ? `${start}aye` : match))
+        : /é[^aeiouyé]er$/.test(verb.infinitive)
+          ? form.replace(/é(?=[^aeiouyé]er(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)$)/, 'è')
           : form.replace(/aî(?=t)/, 'ai')
   return other === form ? [form] : [form, other]
 }
@@ -132,7 +132,8 @@ const auxiliaryTense = {
   subjonctifpasse: 'subjonctif',
 } as const
 
-const vowel = /^[aeiouyhâàéèêîôû]/i
+// Bei «haïr» ist das h aspiriert: je hais.
+const vowel = /^(?!ha[iï])[aeiouyhâàéèêîôû]/i
 const pronouns = ['me', 'te', 'se', 'nous', 'vous', 'se']
 
 const withPronoun = (verb: Verb, form: string, person: Person) => {
@@ -162,7 +163,7 @@ export function conjugate(verb: Verb, tense: Tense, person: Person, feminine = f
     const own = imperatives[verb.infinitive]?.[person === 1 ? 0 : person === 3 ? 1 : 2]
     // Bei «tu» entfällt das s nach e und a: parle, ouvre, va.
     const form = own ?? (person === 1 ? verb.present[1].replace(/(?<=[ea])s$/, '') : verb.present[person])
-    return [verb.reflexive ? `${form}-${{ 1: 'toi', 3: 'nous', 4: 'vous' }[person as 1 | 3 | 4]}` : form]
+    return variants(verb, form).map((entry) => (verb.reflexive ? `${entry}-${{ 1: 'toi', 3: 'nous', 4: 'vous' }[person as 1 | 3 | 4]}` : entry))
   }
   if (tense in auxiliaryTense) {
     const auxiliary = findVerb(verb.auxiliary)!
@@ -175,10 +176,23 @@ export function conjugate(verb: Verb, tense: Tense, person: Person, feminine = f
   return variants(verb, simple(verb, tense as SimpleTense, person)).map((form) => withPronoun(verb, form, person))
 }
 
+/** Participe présent, wie nach «en». Unpersönliche Verben haben keins, das man braucht. */
+export function presentParticiple(verb: Verb): string | undefined {
+  if (verb.impersonal) return
+  const form = { être: 'étant', avoir: 'ayant', savoir: 'sachant' }[verb.infinitive] ?? `${verb.present[3].replace(/ons$/, '')}ant`
+  return withPronoun(verb, form, 2)
+}
+
+/** Infinitif passé: avoir fini, être parti, s’être levé */
+export function pastInfinitive(verb: Verb): string | undefined {
+  if (verb.impersonal) return
+  return `${verb.reflexive ? 's’' : ''}${verb.auxiliary} ${verb.participle}`
+}
+
 export const personsOf = (verb: Verb, tense: Tense): Person[] => (verb.impersonal ? (tense === 'imperatif' ? [] : [2]) : tense === 'imperatif' ? [1, 3, 4] : persons)
 
 /** Verben ohne gebräuchlichen Imperativ */
-const noImperative = ['pouvoir', 'devoir', 'valoir', 'falloir', 'pleuvoir', 'naître', 'plaire']
+const noImperative = ['pouvoir', 'devoir', 'valoir', 'falloir', 'pleuvoir', 'naître', 'plaire', 'suffire', 'nuire', 'dépendre', 'appartenir', 'paraître']
 export const hasTense = (verb: Verb, tense: Tense) => tense !== 'imperatif' || !noImperative.includes(verb.infinitive)
 
 /** Subjekt samt Verschmelzung vor der Form: «je», «j’», «elle» */

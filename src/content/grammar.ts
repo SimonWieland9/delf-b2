@@ -1,4 +1,5 @@
 import type { GrammarItem, GrammarTopic, Level } from '../lib/types'
+import { examGrammar } from './grammar-exam'
 import { moreGrammar } from './grammar-more'
 
 /**
@@ -564,14 +565,15 @@ function parse(topicId: string, lines: string): GrammarItem[] {
 
 /** Reihenfolge beim Lernen, Wichtiges zuerst. Die Karten hängen an der Kennung des Themas, nicht an dieser Liste. */
 const order =
-  'subj cond pron rel passe disc accord conn prep part neg nom constr genre mode temps logique reform nominal relief registre indef demo adv verbes lieu causatif homo fin acc pluriel'.split(' ')
+  'subj cond pron rel passe disc accord conn prep part neg nom constr genre mode temps logique reform nominal infpasse imperson ponct relief registre indef demo adv verbes lieu causatif question periph simult article adjplace accverbe concess nuance reprise adjverb derivation psimple homo fin acc pluriel majus'.split(' ')
 
 /** Wer nur wenig Zeit hat, kommt ohne diese Themen aus. */
-const extras = ['relief', 'registre', 'indef', 'demo', 'adv', 'verbes', 'lieu', 'causatif', 'pluriel']
+const extras =
+  'relief registre indef demo adv verbes lieu causatif question periph simult article adjplace accverbe concess nuance reprise adjverb derivation psimple pluriel majus'.split(' ')
 
 const position = (id: string) => order.indexOf(id) + 1 || order.length + 1
 
-export const grammarTopics: GrammarTopic[] = [...sources, ...moreGrammar].sort((a, b) => position(a.id) - position(b.id)).map(({ lines, ...topic }) => ({
+export const grammarTopics: GrammarTopic[] = [...sources, ...moreGrammar, ...examGrammar].sort((a, b) => position(a.id) - position(b.id)).map(({ lines, ...topic }) => ({
   ...topic,
   extra: extras.includes(topic.id),
   items: parse(topic.id, lines),

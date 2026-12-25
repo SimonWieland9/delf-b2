@@ -1,4 +1,4 @@
-import { Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
+import { ArrowRight, Dices, HeartPulse, Repeat2, Search, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
@@ -110,6 +110,14 @@ export function PracticeHub() {
   return (
     <>
       <h1>{t('Üben')}</h1>
+      <a className="panel callout" href="#/ueben/programm">
+        <Tile icon={areas.programm.icon} tone="sun" />
+        <span>
+          <strong>{t('Prüfungsstoff')}</strong>
+          <span>{t('Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz')}</span>
+        </span>
+        <ArrowRight aria-hidden="true" />
+      </a>
       <h2>{t('Die vier Prüfungsteile')}</h2>
       <div className="exam-parts">
         {exams.map(({ id, done, total, unit }) => {

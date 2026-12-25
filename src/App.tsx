@@ -32,6 +32,7 @@ import {
   VocabList,
   VocabRun,
 } from './views/Practice'
+import { Programme, TopicPage, WordPage } from './views/Programme'
 import { Profile, ProfileLink } from './views/Profile'
 import { daysToExam, Progress } from './views/Progress'
 import { Guard } from './views/Rescue'
@@ -78,6 +79,9 @@ const practice: Record<string, (id: string) => ReactNode> = {
   fehlerrunde: () => <MistakeRun />,
   jagd: () => <HuntRun />,
   blitz: () => <BlitzRun />,
+  programm: (id) => <Programme id={id} />,
+  stoff: (id) => <TopicPage id={id} />,
+  woerter: (id) => <WordPage id={id} />,
   lektionen: () => <LessonList />,
   lektion: (id) => <LessonPage id={id} />,
 }
@@ -132,6 +136,7 @@ function exitOf([page, first, second]: string[]): string | null {
   if (page !== 'ueben' || !first) return null
   const list = atelierExit(first, second)
   if (list) return list
+  if (first === 'programm' || first === 'stoff' || first === 'woerter') return null
   if (parents[first]) return `ueben/${parents[first]}`
   if (first === 'jagd' || first === 'blitz' || first === 'schwach') return 'ueben'
   return second ? `ueben/${first}` : null

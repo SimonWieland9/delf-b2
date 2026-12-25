@@ -8,6 +8,7 @@ import {
   Headphones,
   Languages,
   Layers,
+  ListChecks,
   MessagesSquare,
   Mic,
   NotebookPen,
@@ -47,6 +48,7 @@ export const areas = {
   rechtschreibung: { title: 'Rechtschreibung', icon: SpellCheck, tone: 'plain' },
   karten: { title: 'Eigene Karten', icon: Bookmark, tone: 'plain' },
   fehler: { title: 'Fehlerheft', icon: NotebookPen, tone: 'plain' },
+  programm: { title: 'Prüfungsstoff', icon: ListChecks, tone: 'plain' },
   lektionen: { title: 'Prüfungswissen', icon: GraduationCap, tone: 'plain' },
 } satisfies Record<string, Area>
 

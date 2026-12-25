@@ -2,8 +2,9 @@ import { Dices, Route, Table2, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { checkAnswer, type AnswerResult } from '../lib/answer'
+import { pastSimple } from '../content/verbs'
 import { complete, voiceFor } from '../lib/audio-key'
-import { conjugate, findVerb, hasTense, personsOf, randomTask, subject, verbs, verbTask, type Person, type Tense, type VerbTask } from '../lib/conjugation'
+import { conjugate, findVerb, hasTense, pastInfinitive, personsOf, presentParticiple, randomTask, subject, verbs, verbTask, type Person, type Tense, type VerbTask } from '../lib/conjugation'
 import { perDice, travelStops } from '../lib/rounds'
 import { Rating } from '../lib/schedule'
 import { getState, gradeCard, logResult, useStore } from '../lib/store'
@@ -443,6 +444,11 @@ export function VerbPage({ id }: { id: string }) {
     const text = subject(person, form) + form
     return tense.startsWith('subjonctif') ? (person === 2 || person === 5 ? `qu’${text}` : `que ${text}`) : text
   }
+  const simple = pastSimple.find(([infinitive]) => infinitive === verb.infinitive)
+  const others = [
+    { name: 'participe présent', form: presentParticiple(verb) },
+    { name: 'infinitif passé', form: pastInfinitive(verb) },
+  ].filter(({ form }) => form)
   return (
     <>
       <Back to={back}>{t('Verben')}</Back>
@@ -470,6 +476,29 @@ export function VerbPage({ id }: { id: string }) {
             )
           })}
       </div>
+      {(others.length > 0 || simple) && (
+        <>
+          <h2>{t('Weitere Formen')}</h2>
+          <ul className="glosses two">
+            {others.map(({ name, form }) => (
+              <li key={name}>
+                <span lang="fr">{form}</span>
+                <span lang="fr">{name}</span>
+              </li>
+            ))}
+            {simple && (
+              <li>
+                <span lang="fr">
+                  {[`il ${simple[1]}`, ...(simple[2] ? [`ils ${simple[2]}`] : [])].join(', ')}
+                </span>
+                <span>
+                  <span lang="fr">passé simple</span>, {t('nur zum Erkennen beim Lesen')}
+                </span>
+              </li>
+            )}
+          </ul>
+        </>
+      )}
       <PlayerError player={player} />
     </>
   )

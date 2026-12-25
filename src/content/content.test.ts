@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { cue, normalize } from '../lib/answer'
 import { allGrammarItems, grammarTopics } from './grammar'
+import { examParts, grammarGroups, topicUse } from './programme'
 import { theory } from './theory'
 import { dictations, placementDictation, placementTexts, speakingPrompts, writingPrompts } from './texts'
+import { pastSimple } from './verbs'
 import { allVocab, confusable, vocabThemes } from './vocab'
+import { allWords, wordThemes, wordsOf } from './wordlist'
 
 describe('Grammatik', () => {
   const placementTopics = grammarTopics.filter((topic) => topic.items.some((item) => item.placement))
@@ -27,7 +30,7 @@ describe('Grammatik', () => {
   })
 
   it('kennzeichnet genau die Rechtschreibthemen', () => {
-    expect(grammarTopics.filter((topic) => topic.group === 'spelling').map((topic) => topic.id)).toEqual(['homo', 'fin', 'acc', 'pluriel'])
+    expect(grammarTopics.filter((topic) => topic.group === 'spelling').map((topic) => topic.id)).toEqual(['ponct', 'homo', 'fin', 'acc', 'pluriel', 'majus'])
   })
 
   it('wiederholt keinen Satz und keine Themenkennung', () => {
@@ -69,6 +72,35 @@ describe('Wortschatz', () => {
       expect(item.sentence.split('___'), item.fr).toHaveLength(2)
     }
     expect(new Set(allVocab.map((item) => normalize(item.fr))).size).toBe(allVocab.length)
+  })
+})
+
+describe('Prüfungsstoff', () => {
+  it('führt jedes Grammatikthema genau einmal auf und sagt, wofür es gut ist', () => {
+    const grammar = grammarTopics.filter((topic) => topic.group !== 'spelling').map((topic) => topic.id)
+    expect(grammarGroups.flatMap((group) => group.topics).sort()).toEqual(grammar.sort())
+    expect(Object.keys(topicUse).sort()).toEqual(grammarTopics.map((topic) => topic.id).sort())
+  })
+
+  it('verweist nur auf Themen, die es gibt', () => {
+    const topics = examParts.flatMap(({ demands }) => demands.flatMap(({ href }) => href.match(/^ueben\/stoff\/(.+)$/)?.[1] ?? []))
+    for (const id of topics) expect(theory, id).toHaveProperty(id)
+  })
+
+  it('führt jedes Lernthema auf und wiederholt kein Wort', () => {
+    expect(wordThemes.flatMap(({ themes }) => themes).sort()).toEqual(vocabThemes.map(({ id }) => id).sort())
+    for (const theme of wordThemes) expect(wordsOf(theme).length, theme.id).toBeGreaterThanOrEqual(50)
+    for (const { fr, de } of allWords) {
+      expect(fr, de).toBeTruthy()
+      expect(de, fr).toBeTruthy()
+      expect(fr.includes("'"), fr).toBe(false)
+    }
+    const all = [...allVocab, ...allWords].map(({ fr }) => fr.toLowerCase())
+    expect(all.filter((fr, index) => all.indexOf(fr) !== index)).toEqual([])
+  })
+
+  it('nennt vom passé simple Verb, Einzahl und meist Mehrzahl', () => {
+    for (const forms of pastSimple) expect(forms, forms[0]).toHaveLength(3)
   })
 })
 

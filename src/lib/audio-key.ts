@@ -27,6 +27,6 @@ export function complete(prompt: string, answer: string): string {
   const sentence = prompt
     .replace('___', answer)
     .replace(/\s*\([^)]*\)/g, '')
-    .replace(/\b([Jj])e (?=[aeiouyàâéèêîôûh])/g, '$1’')
+    .replace(/\b([Jj])e (?=(?!ha[iï])[aeiouyàâéèêîôûh])/g, '$1’')
   return sentence.charAt(0).toUpperCase() + sentence.slice(1)
 }

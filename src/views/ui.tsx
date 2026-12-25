@@ -407,16 +407,17 @@ export function Done({ start, title, back, cheer = true, children }: { start: Sn
 }
 
 /** Wörter aus einem Text, mit einem Tippen in die eigenen Karten */
-export function Glosses({ words }: { words: Gloss[] }) {
+export function Glosses({ words, listen }: { words: Gloss[]; listen?: (word: Gloss) => ReactNode }) {
   const { own } = useStore()
   const fresh = words.filter((word) => !own.some((entry) => entry.fr === word.fr && !entry.hidden))
   return (
     <>
-      <ul className="glosses">
+      <ul className={listen ? 'glosses heard' : 'glosses'}>
         {words.map((word) => (
           <li key={word.fr}>
             <span lang="fr">{word.fr}</span>
             <span lang="de">{word.de}</span>
+            {listen?.(word)}
             <button type="button" disabled={!fresh.includes(word)} onClick={() => addOwn([word])} aria-label={t('{fr} merken', { fr: word.fr })}>
               {fresh.includes(word) ? <Plus aria-hidden="true" /> : <Check aria-hidden="true" />}
               {fresh.includes(word) ? t('Merken') : t('Gemerkt')}
@@ -424,7 +425,7 @@ export function Glosses({ words }: { words: Gloss[] }) {
           </li>
         ))}
       </ul>
-      {fresh.length > 1 && (
+      {fresh.length > 1 && !listen && (
         <button type="button" onClick={() => addOwn(fresh)}>
           {t('Alle {total} merken', { total: fresh.length })}
         </button>
