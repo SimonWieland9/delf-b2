@@ -146,6 +146,11 @@ describe('Reise', () => {
     expect(weekStreak(days, now)).toBe(0)
   })
   it('erkennt erreichte Tagesziele', () => {
+    const brief = { ...speech(at(6), 95), short: true as const }
+    expect(goalsOf([brief]).speech).toEqual({ value: 95, target: 90 })
+    expect(goalsOf([brief, speech(at(6), 20)]).speech.target).toBe(90)
+    expect(goalsOf([speech(at(6), 95)]).speech.target).toBe(300)
+    expect(goalsOf([], true).speech.target).toBe(90)
     const goals = goalsOf([speech(at(6), 310), { at: at(6), skill: 'vocab', correct: 10, total: 15 }])
     expect(reached(goals)).toBe(2)
   })

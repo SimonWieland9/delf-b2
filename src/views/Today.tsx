@@ -24,10 +24,10 @@ import { RoomCard } from './Room'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-function Goals() {
+function Goals({ short }: { short: boolean }) {
   const { log } = useStore()
   const today = dayKey(new Date())
-  const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today))
+  const goals = goalsOf(log.filter((entry) => dayKey(entry.at) === today), short)
   const list = [
     { title: t('Karten'), icon: Layers, tone: 'sun', goal: goals.cards, text: t('{value} von {target}', { value: goals.cards.value, target: goals.cards.target }) },
     { title: t('Prüfungsteil'), icon: GraduationCap, tone: 'listening', goal: goals.exam, text: goals.exam.value ? t('gemacht') : t('eine Übung') },
@@ -300,7 +300,7 @@ export function Today() {
         <div>
           <section className="panel">
             <h2>{t('Tagesziele')}</h2>
-            <Goals />
+            <Goals short={budget === 20} />
           </section>
           <RoomCard />
           <Week />

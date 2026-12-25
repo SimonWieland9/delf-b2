@@ -104,6 +104,8 @@ export function openStations(log: LogEntry[], now = new Date()): number {
 export const missionDone = (log: LogEntry[], id: string) => log.find((entry) => entry.kind === 'mission' && entry.ref === id)
 
 export const dailySpeech = 300
+/** Sprechziel beim 20-Minuten-Plan: etwa drei freie Antworten in der Situation des Tages */
+export const shortSpeech = 90
 
 export interface Goals {
   cards: { value: number; target: number }
@@ -116,11 +118,13 @@ const examKinds: LogEntry['kind'][] = ['exercise', 'assisted', 'dictation', 'tal
 /** Leer Abgegebenes ist kein Prüfungsteil, ein Text zählt ab der halben Länge. */
 const isRealWork = ({ kind, correct, total }: LogEntry) => (kind === 'text' ? correct / total >= 0.5 : correct > 0)
 
-export function goalsOf(entries: LogEntry[]): Goals {
+/** `short`: Heute gilt der 20-Minuten-Plan. Ein damit erreichtes Ziel bleibt erreicht, auch wenn sie danach mehr Zeit wählt. */
+export function goalsOf(entries: LogEntry[], short = false): Goals {
+  const less = short || spokenSeconds(entries.filter((entry) => entry.short)) >= shortSpeech
   return {
     cards: { value: entries.filter((entry) => !entry.kind).reduce((sum, entry) => sum + entry.total, 0), target: 15 },
     exam: { value: entries.filter((entry) => examKinds.includes(entry.kind) && isRealWork(entry)).length, target: 1 },
-    speech: { value: spokenSeconds(entries), target: dailySpeech },
+    speech: { value: spokenSeconds(entries), target: less ? shortSpeech : dailySpeech },
   }
 }
 

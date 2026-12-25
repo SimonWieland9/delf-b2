@@ -82,6 +82,8 @@ export interface LogEntry {
   ref?: string
   /** gesprochene Sekunden */
   seconds?: number
+  /** gesprochen an einem Tag mit dem 20-Minuten-Plan, dort gilt ein kleineres Sprechziel */
+  short?: true
 }
 
 export interface PlacementResult {
@@ -271,7 +273,7 @@ export function gradeCard(id: string, grade: Grade, now = new Date()) {
   }))
 }
 
-export function logResult(skill: Skill, correct: number, total: number, extra: Pick<LogEntry, 'kind' | 'ref' | 'seconds'> = {}, now = new Date()) {
+export function logResult(skill: Skill, correct: number, total: number, extra: Pick<LogEntry, 'kind' | 'ref' | 'seconds' | 'short'> = {}, now = new Date()) {
   update((current) => ({ ...current, log: [...current.log, { at: now.toISOString(), skill, correct, total, ...extra }] }))
 }
 
