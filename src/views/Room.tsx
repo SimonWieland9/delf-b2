@@ -326,8 +326,8 @@ export function OwnDog({ onLove, onFix, draft, onDraft, children }: { onLove: ()
       <>
         {again && (
           <section className="panel">
-            <h2>{t('Drei neue Hunde')}</h2>
-            <p>{t('Es gibt neu zwei Harlekin-Pudel und einen Toller. Weil du deinen Hund schon vorher gewählt hast, darfst du einmal neu wählen.')}</p>
+            <h2>{t('Vier neue Hunde')}</h2>
+            <p>{t('Es gibt neu zwei Harlekin-Pudel, einen Toller und einen grossen Flat Coated Retriever. Weil du deinen Hund schon vorher gewählt hast, darfst du einmal neu wählen.')}</p>
             <button type="button" className="primary" onClick={() => onDraft(look)}>
               {t('Cerise neu wählen')}
             </button>
@@ -595,7 +595,7 @@ function Home({ show }: { show: ReturnType<typeof useScenes>['show'] }) {
         )}
         <p className="hint">{t('Streicheln darfst du sie immer, tippe sie einfach an.')}</p>
         <p>
-          <a href="#/zimmer/aussehen/cerise">{canRechoose(state) ? t('Drei neue Hunde: Cerise einmal neu wählen') : state.dog?.fixed ? t('Halstuch von Cerise wechseln') : t('Cerise aussuchen und festlegen')}</a>
+          <a href="#/zimmer/aussehen/cerise">{canRechoose(state) ? t('Vier neue Hunde: Cerise einmal neu wählen') : state.dog?.fixed ? t('Halstuch von Cerise wechseln') : t('Cerise aussuchen und festlegen')}</a>
         </p>
       </section>
       <section>

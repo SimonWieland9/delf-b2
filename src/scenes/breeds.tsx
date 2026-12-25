@@ -62,6 +62,12 @@ export const earsFront: Partial<Record<Breed['ears'], ReactNode>> = {
       </g>
     </Pair>
   ),
+  feder: (
+    <Pair>
+      <path className="ear" d="M38 20Q18 19 14 42Q11 56 13 66L17 63Q17 72 20 75L24 70Q26 75 29 74Q33 62 32 48Q33 34 42 24z" />
+      <path className="gloss" d="M21 40Q19 48 20 57" />
+    </Pair>
+  ),
   locken: (
     <Pair>
       <g className="ear">
@@ -133,6 +139,14 @@ export const marks: Partial<Record<NonNullable<Breed['mark']>, ReactNode>> = {
       <path className="brow" d="M54 19q6-4 12 0q3 6-2 10q-6 1-9-3q-3-4-1-7z" />
     </>
   ),
+  glanz: (
+    <>
+      <path className="gloss" d="M47 25Q53 19 61 19" />
+      <Pair>
+        <path className="gloss" d="M41 36q4-3 8-1" />
+      </Pair>
+    </>
+  ),
   toller: (
     <Pair>
       <ellipse className="patch" cx="45" cy="35" rx="5" ry="3.2" transform="rotate(-14 45 35)" />
@@ -177,6 +191,15 @@ export const bodyMarks: Partial<Record<NonNullable<Breed['mark']>, ReactNode>> =
       </Pair>
       <path className="patch spot" d="M35 92Q29 104 30 114Q38 118 42 108Q44 98 41 90zM85 92Q90 102 91 112Q84 114 80 104Q79 96 81 90z" />
       <path className="curl" d="M50 104q4-4 8 0M62 112q4-4 8 0M51 120q4-4 8 0M62 128q4-4 8 0M35 124q4-4 8 0M77 122q4-4 8 0M36 134q4-4 8 0M76 133q4-4 8 0" />
+    </>
+  ),
+  glanz: (
+    <>
+      <path className="fur-dark" d="M45 94Q60 104 75 94L74 108L70 106L70 118L65 115L62 126L58 116L52 119L51 107L46 109z" />
+      <Pair>
+        <path className="fur-dark" d="M33 104Q29 114 29 122L24 122Q26 129 29 130L25 133Q28 139 34 139L37 120z" />
+        <path className="gloss" d="M39 100Q36 110 37 121M44 122Q42 128 43 133" />
+      </Pair>
     </>
   ),
   toller: (

@@ -225,11 +225,11 @@ export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood
         <g className="head">
           {cone && <path className="cone" d="M60 88Q30 86 8 34Q30 2 60 2T112 34Q90 86 60 88z" />}
           {earsBehind[breed.ears]}
-          <path className="fur" d="M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z" />
+          <path className="fur" d={breed.slim ? 'M60 13Q88 13 90 44Q89 66 77 78Q70 89 60 89T43 78Q31 66 30 44Q32 13 60 13z' : 'M60 14Q92 14 94 48Q96 86 60 88Q24 86 26 48Q28 14 60 14z'} />
           {breed.mark && marks[breed.mark]}
           {breed.fluff && <Fluff kind={breed.fluff} className={headFur} />}
           {earsFront[breed.ears]}
-          <path className={breed.flat ? 'patch' : 'muzzle-fur'} d={breed.flat ? 'M60 50Q84 50 85 68Q84 86 72 84Q64 82 60 78Q56 82 48 84Q36 86 35 68Q36 50 60 50z' : 'M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z'} />
+          <path className={breed.flat ? 'patch' : 'muzzle-fur'} d={breed.flat ? 'M60 50Q84 50 85 68Q84 86 72 84Q64 82 60 78Q56 82 48 84Q36 86 35 68Q36 50 60 50z' : breed.slim ? 'M60 46Q71 50 75 68Q75 87 60 87T45 68Q49 50 60 46z' : 'M60 52Q78 54 78 70Q76 86 60 86T42 70Q42 54 60 52z'} />
           {mood === 'happy' || mood === 'eat' ? (
             <path className={breed.mark === 'maske' ? 'line' : 'line eyes'} d="M40 48q5.5-8 11 0M69 48q5.5-8 11 0" />
           ) : mood === 'sad' || mood === 'sick' ? (
