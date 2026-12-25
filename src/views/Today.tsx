@@ -6,8 +6,9 @@ import { stations } from '../content/route'
 import { healthOf } from '../lib/cerise'
 import { mockResult } from '../lib/forecast'
 import { dueForecast, weakCards } from '../lib/mastery'
+import { goalOf } from '../lib/goal'
 import { dayKey, dayStreak, dayStreaks, goalsOf, learningDays, spokenSeconds, totalKilometres, openStations, weekDays, weeklyDays, weekStreak } from '../lib/journey'
-import { canSwap, currentPhase, isDone, mockDates, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
+import { canSwap, currentPhase, isDone, mockDates, mockTarget, stepTitle, storedPlan, swapStep, todaysPlan, type Budget } from '../lib/plan'
 import { daysUntil } from '../lib/schedule'
 import { useStore } from '../lib/store'
 import { useSync } from '../lib/sync'
@@ -16,6 +17,7 @@ import { Cherries, Dog, Thumb } from '../scenes/Friends'
 import { Avatar } from '../scenes/Avatar'
 import { Scene } from '../scenes/Scene'
 import { JourneyStrip } from './Journey'
+import { GoalCard } from './Goal'
 import { Meter, stepLook, Tile } from './look'
 import { Pay } from './Pay'
 import { sections } from './Placement'
@@ -183,6 +185,7 @@ export function Today() {
   const days = daysToExam()
   // Ab drei Tagen vor dem Vorschlag, bis alle vier Teile gemacht sind.
   const mock = days > 2 && mockDates.find(({ id, date }) => now.getTime() > date.getTime() - 3 * 86_400_000 && mockResult(state, id).total === undefined)
+  const target = mock && mockTarget(mock, goalOf(state))
   const exam = mockExams.find((entry) => mock && entry.id === mock.id)
   const oral = daysToOral(state.settings?.oral, now)
   // In der letzten Woche lohnt sich die Einstufung nicht mehr, kurz vor der Prüfung auch keine ganze Probeprüfung.
@@ -234,6 +237,7 @@ export function Today() {
       <div className="board">
         <div>
           <TourCard />
+          <GoalCard />
           {placement && (tested > 0 || started) && (
             <a className="panel callout" href="#/einstufung">
               <Tile icon={Target} tone="sun" />
@@ -308,7 +312,7 @@ export function Today() {
               <h2>{t('Zeit für Probeprüfung {number}', { number: exam.number })}</h2>
               <p>
                 {t('Vier Teile, am besten am selben Wochenende.')}{' '}
-                {mock && mock.target ? t('Richtwert: {target} Punkte.', { target: mock.target }) : t('Das Ergebnis zeigt, wo du stehst.')}{' '}
+                {target ? t('Richtwert: {target} Punkte.', { target }) : t('Das Ergebnis zeigt, wo du stehst.')}{' '}
                 {t('An diesen Tagen genügen vom Plan die Wiederholungen.')}
               </p>
               <a className="button" href={`#/pruefung/${exam.number}`}>

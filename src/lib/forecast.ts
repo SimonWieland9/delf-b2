@@ -1,10 +1,10 @@
 import { mockExams } from '../content'
 import { writingPoints } from './correction'
+import { partMinimum, passPoints } from './goal'
 import type { LogEntry, State } from './store'
 
 export type Part = 'listening' | 'reading' | 'writing' | 'speaking'
 export const parts: Part[] = ['listening', 'reading', 'writing', 'speaking']
-export const goalPoints = 75
 
 export interface PartForecast {
   part: Part
@@ -67,6 +67,9 @@ export function forecastPart(state: State, part: Part): PartForecast {
   return { part, results: recent.length, rough: recent.length < 3, range: [clamp(middle - margin), middle, clamp(middle + margin)] }
 }
 
+/** Unter 8 von 25 ist das Minimum von 5 Punkten am Prüfungstag nicht sicher. */
+export const nearMinimum = ({ range, rough }: PartForecast) => !!range && !rough && range[1] < partMinimum + 3
+
 export interface Forecast {
   parts: PartForecast[]
   /** nur wenn alle vier Teile Ergebnisse haben */
@@ -99,5 +102,5 @@ export function mockResult(state: State, id: string): MockResult {
   const values = parts.map((part) => points[part])
   if (values.some((value) => value === undefined)) return { points }
   const total = (values as number[]).reduce((sum, value) => sum + value, 0)
-  return { points, total, passed: total >= 50 && (values as number[]).every((value) => value >= 5) }
+  return { points, total, passed: total >= passPoints && (values as number[]).every((value) => value >= partMinimum) }
 }

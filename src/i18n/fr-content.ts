@@ -1091,8 +1091,8 @@ export const content: Record<string, string> = {
     'Il y a 100 points en tout : 25 pour la compréhension orale, 25 pour la compréhension écrite, 25 pour la production écrite et 25 pour la production orale.',
   'Bestanden hast du ab 50 Punkten. In jedem Teil brauchst du aber mindestens 5 von 25.':
     'Tu réussis à partir de 50 points. Mais dans chaque partie, il te faut au moins 5 points sur 25.',
-  'Dein Ziel sind 75 Punkte. Das wären im Schnitt knapp 19 pro Teil. Ein schwächerer Teil lässt sich mit einem starken ausgleichen.':
-    'Ton objectif est de 75 points. Cela fait en moyenne presque 19 points par partie. Une partie plus faible peut être compensée par une partie forte.',
+  'Dein eigenes Ziel legst du unter «Stand» fest. Für 75 Punkte wären es im Schnitt knapp 19 pro Teil. Ein schwächerer Teil lässt sich mit einem starken ausgleichen.':
+    'Tu fixes ton propre objectif sous « Progrès ». Pour 75 points, il faut en moyenne presque 19 points par partie. Une partie plus faible peut être compensée par une partie forte.',
   'Was dich in den vier Teilen erwartet': 'Ce qui t’attend dans les quatre parties',
   'Hören, etwa 30 Minuten: drei Übungen mit Multiple Choice (9, 9 und 7 Punkte). Übung 1 und 2 hörst du zweimal, die drei kurzen Dokumente der Übung 3 nur einmal.':
     'Compréhension orale, environ 30 minutes : trois exercices à choix multiples (9, 9 et 7 points). Tu écoutes les exercices 1 et 2 deux fois, mais les trois documents courts de l’exercice 3 une seule fois.',

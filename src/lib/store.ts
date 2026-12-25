@@ -4,6 +4,7 @@ import type { Correction } from './correction'
 import type { SpellingError } from './dictation'
 import type { DogLook } from './dog'
 import type { Purchase } from './purse'
+import { goalOf, retentionFor } from './goal'
 import { trimSamples, type Sample } from './tempo'
 import { newCard, Rating, revive, review, type StoredCard } from './schedule'
 import type { Grade } from 'ts-fsrs'
@@ -102,6 +103,8 @@ export interface Settings {
   at: string
   /** Tag der mündlichen Prüfung, «JJJJ-MM-TT» */
   oral?: string
+  /** angestrebte Punkte in der Prüfung, siehe goal.ts */
+  goal?: number
   /** was Cerise trägt */
   outfit?: string
   /** Beruf in den Alltagssituationen, siehe content/life */
@@ -281,7 +284,7 @@ export function useStore(): State {
 export function gradeCard(id: string, grade: Grade, now = new Date()) {
   update((current) => ({
     ...current,
-    cards: { ...current.cards, [id]: review(current.cards[id] ?? newCard(id, now), grade, now) },
+    cards: { ...current.cards, [id]: review(current.cards[id] ?? newCard(id, now), grade, now, retentionFor(goalOf(current))) },
   }))
 }
 
@@ -336,7 +339,7 @@ export function forgiveTypo(before: State, cardId: string, skill: Skill, now = n
     const entry = current.log[index]
     return {
       ...current,
-      cards: { ...current.cards, [cardId]: review(before.cards[cardId] ?? newCard(cardId, now), Rating.Hard, now) },
+      cards: { ...current.cards, [cardId]: review(before.cards[cardId] ?? newCard(cardId, now), Rating.Hard, now, retentionFor(goalOf(current))) },
       errors: current.errors.map((error) => (known.has(error.id) ? error : { ...error, hidden: true })),
       log: entry ? current.log.with(index, { ...entry, correct: Math.min(entry.total, entry.correct + 1) }) : current.log,
     }

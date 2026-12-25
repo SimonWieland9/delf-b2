@@ -1,5 +1,6 @@
 import { app } from './fr-ui-app'
 import { workshop } from './fr-ui-atelier'
+import { goal } from './fr-ui-goal'
 import { learn } from './fr-ui-learn'
 import { uiLife } from './fr-ui-life'
 import { room } from './fr-ui-room'
@@ -8,6 +9,7 @@ import { tour } from './fr-ui-tour'
 /** Französische Oberfläche. Links der deutsche Text aus dem Code, « | » trennt Einzahl und Mehrzahl. */
 export const ui = {
   ...app,
+  ...goal,
   ...learn,
   ...uiLife,
   ...workshop,
@@ -156,7 +158,6 @@ export const ui = {
   'Lücken in Grammatik und Wortschatz schliessen, jeden Teil der Prüfung kennenlernen, jeden Tag laut sprechen.':
     'Combler les lacunes en grammaire et en vocabulaire, découvrir chaque épreuve, parler à voix haute tous les jours.',
   'Prüfungsteile trainieren': 'S’entraîner aux épreuves',
-  'Zwei Texte und zwei Vorträge pro Woche. Schwache Teile kommen öfter dran.': 'Deux textes et deux exposés par semaine. Les points faibles reviennent plus souvent.',
   'Unter Prüfungsbedingungen': 'En conditions d’examen',
   'Alles mit Uhr und ohne Hilfe. In der letzten Woche nur noch wiederholen und sprechen.':
     'Tout avec le chronomètre et sans aide. La dernière semaine, seulement réviser et parler.',
@@ -601,13 +602,11 @@ export const ui = {
   'Richtwert {target} Punkte': 'objectif {target} points',
   'zum Einschätzen, ohne Richtwert': 'pour te situer, sans objectif',
   'Offizielle Beispielprüfungen': 'Exemples d’examens officiels',
-  'PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte': 'PDF et audio à télécharger, date conseillée : 7 mars, objectif 75 points',
   'Nach deinen letzten Ergebnissen lägst du heute bei etwa {points} Punkten. Mehr dazu unter':
     'D’après tes derniers résultats, tu aurais aujourd’hui environ {points} points. Pour en savoir plus :',
   'Bestanden.': 'Réussi.',
   'Noch nicht bestanden: Es braucht 50 Punkte.': 'Pas encore réussi : il faut 50 points.',
   'Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.': 'Pas encore réussi : il faut au moins 5 points à chaque épreuve.',
-  'Dein Ziel von 75 Punkten ist erreicht.': 'Ton objectif de 75 points est atteint.',
   'Bis zu deinem Ziel fehlen {points} Punkte.': 'Il te manque {points} points pour atteindre ton objectif.',
   'Abgegeben, noch bewerten': 'Rendu, à évaluer',
   'Etwa 30 Minuten, drei Übungen': 'Environ 30 minutes, trois exercices',
@@ -666,8 +665,6 @@ export const ui = {
 
   // Stand
   'Dein Stand': 'Tes progrès',
-  'Das Ziel ist B2 in jedem Bereich, für 75 Punkte in einigen darüber.':
-    'L’objectif est le niveau B2 partout, et un peu plus dans certains domaines pour obtenir 75 points.',
   Prognose: 'Pronostic',
   offen: 'à venir',
   '{points} bis {high}': '{points} à {high}',
@@ -679,8 +676,6 @@ export const ui = {
   '{points} bis {high} von 25 Punkten': '{points} à {high} points sur 25',
   'noch keine Ergebnisse': 'pas encore de résultats',
   ', unsicher ({n} Ergebnis) | , unsicher ({n} Ergebnisse)': ', incertain ({n} résultat) | , incertain ({n} résultats)',
-  'Eine Schätzung aus deinen letzten Ergebnissen, keine Garantie. Der Strich zeigt 18.75 Punkte, so viel brauchst du im Schnitt pro Teil für {goalPoints}.':
-    'Une estimation d’après tes derniers résultats, sans garantie. Le trait indique 18,75 points : c’est la moyenne nécessaire par épreuve pour arriver à {goalPoints}.',
   'Minuten laut gesprochen, pro Woche': 'Minutes de parole par semaine',
   'Niveau je Bereich': 'Niveau par domaine',
   'Noch nicht getestet': 'Pas encore testé',

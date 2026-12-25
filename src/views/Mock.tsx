@@ -2,9 +2,10 @@ import { ExternalLink, FileDown } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
-import { forecast, goalPoints, mockResult, parts, type Part } from '../lib/forecast'
+import { forecast, mockResult, parts, type Part } from '../lib/forecast'
 import { pastOf } from '../lib/past'
-import { mockDates } from '../lib/plan'
+import { goalOf } from '../lib/goal'
+import { mockDates, mockTarget } from '../lib/plan'
 import { skillLabels } from '../lib/profile'
 import { go } from '../lib/route'
 import { logResult, useStore } from '../lib/store'
@@ -35,6 +36,7 @@ const format = (points: number) => points.toLocaleString(locale(), { maximumFrac
 export function MockList() {
   const state = useStore()
   const { total } = forecast(state)
+  const goal = goalOf(state)
   return (
     <>
       <h1>{t('Probeprüfungen')}</h1>
@@ -43,6 +45,7 @@ export function MockList() {
         {mockExams.map((exam) => {
           const result = mockResult(state, exam.id)
           const plan = mockDates.find((entry) => entry.id === exam.id)!
+          const target = mockTarget(plan, goal)
           const done = Object.keys(result.points).length
           return (
             <li key={exam.id}>
@@ -58,7 +61,7 @@ export function MockList() {
                       ? t('{done} von 4 Teilen', { done })
                       : t('Vorschlag: {value}, {value2}', {
                           value: plan.date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
-                          value2: plan.target ? t('Richtwert {target} Punkte', { target: plan.target }) : t('zum Einschätzen, ohne Richtwert'),
+                          value2: target ? t('Richtwert {target} Punkte', { target }) : t('zum Einschätzen, ohne Richtwert'),
                         })}
                 </span>
                 <Pay href={`pruefung/${exam.number}`} />
@@ -86,7 +89,7 @@ export function MockList() {
         <Tile icon={FileDown} tone="sun" />
         <span>
           <strong>{t('Offizielle Beispielprüfungen')}</strong>
-          <span>{t('PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert 75 Punkte')}</span>
+          <span>{t('PDF und Ton zum Herunterladen, Vorschlag: 7. März, Richtwert {goal} Punkte', { goal })}</span>
         </span>
         <ExternalLink aria-hidden="true" />
       </a>
@@ -102,6 +105,7 @@ export function MockList() {
 
 function Overview({ exam }: { exam: MockExam }) {
   const state = useStore()
+  const goal = goalOf(state)
   const { points, total, passed } = mockResult(state, exam.id)
   const text = state.writings.find((entry) => entry.promptId === exam.writing.id)
   return (
@@ -118,9 +122,9 @@ function Overview({ exam }: { exam: MockExam }) {
               : total < 50
                 ? t('Noch nicht bestanden: Es braucht 50 Punkte.')
                 : t('Noch nicht bestanden: In jedem Teil braucht es mindestens 5 Punkte.')}{' '}
-            {total >= goalPoints
-              ? t('Dein Ziel von 75 Punkten ist erreicht.')
-              : passed && t('Bis zu deinem Ziel fehlen {points} Punkte.', { points: format(goalPoints - total) })}
+            {total >= goal
+              ? passed && t('Dein Ziel von {goal} Punkten ist erreicht.', { goal })
+              : passed && t('Bis zu deinem Ziel fehlen {points} Punkte.', { points: format(goal - total) })}
           </p>
         </section>
       )}

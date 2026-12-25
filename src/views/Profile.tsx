@@ -9,6 +9,7 @@ import { useSync } from '../lib/sync'
 import { Avatar } from '../scenes/Avatar'
 import { Account } from './Account'
 import { Offline } from './Offline'
+import { GoalPanel } from './Goal'
 import { CardSettings, Reminders } from './Reminders'
 import { download } from './ui'
 import { UserRound } from 'lucide-react'
@@ -94,6 +95,7 @@ export function Profile() {
       <div className="board even">
         <div>
           <Account />
+          <GoalPanel />
           <Reminders />
         </div>
         <div>

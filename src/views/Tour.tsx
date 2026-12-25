@@ -38,6 +38,7 @@ import { Avatar } from '../scenes/Avatar'
 import { Cherries, Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Account } from './Account'
+import { GoalPicker } from './Goal'
 import { Confetti, Tile, type Tone } from './look'
 import { sections } from './Placement'
 import { Create, OwnDog, Stage, useScenes } from './Room'
@@ -111,7 +112,7 @@ const pages: Page[] = [
     lead: 'Hier siehst du, was schon sitzt und was noch Übung braucht.',
     items: [
       { icon: TrendingUp, tone: 'reading', title: 'Niveau und Prognose', text: 'Dein Niveau in jedem Bereich und die Punktzahl, mit der du heute rechnen könntest.' },
-      { icon: Target, tone: 'speaking', title: 'Ziel: 75 von 100 Punkten', text: 'Zum Bestehen braucht es 50 Punkte und mindestens 5 in jedem Teil. Mit 75 als Ziel hast du genug Reserve.' },
+      { icon: Target, tone: 'speaking', title: 'Dein eigenes Ziel', text: 'Hier siehst du, wie weit es noch bis zu deiner Punktzahl ist. Du kannst sie jederzeit ändern, und der Plan passt sich an.' },
     ],
   },
   {
@@ -128,7 +129,7 @@ const pages: Page[] = [
 ]
 
 /** Figur und Hund kommen nur vor, solange sie noch fehlen. */
-const stepsOf = (state: State) => ['start', ...(!state.avatar ? ['figur'] : !state.dog?.fixed ? ['hund'] : []), ...pages.map(({ id }) => id), 'los']
+const stepsOf = (state: State) => ['start', ...(!state.avatar ? ['figur'] : !state.dog?.fixed ? ['hund'] : []), 'ziel', ...pages.map(({ id }) => id), 'los']
 
 // Ankommen -------------------------------------------------------------------
 
@@ -262,6 +263,20 @@ function ChooseDog({ next }: { next: string }) {
   )
 }
 
+function ChooseGoal({ back, next }: { back: string; next: string }) {
+  return (
+    <div className="tour">
+      <h1>{t('Was ist dein Ziel?')}</h1>
+      <p className="lead">{t('Wähle die Punktzahl, die du erreichen möchtest. Danach richtet sich, was und wie viel du übst.')}</p>
+      <GoalPicker label="Weiter" onSave={() => go(`rundgang/${next}`)}>
+        <a className="button" href={`#/rundgang/${back}`}>
+          {t('Zurück')}
+        </a>
+      </GoalPicker>
+    </div>
+  )
+}
+
 function Explain({ page, back, next }: { page: Page; back: string; next: string }) {
   const index = pages.indexOf(page)
   return (
@@ -339,14 +354,15 @@ export function Tour({ step }: { step: string }) {
   }, [door])
   if (door) return <Door />
   const steps = stepsOf(state)
-  // Figur und Hund verschwinden, sobald sie gewählt sind. Wer dorthin zurückblättert, landet bei der ersten Erklärung.
-  const id = steps.includes(step) ? step : step ? pages[0].id : 'start'
+  // Figur und Hund verschwinden, sobald sie gewählt sind. Wer dorthin zurückblättert, landet beim Ziel.
+  const id = steps.includes(step) ? step : step ? 'ziel' : 'start'
   const at = steps.indexOf(id)
   const next = steps[at + 1]
   const page = pages.find((entry) => entry.id === id)
   if (page) return <Explain key={id} page={page} back={steps[at - 1]} next={next} />
   if (id === 'figur') return <Create onDone={() => go(`rundgang/${next}`)} />
   if (id === 'hund') return <ChooseDog next={next} />
+  if (id === 'ziel') return <ChooseGoal back={steps[at - 1]} next={next} />
   if (id === 'los') return <Finish />
   return <Start next={next} />
 }
