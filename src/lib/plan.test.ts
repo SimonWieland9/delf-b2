@@ -39,8 +39,28 @@ describe('Tagesplan', () => {
     })
     expect(kinds.filter((kind) => kind !== 'mission').slice(0, 3)).toEqual(['sound', 'oral', 'wheel'])
   })
+  it('bringt auch an Tagen mit vielen fälligen Karten Neues', () => {
+    const cards = Object.fromEntries(allVocab.slice(0, 45).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
+    expect(buildPlan(state([], { cards }), 45, now).map((step) => step.kind).slice(0, 2)).toEqual(['review', 'new'])
+  })
+  it('plant jeden Vortrag in den Tagen danach ein zweites Mal ein, dann ein neues Thema', () => {
+    const talk = (day: number, ref: string): LogEntry => ({ at: at(day, 22), skill: 'speaking', correct: 1, total: 1, kind: 'talk', ref })
+    const planned = (log: LogEntry[], budget: 20 | 45 = 45, quiet = false) => buildPlan(state(log), budget, now, quiet).find((step) => step.kind === 'talk')
+    expect(planned([talk(5, 'sp-1')])).toMatchObject({ ref: 'sp-1', again: true })
+    expect(planned([talk(4, 'sp-1')])).toMatchObject({ ref: 'sp-1', again: true })
+    // Er kommt zum Prüfungsteil dazu und ersetzt ihn nicht
+    expect(buildPlan(state([talk(5, 'sp-1')]), 45, now).filter((step) => ['listening', 'reading', 'writing', 'dictation'].includes(step.kind))).toHaveLength(1)
+    // Wenig Zeit, unterwegs oder heute schon gehalten
+    expect(planned([talk(5, 'sp-1')], 20)).toBeUndefined()
+    expect(planned([talk(5, 'sp-1')], 45, true)).toBeUndefined()
+    expect(examStep(state([talk(6, 'sp-1')]), 'talk', now)).not.toHaveProperty('again')
+    const next = examStep(state([talk(4, 'sp-1'), talk(5, 'sp-1')]), 'talk', now)
+    expect(next.again).toBeUndefined()
+    expect(next.ref).not.toBe('sp-1')
+    expect(examStep(state([{ ...talk(1, 'sp-1'), at: new Date(2026, 11, 20).toISOString() }]), 'talk', now).again).toBeUndefined()
+  })
   it('stellt bei grossem Rückstand Wiederholungen vor Neues', () => {
-    const cards = Object.fromEntries(allVocab.slice(0, 40).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
+    const cards = Object.fromEntries(allVocab.slice(0, 80).map((item) => [`v:${item.id}`, newCard(`v:${item.id}`, new Date(2027, 0, 1))]))
     expect(buildPlan(state([], { cards }), 20, now).map((step) => step.kind)).toEqual(['review', 'listening', 'life'])
   })
   it('hat jeden Tag eine Situation aus dem Alltag, an vollen Tagen als Zugabe', () => {

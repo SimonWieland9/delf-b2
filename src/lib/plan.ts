@@ -10,7 +10,7 @@ import { sceneById } from '../content/life'
 import { cardsWithin, minutesOf, newMinutes, reviewMinutes } from './duration'
 import { forecastPart, nearMinimum, type Part } from './forecast'
 import { ambitionOf, examOf, goalOf } from './goal'
-import { dayKey, missionDone, openStations, weekDays } from './journey'
+import { dayKey, missionDone, openStations, talkToRepeat, weekDays } from './journey'
 import { sceneOfDay } from './life'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { recentAccuracy } from './mastery'
@@ -31,12 +31,14 @@ export interface Step {
   ref?: string
   cardIds?: string[]
   topic?: string | null
+  /** Vortrag, den sie vor Kurzem zum ersten Mal gehalten hat */
+  again?: true
   /** Zugabe: passt nicht mehr in die gewählte Zeit und zählt nicht zum Tagespensum */
   extra?: boolean
 }
 
 /** Überschrift eines Schritts in der Sprache der Oberfläche */
-export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
+export function stepTitle({ kind, ref, topic, cardIds, again }: Step): string {
   const titleIn = (list: { id: string; title: string }[]) => tc(list.find((entry) => entry.id === ref)?.title ?? '')
   switch (kind) {
     case 'review':
@@ -50,7 +52,7 @@ export function stepTitle({ kind, ref, topic, cardIds }: Step): string {
     case 'writing':
       return t('Schreiben: {title}', { title: titleIn(trainingWriting) })
     case 'talk':
-      return t('Vortrag und Debatte: {title}', { title: titleIn(trainingSpeaking) })
+      return t(again ? 'Vortrag zum zweiten Mal: {title}' : 'Vortrag und Debatte: {title}', { title: titleIn(trainingSpeaking) })
     case 'dictation':
       return t('Diktat: {title}', { title: titleIn(dictations) })
     case 'mission':
@@ -297,15 +299,15 @@ export function examOrder(state: State, now = new Date()): ExamKind[] {
   return order.sort((a, b) => score(b) - score(a))
 }
 
-const timed = (href: string, state: State) => ({ minutes: minutesOf(href, state) ?? 1, href })
+const timed = (href: string, state: State, now?: Date) => ({ minutes: minutesOf(href, state, now) ?? 1, href })
 
 const least = <T extends { id: string }>(list: T[], uses: (id: string) => number): T => {
   const counts = list.map((entry) => uses(entry.id))
   return list[counts.indexOf(Math.min(...counts))]
 }
 
-/** Als Nächstes kommt, was am seltensten gemacht wurde, sonst die Reihenfolge der Inhalte. */
-export function examStep(state: State, kind: ExamKind): Step {
+/** Als Nächstes kommt, was am seltensten gemacht wurde, sonst die Reihenfolge der Inhalte. Ein Vortrag kommt zuerst ein zweites Mal. */
+export function examStep(state: State, kind: ExamKind, now = new Date()): Step {
   const used = (kinds: LogEntry['kind'][]) => (id: string) => state.log.filter((entry) => entry.ref === id && kinds.includes(entry.kind)).length
   switch (kind) {
     case 'listening': {
@@ -329,6 +331,8 @@ export function examStep(state: State, kind: ExamKind): Step {
       return { kind, ref: pick.id, ...timed(`ueben/schreiben/${pick.id}`, state) }
     }
     case 'talk': {
+      const again = talkToRepeat(state, now)
+      if (again) return { kind, ref: again, again: true, ...timed(`ueben/thema/${again}`, state, now) }
       const pick = least(trainingSpeaking, used(['talk']))
       return { kind, ref: pick.id, ...timed(`ueben/thema/${pick.id}`, state) }
     }
@@ -424,11 +428,10 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
   const last = lastNewDay(exam)
   // Am Tag davor und am Prüfungstag nur noch Kurzes.
   const rest = !!exam && exam.getTime() - now.getTime() < 1.5 * oneDay && dayKey(now) <= dayKey(exam)
-  const order = rest
-    ? []
-    : examOrder(state, now)
-        .filter((kind) => fits(kind, budget, quiet, now, last) && !did(kind))
-        .map((kind) => examStep(state, kind))
+  const kinds = rest ? [] : examOrder(state, now).filter((kind) => fits(kind, budget, quiet, now, last) && !did(kind))
+  // Der zweite Durchgang eines Vortrags kommt zum Prüfungsteil dazu, sonst ginge er auf Kosten von Lesen und Hören.
+  const second = kinds.includes('talk') && !!talkToRepeat(state, now)
+  const order = kinds.filter((kind) => !second || kind !== 'talk').map((kind) => examStep(state, kind, now))
   const wanted = partsPerDay(state, budget, now) - done.filter((step) => isExamPart(step)).length
   // Der erste Prüfungsteil kommt immer, auch wenn sie dafür länger braucht. Dann fällt anderes weg.
   const parts = order.slice(0, Math.max(0, wanted)).flatMap((step, index) => {
@@ -436,6 +439,8 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
     left -= step.minutes
     return [step]
   })
+  // Neben einem ganzen Text hat er keinen Platz, dann kommt er am Tag danach.
+  parts.push(...take(second && examStep(state, 'talk', now)))
 
   const cards: Step[] = []
   // Heute schon Geübtes ruht bis morgen, sonst stünden mehr Karten im Titel, als dann kommen.
@@ -452,8 +457,8 @@ export function buildPlan(state: State, budget: Budget, now = new Date(), quiet 
       }),
     )
   }
-  // Viele fällige Karten gehen vor: Neues erst, wenn der Rückstand klein ist.
-  if (due.length < limit.review && !did('new')) {
+  // Neues kommt auch an vollen Tagen dazu, sonst fehlt bis zur Prüfung die Hälfte. Erst ein Rückstand von drei Tagen geht vor.
+  if (due.length < limit.review * 3 && !did('new')) {
     const { grammar, vocab } = newCardLimits(state, budget, now)
     const fresh = nextNewCards(state, grammar, vocab)
     if (fresh.cardIds.length) cards.push(...take({ kind: 'new', minutes: newMinutes(fresh.cardIds.length, state), href: 'heute/neu', ...fresh }))
@@ -516,7 +521,7 @@ export function storedPlan(now = new Date()): DayPlan | null {
 
 const isSpoken = (step: Step) => step.kind === 'mission' || step.kind === 'sound' || step.kind === 'wheel' || step.kind === 'oral' || step.kind === 'hunt'
 const isCards = (step: Step) => step.kind === 'review' || step.kind === 'new'
-const isExamPart = (step: Step) => !isCards(step) && !isSpoken(step) && step.kind !== 'atelier' && step.kind !== 'life'
+const isExamPart = (step: Step) => !isCards(step) && !isSpoken(step) && step.kind !== 'atelier' && step.kind !== 'life' && !step.again
 
 function storePlan(plan: DayPlan) {
   const next = JSON.stringify(plan)
@@ -535,7 +540,7 @@ export function swapStep(state: State, step: Step, now = new Date()) {
   if (step.kind === 'atelier') next = workshopStep(state, step.ref)
   else if (step.kind === 'life') next = lifeStep(state, now, step.ref)
   else if (isSpoken(step)) {
-    const talk = fits('talk', plan.budget, plan.quiet ?? false, now, last) ? [examStep(state, 'talk')] : []
+    const talk = fits('talk', plan.budget, plan.quiet ?? false, now, last) ? [examStep(state, 'talk', now)] : []
     const choices: Step[] = [speakingStep(state, now), ...talk, wheelStep(state), oralStep(state), huntStep(state)]
     const position = choices.findIndex((entry) => entry.kind === step.kind)
     next = [...choices.slice(position + 1), ...choices.slice(0, position)].find((entry) => !kinds.includes(entry.kind) && !(plan.quiet && entry.kind !== 'hunt'))
@@ -544,7 +549,7 @@ export function swapStep(state: State, step: Step, now = new Date()) {
     const order = examOrder(state, now).filter((kind) => kind === step.kind || fits(kind, plan.budget, plan.quiet ?? false, now, last))
     const position = order.indexOf(step.kind as ExamKind)
     const kind = [...order.slice(position + 1), ...order.slice(0, position)].find((entry) => !kinds.includes(entry))
-    next = kind && examStep(state, kind)
+    next = kind && examStep(state, kind, now)
   }
   if (next) storePlan({ ...plan, fixed: true, steps: plan.steps.map((entry) => (entry.kind === step.kind ? { ...next, extra: step.extra } : entry)) })
 }

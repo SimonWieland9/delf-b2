@@ -1,4 +1,4 @@
-import { mockExams } from '../content'
+import { mockExams, trainingSpeaking } from '../content'
 import { outings } from '../content/outings'
 import { stations } from '../content/route'
 import { daysToExam } from './goal'
@@ -111,6 +111,24 @@ export function openStations({ log, settings }: Pick<State, 'log' | 'settings'>,
 }
 
 export const missionDone = (log: LogEntry[], id: string) => log.find((entry) => entry.kind === 'mission' && entry.ref === id)
+
+/** So viele Tage lang lohnt es sich noch, einen Vortrag zu wiederholen. */
+const repeatWithin = 7
+
+/** Hat sie über dieses Thema an genau einem früheren Tag gesprochen, und zwar vor Kurzem? */
+export function isSecondTalk(log: LogEntry[], ref: string, now = new Date()): boolean {
+  const today = dayKey(now)
+  const days = new Set(log.filter((entry) => entry.kind === 'talk' && entry.ref === ref).map((entry) => dayKey(entry.at)))
+  days.delete(today)
+  const [day] = days
+  return days.size === 1 && day < today && today <= dayAfter(day, repeatWithin)
+}
+
+/** Der letzte Vortrag, wenn er auf den zweiten Durchgang wartet. Dasselbe Thema nochmals macht flüssiger, auch bei späteren Themen. */
+export function talkToRepeat({ log }: Pick<State, 'log'>, now = new Date()): string | undefined {
+  const last = log.findLast((entry) => entry.kind === 'talk' && trainingSpeaking.some(({ id }) => id === entry.ref))
+  return last && dayKey(last.at) !== dayKey(now) && isSecondTalk(log, last.ref!, now) ? last.ref : undefined
+}
 
 export const dailySpeech = 300
 /** Sprechziel beim 20-Minuten-Plan: etwa drei freie Antworten in der Situation des Tages */
