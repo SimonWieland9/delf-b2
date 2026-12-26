@@ -72,6 +72,8 @@ export type LogKind =
   /** Situation aus dem Alltag und Begegnungen beim Spaziergang */
   | 'life'
   | 'walk'
+  /** Ausflug an einer Station der Reise */
+  | 'outing'
 
 export interface LogEntry {
   at: string

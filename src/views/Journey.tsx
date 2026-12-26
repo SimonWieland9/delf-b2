@@ -9,6 +9,7 @@ import {
   House,
   Lock,
   Luggage,
+  Map,
   Megaphone,
   MessageCircle,
   MessagesSquare,
@@ -16,6 +17,7 @@ import {
   PawPrint,
   PenLine,
   Search,
+  ShoppingBag,
   SpellCheck,
   Star,
   TrainFront,
@@ -34,6 +36,7 @@ import { Avatar } from '../scenes/Avatar'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Count, Meter } from './look'
+import { Album, OutingLink } from './Outing'
 import { Pay } from './Pay'
 import { RoomCard } from './Room'
 import { SpeechReview, usePassages } from './Transcript'
@@ -103,6 +106,8 @@ const medals: Record<string, LucideIcon> = {
   oral: MessagesSquare,
   life: House,
   walk: PawPrint,
+  'outings-6': ShoppingBag,
+  'outings-24': Map,
 }
 
 const formatDay = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
@@ -215,10 +220,12 @@ export function Journey() {
           return (
             <li key={mission.id} className={done ? 'visited' : reachable ? 'open' : 'closed'}>
               {reachable ? <a href={`#/reise/${mission.id}`}>{card}</a> : <div>{card}</div>}
+              {reachable && <OutingLink station={mission.id} />}
             </li>
           )
         })}
       </ol>
+      <Album />
       <RoomCard />
       <h2>{t('Abzeichen')}</h2>
       <ul className="badges">
@@ -296,6 +303,9 @@ export function MissionRun({ id }: { id: string }) {
         <p className="postcard" lang="fr">
           {mission.postcard}
         </p>
+        <a className="button" href={`#/ausflug/${mission.id}`}>
+          {t('{city} entdecken', { city: mission.city })}
+        </a>
         <SpeechReview task={mission.situation} passages={heard.passages} />
       </Done>
     )
@@ -327,7 +337,7 @@ export function MissionRun({ id }: { id: string }) {
           {avatar && <Avatar />}
         </Scene>
         <p className="meta">
-          {mission.city}, {tc(mission.country)} · <a href={`#/zimmer/laden/${mission.id}`}>{t('Zur Boutique')}</a>
+          {mission.city}, {tc(mission.country)} · <a href={`#/ausflug/${mission.id}`}>{t('Ausflüge')}</a> · <a href={`#/zimmer/laden/${mission.id}`}>{t('Zur Boutique')}</a>
         </p>
         <h1 lang="fr">{mission.title}</h1>
         <p className="lead" lang="fr">

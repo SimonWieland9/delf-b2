@@ -16,7 +16,7 @@ import { GoalPicker } from './Goal'
 import { Confetti, Tile, type Tone } from './look'
 import { sections } from './Placement'
 import { Create, OwnDog, Stage, useScenes } from './Room'
-import { BookOpen, ChartNoAxesColumn, Route, Bookmark, Briefcase, Compass, Dices, Footprints, GraduationCap, Headphones, House, Languages, Layers, ListChecks, Mic, PawPrint, PenLine, RotateCcw, Ruler, Shirt, Stamp as StampIcon, Target, Timer, type Sign } from '../scenes/signs'
+import { BookOpen, ChartNoAxesColumn, Map as MapIcon, Route, Bookmark, Briefcase, Compass, Dices, Footprints, GraduationCap, Headphones, House, Languages, Layers, ListChecks, Mic, PawPrint, PenLine, RotateCcw, Ruler, Shirt, Stamp as StampIcon, Target, Timer, type Sign } from '../scenes/signs'
 
 interface Page {
   id: string
@@ -70,6 +70,7 @@ const pages: Page[] = [
     items: [
       { icon: Compass, tone: 'reading', title: 'Kilometer sammeln', text: 'Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut sprichst.' },
       { icon: StampIcon, tone: 'speaking', title: '{n} Station mit Stempel | {n} Stationen mit Stempel', text: 'An jeder Station wartet eine Szene, in der du auf Französisch antwortest. Dafür gibt es einen Stempel.' },
+      { icon: MapIcon, tone: 'sun', title: 'Ausflüge', text: 'In jeder Stadt schaust du dir Sehenswürdigkeiten an, mit Cerise oder allein, und bringst ein Andenken mit.' },
     ],
   },
   {

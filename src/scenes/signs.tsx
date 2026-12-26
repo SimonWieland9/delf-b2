@@ -451,3 +451,12 @@ export const ShoppingBasket = sign(
     <path className="line k" strokeWidth="2" d="M5 27h38M7 35h34M16 20l2 23M32 20l-2 23" />
   </>,
 )
+export const Map = sign(
+  <>
+    <path className="p" d="M3 10l14-5v34L3 44zM31 10l14-5v34l-14 5z" />
+    <path className="q" d="M17 5l14 5v34l-14-5z" />
+    <path className="line a" strokeWidth="2.5" strokeDasharray="1 5" d="M9 35q5-12 13-9t12-6" />
+    <path className="r" d="M35 25q-8-8-8-14a8 8 0 0 1 16 0q0 6-8 14z" />
+    <circle className="w" cx="35" cy="11" r="3" />
+  </>,
+)

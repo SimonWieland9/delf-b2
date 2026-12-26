@@ -40,7 +40,7 @@ export function LifeStage({ scene, className = '', talking, found }: { scene: Li
   )
 }
 
-const Progress = ({ index, total }: { index: number; total: number }) => (
+export const Progress = ({ index, total }: { index: number; total: number }) => (
   <div className="bar" role="progressbar" aria-label={t('Fortschritt')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}>
     <span style={{ inlineSize: `${(index / total) * 100}%` }} />
   </div>
@@ -152,7 +152,8 @@ function Model({ player, text, audio }: { player: Player; text: string; audio?: 
 
 interface BeatProps<Kind extends Beat['kind']> {
   beat: Extract<Beat, { kind: Kind }>
-  scene: LifeScene
+  /** Wer spricht. Bei einem Ausflug ist das der gerade besuchte Ort. */
+  scene: Pick<LifeScene, 'id' | 'who' | 'voice'>
   index: number
   player: Player
   hard: boolean
@@ -161,7 +162,7 @@ interface BeatProps<Kind extends Beat['kind']> {
   onNext: (points: number, total: number, free?: boolean) => void
 }
 
-const Next = ({ primary = true, onClick, children }: { primary?: boolean; onClick: () => void; children?: ReactNode }) => (
+export const Next = ({ primary = true, onClick, children }: { primary?: boolean; onClick: () => void; children?: ReactNode }) => (
   <div className="row end">
     <button className={primary ? 'primary' : ''} type="button" onClick={onClick}>
       {children || t('Weiter')}
@@ -170,7 +171,7 @@ const Next = ({ primary = true, onClick, children }: { primary?: boolean; onClic
   </div>
 )
 
-function Say({ beat, scene, index, player, hard, slot, onNext }: BeatProps<'say'>) {
+export function Say({ beat, scene, index, player, hard, slot, onNext }: BeatProps<'say'>) {
   const [writing, setWriting] = useState(false)
   const [text, setText] = useState('')
   const [answered, setAnswered] = useState(false)
@@ -223,7 +224,7 @@ function Say({ beat, scene, index, player, hard, slot, onNext }: BeatProps<'say'
   )
 }
 
-function Pick({ beat, scene, index, player, hard, onNext }: BeatProps<'pick'>) {
+export function PickOne({ beat, scene, index, player, hard, onNext }: BeatProps<'pick'>) {
   const [given, setGiven] = useState<number>()
   const choices = choicesOf(beat.options, `${scene.id}-${index}`)
   return (
@@ -245,7 +246,7 @@ function Pick({ beat, scene, index, player, hard, onNext }: BeatProps<'pick'>) {
   )
 }
 
-function Fork({ beat, scene, player, hard, onNext }: BeatProps<'fork'>) {
+export function Fork({ beat, scene, player, hard, onNext }: BeatProps<'fork'>) {
   const [way, setWay] = useState<number>()
   return (
     <>
@@ -356,7 +357,7 @@ function Read({ beat, scene, index, onNext }: BeatProps<'read'>) {
   )
 }
 
-const draftId = (scene: LifeScene, index: number) => `leben-${scene.id}-${index}`
+const draftId = (scene: Pick<LifeScene, 'id'>, index: number) => `leben-${scene.id}-${index}`
 
 function Write({ beat, scene, index, player, slot, onNext }: BeatProps<'write'>) {
   const { drafts } = useStore()
@@ -430,7 +431,7 @@ function Write({ beat, scene, index, player, slot, onNext }: BeatProps<'write'>)
 }
 
 /** Beim ersten Mal kommen die Wörter der Szene von selbst in die Karten, ausser sie stehen dort schon oder wurden entfernt. */
-function collect(words: Gloss[]) {
+export function collect(words: Gloss[]) {
   const { own } = getState()
   const known = new Set([...allVocab.map(({ fr }) => fr), ...own.map(({ fr }) => fr)])
   addOwn(words.filter(({ fr }) => !known.has(fr)))
@@ -554,7 +555,7 @@ export function LifeRun({ id }: { id: string }) {
       {beat.kind !== 'read' && beat.kind !== 'write' && <LifeStage scene={scene} className="small" talking={player.active !== null} found={run.index === beats.length - 1} />}
       <section className="turn" key={run.index}>
         {beat.kind === 'say' && <Say beat={beat} {...props} />}
-        {beat.kind === 'pick' && <Pick beat={beat} {...props} />}
+        {beat.kind === 'pick' && <PickOne beat={beat} {...props} />}
         {beat.kind === 'fork' && <Fork beat={beat} {...props} />}
         {beat.kind === 'hear' && <Hear beat={beat} {...props} />}
         {beat.kind === 'read' && <Read beat={beat} {...props} />}

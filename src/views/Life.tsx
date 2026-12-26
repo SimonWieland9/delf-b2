@@ -12,6 +12,7 @@ import { Avatar } from '../scenes/Avatar'
 import { workers } from '../scenes/places'
 import { Meter, skillLook, Tile } from './look'
 import { LifeStage } from './LifeRun'
+import { OutingHint } from './Outing'
 import { Pay } from './Pay'
 import { Back } from './ui'
 import { Wellbeing } from './Wellbeing'
@@ -202,6 +203,7 @@ export function Life() {
       <h1>{t('Alltag mit Cerise')}</h1>
       <p className="lead">{t('Jeden Tag passiert etwas, das du auf Französisch lösen musst. Alles davon hilft dir in der Prüfung.')}</p>
       <Today />
+      <OutingHint />
       <div className="board">
         <div>
           <Job />

@@ -1,4 +1,5 @@
 import { mockExams } from '../content'
+import { outings } from '../content/outings'
 import { stations } from '../content/route'
 import { daysToExam } from './goal'
 import { mockResult } from './forecast'
@@ -23,6 +24,7 @@ export function kilometres(entry: LogEntry): number {
       return entry.correct / 4
     case 'mission':
     case 'life':
+    case 'outing':
       return 40
     case 'talk':
     case 'revision':
@@ -234,6 +236,7 @@ export function badges(state: State, now = new Date()): Badge[] {
   const best = (test: (entry: LogEntry) => boolean) => log.filter(test).reduce((top, entry) => Math.max(top, entry.correct / entry.total), 0)
   const minutes = Math.floor(spokenSeconds(log) / 60)
   const stamps = new Set(log.filter((entry) => entry.kind === 'mission').map((entry) => entry.ref)).size
+  const souvenirs = new Set(log.filter((entry) => entry.kind === 'outing').map((entry) => entry.ref)).size
   // Ab drei Wochen Abstand gilt eine Karte als gefestigt.
   const strong = Object.values(state.cards).filter((stored) => stored.card.scheduled_days >= 21).length
   const fullDays = [...byDay(log).values()].filter((entries) => reached(goalsOf(entries)) === 3).length
@@ -251,6 +254,8 @@ export function badges(state: State, now = new Date()): Badge[] {
     { id: 'oral', title: 'Du tac au tac', text: 'Zwölf Übungen der Sprechwerkstatt', value: count('oral'), target: 12 },
     { id: 'life', title: 'La vie est belle', text: 'Zwölf Situationen aus dem Alltag gemeistert', value: new Set(log.filter((entry) => entry.kind === 'life').map((entry) => entry.ref)).size, target: 12 },
     { id: 'walk', title: 'Au grand air', text: 'Zwanzigmal mit Cerise spazieren', value: count('walk'), target: 20 },
+    { id: 'outings-6', title: 'Les poches pleines', text: 'Sechs Andenken von Ausflügen mitgebracht', value: souvenirs, target: 6 },
+    { id: 'outings-24', title: 'Le grand tour', text: 'Alle Ausflüge gemacht, mit Cerise und allein', value: souvenirs, target: outings.length },
     { id: 'revision', title: 'Cent fois sur le métier', text: 'Drei Texte selbst überarbeitet', value: count('revision'), target: 3 },
     {
       id: 'ear',

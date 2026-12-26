@@ -20,6 +20,7 @@
 .scene.mer { --sky: light-dark(#6fd6dc, #0f2647); --sky-low: light-dark(#d8f5ee, #265a7c); --far: light-dark(#74b7c9, #235072); --mid: light-dark(#5aa57a, #22535a); --near: light-dark(#34806a, #173f49); --water: light-dark(#1f73c9, #17306c); }
 .scene.brique { --stone: light-dark(#e98c78, #9a564f); --stone-shade: light-dark(#cf6a5b, #75403f); --sky: light-dark(#ffd1d8, #251b4a); --sky-low: light-dark(#fff0e4, #6b4176); --far: light-dark(#e9a9c1, #493468); --mid: light-dark(#4c9d86, #24505a); --near: light-dark(#2c7768, #193c48); --water: light-dark(#3f7fd0, #22336f); }
 .scene.sable { --sky: light-dark(#ffa94d, #2a1a44); --sky-low: light-dark(#ffe0a3, #7a4260); --far: light-dark(#f08a5b, #56325c); --mid: light-dark(#3d9a72, #2a5f56); --near: light-dark(#f4c877, #6d5240); --water: light-dark(#1d8fb8, #1c3f70); }
+.scene.nuit { --stone: #a58a62; --stone-shade: #7d6647; --white: #cfcbe0; --roof: #8f3f3a; --slate: #3e4670; --warm: #a2684a; --pop: #e2604a; --window: #ffd76a; --night: #121026; --glow: #f4f0ff; --sky: #141539; --sky-low: #443a78; --far: #2c2b62; --mid: #234f57; --near: #1c4650; --water: #20306e; }
 .scene > svg:first-child { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
 .scene .sun { fill: var(--glow); }
 .scene .far { fill: var(--far); }
@@ -104,3 +105,19 @@
 .tone-sun .sign { --a: #ffc93d; }
 .tone-plain .sign { --a: light-dark(#3a7bd0, #8dbcf5); }
 :is(.exam-parts, .page-head) .sign { --a: #ffc93d; --sign-paper: #ffffff; --sign-paper-shade: #cfd8ea; --sign-line: #17142c; }
+/* Sehenswürdigkeiten der Ausflüge */
+.scene .outside { fill: var(--outside, var(--sky)); }
+.scene .lila-fill { fill: light-dark(#8d5bd1, #7650b0); }
+.scene.nuit .cloud { fill: rgb(255 255 255 / 0.12); }
+.scene .flicker { animation: flicker 1.6s ease-in-out infinite alternate; }
+.scene .flicker:nth-of-type(2n) { animation-delay: -0.7s; }
+.scene g:nth-of-type(3n) > .flicker { animation-delay: -1.1s; }
+.scene .puff { animation: puff 3.5s ease-in-out infinite alternate; }
+.scene .spark { animation: orbit 1.4s linear infinite; }
+.scene .beams { animation: sway 7s ease-in-out infinite alternate; transform-origin: 260px 176px; }
+.scene .shine-soft { animation: peek 3s ease-in-out infinite alternate; }
+@keyframes flicker { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes puff { from { opacity: 0.25; transform: translateY(3px); } to { opacity: 0.8; transform: translateY(-3px); } }
+@keyframes orbit { from { transform: translateX(-420px); } to { transform: translateX(420px); } }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes peek { from { transform: translateY(3px); } to { transform: translateY(0); } }
