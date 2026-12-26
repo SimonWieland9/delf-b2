@@ -1,39 +1,16 @@
-import {
-  AudioLines,
-  Blocks,
-  Bookmark,
-  Dices,
-  BookOpen,
-  GraduationCap,
-  Headphones,
-  Languages,
-  Layers,
-  ListChecks,
-  MessagesSquare,
-  Mic,
-  NotebookPen,
-  PawPrint,
-  PenLine,
-  Repeat2,
-  Ruler,
-  Search,
-  Sparkles,
-  SpellCheck,
-  Stamp as StampIcon,
-  type LucideIcon,
-} from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { locale, type Text } from '../i18n'
 import type { Step } from '../lib/plan'
 import type { Skill } from '../lib/types'
 import { Cherries, Dog } from '../scenes/Friends'
+import { AudioLines, Blocks, Bookmark, Dices, BookOpen, GraduationCap, Headphones, Languages, Layers, ListChecks, MessagesSquare, Mic, NotebookPen, PawPrint, PenLine, Repeat2, Ruler, Search, Sparkles, SpellCheck, Stamp as StampIcon, type Sign } from '../scenes/signs'
 
 /** Farbe je Prüfungsteil, dazu Sonne für Spiele und Neutral für den Rest */
 export type Tone = 'listening' | 'reading' | 'writing' | 'speaking' | 'sun' | 'plain'
 
 interface Area {
   title: Text
-  icon: LucideIcon
+  icon: Sign
   tone: Tone
 }
 
@@ -54,7 +31,7 @@ export const areas = {
 
 export type AreaId = keyof typeof areas
 
-export const stepLook: Record<Step['kind'], { icon: LucideIcon; tone: Tone }> = {
+export const stepLook: Record<Step['kind'], { icon: Sign; tone: Tone }> = {
   review: { icon: Layers, tone: 'sun' },
   new: { icon: Sparkles, tone: 'sun' },
   listening: areas.hoeren,
@@ -71,7 +48,7 @@ export const stepLook: Record<Step['kind'], { icon: LucideIcon; tone: Tone }> = 
   life: { icon: PawPrint, tone: 'speaking' },
 }
 
-export const skillLook: Record<Skill, { icon: LucideIcon; tone: Tone }> = {
+export const skillLook: Record<Skill, { icon: Sign; tone: Tone }> = {
   listening: areas.hoeren,
   reading: areas.lesen,
   writing: areas.schreiben,
@@ -82,7 +59,7 @@ export const skillLook: Record<Skill, { icon: LucideIcon; tone: Tone }> = {
 }
 
 /** Farbiges Feld mit Symbol */
-export const Tile = ({ icon: Icon, tone }: { icon: LucideIcon; tone: Tone }) => (
+export const Tile = ({ icon: Icon, tone }: { icon: Sign; tone: Tone }) => (
   <span className={`tile tone-${tone}`} aria-hidden="true">
     <Icon />
   </span>

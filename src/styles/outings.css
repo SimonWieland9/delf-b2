@@ -45,7 +45,7 @@
 .outings .sight > svg { transition: scale 0.5s var(--ease); }
 .outings h2 { margin-block: 0.15rem 0.3rem; }
 .outings p { margin-block-end: 0.6rem; color: var(--soft); }
-.outings .company { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--brand); font-weight: 650; }
+.outings .company { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--brand); font-weight: 600; }
 .brought { display: inline-flex; align-items: center; gap: 0.5rem; margin-block-start: 0.6rem; font-weight: 600; }
 .brought .souvenir { inline-size: 2.4rem; }
 .stopovers { list-style: none; padding: 0; margin-block: 0 1rem; display: grid; gap: 0.35rem; font-weight: 600; }
@@ -59,12 +59,12 @@
 .keepsake > .souvenir { display: block; inline-size: 6rem; margin: -3.4rem auto 0.4rem; position: relative; filter: drop-shadow(0 3px 0 light-dark(#fffdf7, #2a2638)); animation: unpack 0.7s var(--spring) 0.3s backwards; }
 @keyframes unpack { from { scale: 0; rotate: -40deg; } }
 .keepsake figcaption { display: grid; gap: 0.15rem; padding: 0 0.6rem 0.4rem; text-align: center; }
-.keepsake strong { font: 650 1.2rem/1.2 var(--display); }
+.keepsake strong { font: 700 1.2rem/1.2 var(--display); }
 
 .route li { display: flex; flex-direction: column; }
 .route li > :first-child { flex: 1; block-size: auto; }
-.route li > .outing-link, .route li > .outing-link:hover { flex-direction: row; align-items: center; gap: 0.6rem; block-size: auto; padding: 0.5rem 0.9rem; background: none; box-shadow: none; border-radius: 0; rotate: none; translate: none; color: var(--brand); }
-.outing-link strong { flex: 1; font-weight: 650; }
+.route li > .outing-link, .route li > .outing-link:hover { flex-direction: row; align-items: center; gap: 0.6rem; block-size: auto; padding: 0.7rem 0 0; background: none; box-shadow: none; border-radius: 0; rotate: none; translate: none; color: var(--brand); }
+.outing-link strong { flex: 1; font-weight: 600; }
 .outing-link:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 .finds { display: flex; gap: 0.2rem; }
 .finds .souvenir { display: block; inline-size: 2.1rem; }
@@ -81,5 +81,5 @@
 .outing-hint .scene { aspect-ratio: 16 / 10; border-radius: 0.7rem; }
 .outing-hint > span { display: grid; gap: 0.2rem; }
 .outing-hint small { color: var(--soft); font-size: 0.95rem; }
-.outing-hint strong { font: 650 1.15rem/1.2 var(--display); }
+.outing-hint strong { font: 700 1.15rem/1.2 var(--display); }
 .outing-hint:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }

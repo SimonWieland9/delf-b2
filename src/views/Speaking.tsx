@@ -1,4 +1,4 @@
-import { GraduationCap, Play, Timer } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { language, t, tc, type Text } from '../i18n'
 import { allSpeaking } from '../content'
@@ -17,6 +17,7 @@ import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Countdown, Done, PlayButton, Playback, PlayerError, Recorder, Restart, useStart } from './ui'
+import { GraduationCap, Timer } from '../scenes/signs'
 
 // Bausteine ------------------------------------------------------------------
 

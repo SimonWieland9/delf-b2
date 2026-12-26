@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, X, type LucideIcon } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { outingById } from './content/outings'
@@ -51,8 +51,9 @@ import { WeakRun } from './views/Weak'
 import { DiceRun, FormsRun, TimeRun, VerbHub, VerbPage } from './views/Verbs'
 import { atelier, atelierExit, WritingHome } from './views/atelier'
 import { ModelPage, WritingPage, WritingRun } from './views/Writing'
+import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, type Sign } from './scenes/signs'
 
-const pages: { id: string; label: Text; icon: LucideIcon }[] = [
+const pages: { id: string; label: Text; icon: Sign }[] = [
   { id: 'heute', label: 'Heute', icon: House },
   { id: 'ueben', label: 'Üben', icon: Dumbbell },
   { id: 'reise', label: 'Reise', icon: Compass },

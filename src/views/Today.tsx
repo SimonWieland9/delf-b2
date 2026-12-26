@@ -1,4 +1,4 @@
-import { Check, ChevronRight, GraduationCap, HeartPulse, Layers, Mic, Play, RefreshCw, Search, Smartphone, Target, Volume2, VolumeX } from 'lucide-react'
+import { ChevronRight, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react'
 import { useReducer, useState } from 'react'
 import { t, type Text } from '../i18n'
 import { mockExams } from '../content'
@@ -24,6 +24,7 @@ import { sections } from './Placement'
 import { countdown } from './Progress'
 import { RoomCard } from './Room'
 import { TourCard } from './Tour'
+import { Check, GraduationCap, HeartPulse, Layers, Mic, Search, Smartphone, Target } from '../scenes/signs'
 
 const weekdays: Text[] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 

@@ -1,4 +1,4 @@
-import { Headphones, LifeBuoy, Play, Square, Timer } from 'lucide-react'
+import { Headphones, Play, Square } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { t, tc, type Text } from '../i18n'
 import { allListening } from '../content'
@@ -9,6 +9,7 @@ import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
 import { countCorrect, Questions, type Answers } from './Questions'
 import { Back, Done, Equalizer, Glosses, PlayButton, PlayerError, Restart, SubmitButton, useStart } from './ui'
+import { LifeBuoy, Timer } from '../scenes/signs'
 
 export const speakers: Record<string, Text> = { claire: 'Frau 1', julie: 'Frau 2', marc: 'Mann 1', paul: 'Mann 2' }
 

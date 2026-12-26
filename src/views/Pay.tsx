@@ -1,4 +1,3 @@
-import { Clock3 } from 'lucide-react'
 import { useState } from 'react'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
 import { grammarTopics } from '../content/grammar'
@@ -29,7 +28,6 @@ const length = (minutes: number) =>
 
 const Time = ({ from, to = from }: { from: number; to?: number }) => (
   <span className="time">
-    <Clock3 aria-hidden="true" />
     {from === to ? length(to) : t('{from} bis {to} Min.', { from, to })}
   </span>
 )
