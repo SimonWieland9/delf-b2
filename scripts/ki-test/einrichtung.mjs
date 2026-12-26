@@ -20,6 +20,9 @@ await call('Konto löschen', '/rest/v1/rpc/konto_loeschen', { method: 'POST', bo
 // Erwartet: 42501
 await call('Datenauskunft', '/rest/v1/rpc/meine_daten', { method: 'POST', body: '{}' })
 await call('Aufräumen gesperrt', '/rest/v1/rpc/aufraeumen', { method: 'POST', body: '{}' })
+// Erwartet: 42501. PGRST205 heisst: Die neue Verteilung aus korrektur.sql fehlt.
+await call('Verteilung gesperrt', '/rest/v1/korrektur_regeln?select=*', { method: 'GET' })
+await call('Vorrang gesperrt', '/rest/v1/korrektur_vorrang?select=*', { method: 'GET' })
 
 // Öffentliche Einstellungen der Anmeldung
 const settings = await (await fetch(`${url}/auth/v1/settings`, { headers: { apikey } })).json()

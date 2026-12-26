@@ -84,12 +84,12 @@ export const account = {
     'Si la réponse ne te convient pas, tu peux t’adresser au Préposé fédéral à la protection des données ou, dans l’UE, à l’autorité de ton pays :',
   'Bist du unter 16, frag bitte zuerst deine Eltern, bevor du ein Konto erstellst oder die KI verwendest.':
     'Si tu as moins de 16 ans, demande d’abord l’accord de tes parents avant de créer un compte ou d’utiliser l’IA.',
-  'Stand: 25. Dezember 2026. Ändert sich etwas Wichtiges, steht es hier.':
-    'Version du 25 décembre 2026. Tout changement important sera indiqué ici.',
+  'Stand: 26. Dezember 2026. Ändert sich etwas Wichtiges, steht es hier.':
+    'Version du 26 décembre 2026. Tout changement important sera indiqué ici.',
   'Zum Profil': 'Aller au profil',
   'Wer ist verantwortlich?': 'Qui est responsable ?',
-  'Simon Wieland in der Schweiz betreibt die Seite privat und gratis. Für Fragen und Wünsche zu deinen Daten schreibst du ihm dort, wo du den Link bekommen hast.':
-    'Simon Wieland, en Suisse, gère ce site à titre privé et gratuitement. Pour toute question ou demande sur tes données, écris-lui là où tu as reçu le lien.',
+  'Simon Wieland in der Schweiz betreibt die Seite privat und gratis. Für Fragen und Wünsche zu deinen Daten schreibst du ihm:':
+    'Simon Wieland, en Suisse, gère ce site à titre privé et gratuitement. Pour toute question ou demande sur tes données, écris-lui :',
   'Die Daten dienen nur dazu, dass du hier lernen kannst. Es gibt keine Werbung, keine Besuchsstatistik und keinen Verkauf von Daten.':
     'Les données servent uniquement à te permettre d’apprendre ici. Il n’y a ni publicité, ni statistiques de visite, ni vente de données.',
   'Ohne Konto': 'Sans compte',

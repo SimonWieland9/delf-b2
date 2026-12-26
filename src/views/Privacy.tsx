@@ -5,14 +5,9 @@ import { getState, setSettings, useStore } from '../lib/store'
 import { myData, useSync } from '../lib/sync'
 import { download } from './ui'
 
+const contact = 'simonwieland9@gmail.com'
+
 const parts: { title: Text; text: Text[] }[] = [
-  {
-    title: 'Wer ist verantwortlich?',
-    text: [
-      'Simon Wieland in der Schweiz betreibt die Seite privat und gratis. Für Fragen und Wünsche zu deinen Daten schreibst du ihm dort, wo du den Link bekommen hast.',
-      'Die Daten dienen nur dazu, dass du hier lernen kannst. Es gibt keine Werbung, keine Besuchsstatistik und keinen Verkauf von Daten.',
-    ],
-  },
   {
     title: 'Ohne Konto',
     text: [
@@ -107,6 +102,14 @@ export function Privacy() {
     <div className="tour privacy">
       <h1>{t('Datenschutz')}</h1>
       <Choices />
+      <section>
+        <h2>{t('Wer ist verantwortlich?')}</h2>
+        <p>
+          {t('Simon Wieland in der Schweiz betreibt die Seite privat und gratis. Für Fragen und Wünsche zu deinen Daten schreibst du ihm:')}{' '}
+          <a href={`mailto:${contact}`}>{contact}</a>
+        </p>
+        <p>{t('Die Daten dienen nur dazu, dass du hier lernen kannst. Es gibt keine Werbung, keine Besuchsstatistik und keinen Verkauf von Daten.')}</p>
+      </section>
       {parts.map(({ title, text }) => (
         <section key={title}>
           <h2>{t(title)}</h2>
@@ -162,7 +165,7 @@ export function Privacy() {
         </p>
         <p>{t('Bist du unter 16, frag bitte zuerst deine Eltern, bevor du ein Konto erstellst oder die KI verwendest.')}</p>
       </section>
-      <p className="hint">{t('Stand: 25. Dezember 2026. Ändert sich etwas Wichtiges, steht es hier.')}</p>
+      <p className="hint">{t('Stand: 26. Dezember 2026. Ändert sich etwas Wichtiges, steht es hier.')}</p>
       <a className="button" href="#/profil">
         {t('Zum Profil')}
       </a>
