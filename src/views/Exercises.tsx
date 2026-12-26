@@ -7,6 +7,7 @@ import { hasAudio } from '../lib/audio'
 import { complete, voiceFor } from '../lib/audio-key'
 import { verbTask } from '../lib/conjugation'
 import { Rating } from '../lib/schedule'
+import { shuffle } from '../lib/shuffle'
 import { addErrors, forgiveTypo, gradeCard, getState, logCard, type State } from '../lib/store'
 import { recipes, tenseNames } from '../lib/tenses'
 import type { Skill } from '../lib/types'
@@ -193,6 +194,8 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
 
   const exercise = queue[position]
   const isRepeat = position >= first.length
+  // Neu gemischt bei jeder Aufgabe, auch beim zweiten Versuch: Der Platz soll nichts verraten.
+  const options = useMemo(() => exercise?.options && shuffle(exercise.options), [exercise, position])
 
   useEffect(() => {
     if (result) next.current?.focus()
@@ -203,7 +206,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
   useEffect(() => {
     const choose = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      const option = exercise?.options?.[Number(event.key) - 1]
+      const option = options?.[Number(event.key) - 1]
       if (option && !result) submit(option)
     }
     addEventListener('keydown', choose)
@@ -310,9 +313,9 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
         )}
         {exercise.written && <p className="hint">{t('So hast du es geschrieben: «{wrong}». Schreib es richtig.', { wrong: exercise.written })}</p>}
 
-        {exercise.options ? (
+        {options ? (
           <div className="options">
-            {exercise.options.map((option, index) => (
+            {options.map((option, index) => (
               <button
                 key={option}
                 type="button"

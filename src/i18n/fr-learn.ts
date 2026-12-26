@@ -22,7 +22,7 @@ export const learnContent: Record<string, string> = {
   'Du hast 22, 20, 18 und 4 Punkte. Hast du bestanden?': 'Tu as 22, 20, 18 et 4 points. As-tu réussi ?',
   'Die Summe reicht, aber jeder Teil braucht mindestens 5 Punkte. Lass also nie einen Teil ganz links liegen.':
     'Le total suffit, mais il faut au moins 5 points dans chaque épreuve. Ne néglige donc jamais complètement une épreuve.',
-  'Ja, es sind 64 Punkte': 'Oui, cela fait 64 points',
+  'Ja, es sind zusammen 64 Punkte': 'Oui, cela fait 64 points au total, donc assez',
   'Nein, ein Teil liegt unter 5': 'Non, une épreuve est en dessous de 5',
   'Welche Dokumente hörst du nur einmal?': 'Quels documents n’entends-tu qu’une fois ?',
   'Die drei kurzen Dokumente der Übung 3 laufen einmal. Darum liest du dort die Fragen besonders genau vorher.':
@@ -37,7 +37,7 @@ export const learnContent: Record<string, string> = {
   'Die Antworten im Kopf nochmals durchgehen': 'Repasser les réponses dans sa tête',
   'In der Antwort steht «trop cher». Worauf horchst du?': 'La réponse dit « trop cher ». Que guettes-tu ?',
   'Die richtige Antwort sagt meist dasselbe mit anderen Wörtern.': 'La bonne réponse dit le plus souvent la même chose avec d’autres mots.',
-  'Nur auf «trop cher»': 'Seulement « trop cher »',
+  'Nur auf genau diese zwei Wörter': 'Seulement ces deux mots exacts',
   'Auch auf «hors de prix»': 'Aussi « hors de prix »',
   'Beim ersten Hören verpasst du Frage 3. Was tust du?': 'À la première écoute, tu manques la question 3. Que fais-tu ?',
   'Beim zweiten Hören schliesst du die Lücke. Wer stehen bleibt, verpasst auch die nächste Antwort.':
@@ -72,7 +72,7 @@ export const learnContent: Record<string, string> = {
   'Im nächsten Text warten leichtere Punkte. Für die offenen Fragen hast du am Schluss noch 5 Minuten.':
     'Des points plus faciles t’attendent dans le texte suivant. À la fin, il te reste 5 minutes pour les questions ouvertes.',
   'Notieren und zum nächsten Text gehen': 'Les noter et passer au texte suivant',
-  'Bleiben, bis alles gelöst ist': 'Rester jusqu’à ce que tout soit résolu',
+  'Beim Text bleiben, bis alles gelöst ist': 'Rester sur ce texte jusqu’à ce que tout soit résolu',
   'Eine Antwort stimmt, betrifft aber nur den zweiten Absatz. Ist sie die Hauptaussage?':
     'Une réponse est juste, mais ne concerne que le deuxième paragraphe. Est-ce l’idée principale ?',
   'Die Hauptaussage muss zum ganzen Text passen. Solche halb richtigen Antworten sind die häufigste Falle.':
@@ -82,7 +82,7 @@ export const learnContent: Record<string, string> = {
   'Was bedeutet «incontournable»?': 'Que signifie « incontournable » ?',
   'In «contourner» steckt «tour»: um etwas herumgehen. «In-» verneint, «-able» heisst, dass man es tun kann.':
     'Dans « contourner », il y a « tour » : faire le tour de quelque chose. « In- » exprime la négation, « -able » ce qu’on peut faire.',
-  'unmöglich zu zählen': 'impossible à compter',
+  'etwas, was man unmöglich zählen kann': 'ce qu’il est impossible de compter',
   'etwas, worum man nicht herumkommt': 'ce qu’on ne peut pas éviter',
   'Wo im Beitrag steht oft die eigentliche Position?': 'Où se trouve souvent la vraie position dans une intervention ?',
   'Viele beginnen mit einem Zugeständnis und sagen erst danach, was sie wirklich denken.':
@@ -92,7 +92,7 @@ export const learnContent: Record<string, string> = {
   '«Cette personne émet des réserves.» Zu wem passt das?': '« Cette personne émet des réserves. » À qui cela correspond-il ?',
   '«Émettre des réserves» heisst Vorbehalte äussern. Im Beitrag findest du dann etwa «à condition que» oder «encore faut-il que».':
     '« Émettre des réserves » veut dire exprimer des doutes. Dans l’intervention, tu trouveras par exemple « à condition que » ou « encore faut-il que ».',
-  'Zu jemandem, der begeistert ist': 'À quelqu’un d’enthousiaste',
+  'Zu jemandem, der von der Sache begeistert ist': 'À quelqu’un qui est vraiment enthousiasmé par le projet',
   'Zu jemandem, der nicht ganz überzeugt ist': 'À quelqu’un qui n’est pas tout à fait convaincu',
   '«Certes, c’est pratique, mais je n’y crois pas.» Dafür oder dagegen?': '« Certes, c’est pratique, mais je n’y crois pas. » Pour ou contre ?',
   'Nach «certes» kommt das Zugeständnis, nach «mais» die Meinung. Nur die Meinung zählt.':

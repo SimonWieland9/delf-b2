@@ -1,9 +1,10 @@
 import { ArrowRight, Lightbulb } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { grammarTopics } from '../content/grammar'
 import type { LessonQuestion } from '../content/lesson-quiz'
 import { theory } from '../content/theory'
 import { t, tc } from '../i18n'
+import { shuffle } from '../lib/shuffle'
 import { logResult, useStore } from '../lib/store'
 import { Dog, Thumb } from '../scenes/Friends'
 import { Prompt } from './Exercises'
@@ -52,9 +53,10 @@ export function Choice({
   /** Übersetzt die Antworten. Ohne Angabe sind sie französischer Lernstoff. */
   label?: (option: string) => string
 }) {
+  const mixed = useMemo(() => shuffle(options), [options])
   return (
     <div className="options three">
-      {options.map((option) => (
+      {mixed.map((option) => (
         <button
           key={option}
           type="button"

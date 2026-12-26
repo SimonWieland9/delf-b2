@@ -89,7 +89,7 @@ export const marked = [
   'Vous êtes {une magicienne|un magicien} ! Vous devriez apprendre ça aux jeunes. Qu’est-ce qui fait {une bonne infirmière|un bon infirmier}, à votre avis ?',
   '{Madame|Monsieur} ? C’est Milo, de la chambre neuf. J’ai trop faim ! Juste un tout petit biscuit ?',
   'Bonjour Madame Zurcher,\nJe viens de voir le planning du mois de mars et je constate que je suis {inscrite|inscrit} le samedi 20. Or, j’avais demandé congé ce jour-là, dès le mois de décembre, car je passe un examen de français.\nSelon le règlement, les examens sont prioritaires. Vous trouverez ci-joint l’attestation du centre d’examen. Afin de ne pas compliquer votre travail, j’en ai déjà parlé avec Claire : elle serait d’accord pour échanger ce samedi contre le dimanche 28.\nPourriez-vous me confirmer que ce changement vous convient ?\nJe vous remercie d’avance et vous adresse mes meilleures salutations.',
-  '*Je m’y suis {préparée|préparé} depuis trois mois.',
+  '*Je m’en suis {préparée|préparé} depuis trois mois.',
   'D’abord, j’ai envie de comprendre les gens d’ici, pas seulement leurs mots, mais aussi leurs blagues. Ensuite, un diplôme m’ouvrirait des portes. Je me souviens du jour où une patiente m’a dit qu’elle avait oublié que le français n’était pas ma langue maternelle. Ça m’a {portée|porté} pendant des semaines.',
   '{Chère Madame|Cher Monsieur}, quel plaisir ! Vous avez vu nos nouvelles fleurs devant la mairie ?',
   'Tu es journaliste : tu restes {indépendante|indépendant}, mais {correcte|correct}. Quelle réponse convient ?',

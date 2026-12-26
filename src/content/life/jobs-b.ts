@@ -166,7 +166,7 @@ export const jobScenesB = scenes([
           ['julie', 'Je conseille plutôt une petite habitude quotidienne, par exemple laisser son téléphone hors de la chambre.'],
         ],
         q('Que pense-t-elle d’une journée sans écran ?', ['C’est sympathique, mais peu durable.', 'C’est la meilleure solution.', 'C’est dangereux.'], 'l’effet disparaît aussitôt', '«Amusant, mais …»: Sie findet es nett, der Effekt hält aber nicht an.'),
-        q('Qu’est-ce qu’elle recommande ?', ['Dormir sans téléphone dans la chambre.', 'Limiter l’écran à une heure par jour.', 'Supprimer les écrans le week-end.'], 'laisser son téléphone hors de la chambre', 'Die Stunde kommt nur als Beispiel für das Problem am Abend vor.'),
+        q('Qu’est-ce qu’elle recommande ?', ['Dormir sans téléphone dans la chambre.', 'Limiter l’écran à une heure par jour.', 'Supprimer tous les écrans pendant le week-end.'], 'laisser son téléphone hors de la chambre', 'Die Stunde kommt nur als Beispiel für das Problem am Abend vor.'),
       ),
       say(
         'Et vous, alors, cette journée sans écran, comment l’avez-vous vécue ?',
@@ -223,7 +223,7 @@ export const jobScenesB = scenes([
       pick(
         'Et je devrai payer un supplément, je suppose ?',
         'C’est gratuit, bien sûr. Quelle réponse est correcte et rassurante ?',
-        ['Absolument pas, Madame, c’est à nos frais.', 'Absolument, Madame, c’est à nos frais.', 'Absolument pas, Madame, c’est à vos frais.'],
+        ['Absolument pas, Madame, c’est à nos frais.', 'Absolument, Madame, c’est à nos frais.', 'Absolument, Madame, c’est à vos frais.'],
         '«Absolument» allein heisst ja, «absolument pas» heisst auf keinen Fall. «À nos frais»: Wir bezahlen.',
       ),
       fork(
@@ -364,7 +364,7 @@ export const jobScenesB = scenes([
         'Extrait d’un magazine professionnel',
         '« Réutilisez vos serviettes, sauvez la planète ! » Ce message, tous les voyageurs le connaissent. Mais il convainc de moins en moins. Beaucoup y voient surtout une façon, pour l’hôtel, de faire des économies. Certains établissements ont donc changé de méthode : au lieu de donner des leçons, ils partagent les bénéfices. Ainsi, une auberge du Jura offre une boisson à chaque client qui renonce au ménage quotidien. Résultat : six clients sur dix acceptent, contre deux sur dix auparavant. Reste une critique, formulée par les syndicats : moins de ménage, c’est aussi moins d’heures de travail pour le personnel.',
         q('Pourquoi le message sur les serviettes ne fonctionne-t-il plus bien ?', ['Les clients pensent que l’hôtel veut surtout économiser.', 'Les clients ne comprennent pas le texte.', 'Les clients préfèrent des serviettes neuves.'], 'Beaucoup y voient surtout une façon, pour l’hôtel, de faire des économies', '«Y voir une façon de» heisst: es als Mittel zu etwas auffassen. Sie misstrauen dem Motiv.'),
-        q('Quel problème les syndicats soulèvent-ils ?', ['Les employés pourraient perdre des heures.', 'Les employés travailleraient trop.', 'Les boissons coûtent trop cher.'], 'c’est aussi moins d’heures de travail pour le personnel', 'Weniger Putzen heisst weniger Arbeitsstunden, also weniger Lohn.'),
+        q('Quel problème les syndicats soulèvent-ils ?', ['Les employés pourraient perdre des heures.', 'Les employés travailleraient trop.', 'Les boissons offertes coûtent trop cher à l’hôtel.'], 'c’est aussi moins d’heures de travail pour le personnel', 'Weniger Putzen heisst weniger Arbeitsstunden, also weniger Lohn.'),
       ),
       say(
         'Alors, cet article, qu’est-ce qu’il dit ? Et qu’est-ce que vous en retenez pour nous ?',
@@ -381,7 +381,7 @@ export const jobScenesB = scenes([
       pick(
         'Vous pensez à tout. Commençons le petit mot. Quelle première phrase préférez-vous ?',
         'D’après l’article, laquelle évite de donner une leçon ?',
-        ['Aujourd’hui, pas de ménage ? Nous vous offrons le café !', 'Vous devez penser à la planète et garder vos serviettes.', 'Un client responsable ne change pas de serviette.'],
+        ['Aujourd’hui, pas de ménage ? Nous vous offrons le café !', 'Vous devez penser à la planète et garder vos serviettes.', 'Un client responsable ne change pas de serviette tous les matins.'],
         '«Vous devez» und «un client responsable» belehren. Der erste Satz bietet etwas an, so wie es der Artikel empfiehlt.',
       ),
       write(

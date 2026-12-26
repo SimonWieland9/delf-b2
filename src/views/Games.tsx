@@ -4,17 +4,12 @@ import { errorHunts } from '../content/hunt'
 import { allVocab, confusable } from '../content/vocab'
 import { checkAnswer } from '../lib/answer'
 import { nextOrder, perHunt } from '../lib/rounds'
+import { shuffle } from '../lib/shuffle'
 import type { ErrorHunt } from '../lib/types'
 import { logResult, useStore } from '../lib/store'
 import { Thumb } from '../scenes/Friends'
 import { AccentKeys } from './Exercises'
 import { Back, Done, useStart } from './ui'
-
-export const shuffle = <T,>(list: T[]): T[] =>
-  list
-    .map((value) => ({ value, order: Math.random() }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ value }) => value)
 
 // Fehlerjagd -----------------------------------------------------------------
 

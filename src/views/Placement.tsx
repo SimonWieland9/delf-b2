@@ -7,6 +7,7 @@ import { checkAnswer } from '../lib/answer'
 import { stopAudio } from '../lib/audio'
 import { voiceFor } from '../lib/audio-key'
 import { nextPlacementItem, type Answered } from '../lib/placement'
+import { shuffle } from '../lib/shuffle'
 import { skillLabels } from '../lib/profile'
 import { logResult, update, useStore, type PlacementResult } from '../lib/store'
 import type { Level, Skill, TextExercise } from '../lib/types'
@@ -131,6 +132,7 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
   const [answered, setAnswered] = useState<Answered[]>([])
   const [value, setValue] = useState('')
   const item = nextItem(answered)
+  const options = useMemo(() => item?.options && shuffle(item.options), [item])
   if (!item) return null
 
   function answer(given: string) {
@@ -148,9 +150,9 @@ function GrammarTest({ onDone }: { onDone: () => void }) {
     <section className="exercise">
       <p className="meta">{t('Aufgabe {number}, höchstens 36', { number: answered.length + 1 })}</p>
       <Prompt text={item.prompt} filled={value} />
-      {item.options ? (
+      {options ? (
         <div className="options">
-          {item.options.map((option) => (
+          {options.map((option) => (
             <button key={option} type="button" lang="fr" onClick={() => answer(option)}>
               {option}
             </button>
