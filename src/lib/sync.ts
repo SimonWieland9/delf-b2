@@ -5,6 +5,7 @@ import { changeOwner, forgetOwner, getOwner, ownerChanged, shelve } from './acco
 import { CorrectionError, setAsk, type Ask } from './ai'
 import { dropBackups } from './backup'
 import { mergeStates, sameState } from './merge'
+import { buildReport } from './report'
 import { closeStore, getState, isEmptyState, onUpdate, parseState, replaceState } from './store'
 
 const url: string = import.meta.env.VITE_SUPABASE_URL ?? ''
@@ -76,6 +77,7 @@ async function run(db: SupabaseClient, user: string) {
       await exchange(db, user)
     } while (again && signedIn)
     if (signedIn) setStatus('synced')
+    void uploadReport(db, user)
   } catch {
     if (signedIn) setStatus('failed')
   }
@@ -89,6 +91,68 @@ export async function syncNow(): Promise<void> {
   if (running) again = true
   else running = run(client, user).finally(() => (running = null))
   return running
+}
+
+// Wochenbericht --------------------------------------------------------------
+
+/** Eintrag auf dem Server. Er allein entscheidet, ob geteilt wird, deshalb steht im Lernstand nichts davon. */
+export interface Sharing {
+  code: string
+  seit: string
+  gelesen: string | null
+}
+const sharingFields = 'code, seit, gelesen'
+/** null: ausgeschaltet. `failed`: Der Server hat nicht geantwortet. */
+let sharing: Sharing | null | 'loading' | 'failed' = 'loading'
+let uploaded = 0
+
+function setSharing(next: typeof sharing) {
+  sharing = next
+  listeners.forEach((listener) => listener())
+}
+
+export function useSharing() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => sharing,
+  )
+}
+
+export async function loadSharing() {
+  const user = getOwner()?.id
+  if (!client || !signedIn || !user) return
+  const { data, error } = await client.from('wochenbericht').select(sharingFields).eq('user_id', user).maybeSingle()
+  if (!error) setSharing(data)
+  else if (sharing === 'loading') setSharing('failed')
+}
+
+/** Bringt die geteilten Zahlen auf den neusten Stand, höchstens alle fünf Minuten und beim Verlassen der Seite. */
+async function uploadReport(db: SupabaseClient, user: string) {
+  if (sharing === 'loading' || sharing === 'failed') await loadSharing()
+  if (!sharing || typeof sharing === 'string' || !signedIn || ownerChanged()) return
+  if (document.visibilityState === 'visible' && Date.now() - uploaded < 5 * 60_000) return
+  // Auf einem anderen Gerät ausgeschaltet: Dann gibt es keine Zeile mehr, und nichts wird gespeichert.
+  const { data, error } = await db.from('wochenbericht').update({ zahlen: buildReport(getState()) }).eq('user_id', user).select(sharingFields)
+  if (error) return
+  uploaded = Date.now()
+  setSharing(data[0] ?? null)
+}
+
+/** Schaltet den Wochenbericht ein oder aus. Beim Ausschalten sind Zahlen und Code sofort gelöscht. */
+export async function setReportShared(on: boolean): Promise<boolean> {
+  const user = getOwner()?.id
+  if (!client || !signedIn || !user) return false
+  const table = client.from('wochenbericht')
+  const { error } = on ? await table.insert({ zahlen: buildReport(getState()) }) : await table.delete().eq('user_id', user)
+  // 23505: schon auf einem anderen Gerät eingeschaltet
+  if (error && error.code !== '23505') return false
+  uploaded = 0
+  if (!on) setSharing(null)
+  else await loadSharing()
+  return true
 }
 
 /** Merkt sich bis zum Klick auf die Bestätigungsmail, wer den Lernstand ohne Konto mitnimmt. Gehört zum Gerät, deshalb ohne «delf-b2» am Anfang. */

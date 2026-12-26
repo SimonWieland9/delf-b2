@@ -39,6 +39,39 @@ $$;
 revoke all on function public.konto_loeschen() from public, anon;
 grant execute on function public.konto_loeschen() to authenticated;
 
+-- Wochenbericht: Zahlen zum Fortschritt, die jemand freiwillig teilt. Die Zeile gibt es nur, solange der Schalter unter «Datenschutz» an ist.
+create table if not exists public.wochenbericht (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  -- Wer diesen Code hat, kann die Zahlen lesen. Ein neuer Eintrag bekommt einen neuen Code.
+  code text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  zahlen jsonb not null check (jsonb_typeof(zahlen) = 'object' and length(zahlen::text) < 20000),
+  seit timestamptz not null default now(),
+  gelesen timestamptz
+);
+
+alter table public.wochenbericht enable row level security;
+
+revoke all on public.wochenbericht from anon, authenticated;
+grant select, delete, insert (zahlen), update (zahlen) on public.wochenbericht to authenticated;
+
+drop policy if exists "Eigenen Wochenbericht verwalten" on public.wochenbericht;
+create policy "Eigenen Wochenbericht verwalten" on public.wochenbericht
+  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Liest die Zahlen zu einem Code, ohne Anmeldung und ohne zu sagen, wem sie gehören. Merkt sich den Zeitpunkt für die Anzeige in der App.
+create or replace function public.wochenbericht_lesen(mein_code text)
+returns jsonb
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.wochenbericht set gelesen = now() where code = mein_code
+  returning jsonb_build_object('seit', seit, 'zahlen', zahlen);
+$$;
+
+revoke all on function public.wochenbericht_lesen(text) from public;
+grant execute on function public.wochenbericht_lesen(text) to anon, authenticated;
+
 -- Alles, was über das eigene Konto gespeichert ist, für die Auskunft auf der Seite «Datenschutz».
 create or replace function public.meine_daten()
 returns jsonb
@@ -61,6 +94,9 @@ begin
         from public.korrektur_nutzung k where k.user_id = ich
       ),
       'ki_vorrang', exists (select from public.korrektur_vorrang v where v.user_id = ich),
+      'wochenbericht', (
+        select jsonb_build_object('seit', w.seit, 'gelesen', w.gelesen, 'zahlen', w.zahlen) from public.wochenbericht w where w.user_id = ich
+      ),
       'lernstand', (select l.state from public.learning_state l where l.user_id = ich)
     )
     from auth.users u where u.id = ich

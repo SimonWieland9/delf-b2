@@ -3,6 +3,7 @@ import { locale, t, type Text } from '../i18n'
 import { dayKey } from '../lib/journey'
 import { getState, setSettings, useStore } from '../lib/store'
 import { myData, useSync } from '../lib/sync'
+import { SharedReport } from './SharedReport'
 import { download } from './ui'
 
 const contact = 'simonwieland9@gmail.com'
@@ -31,6 +32,13 @@ const parts: { title: Text; text: Text[] }[] = [
     ],
   },
   {
+    title: 'Wochenbericht',
+    text: [
+      'Nur wenn du ihn oben einschaltest und Simon deinen Code gibst, schreibt Claude ihm einmal pro Woche, wie du vorankommst. Dafür liest Claude deine Zahlen bei Supabase: Lerntage, Übungen, Zeiten, Karten, Ergebnisse, Niveau, Ziel und Prognose. Texte, Fehler, eigene Wörter, Name und E-Mail-Adresse sind nicht dabei.',
+      'Den Code solltest du nur Simon geben, denn wer ihn hat, kann die Zahlen lesen. Schaltest du den Bericht aus, sind Code und Zahlen bei Supabase sofort gelöscht. Berichte, die Simon schon bekommen hat, bleiben bei ihm.',
+    ],
+  },
+  {
     title: 'Mikrofon',
     text: [
       'Aufnahmen bleiben auf deinem Gerät und verschwinden, wenn du die Seite schliesst. Nur wenn du das Mitschreiben einschaltest, kann deine Stimme je nach Gerät an Google, Apple oder Microsoft gehen.',
@@ -45,6 +53,7 @@ const services: { name: string; purpose: Text; place: Text }[] = [
     place: 'Datenbank in Irland, Zugriff für Betrieb und Hilfe auch aus den USA, Singapur und weiteren Ländern',
   },
   { name: 'Groq', purpose: 'KI-Korrektur, nur mit deiner Zustimmung', place: 'USA' },
+  { name: 'Anthropic (Claude)', purpose: 'Wochenbericht für Simon, nur mit deiner Zustimmung', place: 'USA' },
   { name: 'GitHub', purpose: 'Liefert die Seite aus und speichert dabei aus Sicherheitsgründen deine IP-Adresse', place: 'USA' },
 ]
 
@@ -102,6 +111,7 @@ export function Privacy() {
     <div className="tour privacy">
       <h1>{t('Datenschutz')}</h1>
       <Choices />
+      <SharedReport />
       <section>
         <h2>{t('Wer ist verantwortlich?')}</h2>
         <p>

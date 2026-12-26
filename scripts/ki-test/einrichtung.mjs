@@ -24,6 +24,11 @@ await call('Aufräumen gesperrt', '/rest/v1/rpc/aufraeumen', { method: 'POST', b
 await call('Verteilung gesperrt', '/rest/v1/korrektur_regeln?select=*', { method: 'GET' })
 await call('Vorrang gesperrt', '/rest/v1/korrektur_vorrang?select=*', { method: 'GET' })
 
+// Erwartet: 200 null, denn den Code gibt es nicht. PGRST202 heisst: supabase/setup.sql noch einmal ausführen.
+await call('Wochenbericht', '/rest/v1/rpc/wochenbericht_lesen', { method: 'POST', body: JSON.stringify({ mein_code: 'gibt-es-nicht' }) })
+// Erwartet: 42501
+await call('Wochenbericht gesperrt', '/rest/v1/wochenbericht?select=code', { method: 'GET' })
+
 // Öffentliche Einstellungen der Anmeldung
 const settings = await (await fetch(`${url}/auth/v1/settings`, { headers: { apikey } })).json()
 console.log(`Neue Konten: ${settings.disable_signup ? 'gesperrt' : 'möglich'}`)

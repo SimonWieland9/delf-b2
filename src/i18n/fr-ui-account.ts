@@ -109,6 +109,29 @@ export const account = {
     'Groq n’a pas le droit d’utiliser les textes pour l’entraînement et ne les conserve normalement pas, sauf en cas de panne ou de soupçon d’abus, 30 jours au maximum.',
   'Kopierst du einen Text selbst in die Claude-App, gelten die Regeln deines Kontos dort.':
     'Si tu copies toi-même un texte dans l’application Claude, ce sont les règles de ton compte là-bas qui s’appliquent.',
+  Wochenbericht: 'Bilan de la semaine',
+  'Nur wenn du ihn oben einschaltest und Simon deinen Code gibst, schreibt Claude ihm einmal pro Woche, wie du vorankommst. Dafür liest Claude deine Zahlen bei Supabase: Lerntage, Übungen, Zeiten, Karten, Ergebnisse, Niveau, Ziel und Prognose. Texte, Fehler, eigene Wörter, Name und E-Mail-Adresse sind nicht dabei.':
+    'Seulement si tu l’actives ci-dessus et que tu donnes ton code à Simon, Claude lui écrit une fois par semaine comment tu progresses. Pour cela, Claude lit tes chiffres chez Supabase : jours de travail, exercices, durées, cartes, résultats, niveau, objectif et estimation. Tes textes, tes erreurs, tes propres mots, ton nom et ton adresse e-mail n’en font pas partie.',
+  'Den Code solltest du nur Simon geben, denn wer ihn hat, kann die Zahlen lesen. Schaltest du den Bericht aus, sind Code und Zahlen bei Supabase sofort gelöscht. Berichte, die Simon schon bekommen hat, bleiben bei ihm.':
+    'Ne donne le code qu’à Simon, car toute personne qui l’a peut lire les chiffres. Si tu désactives le bilan, le code et les chiffres sont aussitôt supprimés chez Supabase. Les bilans que Simon a déjà reçus restent chez lui.',
+  'Wochenbericht für Simon, nur mit deiner Zustimmung': 'Bilan de la semaine pour Simon, seulement avec ton accord',
+  'Jede Woche einen Bericht für Simon': 'Un bilan chaque semaine pour Simon',
+  'Simon bekommt einmal pro Woche eine kurze Einschätzung, wie du vorankommst. Claude schreibt sie, eine KI von Anthropic in den USA. Das ist freiwillig, und du kannst es jederzeit ausschalten.':
+    'Une fois par semaine, Simon reçoit une courte appréciation de tes progrès. Elle est écrite par Claude, une IA d’Anthropic, aux États-Unis. C’est facultatif, et tu peux arrêter à tout moment.',
+  'Meine Zahlen für den Wochenbericht teilen': 'Partager mes chiffres pour le bilan de la semaine',
+  'Was geteilt wird': 'Ce qui est partagé',
+  'Lerntage, Übungen, gemessene Zeit und gesprochene Minuten je Woche': 'Jours de travail, exercices, temps mesuré et minutes parlées par semaine',
+  'Zahl deiner Karten in Wortschatz und Grammatik und wie viele davon sitzen': 'Nombre de tes cartes de vocabulaire et de grammaire, et combien sont acquises',
+  'Punkte und Prognose je Prüfungsteil, Probeprüfungen, Niveau je Bereich': 'Points et estimation par épreuve, examens blancs, niveau par domaine',
+  'Dein Ziel und dein Prüfungstermin': 'Ton objectif et la date de ton examen',
+  'Nicht dabei sind deine Texte, deine Fehler, deine eigenen Wörter, dein Name und deine E-Mail-Adresse.':
+    'Tes textes, tes erreurs, tes propres mots, ton nom et ton adresse e-mail n’en font pas partie.',
+  'Schick diesen Code nur an Simon. Erst damit kann der Bericht beginnen.': 'Envoie ce code uniquement à Simon. Le bilan ne peut commencer qu’avec lui.',
+  'Code kopieren': 'Copier le code',
+  'Kopiert.': 'Copié.',
+  'Eingeschaltet seit {date}. Noch nie abgerufen.': 'Activé depuis le {date}. Jamais consulté.',
+  'Eingeschaltet seit {date}. Zuletzt abgerufen am {read}.': 'Activé depuis le {date}. Dernière consultation le {read}.',
+  'Das ist gerade nicht möglich. Es wurde nichts verändert.': 'Ce n’est pas possible pour le moment. Rien n’a été modifié.',
   Mikrofon: 'Microphone',
   'Aufnahmen bleiben auf deinem Gerät und verschwinden, wenn du die Seite schliesst. Nur wenn du das Mitschreiben einschaltest, kann deine Stimme je nach Gerät an Google, Apple oder Microsoft gehen.':
     'Les enregistrements restent sur ton appareil et disparaissent quand tu fermes le site. Ta voix ne peut être envoyée à Google, Apple ou Microsoft, selon l’appareil, que si tu actives la transcription.',
