@@ -13,7 +13,7 @@ export const wordThemes: WordTheme[] = [
   {
     id: 'travail',
     title: 'Arbeit und Beruf',
-    themes: ['travail', 'travail2'],
+    themes: ['travail', 'examen1', 'travail2'],
     lines: `
 une entreprise|ein Unternehmen
 une usine|eine Fabrik
@@ -50,7 +50,6 @@ une réunion|eine Sitzung
 une équipe|ein Team
 travailler en équipe|im Team arbeiten
 un projet|ein Projekt
-une tâche|eine Aufgabe
 une mission|ein Auftrag
 une responsabilité|eine Verantwortung
 l’ambiance de travail|das Arbeitsklima
@@ -84,6 +83,18 @@ le travail au noir|die Schwarzarbeit
 un métier d’avenir|ein Beruf mit Zukunft
 une vocation|eine Berufung
 un remplaçant|ein Stellvertreter
+un employé|ein Angestellter
+un effectif|ein Personalbestand
+l’absentéisme|die häufigen Absenzen
+recruter|anwerben, einstellen
+un appel à candidatures|eine Ausschreibung
+un bureau partagé|ein geteilter Arbeitsplatz
+un intervenant|ein Referent, ein Beteiligter
+une indemnité|eine Entschädigung
+productif|produktiv
+optimiser|optimieren
+un partenariat|eine Partnerschaft
+la collaboration|die Zusammenarbeit
 `,
   },
   {
@@ -125,7 +136,6 @@ un master|ein Master
 un doctorat|ein Doktorat
 un mémoire|eine schriftliche Abschlussarbeit
 une thèse|eine Doktorarbeit
-une filière|eine Fachrichtung
 le programme scolaire|der Lehrplan
 l’emploi du temps|der Stundenplan
 une moyenne|ein Durchschnitt
@@ -159,6 +169,18 @@ un manuel|ein Lehrbuch
 la bibliothèque universitaire|die Universitätsbibliothek
 une année sabbatique|ein Sabbatjahr
 la laïcité|die Trennung von Kirche und Staat
+un surveillant|eine Aufsichtsperson
+un apprenant|ein Lernender
+un manuel scolaire|ein Schulbuch
+la culture générale|die Allgemeinbildung
+pédagogique|pädagogisch
+un diplômé|ein Absolvent
+assimiler|verinnerlichen (Lernstoff)
+confisquer|beschlagnahmen
+le raisonnement|die Überlegung, der Gedankengang
+un atelier|ein Workshop, eine Werkstatt
+motiver|motivieren
+la créativité|die Kreativität
 `,
   },
   {
@@ -234,6 +256,16 @@ un comportement responsable|ein verantwortungsvolles Verhalten
 prendre conscience|sich bewusst werden
 agir|handeln
 une initiative locale|eine lokale Initiative
+la réutilisation|die Wiederverwendung
+collecter|einsammeln
+extraire|gewinnen, abbauen
+une substance|eine Substanz
+la préservation|die Erhaltung
+en voie de disparition|vom Aussterben bedroht
+le milieu naturel|der natürliche Lebensraum
+un matériau|ein Material, ein Werkstoff
+la dégradation|die Verschlechterung
+réintroduire|wieder ansiedeln
 `,
   },
   {
@@ -259,7 +291,6 @@ une enquête journalistique|eine journalistische Recherche
 un lecteur|ein Leser
 un auditeur|ein Zuhörer
 un téléspectateur|ein Fernsehzuschauer
-une émission|eine Sendung
 un animateur|ein Moderator
 un invité|ein Gast
 une station de radio|ein Radiosender
@@ -312,6 +343,13 @@ un bug|ein Programmfehler
 tomber en panne|kaputtgehen, ausfallen
 le temps d’écran|die Bildschirmzeit
 un outil numérique|ein digitales Hilfsmittel
+un clavier|eine Tastatur
+une diffusion|eine Ausstrahlung, eine Verbreitung
+une injure|eine Beleidigung
+la diffamation|die Verleumdung
+la réputation|der Ruf
+la popularité|die Beliebtheit
+personnaliser|persönlich gestalten
 `,
   },
   {
@@ -398,12 +436,26 @@ un désert médical|eine Gegend mit zu wenig Ärzten
 le don d’organes|die Organspende
 l’hygiène|die Hygiene
 le vieillissement de la population|die Alterung der Bevölkerung
+un soignant|eine Pflegeperson
+un pédiatre|ein Kinderarzt
+une bactérie|eine Bakterie
+un microbe|eine Mikrobe
+désinfecter|desinfizieren
+contaminer|anstecken, verseuchen
+la propagation|die Ausbreitung
+un donneur|ein Spender
+la médecine|die Medizin
+une sieste|ein Mittagsschlaf
+s’endormir|einschlafen
+la récupération|die Erholung
+être en pleine forme|topfit sein
+la relaxation|die Entspannung
 `,
   },
   {
     id: 'societe',
     title: 'Gesellschaft und Zusammenleben',
-    themes: ['societe', 'egalite'],
+    themes: ['societe', 'examen3', 'egalite'],
     lines: `
 la société|die Gesellschaft
 la population|die Bevölkerung
@@ -475,7 +527,16 @@ le lien social|der soziale Zusammenhalt
 l’isolement|die Vereinsamung
 un malaise social|eine gesellschaftliche Missstimmung
 une revendication|eine Forderung
-revendiquer|fordern
+un représentant|ein Vertreter
+la mentalité|die Denkweise
+solidaire|solidarisch
+caritatif|wohltätig
+l’appartenance|die Zugehörigkeit
+marginaliser|an den Rand drängen
+privilégié|privilegiert
+se généraliser|sich durchsetzen, allgemein üblich werden
+un style de vie|ein Lebensstil
+la mobilisation|die Mobilisierung, der grosse Einsatz
 `,
   },
   {
@@ -553,6 +614,14 @@ un conseil municipal|ein Gemeinderat
 embellir|verschönern
 démolir|abreissen
 bâtir|bauen
+un passant|ein Passant
+un véhicule|ein Fahrzeug
+le stationnement|das Parkieren
+un mode de transport|ein Verkehrsmittel
+une infrastructure|eine Infrastruktur
+la mobilité|die Mobilität
+une vitrine|ein Schaufenster
+la rénovation|die Renovation
 `,
   },
   {
@@ -700,6 +769,10 @@ un veuf|ein Witwer
 fêter|feiern
 un faire-part|eine Anzeige (Geburt, Hochzeit, Tod)
 se réunir|sich treffen, versammeln
+la paternité|die Vaterschaft
+un retraité|ein Rentner
+éduquer|erziehen
+un héritier|ein Erbe
 `,
   },
   {
@@ -715,7 +788,6 @@ le malheur|das Unglück
 la tristesse|die Traurigkeit
 la colère|die Wut
 la peur|die Angst
-craindre|fürchten
 l’inquiétude|die Besorgnis
 l’angoisse|die Beklemmung, Angst
 la surprise|die Überraschung
@@ -792,10 +864,22 @@ pleurer|weinen
 sourire|lächeln
 éclater de rire|in Lachen ausbrechen
 garder son calme|ruhig bleiben
-se plaindre|sich beklagen
-rassurer|beruhigen
 consoler|trösten
 vexé|gekränkt
+surprendre|überraschen
+décevoir|enttäuschen
+l’étonnement|das Erstaunen
+inquiet|besorgt
+détendu|entspannt
+passionné|leidenschaftlich
+charmant|charmant
+séduisant|verlockend, attraktiv
+moqueur|spöttisch
+irritant|ärgerlich
+un soupçon|ein Verdacht
+une réticence|ein Vorbehalt, ein Zögern
+le courage|der Mut
+un compliment|ein Kompliment
 `,
   },
   {
@@ -838,13 +922,11 @@ une marque|eine Marke
 un produit|ein Produkt
 un service|eine Dienstleistung
 un achat impulsif|ein Spontankauf
-un besoin|ein Bedürfnis
 une envie|eine Lust, ein Wunsch
 inutile|unnütz
 un slogan|ein Werbespruch
 une campagne publicitaire|eine Werbekampagne
 cibler|als Zielgruppe ansprechen
-inciter à|anregen zu
 une banque|eine Bank
 un compte bancaire|ein Bankkonto
 une carte bancaire|eine Bankkarte
@@ -874,16 +956,22 @@ une multinationale|ein multinationaler Konzern
 une délocalisation|eine Verlagerung ins Ausland
 importer|importieren
 exporter|exportieren
-la fabrication|die Herstellung
 fabriquer|herstellen
 un fournisseur|ein Lieferant
 les dépenses|die Ausgaben
 les recettes|die Einnahmen
 le montant|der Betrag
-une perte|ein Verlust
 rentabiliser|rentabel machen
 faire du troc|tauschen (ohne Geld)
 une monnaie locale|eine Lokalwährung
+le financement|die Finanzierung
+financier|finanziell
+verser|einzahlen, überweisen
+revendre|weiterverkaufen
+dédommager|entschädigen
+une compensation|ein Ausgleich
+un stock|ein Vorrat
+un secteur en difficulté|eine Branche in Schwierigkeiten
 `,
   },
   {
@@ -1151,7 +1239,6 @@ analyser|analysieren
 observer|beobachten
 une observation|eine Beobachtung
 mesurer|messen
-démontrer|beweisen, nachweisen
 prouver|beweisen
 vérifier une hypothèse|eine Hypothese überprüfen
 tester|testen
@@ -1210,6 +1297,14 @@ de pointe|Spitzen-, hochmodern
 sophistiqué|ausgeklügelt
 une percée|ein Durchbruch
 l’état actuel des connaissances|der heutige Wissensstand
+un sociologue|ein Soziologe
+innovant|innovativ
+le fonctionnement|die Funktionsweise
+fonctionner|funktionieren
+expérimenter|erproben
+une performance|eine Leistung
+moderniser|modernisieren
+un phénomène|eine Erscheinung, ein Phänomen
 `,
   },
   {
@@ -1284,6 +1379,11 @@ laïque|weltlich, konfessionslos
 citoyen|bürgerschaftlich, Bürger-
 consulter la population|die Bevölkerung befragen
 prendre des sanctions|Sanktionen ergreifen
+la législation|die Gesetzgebung
+une contestation|ein Protest, eine Anfechtung
+un consensus|eine Einigung
+une recommandation|eine Empfehlung
+relancer|wieder ankurbeln
 `,
   },
   {
@@ -1665,7 +1765,6 @@ avoir lieu|stattfinden
 une date|ein Datum
 la mémoire|das Gedächtnis, das Andenken
 commémorer|gedenken
-un témoignage|ein Zeugnis, Erfahrungsbericht
 un esclave|ein Sklave
 l’esclavage|die Sklaverei
 la colonisation|die Kolonisierung
@@ -1708,14 +1807,13 @@ de nos jours|heutzutage
 jadis|einst
 à l’époque|damals
 une évolution|eine Entwicklung
-évoluer|sich entwickeln
 un tournant|ein Wendepunkt
 `,
   },
   {
     id: 'argumenter',
     title: 'Argumentieren und Stellung nehmen',
-    themes: ['argumenter', 'positions', 'jugements'],
+    themes: ['argumenter', 'examen2', 'positions', 'jugements'],
     lines: `
 un argument|ein Argument
 un contre-argument|ein Gegenargument
@@ -1734,19 +1832,14 @@ une conviction|eine Überzeugung
 un avantage|ein Vorteil
 un point fort|eine Stärke
 un point faible|eine Schwachstelle
-un bienfait|eine wohltuende Wirkung
 un méfait|eine schädliche Wirkung
-un obstacle|ein Hindernis
 une difficulté|eine Schwierigkeit
-une contrainte|ein Zwang, eine Einschränkung
 une solution|eine Lösung
 une proposition|ein Vorschlag
 proposer|vorschlagen
-suggérer|anregen, vorschlagen
 recommander|empfehlen
 conseiller|raten
 déconseiller|abraten
-exiger|verlangen
 réclamer|fordern
 envisager|in Betracht ziehen
 une priorité|eine Priorität
@@ -1771,7 +1864,6 @@ soulever une question|eine Frage aufwerfen
 aborder un sujet|ein Thema ansprechen
 une problématique|eine Leitfrage
 un sujet de société|ein gesellschaftliches Thema
-une polémique|eine heftige öffentliche Debatte
 controversé|umstritten
 contesté|angefochten, umstritten
 légitime|berechtigt
@@ -1806,6 +1898,16 @@ en ce qui me concerne|was mich betrifft
 personnellement|persönlich
 à première vue|auf den ersten Blick
 tout bien considéré|alles in allem betrachtet
+une argumentation|eine Argumentation
+un aspect|ein Aspekt
+une distinction|eine Unterscheidung
+remettre en cause|infrage stellen (Synonym: remettre en question)
+aller à l’encontre de|im Widerspruch stehen zu
+être bien vu|gern gesehen sein
+prioritaire|vorrangig
+déterminant|entscheidend
+concluant|überzeugend, schlüssig
+inacceptable|unannehmbar
 `,
   },
   {
@@ -1848,7 +1950,6 @@ vu que|da, weil
 en raison de|aufgrund von
 à cause de|wegen (negativ)
 grâce à|dank
-faute de|mangels
 à force de|durch ständiges
 sous l’effet de|unter der Wirkung von
 compte tenu de|unter Berücksichtigung von
@@ -1908,6 +2009,8 @@ d’après|laut, gemäss
 à cet égard|in dieser Hinsicht
 au sujet de|über, betreffend
 pour ma part|ich für meinen Teil
+dès lors que|sobald, sofern
+au fil de|im Laufe von
 `,
   },
   {
@@ -2081,6 +2184,11 @@ selon une étude|laut einer Studie
 interroger|befragen
 une personne interrogée|ein Befragter
 un tableau comparatif|eine Vergleichstabelle
+nettement|deutlich
+significativement|signifikant
+la stabilité|die Stabilität
+la durée de vie|die Lebensdauer
+un suivi|eine Betreuung, eine Weiterverfolgung
 `,
   },
   {
@@ -2193,11 +2301,32 @@ tomber d’accord|sich einig werden
 valoir la peine|sich lohnen
 manquer à quelqu’un|jemandem fehlen
 disposer de|verfügen über
-bénéficier de|in den Genuss kommen von
 subir|erleiden
 souffrir de|leiden unter
-affronter|sich stellen, entgegentreten
 surmonter|überwinden
+appliquer|anwenden
+équiper|ausstatten
+éliminer|beseitigen
+bloquer|blockieren
+détourner|umleiten, zweckentfremden
+masquer|verdecken
+cacher|verstecken
+enfermer|einsperren
+enterrer|vergraben, beerdigen
+libérer|befreien
+mêler|vermischen
+mobiliser|mobilisieren
+sélectionner|auswählen
+symboliser|symbolisieren
+tolérer|dulden
+valider|bestätigen, für gültig erklären
+véhiculer|vermitteln, verbreiten
+rivaliser avec|mithalten mit
+durcir|verschärfen
+se tourner vers|sich zuwenden
+s’attacher à|sich bemühen, Wert legen auf
+s’adresser à|sich wenden an
+se contenter de|sich begnügen mit
 `,
   },
   {
@@ -2324,6 +2453,26 @@ responsable de|verantwortlich für
 fier de|stolz auf
 conscient de|sich bewusst
 satisfait de|zufrieden mit
+véritable|echt
+spécifique|spezifisch
+systématique|systematisch
+persistant|anhaltend
+incessant|unaufhörlich
+désastreux|verheerend
+aléatoire|zufällig
+abstrait|abstrakt
+banal|alltäglich, banal
+inadapté|ungeeignet
+incomplet|unvollständig
+incompréhensible|unverständlich
+détaillé|ausführlich
+dépassé|überholt, veraltet
+osé|gewagt
+ludique|spielerisch
+flexible|flexibel
+informel|informell, zwanglos
+réfractaire à|abgeneigt gegen
+fermement|entschieden
 `,
   },
   {
@@ -2379,7 +2528,6 @@ confirmer|bestätigen
 une confirmation|eine Bestätigung (Antwort)
 une réponse favorable|eine positive Antwort
 examiner une demande|einen Antrag prüfen
-prendre en charge|übernehmen (Kosten, Betreuung)
 donner suite à|einer Sache nachgehen
 suite à|im Anschluss an, aufgrund
 à l’attention de|zuhanden von
@@ -2468,6 +2616,11 @@ approuver l’avis de|der Meinung von … zustimmen
 tirer la sonnette d’alarme|Alarm schlagen
 d’après l’auteur|laut dem Verfasser
 à travers cet exemple|anhand dieses Beispiels
+une synthèse|eine Zusammenfassung
+une nuance|eine Nuance, ein feiner Unterschied
+l’originalité|die Originalität
+un déclic|ein Aha-Erlebnis
+une confusion|eine Verwechslung, ein Durcheinander
 `,
   },
   {

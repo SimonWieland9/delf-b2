@@ -1,5 +1,8 @@
+import { examAnswers } from './answers-exam'
+
 /** Mögliche Antworten auf die Debattenfragen, in derselben Reihenfolge wie `debate`. Erst nach der eigenen Antwort zeigen. */
 export const debateAnswers: Record<string, string[]> = {
+  ...examAnswers,
   'sp-1': [
     'Pour un restaurant, oui, presque toujours, surtout en voyage. Pour un médecin, beaucoup moins. Je préfère demander à mes collègues, parce que je sais qui parle et pourquoi.',
     'Une seule fois, après une nuit d’hôtel sans eau chaude. Le lendemain, le patron m’a appelée pour s’excuser, et j’ai eu un peu honte. Depuis, je parle d’abord aux gens et j’écris ensuite, si c’est encore nécessaire.',
