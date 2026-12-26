@@ -33,6 +33,12 @@
 .page-head h1 { margin-block: 0; padding-inline-end: 7rem; }
 .page-head p { margin-block: 0.6rem 0; max-inline-size: 34rem; padding-inline-end: 7rem; font-size: 1.05rem; }
 .page-head > .sign { position: absolute; inset: auto var(--edge-space) -0.6rem auto; inline-size: 7.5rem; block-size: 7.5rem; }
+/* Neben dem längsten Titel, «Rechtschreibung», bleibt am Handy weniger Platz. */
+@media (width < 27rem) {
+  .page-head > .sign { inset-inline-end: 0.4rem; inline-size: 5.4rem; block-size: 5.4rem; }
+  .page-head :is(h1, p) { padding-inline-end: 5rem; }
+  .page-head h1 { font-size: 8.2vw; }
+}
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-block: 1.25rem; }
 .choices button { display: grid; grid-template-columns: auto 1fr; justify-content: stretch; align-items: center; gap: 0.2rem 1rem; text-align: start; padding: 1.1rem; font-weight: 400; }
 .choices button:hover strong { color: var(--brand); }
@@ -142,8 +148,8 @@ mark { background: var(--sun-wash); color: inherit; border-block-end: 2px solid 
 .model h3 { margin-block-start: 0; }
 .model [lang='fr'] { font-size: 1.12rem; }
 .model .hint { margin-block: 0.9rem 0; }
-.stages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.4rem; list-style: none; padding: 0; margin-block: 1rem; color: var(--soft); font-size: 0.87rem; }
-.stages li { padding-block-start: 0.5rem; border-block-start: 5px solid var(--line); overflow-wrap: anywhere; }
+.stages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0.4rem; list-style: none; padding: 0; margin-block: 1rem; color: var(--soft); font-size: 0.87rem; }
+.stages li { padding-block-start: 0.5rem; border-block-start: 5px solid var(--line); }
 .stages .past { border-color: var(--right); }
 .stages [aria-current] { color: var(--ink); border-color: var(--brand); font-weight: 600; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }

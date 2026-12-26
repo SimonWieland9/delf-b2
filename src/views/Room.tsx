@@ -687,9 +687,16 @@ function Shop({ place, look, chosen, onChoose }: { place: string | undefined; lo
   const open = isOpen(state, place)
   const city = cityOf(place)
   const bought = goods.filter(({ item }) => owns(state, item)).length
+  const places = useRef<HTMLDivElement>(null)
+  // Am Handy läuft die Reihe der Städte über den Rand, die gewählte soll sichtbar sein.
+  useEffect(() => {
+    const row = places.current
+    const chosen = row?.querySelector<HTMLElement>('[aria-current]')
+    if (row && chosen) row.scrollLeft = chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2
+  }, [place])
   return (
     <>
-      <div className="chips places" role="navigation" aria-label={t('Boutiquen')}>
+      <div ref={places} className="chips places" role="navigation" aria-label={t('Boutiquen')}>
         <a className="button" href="#/zimmer/laden" aria-current={place ? undefined : 'page'}>
           {t('Überall')}
         </a>

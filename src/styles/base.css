@@ -152,6 +152,7 @@ input:focus-visible, textarea:focus-visible { outline: none; border-color: var(-
 /* Safari auf dem iPhone gibt Datum und Uhrzeit sonst eine eigene Breite, die über den Rand hinausragt. */
 input:is([type='date'], [type='time']) { appearance: none; display: block; max-inline-size: 100%; }
 input::-webkit-date-and-time-value { text-align: start; }
+label:has(> input:not([type='radio'], [type='checkbox'])) + label:has(> input:not([type='radio'], [type='checkbox'])) { display: block; margin-block-start: 0.9rem; }
 input[type='number'] { max-inline-size: 7rem; display: block; margin-block: 0.4rem 1rem; }
 textarea { resize: vertical; line-height: 1.6; display: block; margin-block: 0.75rem; }
 fieldset { border: 0; padding: 0; margin: 1.5rem 0; }
