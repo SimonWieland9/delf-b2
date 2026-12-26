@@ -12,6 +12,7 @@ import { modelTexts, phraseGroups } from '../content/writing'
 import { allUnits } from './atelier'
 import { countWords } from './correction'
 import { isRepeat } from './forecast'
+import { isSecondTalk } from './journey'
 import { walkLength } from './life'
 import { mistakeCards, weakCards } from './mastery'
 import { cardsOfTopic } from './past'
@@ -61,7 +62,7 @@ const pickedCards = (ids: string[], { cards }: State) => {
   return picked.length * (picked.some((id) => cards[id]) ? perReview : perNew)
 }
 
-const practice: Record<string, (id: string, state: State) => number | undefined | false> = {
+const practice: Record<string, (id: string, state: State, now?: Date) => number | undefined | false> = {
   hoeren: (id) => {
     const found = find(allListening, id)
     return found && listeningBase(found)
@@ -71,7 +72,8 @@ const practice: Record<string, (id: string, state: State) => number | undefined 
     return found && readingBase(found)
   },
   schreiben: (id) => find(allWriting, id) && 45,
-  thema: (id) => find(allSpeaking, id) && 25,
+  // Beim zweiten Mal stehen die Notizen schon.
+  thema: (id, { log }, now) => find(allSpeaking, id) && (isSecondTalk(log, id, now) ? 15 : 25),
   diktat: (id) => {
     const found = find(dictations, id)
     return found && dictationBase(found)
@@ -112,7 +114,7 @@ const practice: Record<string, (id: string, state: State) => number | undefined 
 }
 
 /** Geschätzte Dauer in Minuten, noch ohne ihr Tempo */
-export function baseMinutes(href: string, state: State): number | undefined {
+export function baseMinutes(href: string, state: State, now?: Date): number | undefined {
   const [page, first = '', second = ''] = href.split('/')
   if (page === 'reise') return find(missions, first) && 10
   if (page === 'ausflug') {
@@ -126,14 +128,14 @@ export function baseMinutes(href: string, state: State): number | undefined {
   }
   if (page === 'pruefung') return second ? mockMinutes[second] : sum(Object.values(mockMinutes))
   if (page !== 'ueben') return
-  return (Object.hasOwn(practice, first) && practice[first](second, state)) || rounds[first] || unitById.get(href)?.minutes
+  return (Object.hasOwn(practice, first) && practice[first](second, state, now)) || rounds[first] || unitById.get(href)?.minutes
 }
 
 const atPace = (minutes: number, state: State, type?: PaceType) => Math.max(1, Math.round(minutes * (type ? paceOf(state.tempo, type) : 1)))
 
 /** Dauer einer Übung nach ihrer Adresse, ohne «#/», in ihrem Tempo. Karten aus dem Tagesplan kennt pay.ts. */
-export function minutesOf(href: string, state: State): number | undefined {
-  const base = baseMinutes(href, state)
+export function minutesOf(href: string, state: State, now?: Date): number | undefined {
+  const base = baseMinutes(href, state, now)
   return base ? atPace(base, state, paceType(href)) : undefined
 }
 

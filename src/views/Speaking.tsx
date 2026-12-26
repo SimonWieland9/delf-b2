@@ -9,6 +9,7 @@ import { wheelTopics } from '../content/wheel'
 import { phraseGroups } from '../content/writing'
 import { voiceFor } from '../lib/audio-key'
 import { fit, ownLine } from '../lib/forms'
+import { isSecondTalk } from '../lib/journey'
 import { addOwn, logResult, setDraft, useStore } from '../lib/store'
 import { perPairs } from '../lib/rounds'
 import type { Recording } from '../lib/recorder'
@@ -17,7 +18,7 @@ import { usePlayer, useSaved } from '../lib/use'
 import { Tile } from './look'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Countdown, Done, PlayButton, Playback, PlayerError, Recorder, Restart, useStart } from './ui'
-import { GraduationCap, Timer } from '../scenes/signs'
+import { GraduationCap, Repeat2, Timer } from '../scenes/signs'
 
 // Bausteine ------------------------------------------------------------------
 
@@ -260,6 +261,8 @@ export function TalkRun({ id }: { id: string }) {
   const [points, setPoints] = useState<Record<string, number> | null>(null)
   const [talk, setTalk] = useState<Recording | null>(null)
   const heard = usePassages(id)
+  const { log } = useStore()
+  const second = isSecondTalk(log, id)
   if (!prompt) return <p>{t('Dieses Thema gibt es nicht.')}</p>
   const stage = (value: number) => {
     setSaved((current) => ({ ...current, stage: value }))
@@ -269,7 +272,11 @@ export function TalkRun({ id }: { id: string }) {
   if (finished) {
     return (
       <Done start={start} title={points ? t('{points} von 25 Punkten', { points: sumPoints(points) }) : t('Thema abgeschlossen')} back="ueben/sprechen">
-        <p className="lead">{t('Halte denselben Vortrag morgen noch einmal. Beim zweiten Mal fliesst er spürbar besser.')}</p>
+        <p className="lead">
+          {second
+            ? t('Zum zweiten Mal gehalten. Nimm eine Wendung daraus in dein nächstes Thema mit.')
+            : t('Halte denselben Vortrag morgen noch einmal. Beim zweiten Mal fliesst er spürbar besser.')}
+        </p>
         <ClaudeDebate prompt={prompt} />
       </Done>
     )
@@ -305,6 +312,13 @@ export function TalkRun({ id }: { id: string }) {
             <Countdown since={saved.since} minutes={saved.minutes} />
           ) : (
             <div className="choices">
+              {second && (
+                <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 3 }))}>
+                  <Tile icon={Repeat2} tone="sun" />
+                  <strong>{t('3 Minuten auffrischen')}</strong>
+                  <span>{t('Zum zweiten Mal: Geh deine Notizen durch und sprich dann freier.')}</span>
+                </button>
+              )}
               <button type="button" onClick={() => setSaved((current) => ({ ...current, since: Date.now(), minutes: 10 }))}>
                 <Tile icon={Timer} tone="sun" />
                 <strong>{t('10 Minuten vorbereiten')}</strong>

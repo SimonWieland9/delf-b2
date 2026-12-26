@@ -151,6 +151,7 @@ export const ui = {
   'Lesen: {title}': 'Lire : {title}',
   'Schreiben: {title}': 'Écrire : {title}',
   'Vortrag und Debatte: {title}': 'Exposé et débat : {title}',
+  'Vortrag zum zweiten Mal: {title}': 'Exposé, deuxième fois : {title}',
   'Diktat: {title}': 'Dictée : {title}',
   'Reise nach {city}': 'Voyage à {city}',
   'Aussprache und Nachsprechen': 'Prononcer et répéter',
@@ -504,6 +505,10 @@ export const ui = {
   'Thema abgeschlossen': 'Sujet terminé',
   'Halte denselben Vortrag morgen noch einmal. Beim zweiten Mal fliesst er spürbar besser.':
     'Refais le même exposé demain. La deuxième fois, il sera nettement plus fluide.',
+  '3 Minuten auffrischen': 'Te rafraîchir la mémoire en 3 minutes',
+  'Zum zweiten Mal: Geh deine Notizen durch und sprich dann freier.': 'Deuxième fois : relis tes notes, puis parle plus librement.',
+  'Zum zweiten Mal gehalten. Nimm eine Wendung daraus in dein nächstes Thema mit.':
+    'Exposé fait une deuxième fois. Réutilise une de ses expressions dans ton prochain sujet.',
   Notizen: 'Notes',
   'Mit Claude weiterdebattieren': 'Continuer le débat avec Claude',
   'In der Claude-App kannst du ein echtes Gespräch führen. Kopiere den Auftrag, füge ihn in einen neuen Chat ein und schalte dort das Mikrofon für den Sprachmodus ein.':
