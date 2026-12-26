@@ -265,7 +265,8 @@ a:hover .pay .cherries { rotate: -14deg; }
 .diary li + li { border-block-start: 1px solid var(--line); }
 .diary time { color: var(--soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .diary li span { font-family: var(--reading); }
-.inline { inline-size: 1em; block-size: 1em; vertical-align: -0.12em; }
+/* Nur Zeichen: fieldset.inline heisst gleich und würde sonst zusammengedrückt. */
+svg.inline { inline-size: 1em; block-size: 1em; vertical-align: -0.12em; }
 
 /* Glück und Bedürfnisse */
 .joy { display: grid; grid-template-columns: auto 1fr 2.2rem; align-items: center; gap: 0.8rem; margin-block: 0.6rem; }
