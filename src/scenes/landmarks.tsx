@@ -17,7 +17,7 @@ export const moods: Record<string, string> = {
   'm-12': 'aube',
 }
 
-const Boat = ({ x, y, sail = 'white' }: { x: number; y: number; sail?: string }) => (
+export const Boat = ({ x, y, sail = 'white' }: { x: number; y: number; sail?: string }) => (
   <g transform={`translate(${x} ${y})`}>
     <g className="bob">
       <path className={sail} d="M1-2V-32Q15-16 16-2z" />
@@ -27,7 +27,7 @@ const Boat = ({ x, y, sail = 'white' }: { x: number; y: number; sail?: string })
   </g>
 )
 
-const Ripples = ({ y = 172 }: { y?: number }) => (
+export const Ripples = ({ y = 172 }: { y?: number }) => (
   <g className="ripple">
     <Row from={-1400} to={1500} step={90}>
       {(x, index) => <path d={`M${x + (index % 2) * 40} ${y + (index % 3) * 8}h${22 + (index % 3) * 9}`} />}
@@ -35,7 +35,7 @@ const Ripples = ({ y = 172 }: { y?: number }) => (
   </g>
 )
 
-const Tree = ({ x, y, size = 1, tone = 'near' }: { x: number; y: number; size?: number; tone?: string }) => (
+export const Tree = ({ x, y, size = 1, tone = 'near' }: { x: number; y: number; size?: number; tone?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <path className="dark" d="M-1.5 0h3v-12h-3z" />
     <ellipse className={tone} cy="-20" rx="10" ry="13" />
@@ -43,7 +43,7 @@ const Tree = ({ x, y, size = 1, tone = 'near' }: { x: number; y: number; size?: 
 )
 
 /** Haus mit Giebel, von vorn */
-const House = ({ x, y, w, h, tone, roof = 'roof' }: { x: number; y: number; w: number; h: number; tone: string; roof?: string }) => (
+export const House = ({ x, y, w, h, tone, roof = 'roof' }: { x: number; y: number; w: number; h: number; tone: string; roof?: string }) => (
   <g>
     <rect className={tone} x={x} y={y - h} width={w} height={h} />
     <path className={roof} d={`M${x - 2} ${y - h}L${x + w / 2} ${y - h - w * 0.55}L${x + w + 2} ${y - h}z`} />
@@ -328,7 +328,7 @@ const bruxelles = (
   </>
 )
 
-const Maple = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+export const Maple = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <path className="dark" d="M-2 0h4v-16h-4z" />
     <circle className="pop" cx="-7" cy="-20" r="10" />
@@ -369,7 +369,7 @@ const montreal = (
   </>
 )
 
-const Pirogue = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+export const Pirogue = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <path className="white" d="M-58-16Q-40 0 0 0T58-16Q48 12 0 12T-58-16z" />
     <path className="pop" d="M-54-10Q-38 5 0 5T54-10L51-4Q38 9 0 9T-51-4z" />

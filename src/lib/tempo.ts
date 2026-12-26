@@ -54,7 +54,7 @@ const typeOfPage: Record<string, PaceType> = {
 /** Übungsart nach der Adresse. Ohne Art bleibt die Dauer fest, etwa bei Probeprüfungen und Blitzrunden. */
 export function paceType(href: string): PaceType | undefined {
   const [page, first = '', second = ''] = href.split('/')
-  if ((page === 'reise' || page === 'leben') && first) return 'szene'
+  if ((page === 'reise' || page === 'leben' || page === 'ausflug') && first) return 'szene'
   if (page === 'heute' && (first === 'wiederholen' || first === 'neu')) return 'karten'
   if (page !== 'ueben' || !Object.hasOwn(typeOfPage, first)) return
   const single = ['rad', 'ordnen', 'schwach', 'fehlerrunde', 'jagd', 'wuerfel', 'zeitreise'].includes(first)

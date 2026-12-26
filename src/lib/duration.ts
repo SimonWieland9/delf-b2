@@ -4,6 +4,7 @@ import { lessons } from '../content/lessons'
 import { sceneById } from '../content/life'
 import type { Beat } from '../content/life/types'
 import { missions } from '../content/missions'
+import { outingById } from '../content/outings'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { vocabThemes } from '../content/vocab'
@@ -37,6 +38,9 @@ const readingBase = (exercise: ReadingExercise) => {
 const dictationBase = ({ sentences }: Dictation) => sum(sentences.map(countWords)) / 8 + 2
 
 const beatMinutes: Record<Beat['kind'], number> = { say: 1.7, pick: 0.6, fork: 0.7, hear: 2.5, read: 2.5, write: 4 }
+
+/** Sich an einem Ort umsehen und die drei Stellen im Bild antippen */
+const lookAround = 0.8
 
 const soundBase = ({ pairs, sentences }: (typeof pronunciation)[number]) => 0.5 + 0.3 * Math.min(perPairs, pairs.length * 2) + 0.75 * sentences.length
 
@@ -111,6 +115,10 @@ const practice: Record<string, (id: string, state: State) => number | undefined 
 export function baseMinutes(href: string, state: State): number | undefined {
   const [page, first = '', second = ''] = href.split('/')
   if (page === 'reise') return find(missions, first) && 10
+  if (page === 'ausflug') {
+    const outing = outingById.get(first)
+    return outing && 1 + sum(outing.stops.map(({ beats }) => lookAround + sum(beats.map(({ kind }) => beatMinutes[kind]))))
+  }
   if (page === 'leben') {
     if (first === 'balade') return walkLength
     const scene = sceneById.get(first)
@@ -176,7 +184,7 @@ export function finishedMinutes(href: string, state: State, { since, known }: Ru
   }
   const unit = unitById.get(href)
   const kinds: LogKind[] =
-    page === 'reise' ? ['mission'] : page === 'leben' ? [first === 'balade' ? 'walk' : 'life'] : unit ? ['atelier', 'oral'] : (finished[first] ?? [])
+    page === 'reise' ? ['mission'] : page === 'ausflug' ? ['outing'] : page === 'leben' ? [first === 'balade' ? 'walk' : 'life'] : unit ? ['atelier', 'oral'] : (finished[first] ?? [])
   const ref = page === 'ueben' ? (unit?.id ?? second) : first === 'balade' ? '' : first
   const times = entries.filter((entry) => entry.kind && kinds.includes(entry.kind) && (!ref || entry.ref === ref)).length
   return times * (baseMinutes(href, state) ?? 0)

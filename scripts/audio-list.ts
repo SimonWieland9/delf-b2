@@ -7,6 +7,7 @@ import { sentenceUnits } from '../src/content/atelier/sentences'
 import { allGrammarItems } from '../src/content/grammar'
 import { encounters, lifeScenes } from '../src/content/life'
 import { missions } from '../src/content/missions'
+import { outings } from '../src/content/outings'
 import { pronunciation } from '../src/content/pronunciation'
 import { dictations, placementDictation, placementTexts } from '../src/content/texts'
 import { allVocab } from '../src/content/vocab'
@@ -66,5 +67,10 @@ export function audioList(): { key: string; voice: VoiceId; text: string; group:
   for (const debate of modelDebates) for (const turn of debate.turns) add('atelier', turn.text, turn.who === 'jury' ? 'julie' : 'claire', turn.who !== 'jury')
   const said = new Set([...lifeScenes.flatMap(({ beats }) => beats.flatMap((beat) => (beat.kind === 'say' ? [beat.model] : beat.kind === 'pick' ? [beat.options[0]] : []))), ...encounters.map(({ options }) => options[0])])
   for (const { text, voice } of [...lifeScenes.flatMap(linesOf), ...walkLines(encounters)]) add('life', text, voice, voice === 'claire' && said.has(text))
+  for (const { spots, voice, beats } of outings.flatMap(({ stops }) => stops)) {
+    for (const { text } of spots) add('outing', text, 'claire')
+    const own = new Set(beats.flatMap((beat) => (beat.kind === 'say' ? [beat.model] : beat.kind === 'pick' ? [beat.options[0]] : [])))
+    for (const line of linesOf({ beats, voice })) add('outing', line.text, line.voice, line.voice === 'claire' && own.has(line.text))
+  }
   return [...list.values()]
 }

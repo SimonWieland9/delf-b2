@@ -157,8 +157,8 @@ describe('Alle Trainingsinhalte', () => {
 })
 
 it('kein Umbruch vor hohen Satzzeichen oder in Guillemets', () => {
-  // Der Alltag setzt die geschützten Leerzeichen beim Laden, das prüft life.test.ts.
-  const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts', '!./index.ts', '!./life/*.ts'], { query: '?raw', import: 'default', eager: true })
+  // Alltag und Ausflüge setzen die geschützten Leerzeichen beim Laden, das prüfen life.test.ts und outings.test.ts.
+  const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts', '!./index.ts', '!./life/*.ts', '!./outings/*.ts'], { query: '?raw', import: 'default', eager: true })
   const loose = Object.entries(sources).flatMap(([file, source]) =>
     source
       .split('\n')

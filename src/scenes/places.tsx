@@ -5,14 +5,14 @@ import { hills, Row, wide } from './shapes'
 
 /** Orte und Personen der Alltagssituationen. «innen» blendet Himmel, Sonne und Wolken aus, siehe scenes.css. */
 
-const Floor = ({ y = 158 }: { y?: number }) => (
+export const Floor = ({ y = 158 }: { y?: number }) => (
   <>
     <g className="floor">{wide(y)}</g>
     <g className="skirting">{wide(y - 4, 4)}</g>
   </>
 )
 
-const Window = ({ x, y, w = 58, h = 56 }: { x: number; y: number; w?: number; h?: number }) => (
+export const Window = ({ x, y, w = 58, h = 56 }: { x: number; y: number; w?: number; h?: number }) => (
   <g>
     <rect className="white" x={x - 4} y={y - 4} width={w + 8} height={h + 8} rx="3" />
     <rect className="outside" x={x} y={y} width={w} height={h} />
@@ -21,14 +21,14 @@ const Window = ({ x, y, w = 58, h = 56 }: { x: number; y: number; w?: number; h?
   </g>
 )
 
-const Plant = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+export const Plant = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <path className="mid" d="M0-14Q-20-22-20-42Q-4-38 0-18Q2-46 16-52Q20-32 4-16Q18-26 26-20Q20-8 0-12z" />
     <path className="roof" d="M-11-14H12L9 6H-8z" />
   </g>
 )
 
-const Frame = ({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children?: ReactNode }) => (
+export const Frame = ({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children?: ReactNode }) => (
   <g transform={`translate(${x} ${y})`}>
     <rect className="warm" width={w} height={h} rx="2" />
     <rect className="white" x="3" y="3" width={w - 6} height={h - 6} />
@@ -36,7 +36,7 @@ const Frame = ({ x, y, w, h, children }: { x: number; y: number; w: number; h: n
   </g>
 )
 
-const Lamp = ({ x, y = 34 }: { x: number; y?: number }) => (
+export const Lamp = ({ x, y = 34 }: { x: number; y?: number }) => (
   <g>
     <path className="dark" d={`M${x - 0.8}-900h1.6V${y - 8}h-1.6z`} />
     <path className="gold" d={`M${x - 14} ${y + 6}Q${x - 12} ${y - 9} ${x} ${y - 9}T${x + 14} ${y + 6}z`} />
@@ -44,7 +44,7 @@ const Lamp = ({ x, y = 34 }: { x: number; y?: number }) => (
   </g>
 )
 
-const Books = ({ x, y, count = 7 }: { x: number; y: number; count?: number }) => (
+export const Books = ({ x, y, count = 7 }: { x: number; y: number; count?: number }) => (
   <>
     {Array.from({ length: count }, (_, index) => {
       const height = 13 + ((index * 5) % 7)
@@ -53,11 +53,11 @@ const Books = ({ x, y, count = 7 }: { x: number; y: number; count?: number }) =>
   </>
 )
 
-const Bush = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+export const Bush = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   <path className="near" transform={`translate(${x} ${y}) scale(${size})`} d="M-30 0Q-34-16-18-18Q-12-32 2-26Q18-32 22-16Q36-14 30 0z" />
 )
 
-const BigTree = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+export const BigTree = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <path className="iron" d="M-5 0Q-3-24-4-42H5Q4-20 7 0z" />
     <path className="mid" d="M-32-50Q-40-72-20-78Q-14-100 8-94Q30-98 32-76Q46-62 30-48Q12-34 0-42Q-20-34-32-50z" />

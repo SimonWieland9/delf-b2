@@ -25,6 +25,7 @@ import {
   Timer,
   TrendingUp,
   type LucideIcon,
+  Map as MapIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { stations } from '../content/route'
@@ -96,6 +97,7 @@ const pages: Page[] = [
     items: [
       { icon: Compass, tone: 'reading', title: 'Kilometer sammeln', text: 'Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut sprichst.' },
       { icon: StampIcon, tone: 'speaking', title: '{n} Station mit Stempel | {n} Stationen mit Stempel', text: 'An jeder Station wartet eine Szene, in der du auf Französisch antwortest. Dafür gibt es einen Stempel.' },
+      { icon: MapIcon, tone: 'sun', title: 'Ausflüge', text: 'In jeder Stadt schaust du dir Sehenswürdigkeiten an, mit Cerise oder allein, und bringst ein Andenken mit.' },
     ],
   },
   {
