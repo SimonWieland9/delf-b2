@@ -1,4 +1,5 @@
 import type { VocabTheme } from '../lib/types'
+import { examVocab } from './vocab-exam'
 import { moreVocab } from './vocab-more'
 
 /** Zeilenformat: Französisch | Deutsch | Satz, die gesuchte Form steht in {geschweiften Klammern} */
@@ -475,10 +476,11 @@ avoir la pêche|voller Energie sein (im Französischen mit einer Frucht)|Après 
 
 /**
  * Reihenfolge beim Lernen: zuerst, was in jeder Prüfung hilft, dann die Prüfungsthemen, am Schluss Redewendungen.
+ * Vorne stehen die Themen, deren Wörter in den offiziellen Musterprüfungen am häufigsten vorkommen.
  * So fällt weg, was am wenigsten zählt, falls die Zeit nicht für alles reicht.
  */
 const order =
-  'travail kollok liaison environnement argumenter medias positions education effets lettre sante chiffres jugements societe nuances ville numerique verbes travail2 fauxamis ecologie politique argent egalite alimentation education2 sante2 mobilite logement science emotions culture famille voyage idiomes'.split(
+  'travail kollok examen1 liaison environnement argumenter examen2 positions education medias examen3 effets lettre sante travail2 jugements societe education2 nuances chiffres ville verbes numerique ecologie egalite science politique argent fauxamis alimentation sante2 mobilite logement emotions culture famille voyage idiomes'.split(
     ' ',
   )
 
@@ -487,7 +489,7 @@ const coreThemes = 18
 
 const position = (id: string) => order.indexOf(id) + 1 || order.length + 1
 
-export const vocabThemes: VocabTheme[] = [...sources, ...moreVocab].sort((a, b) => position(a.id) - position(b.id)).map(({ id, title, lines }) => ({
+export const vocabThemes: VocabTheme[] = [...sources, ...moreVocab, ...examVocab].sort((a, b) => position(a.id) - position(b.id)).map(({ id, title, lines }) => ({
   id,
   title,
   extra: position(id) > coreThemes,

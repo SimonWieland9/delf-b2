@@ -17,6 +17,7 @@ import { sentenceUnits } from './sentences'
 import { talkStages } from './stages'
 import { theoryBlocks } from './theory'
 import { moreSpeaking } from './topics'
+import { examThemes } from './topics-exam'
 
 const unique = (ids: string[]) => expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
 
@@ -78,11 +79,11 @@ test('bewertete Texte: gültige Punkte, Fehler stehen im Text', () => {
 
 test('zu jeder Debattenfrage gibt es genau eine mögliche Antwort', () => {
   for (const [id, answers] of Object.entries(debateAnswers)) expect(answers.length, id).toBe(allSpeaking.find((prompt) => prompt.id === id)?.debate.length)
-  for (const { id } of moreSpeaking) expect(debateAnswers[id], id).toBeDefined()
+  for (const { id } of [...examThemes, ...moreSpeaking]) expect(debateAnswers[id], id).toBeDefined()
 })
 
 test('Vortragspläne passen zu den Etappen', () => {
-  for (const prompt of moreSpeaking) for (const line of prompt.plan!) expect(talkStages, line).toHaveProperty([line.split(/\s*:\s*/u)[0]])
+  for (const prompt of [...examThemes, ...moreSpeaking]) for (const line of prompt.plan!) expect(talkStages, line).toHaveProperty([line.split(/\s*:\s*/u)[0]])
   for (const { trigger, id } of modelTalks) expect(allSpeaking.some((prompt) => prompt.id === trigger), id).toBe(true)
   for (const { turns, id } of modelDebates) expect(turns[0].who, id).toBe('jury')
 })
