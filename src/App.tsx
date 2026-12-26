@@ -173,6 +173,7 @@ export function App() {
   const exit = usual && (origin() ?? usual)
   const overview = !route[1] && pages.some(({ id }) => id === route[0])
   const room = route[0] === 'zimmer'
+  const standing = route[0] === 'stand'
   const days = daysToExam(state)
   const chosen = useLanguage()
   const today = useDay()
@@ -193,7 +194,7 @@ export function App() {
   }, [chosen])
 
   return (
-    <div className={`app ${exit ? 'focus' : ''} ${overview || room || touring || route[0] === 'profil' ? 'overview' : ''}`}>
+    <div className={`app ${exit ? 'focus' : ''} ${overview || standing || room || touring || route[0] === 'profil' ? 'overview' : ''}`}>
       <header className="side">
         <a className="brand" href="#/heute">
           <Cherries />
@@ -257,7 +258,7 @@ export function App() {
             </button>
           </p>
         )}
-        <main key={overview ? `${path} ${today}` : route[0] === 'stand' || room || touring ? route[0] : `${path} ${runs}`}>
+        <main key={standing ? `stand ${today}` : overview ? `${path} ${today}` : room || touring ? route[0] : `${path} ${runs}`}>
           <Guard>{arriving ? <Arriving /> : view(route)}</Guard>
         </main>
       </div>
