@@ -3,6 +3,7 @@ import { grammarTopics } from '../content/grammar'
 import { lessons } from '../content/lessons'
 import { lifeScenes } from '../content/life'
 import { missions } from '../content/missions'
+import { outings } from '../content/outings'
 import { pronunciation } from '../content/pronunciation'
 import { dictations } from '../content/texts'
 import { vocabThemes } from '../content/vocab'
@@ -71,6 +72,7 @@ const offers: Offer[] = [
   ...from(dictations, 'ueben/diktat', 'rechtschreibung', ['dictation']),
   ...from(lessons, 'ueben/lektion', 'lektionen', ['lesson'], { french: false, plain: true }),
   ...from(lifeScenes, 'leben', 'alltag', ['life']),
+  ...from(outings, 'ausflug', 'alltag', ['outing']),
   ...from(missions, 'reise', 'alltag', ['mission'], { plain: true }),
   ...mockExams.flatMap(({ id, number, writing }) => {
     const part = (slug: string, title: () => string, rest: Pick<Offer, 'ref' | 'kinds' | 'skill' | 'points'>): Offer => ({

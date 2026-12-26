@@ -1,5 +1,6 @@
 import type { IllnessId } from '../content/life/types'
 import { sceneById } from '../content/life'
+import { outingById } from '../content/outings'
 import { dailyMeal, foods } from '../content/boutique'
 import { daysToExam } from './goal'
 import { dayKey, kilometres } from './journey'
@@ -47,6 +48,7 @@ function gainsOf(state: State): Gain[] {
     const time = new Date(entry.at).getTime()
     if (entry.kind === 'walk') gains.push({ time, needs: { auslauf: walkGain } })
     if (entry.kind === 'life') gains.push({ time, needs: sceneById.get(entry.ref ?? '')?.strand === 'hund' ? { auslauf: 40, naehe: 20 } : { naehe: 10 } })
+    if (entry.kind === 'outing' && outingById.get(entry.ref ?? '')?.company === 'hund') gains.push({ time, needs: { auslauf: 40, naehe: 20 } })
     const key = dayKey(entry.at)
     const before = studied.get(key) ?? 0
     const more = Math.min(studyMost - before, kilometres(entry) / 2)

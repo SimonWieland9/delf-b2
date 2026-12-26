@@ -65,7 +65,7 @@ export function nextWalk(log: LogEntry[]): Encounter[] {
 export const needed = (scene: LifeScene) => Math.max(1, Math.ceil(scene.beats.filter(({ kind }) => kind === 'say' || kind === 'write').length / 2))
 
 /** Alles, was in einer Situation gesprochen wird, samt Beispielantworten */
-export const linesOf = ({ beats, voice }: LifeScene): Line[] =>
+export const linesOf = ({ beats, voice }: Pick<LifeScene, 'beats' | 'voice'>): Line[] =>
   beats.flatMap((beat): Line[] => {
     const partner = 'partner' in beat ? [{ voice, text: beat.partner }] : []
     if (beat.kind === 'say') return [...partner, ownLine(beat.model)]

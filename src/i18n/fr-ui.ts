@@ -2,6 +2,7 @@ import { app } from './fr-ui-app'
 import { workshop } from './fr-ui-atelier'
 import { account } from './fr-ui-account'
 import { goal } from './fr-ui-goal'
+import { uiOutings } from './fr-ui-outings'
 import { learn } from './fr-ui-learn'
 import { uiLife } from './fr-ui-life'
 import { room } from './fr-ui-room'
@@ -14,6 +15,7 @@ export const ui = {
   ...goal,
   ...learn,
   ...uiLife,
+  ...uiOutings,
   ...workshop,
   ...room,
   ...tour,

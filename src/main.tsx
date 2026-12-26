@@ -17,6 +17,7 @@ import './styles/learn.css'
 import './styles/atelier.css'
 import './styles/friends.css'
 import './styles/room.css'
+import './styles/outings.css'
 import './styles/motion.css'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
