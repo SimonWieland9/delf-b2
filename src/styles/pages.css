@@ -56,13 +56,27 @@
 .week .on > span { background: none; }
 .week .today { color: var(--ink); font-weight: 700; }
 .week .today > span { box-shadow: inset 0 0 0 3px var(--sun); }
-.strip { display: block; margin-block: 2.25rem; color: inherit; text-decoration: none; }
-.strip:hover strong { color: var(--brand); }
-.strip .scene { block-size: 10rem; }
-.strip > span { display: grid; gap: 0.15rem; padding-block: 0.8rem 0; }
-.strip strong { font-family: var(--display); font-size: 1.4rem; font-weight: 700; }
-.strip small { color: var(--soft); font-size: 0.95rem; }
-.strip .meter { margin-block-start: 0.4rem; }
+/* Erleben: vier Bereiche mit Bild */
+.places-hub { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; margin-block: 1.75rem 2.5rem; }
+.places-hub a { display: grid; align-content: start; gap: 0.15rem; color: inherit; text-decoration: none; }
+.places-hub .scene { block-size: 9.5rem; margin-block-end: 0.7rem; border-radius: var(--round); }
+.places-hub .life-stage .actors { gap: 0.1rem; }
+.places-hub .life-stage .avatar { block-size: 6.6rem; }
+.places-hub .life-stage .dog { inline-size: 2.7rem; }
+.places-hub .life-stage .person { margin-inline-start: 0; }
+.places-hub .life-stage .person .avatar.child { block-size: 4.6rem; }
+.places-hub strong { font: 700 1.5rem/1.15 var(--display); }
+.places-hub a:hover strong { color: var(--brand); }
+.places-hub em { font-style: normal; font-weight: 600; line-height: 1.35; }
+.places-hub a > span { color: var(--soft); font-size: 0.95rem; line-height: 1.4; }
+@media (width >= 48rem) {
+  .places-hub { gap: 2.5rem; }
+  .places-hub .scene { block-size: 15rem; }
+  .places-hub .life-stage .avatar { block-size: 12rem; }
+  .places-hub .life-stage .dog { inline-size: 5.2rem; }
+  .places-hub .life-stage .person .avatar.child { block-size: 6.6rem; }
+  .places-hub strong { font-size: 1.9rem; }
+}
 
 /* Üben */
 .exam-parts { display: grid; grid-template-columns: repeat(2, 1fr); overflow: hidden; border-radius: var(--round); }
@@ -125,17 +139,25 @@
 .train { position: absolute; inset-block-end: 0.8rem; inline-size: 2.9rem; translate: -50% 0; }
 .route { list-style: none; padding: 0; margin-block: 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 2.25rem 1.5rem; }
 .route li > * { display: flex; flex-direction: column; block-size: 100%; color: inherit; text-decoration: none; }
-.route li > a:hover h2 { color: var(--brand); }
+.route li > a:hover h3 { color: var(--brand); }
 .route .scene { aspect-ratio: 5 / 4; }
-.route h2 { margin: 0.8rem 0 0.1rem; font-size: 1.75rem; }
+.route h3 { margin: 0.8rem 0 0.1rem; font-size: 1.75rem; }
 .route small { color: var(--soft); font: 400 0.9rem var(--body); margin-inline-start: 0.2rem; }
 .route p { margin: 0; color: var(--soft); }
 .route .postcard { margin-block-start: 0.5rem; font-size: 0.93rem; color: var(--ink); }
 .route .button { margin: auto 0 0; align-self: flex-start; }
-.route .open ~ .open .button { border-color: var(--edge); background: none; color: var(--ink); }
+.route:not(.lead-stop) .open .button { border-color: var(--edge); background: none; color: var(--ink); }
 .route li.open p { margin-block-end: 0.9rem; }
+.lead-stop { margin-block: 0 2rem; }
+@media (width >= 48rem) {
+  .route.lead-stop { grid-template-columns: minmax(0, 42rem); }
+  .route.lead-stop li > a:first-child { display: grid; grid-template-columns: 20rem 1fr; grid-template-rows: 1fr repeat(3, auto) 1fr; column-gap: 1.75rem; }
+  .lead-stop a > .scene { grid-row: 1 / 6; }
+  .route.lead-stop h3 { align-self: end; margin-block-start: 0; }
+  .route.lead-stop .button { grid-row: 5; margin: 0; align-self: start; justify-self: start; }
+}
 .route .closed .scene > svg { opacity: 0.4; }
-.route .closed h2 { color: var(--soft); }
+.route .closed h3 { color: var(--soft); }
 .lock { position: absolute; inset: auto auto 0 0; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; background: var(--ground); font-weight: 600; white-space: nowrap; }
 .scene .stamp { position: absolute; inset: 0.6rem 0.6rem auto auto; inline-size: 7.5rem; block-size: auto; padding: 0.35rem; border-radius: var(--round); background: rgb(255 255 255 / 0.9); }
 .stamp { flex: none; fill: none; stroke: currentColor; stroke-width: 3; }
@@ -248,8 +270,9 @@
   .badges { grid-template-columns: repeat(2, 1fr); }
   /* Was noch geschlossen ist, braucht weniger Platz. */
   .route { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
-  .route li:not(.closed) { grid-column: 1 / -1; }
-  .route .closed h2 { font-size: 1.3rem; }
+  .route.lead-stop { grid-template-columns: 1fr; }
+  .route .closed h3 { font-size: 1.3rem; }
+  .route:not(.lead-stop) .button :is(.sign, .lucide) { display: none; }
   .route .closed small { display: block; margin: 0; }
   .columns-chart { gap: 0.35rem; }
   .columns-chart small { font-size: 0.72rem; }

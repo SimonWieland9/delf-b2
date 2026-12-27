@@ -25,20 +25,19 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { locale, t, tc } from '../i18n'
+import { locale, t, tc, type Text } from '../i18n'
 import { stations } from '../content/route'
 import { fit, ownLine } from '../lib/forms'
 import { examOf } from '../lib/goal'
 import { badges, earned, missionDone, openStations, spokenSeconds, totalKilometres } from '../lib/journey'
-import { logResult, useStore } from '../lib/store'
+import { logResult, useStore, type State } from '../lib/store'
 import { usePlayer, useSaved } from '../lib/use'
 import { Avatar } from '../scenes/Avatar'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Count, Meter } from './look'
-import { Album, OutingLink } from './Outing'
+import { Album, OutingHint, OutingLink } from './Outing'
 import { Pay } from './Pay'
-import { RoomCard } from './Room'
 import { SpeechReview, usePassages } from './Transcript'
 import { Speaker } from './Speaker'
 import { Back, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
@@ -135,7 +134,56 @@ function Line({ open, progress }: { open: number; progress: number }) {
   )
 }
 
-export function Journey() {
+/** Eine Station mit Szene, Stempel und Ausflügen */
+function Stop({ index, open }: { index: number; open: number }) {
+  const { log } = useStore()
+  const { mission, km: needed } = stations[index]
+  const done = missionDone(log, mission.id)
+  const reachable = index < open
+  const card = (
+    <>
+      <Scene id={mission.id}>
+        {done && <Stamp index={index} date={done.at} />}
+        {!reachable && (
+          <span className="lock">
+            <Lock aria-hidden="true" />
+            {t('{value} km', { value: needed.toLocaleString(locale()) })}
+          </span>
+        )}
+      </Scene>
+      <h3>
+        {mission.city} <small>{tc(mission.country)}</small>
+      </h3>
+      {reachable && <p lang="fr">{mission.title}</p>}
+      {reachable && <Pay href={`reise/${mission.id}`} />}
+      {done && (
+        <p className="postcard" lang="fr">
+          {fit(mission.postcard)}
+        </p>
+      )}
+      {reachable && !done && (
+        <span className="button primary">
+          <Mic aria-hidden="true" />
+          {t('Szene spielen')}
+        </span>
+      )}
+    </>
+  )
+  return (
+    <li className={done ? 'visited' : reachable ? 'open' : 'closed'}>
+      {reachable ? <a href={`#/reise/${mission.id}`}>{card}</a> : <div>{card}</div>}
+      {reachable && <OutingLink station={mission.id} />}
+    </li>
+  )
+}
+
+export const journeyTabs: { id: string; label: Text }[] = [
+  { id: '', label: 'Strecke' },
+  { id: 'andenken', label: 'Andenken' },
+  { id: 'abzeichen', label: 'Abzeichen' },
+]
+
+export function Journey({ tab }: { tab: string }) {
   const state = useStore()
   const { log } = state
   const km = totalKilometres(log)
@@ -143,116 +191,105 @@ export function Journey() {
   const exam = examOf(state)
   const list = badges(state)
   const next = stations[open]
+  const waiting = stations.findIndex((station, index) => index < open && !missionDone(log, station.mission.id))
   const minutes = Math.floor(spokenSeconds(log) / 60)
   const from = stations[open - 1]?.km ?? 0
   const progress = next ? Math.min(1, Math.max(0, (km - from) / (next.km - from))) : 1
   const stamps = stations.filter((station) => missionDone(log, station.mission.id)).length
   return (
     <>
+      <Back to="erleben">{t('Erleben')}</Back>
       <h1>{t('Deine Reise durch die Frankophonie')}</h1>
-      <p className="lead">{t('Cerise reist mit. Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut Französisch sprichst: 15 km.')}</p>
-      <section className="panel travel">
-        <dl className="figures">
-          <div>
-            <dt>{t('Kilometer')}</dt>
-            <dd>
-              <Count value={km} />
-            </dd>
-          </div>
-          <div>
-            <dt>{t('Sprechminuten')}</dt>
-            <dd>
-              <Count value={minutes} />
-            </dd>
-          </div>
-          <div>
-            <dt>{t('von {total} Stempeln', { total: stations.length })}</dt>
-            <dd>
-              <Count value={stamps} />
-            </dd>
-          </div>
-        </dl>
-        <Line open={open} progress={progress} />
-        {next && (
-          <p className="hint">
-            {exam && exam > new Date()
-              ? t('Noch {value} km bis {city}, spätestens am {date} geht es dort weiter.', {
-                  value: (next.km - km).toLocaleString(locale()),
-                  city: next.mission.city,
-                  date: formatDay(new Date(exam.getTime() - next.daysBefore * 86_400_000)),
-                })
-              : t('Noch {value} km bis {city}.', { value: (next.km - km).toLocaleString(locale()), city: next.mission.city })}
-          </p>
-        )}
-      </section>
-      <ol className="route">
-        {stations.map(({ mission, km: needed }, index) => {
-          const done = missionDone(log, mission.id)
-          const reachable = index < open
-          const card = (
-            <>
-              <Scene id={mission.id}>
-                {done && <Stamp index={index} date={done.at} />}
-                {!reachable && (
-                  <span className="lock">
-                    <Lock aria-hidden="true" />
-                    {t('{value} km', { value: needed.toLocaleString(locale()) })}
-                  </span>
-                )}
-              </Scene>
-              <h2>
-                {mission.city} <small>{tc(mission.country)}</small>
-              </h2>
-              {reachable && <p lang="fr">{mission.title}</p>}
-              {reachable && <Pay href={`reise/${mission.id}`} />}
-              {done && (
-                <p className="postcard" lang="fr">
-                  {fit(mission.postcard)}
-                </p>
-              )}
-              {reachable && !done && (
-                <span className="button primary">
-                  <Mic aria-hidden="true" />
-                  {t('Szene spielen')}
+      {tab === '' && <p className="lead">{t('Cerise reist mit. Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut Französisch sprichst: 15 km.')}</p>}
+      <div className="chips" role="navigation" aria-label={t('Reise')}>
+        {journeyTabs.map(({ id, label }) => (
+          <a key={id} className="button" href={`#/reise${id && `/${id}`}`} aria-current={id === tab ? 'page' : undefined}>
+            {t(label)}
+          </a>
+        ))}
+      </div>
+      {tab === 'andenken' && (
+        <>
+          <OutingHint />
+          <Album />
+        </>
+      )}
+      {tab === 'abzeichen' && (
+        <ul className="badges">
+          {list.map((badge) => {
+            const Icon = medals[badge.id] ?? Award
+            return (
+              <li key={badge.id} className={earned(badge) ? 'won' : ''}>
+                <span className="medal" aria-hidden="true">
+                  <Icon />
                 </span>
-              )}
+                <strong lang="fr">{badge.title}</strong>
+                <span>{t(badge.text)}</span>
+                {earned(badge) ? (
+                  <span className="meta">{t('Geschafft')}</span>
+                ) : badge.target === 1 ? (
+                  <span className="meta">{t('Noch offen')}</span>
+                ) : (
+                  <>
+                    <Meter share={badge.value / badge.target} />
+                    <span className="meta">{t('{value} von {target}', { value: badge.value, target: badge.target })}</span>
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {tab === '' && (
+        <>
+          <section className="panel travel">
+            <dl className="figures">
+              <div>
+                <dt>{t('Kilometer')}</dt>
+                <dd>
+                  <Count value={km} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t('Sprechminuten')}</dt>
+                <dd>
+                  <Count value={minutes} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t('von {total} Stempeln', { total: stations.length })}</dt>
+                <dd>
+                  <Count value={stamps} />
+                </dd>
+              </div>
+            </dl>
+            <Line open={open} progress={progress} />
+            {next && (
+              <p className="hint">
+                {exam && exam > new Date()
+                  ? t('Noch {value} km bis {city}, spätestens am {date} geht es dort weiter.', {
+                      value: (next.km - km).toLocaleString(locale()),
+                      city: next.mission.city,
+                      date: formatDay(new Date(exam.getTime() - next.daysBefore * 86_400_000)),
+                    })
+                  : t('Noch {value} km bis {city}.', { value: (next.km - km).toLocaleString(locale()), city: next.mission.city })}
+              </p>
+            )}
+          </section>
+          {waiting >= 0 && (
+            <>
+              <h2>{t('Hier geht es weiter')}</h2>
+              <ol className="route lead-stop">
+                <Stop index={waiting} open={open} />
+              </ol>
+              <h2>{t('Weitere Stationen')}</h2>
             </>
-          )
-          return (
-            <li key={mission.id} className={done ? 'visited' : reachable ? 'open' : 'closed'}>
-              {reachable ? <a href={`#/reise/${mission.id}`}>{card}</a> : <div>{card}</div>}
-              {reachable && <OutingLink station={mission.id} />}
-            </li>
-          )
-        })}
-      </ol>
-      <Album />
-      <RoomCard />
-      <h2>{t('Abzeichen')}</h2>
-      <ul className="badges">
-        {list.map((badge) => {
-          const Icon = medals[badge.id] ?? Award
-          return (
-            <li key={badge.id} className={earned(badge) ? 'won' : ''}>
-              <span className="medal" aria-hidden="true">
-                <Icon />
-              </span>
-              <strong lang="fr">{badge.title}</strong>
-              <span>{t(badge.text)}</span>
-              {earned(badge) ? (
-                <span className="meta">{t('Geschafft')}</span>
-              ) : badge.target === 1 ? (
-                <span className="meta">{t('Noch offen')}</span>
-              ) : (
-                <>
-                  <Meter share={badge.value / badge.target} />
-                  <span className="meta">{t('{value} von {target}', { value: badge.value, target: badge.target })}</span>
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+          )}
+          <ol className="route">
+            {stations.map(({ mission }, index) => index !== waiting && <Stop key={mission.id} index={index} open={open} />)}
+          </ol>
+        </>
+      )}
     </>
   )
 }
@@ -434,33 +471,13 @@ export function MissionRun({ id }: { id: string }) {
   )
 }
 
-/** Wegmarke für die Startseite */
-export function JourneyStrip() {
-  const state = useStore()
-  const { log } = state
-  const km = totalKilometres(log)
+/** Wie es auf der Reise steht, für die Übersicht */
+export function journeyNews(state: State): { scene: string; text: string } {
   const open = openStations(state)
   const next = stations[open]
-  const waiting = stations.slice(0, open).find((station) => !missionDone(log, station.mission.id))
-  const from = stations[open - 1]?.km ?? 0
-  const progress = next ? Math.min(1, Math.max(0, (km - from) / (next.km - from))) : 1
-  const place = waiting ?? next ?? stations[stations.length - 1]
-  return (
-    <a className="strip" href={waiting ? `#/reise/${waiting.mission.id}` : '#/reise'}>
-      <Scene id={place.mission.id} />
-      <span>
-        <strong>
-          {waiting
-            ? t('{city} wartet auf dich', { city: waiting.mission.city })
-            : next
-              ? t('Unterwegs nach {city}', { city: next.mission.city })
-              : t('Alle Stationen offen')}
-        </strong>
-        <small>
-          {waiting ? waiting.mission.title : next ? t('noch {value} km', { value: next.km - km }) : t('{value} km gereist', { value: km.toLocaleString(locale()) })}
-        </small>
-        <Meter share={progress} />
-      </span>
-    </a>
-  )
+  const waiting = stations.slice(0, open).find((station) => !missionDone(state.log, station.mission.id))
+  return {
+    scene: (waiting ?? next ?? stations[stations.length - 1]).mission.id,
+    text: waiting ? t('{city} wartet auf dich', { city: waiting.mission.city }) : next ? t('Unterwegs nach {city}', { city: next.mission.city }) : t('Alle Stationen offen'),
+  }
 }

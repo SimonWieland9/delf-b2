@@ -1,6 +1,7 @@
 import { app } from './fr-ui-app'
 import { workshop } from './fr-ui-atelier'
 import { account } from './fr-ui-account'
+import { areaTexts } from './fr-ui-areas'
 import { goal } from './fr-ui-goal'
 import { uiOutings } from './fr-ui-outings'
 import { learn } from './fr-ui-learn'
@@ -15,6 +16,7 @@ export const ui = {
   ...goal,
   ...learn,
   ...uiLife,
+  ...areaTexts,
   ...uiOutings,
   ...workshop,
   ...room,
@@ -43,7 +45,7 @@ export const ui = {
   Rechtschreibung: 'Orthographe',
   'Eigene Karten': 'Mes cartes',
   Fehlerheft: 'Carnet d’erreurs',
-  Prüfungswissen: 'Connaître l’examen',
+  'Ablauf und Tipps': 'Déroulement et conseils',
   Diktat: 'Dictée',
   Diktate: 'Dictées',
   Aussprache: 'Prononciation',
@@ -173,12 +175,12 @@ export const ui = {
   // Üben
   'Die vier Prüfungsteile': 'Les quatre épreuves',
   'Zwischendurch spielen': 'Jouer entre deux exercices',
-  'Grundlagen und Sammlungen': 'Bases et collections',
+  Grundlagen: 'Bases',
+  Wiederholen: 'Réviser',
   '{done} von {total} Übungen': 'Exercices : {done} sur {total}',
   '{done} von {total} Themen': 'Sujets : {done} sur {total}',
   '{started} Aufgaben begonnen': 'Exercices commencés : {started}',
   'Regeln und {total} Diktate': 'Des règles et {total} dictées',
-  '{done} von {total} Lektionen gelesen': 'Leçons lues : {done} sur {total}',
   '{total} gesammelt': '{total} dans ta collection',
   '{n} Eintrag | {n} Einträge': '{n} erreur notée | {n} erreurs notées',
   'Wörter erkennen, 60 Sekunden': 'Reconnaître des mots, 60 secondes',
@@ -573,8 +575,6 @@ export const ui = {
   '{city} wartet auf dich': '{city} t’attend',
   'Unterwegs nach {city}': 'En route vers {city}',
   'Alle Stationen offen': 'Toutes les étapes sont ouvertes',
-  'noch {value} km': 'encore {value} km',
-  '{value} km gereist': '{value} km parcourus',
   'Noch {value} km bis {city}.': 'Encore {value} km jusqu’à {city}.',
   'Neue Station offen:': 'Nouvelle étape ouverte :',
   'Neues Abzeichen:': 'Nouveau badge :',

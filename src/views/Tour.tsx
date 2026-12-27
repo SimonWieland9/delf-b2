@@ -16,7 +16,7 @@ import { GoalPicker } from './Goal'
 import { Confetti, Tile, type Tone } from './look'
 import { sections } from './Placement'
 import { Create, OwnDog, Stage, useScenes } from './Room'
-import { BookOpen, ChartNoAxesColumn, Map as MapIcon, Route, Bookmark, Briefcase, Compass, Dices, Footprints, GraduationCap, Headphones, House, Languages, Layers, ListChecks, Mic, PawPrint, PenLine, RotateCcw, Ruler, Shirt, Stamp as StampIcon, Target, Timer, type Sign } from '../scenes/signs'
+import { BookOpen, ChartNoAxesColumn, Route, Bookmark, Briefcase, Compass, Dices, Footprints, GraduationCap, Headphones, House, Languages, Layers, ListChecks, Mic, PenLine, RotateCcw, Ruler, Shirt, Target, Timer, type Sign } from '../scenes/signs'
 
 interface Page {
   id: string
@@ -24,6 +24,8 @@ interface Page {
   lead: Text
   items: { icon: Sign; tone: Tone; title: Text; text: Text }[]
 }
+
+const programme: Page['items'][number] = { icon: ListChecks, tone: 'sun', title: 'Prüfungsstoff', text: 'Alle Themen zum Nachlesen: Grammatik, Rechtschreibung und Wortschatz.' }
 
 /** Je Bereich eine Seite: was man dort lernt und wie man es braucht */
 const pages: Page[] = [
@@ -52,10 +54,9 @@ const pages: Page[] = [
   },
   {
     id: 'grundlagen',
-    title: 'Üben: Grundlagen und Spiele',
+    title: 'Üben: Grundlagen, Wiederholen, Spiele',
     lead: 'Weiter unten auf derselben Seite findest du alles, was du für die vier Teile brauchst.',
     items: [
-      { icon: ListChecks, tone: 'sun', title: 'Prüfungsstoff', text: 'Alle Themen zum Nachlesen: Grammatik, Rechtschreibung und Wortschatz.' },
       { icon: Ruler, tone: 'plain', title: 'Grammatik und Verben', text: 'Zuerst Beispiele und die Regel, dann Übungen. Verben trainierst du in elf Zeiten.' },
       { icon: Languages, tone: 'plain', title: 'Wortschatz und Rechtschreibung', text: 'Neue Wörter nach Themen, dazu Regeln und Diktate.' },
       { icon: Bookmark, tone: 'plain', title: 'Fehlerheft und eigene Karten', text: 'Deine Fehler sammeln sich mit der Regel dazu. Wörter, die du dir merken willst, werden zu Karten.' },
@@ -64,22 +65,25 @@ const pages: Page[] = [
     ],
   },
   {
-    id: 'reise',
-    title: 'Reise: Französisch im Gespräch',
-    lead: 'Mit jeder Übung reist du mit Cerise ein Stück weiter durch die Länder, in denen man Französisch spricht.',
+    id: 'pruefung',
+    title: 'Prüfung: der Ernstfall zur Probe',
+    lead: 'Hier steht alles über die Prüfung, und du übst unter echten Bedingungen, mit Uhr und Punkten.',
     items: [
-      { icon: Compass, tone: 'reading', title: 'Kilometer sammeln', text: 'Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut sprichst.' },
-      { icon: StampIcon, tone: 'speaking', title: '{n} Station mit Stempel | {n} Stationen mit Stempel', text: 'An jeder Station wartet eine Szene, in der du auf Französisch antwortest. Dafür gibt es einen Stempel.' },
-      { icon: MapIcon, tone: 'sun', title: 'Ausflüge', text: 'In jeder Stadt schaust du dir Sehenswürdigkeiten an, mit Cerise oder allein, und bringst ein Andenken mit.' },
+      programme,
+      { icon: GraduationCap, tone: 'sun', title: 'Ablauf und Tipps', text: 'Kurze Lektionen dazu, wie die Prüfung funktioniert und wofür es Punkte gibt.' },
+      { icon: GraduationCap, tone: 'writing', title: 'Sechs Probeprüfungen', text: 'Jede hat alle vier Teile. Mach sie am besten am selben Wochenende und ohne Wörterbuch.' },
+      { icon: Timer, tone: 'listening', title: 'Nicht zu früh', text: 'Heb sie dir auf. Der Tagesplan sagt dir, wann es Zeit für die nächste ist.' },
     ],
   },
   {
-    id: 'pruefung',
-    title: 'Prüfung: der Ernstfall zur Probe',
-    lead: 'Hier übst du unter echten Bedingungen, mit Uhr und Punkten.',
+    id: 'erleben',
+    title: 'Erleben: dein Französisch brauchen',
+    lead: 'Hier löst du Situationen wie im echten Leben. Das übt vor allem das Sprechen.',
     items: [
-      { icon: GraduationCap, tone: 'writing', title: 'Sechs Probeprüfungen', text: 'Jede hat alle vier Teile. Mach sie am besten am selben Wochenende und ohne Wörterbuch.' },
-      { icon: Timer, tone: 'listening', title: 'Nicht zu früh', text: 'Heb sie dir auf. Der Tagesplan sagt dir, wann es Zeit für die nächste ist.' },
+      { icon: Footprints, tone: 'reading', title: 'Alltag', text: 'Jeden Tag passiert etwas: beim Einkaufen, auf dem Spaziergang oder in der Tierarztpraxis. Du löst es auf Französisch.' },
+      { icon: Briefcase, tone: 'listening', title: 'Beruf', text: 'Such dir einen Beruf aus. Er bringt eigene Situationen mit und lässt sich wechseln.' },
+      { icon: Compass, tone: 'sun', title: 'Reise', text: 'Mit jeder Übung reist du weiter. In jeder Stadt warten ein Gespräch, zwei Ausflüge und eine Boutique.' },
+      { icon: Shirt, tone: 'writing', title: 'Mein Zimmer', text: 'Hier versorgst du Cerise und kaufst mit deinen Kirschen Kleider und Futter. Kirschen verdienst du mit jeder Übung.' },
     ],
   },
   {
@@ -91,20 +95,15 @@ const pages: Page[] = [
       { icon: Target, tone: 'speaking', title: 'Dein eigenes Ziel', text: 'Hier siehst du, wie weit es noch bis zu deiner Punktzahl ist. Du kannst sie jederzeit ändern, und der Plan passt sich an.' },
     ],
   },
-  {
-    id: 'zimmer',
-    title: 'Zimmer und Alltag mit Cerise',
-    lead: 'Für jede Übung bekommst du Kirschen. Damit kaufst du ein, und Cerise freut sich über deine Zeit.',
-    items: [
-      { icon: Shirt, tone: 'writing', title: 'Kleider und Boutiquen', text: 'Tippe auf deine Kirschen, dann bist du im Zimmer. Neue Boutiquen öffnen mit jeder Station der Reise.' },
-      { icon: PawPrint, tone: 'speaking', title: 'Cerise versorgen', text: 'Füttere sie, spiel mit ihr und streichle sie. Eine Tagesportion Futter ist gratis.' },
-      { icon: Footprints, tone: 'reading', title: 'Alltag auf Französisch', text: 'Jeden Tag passiert etwas: beim Einkaufen, auf dem Spaziergang oder in der Tierarztpraxis. Du löst es auf Französisch.' },
-      { icon: Briefcase, tone: 'listening', title: 'Dein Beruf', text: 'Such dir im Alltag einen Beruf aus. Er bringt eigene Situationen mit und lässt sich wechseln.' },
-    ],
-  },
 ]
 
-/** Ohne Prüfung entfällt die Seite dazu, und beim Stand geht es nicht um Punkte. */
+/** Ohne Prüfung geht es dort nur ums Nachlesen, und beim Stand nicht um Punkte. */
+const freeExam: Page = {
+  id: 'pruefung',
+  title: 'Prüfung: zum Nachlesen',
+  lead: 'Du lernst ohne Prüfung. Zum Nachschlagen ist dieser Bereich trotzdem nützlich.',
+  items: [programme, { icon: GraduationCap, tone: 'writing', title: 'Sechs Probeprüfungen', text: 'Freiwillig, falls du wissen willst, wo du stehst.' }],
+}
 const freeStand: Page = {
   id: 'stand',
   title: 'Stand: wie weit du bist',
@@ -114,7 +113,7 @@ const freeStand: Page = {
     { icon: Target, tone: 'speaking', title: 'Doch noch eine Prüfung?', text: 'Unter «Mein Ziel» wechselst du jederzeit, zum Beispiel zur Prüfung mit deinem Datum. Dein Lernstand bleibt.' },
   ],
 }
-const pagesOf = (state: State) => (examOf(state) ? pages : pages.filter(({ id }) => id !== 'pruefung').map((page) => (page.id === 'stand' ? freeStand : page)))
+const pagesOf = (state: State) => (examOf(state) ? pages : pages.map((page) => (page.id === 'stand' ? freeStand : page.id === 'pruefung' ? freeExam : page)))
 
 /** Figur und Hund kommen nur vor, solange sie noch fehlen. */
 const stepsOf = (state: State) => ['start', ...(!state.avatar ? ['figur'] : !state.dog?.fixed ? ['hund'] : []), 'ziel', ...pagesOf(state).map(({ id }) => id), 'los']

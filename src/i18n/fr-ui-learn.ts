@@ -12,7 +12,6 @@ export const learn = {
 
   // Prüfungsstoff
   Prüfungsstoff: 'Programme de l’examen',
-  'Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz': 'Tous les thèmes de l’examen à consulter : grammaire, orthographe, vocabulaire',
   'Alles, was du für die Prüfung können sollst. Tippe ein Thema an und lies nach.': 'Tout ce que tu dois maîtriser pour l’examen. Touche un thème pour le consulter.',
   'Das verlangen die vier Prüfungsteile': 'Ce que demandent les quatre épreuves',
   'Das brauchst du dafür': 'Ce qu’il te faut pour y arriver',

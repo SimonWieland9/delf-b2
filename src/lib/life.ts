@@ -1,4 +1,4 @@
-import { encounters, jobIds, lifeScenes, type Encounter, type JobId, type LifeScene, type Strand } from '../content/life'
+import { encounters, jobIds, lifeScenes, sceneById, type Encounter, type JobId, type LifeScene, type Strand } from '../content/life'
 import { healthOf } from './cerise'
 import { fit, ownLine } from './forms'
 import { dayKey } from './journey'
@@ -12,6 +12,9 @@ const played = (log: LogEntry[]) => log.filter((entry) => entry.kind === 'life')
 export const timesPlayed = (log: LogEntry[], id: string) => played(log).filter((entry) => entry.ref === id).length
 
 export const jobOf = (state: State): JobId | undefined => jobIds.find((id) => id === state.settings?.job)
+
+/** Situationen aus dem Beruf stehen auf dessen Seite, die übrigen im Alltag. */
+export const isWork = (id: string) => jobIds.some((job) => job === sceneById.get(id)?.strand)
 
 const inStrand = (strand: Strand) => lifeScenes.filter((scene) => scene.strand === strand && !scene.ill)
 
@@ -30,6 +33,14 @@ export function sceneOfDay(state: State, now = new Date(), skip?: string): LifeS
   return inStrand(order[0])
     .filter((scene) => scene.id !== skip)
     .sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1])[0]
+}
+
+/** Der nächste Fall im Beruf: das am seltensten Gespielte, darunter das am längsten Zurückliegende */
+export function jobScene(state: State, job: JobId, skip?: string): LifeScene {
+  const last = (id: string) => state.log.findLastIndex((entry) => entry.kind === 'life' && entry.ref === id)
+  return inStrand(job)
+    .filter(({ id }) => id !== skip)
+    .sort((a, b) => timesPlayed(state.log, a.id) - timesPlayed(state.log, b.id) || last(a.id) - last(b.id))[0]
 }
 
 /** Zuletzt heute gespielte Situation */

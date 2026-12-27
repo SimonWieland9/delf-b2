@@ -1,34 +1,28 @@
 import { BookHeart, ChartNoAxesCombined, ConciergeBell, Footprints, House, Newspaper, Play, Presentation, RefreshCw, Scale, ShoppingBag, Stethoscope, type LucideIcon } from 'lucide-react'
-import { Briefcase as BriefcaseSign, Check as CheckSign, PawPrint as PawSign, ShoppingBasket as BasketSign, Stethoscope as CaseSign, type Sign } from '../scenes/signs'
-import { useState } from 'react'
+import { Check as CheckSign, PawPrint as PawSign, ShoppingBasket as BasketSign, type Sign } from '../scenes/signs'
+import { Fragment, useState, type ReactNode } from 'react'
 import { goals, jobs, jobTitle, lifeScenes, type JobId, type LifeScene } from '../content/life'
-import { locale, t, type Text } from '../i18n'
+import { locale, t } from '../i18n'
 import { healthOf } from '../lib/cerise'
 import { fit } from '../lib/forms'
-import { careerOf, diary, jobOf, playedToday, sceneOfDay, timesPlayed } from '../lib/life'
+import { careerOf, diary, jobOf, jobScene, playedToday, sceneOfDay, timesPlayed } from '../lib/life'
 import { isDone, storedPlan } from '../lib/plan'
 import { setSettings, useStore } from '../lib/store'
 import { Avatar } from '../scenes/Avatar'
 import { workers } from '../scenes/places'
 import { Meter, skillLook, Tile } from './look'
 import { LifeStage } from './LifeRun'
-import { OutingHint } from './Outing'
 import { Pay } from './Pay'
 import { Back } from './ui'
 import { Wellbeing } from './Wellbeing'
 
-/** Dieselbe Situation wie im Tagesplan, solange sie dort noch offen ist */
-function Today() {
-  const state = useStore()
-  const [skip, setSkip] = useState<string>()
-  const planned = storedPlan()?.steps.find((step) => step.kind === 'life' && !isDone(step, state))
-  const done = playedToday(state)
-  const scene = (!skip && !healthOf(state).ill && lifeScenes.find(({ id }) => id === planned?.ref)) || sceneOfDay(state, new Date(), skip)
+/** Eine Situation mit Bild, Aufgabe und Start */
+function Featured({ scene, done, onSkip, children }: { scene: LifeScene; done: boolean; onSkip: () => void; children: ReactNode }) {
   return (
     <section className="panel life-today">
       <LifeStage scene={scene} className="wide" />
       <div>
-        <p className="meta">{done ? t('Heute schon geschafft: {title}', { title: done.title }) : t('Deine Situation für heute')}</p>
+        <p className="meta">{children}</p>
         <h2 lang="fr">{scene.title}</h2>
         <p lang="fr">{fit(scene.situation)}</p>
         <p className="purpose">
@@ -40,13 +34,27 @@ function Today() {
             <Play aria-hidden="true" />
             {done ? t('Noch eine spielen') : t('Situation beginnen')}
           </a>
-          <button type="button" className="quiet" onClick={() => setSkip(scene.id)}>
+          <button type="button" className="quiet" onClick={onSkip}>
             <RefreshCw aria-hidden="true" />
             {t('Etwas anderes vorschlagen')}
           </button>
         </div>
       </div>
     </section>
+  )
+}
+
+/** Dieselbe Situation wie im Tagesplan, solange sie dort noch offen ist */
+function Today() {
+  const state = useStore()
+  const [skip, setSkip] = useState<string>()
+  const planned = storedPlan()?.steps.find((step) => step.kind === 'life' && !isDone(step, state))
+  const done = playedToday(state)
+  const scene = (!skip && !healthOf(state).ill && lifeScenes.find(({ id }) => id === planned?.ref)) || sceneOfDay(state, new Date(), skip)
+  return (
+    <Featured scene={scene} done={!!done} onSkip={() => setSkip(scene.id)}>
+      {done ? t('Heute schon geschafft: {title}', { title: done.title }) : t('Deine Situation für heute')}
+    </Featured>
   )
 }
 
@@ -61,109 +69,131 @@ const signs: Record<JobId, LucideIcon> = {
   juriste: Scale,
 }
 
-function Job() {
-  const state = useStore()
-  const job = jobOf(state)
-  const [choosing, setChoosing] = useState(!job)
-  const chosen = jobs.find(({ id }) => id === job)
-  const title = chosen && jobTitle(chosen, state.avatar?.body)
-  const career = job && careerOf(state, job)
+function JobChoice({ onChoose }: { onChoose: () => void }) {
+  const job = jobOf(useStore())
   return (
-    <section className="panel">
-      <h2>{t('Dein Beruf')}</h2>
-      {title && career && !choosing ? (
-        <>
-          <p className="job-now">
-            <strong lang="fr">{title.fr}</strong> <span lang="de">{title.de}</span>
-          </p>
-          <Meter share={career.done / career.total} />
-          <p className="hint">
-            {career.done === career.total ? t('Alle Situationen gemeistert, du gehörst fest zum Team.') : t('{done} von {total} Situationen gemeistert', career)}
-          </p>
-          <button type="button" onClick={() => setChoosing(true)}>
-            {t('Beruf wechseln')}
-          </button>
-        </>
-      ) : (
-        <>
-          <p>{t('Womit verdient deine Figur ihr Geld? Jeder Beruf hat eigene Situationen, wechseln kannst du jederzeit.')}</p>
-          <div className="shelf jobs" role="group" aria-label={t('Dein Beruf')}>
-            {jobs.map((entry) => ({ ...entry, titles: [jobTitle(entry), jobTitle(entry, 'mann')], Sign: signs[entry.id] })).map(({ id, titles, text, Sign }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={job === id}
-                onClick={() => {
-                  setSettings({ job: id })
-                  setChoosing(false)
-                }}
-              >
-                <span className="pair">
-                  <Sign aria-hidden="true" />
-                  {workers[id].map((look, index) => (
-                    <Avatar key={index} look={look} view="face" className="still" />
-                  ))}
-                </span>
-                {titles.map(({ fr }) => (
-                  <strong key={fr} lang="fr">
-                    {fr}
-                  </strong>
-                ))}
-                <span lang="de">{titles.map(({ de }) => de.replace(' ', '\u00a0')).join(', ')}</span>
-                <span>{t(text)}</span>
-              </button>
+    <div className="shelf jobs" role="group" aria-label={t('Dein Beruf')}>
+      {jobs.map((entry) => ({ ...entry, titles: [jobTitle(entry), jobTitle(entry, 'mann')], Sign: signs[entry.id] })).map(({ id, titles, text, Sign }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={job === id}
+          onClick={() => {
+            setSettings({ job: id })
+            onChoose()
+            scrollTo(0, 0)
+          }}
+        >
+          <span className="pair">
+            <Sign aria-hidden="true" />
+            {workers[id].map((look, index) => (
+              <Avatar key={index} look={look} view="face" className="still" />
             ))}
-          </div>
-        </>
-      )}
-    </section>
+          </span>
+          {titles.map(({ fr }) => (
+            <strong key={fr} lang="fr">
+              {fr}
+            </strong>
+          ))}
+          <span lang="de">{titles.map(({ de }) => de.replace(' ', '\u00a0')).join(', ')}</span>
+          <span>{t(text)}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 
-function Entries({ title, icon: Icon, scenes }: { title: string; icon: Sign; scenes: LifeScene[] }) {
-  const { log } = useStore()
+/** Eigene Seite für den Beruf: wählen, spielen, vorankommen */
+export function JobPage() {
+  const state = useStore()
+  const job = jobOf(state)
+  const chosen = jobs.find(({ id }) => id === job)
+  const [choosing, setChoosing] = useState(false)
+  const [skip, setSkip] = useState<string>()
+  if (!chosen || choosing) {
+    return (
+      <>
+        <Back to="erleben">{t('Erleben')}</Back>
+        <h1>{t('Dein Beruf')}</h1>
+        <p className="lead">{t('Womit verdient deine Figur ihr Geld? Jeder Beruf hat eigene Situationen, wechseln kannst du jederzeit.')}</p>
+        <JobChoice onChoose={() => setChoosing(false)} />
+        {chosen && (
+          <button type="button" onClick={() => setChoosing(false)}>
+            {t('Zurück')}
+          </button>
+        )}
+      </>
+    )
+  }
+  const title = jobTitle(chosen, state.avatar?.body)
+  const career = careerOf(state, chosen.id)
+  const scene = jobScene(state, chosen.id, skip)
   return (
     <>
-      <h3 className="strand">
-        <Icon aria-hidden="true" /> {title}
-      </h3>
-      <ul className="list">
-        {scenes.map((scene) => {
-          const times = timesPlayed(log, scene.id)
-          return (
-            <li key={scene.id}>
-              <a href={`#/leben/${scene.id}`}>
-                <Tile {...(times ? { ...skillLook[scene.skill], icon: CheckSign } : skillLook[scene.skill])} />
-                <strong lang="fr">{scene.title}</strong>
-                <span>{t(goals[scene.goal].title)}</span>
-                <Pay href={`leben/${scene.id}`} />
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+      <Back to="erleben">{t('Erleben')}</Back>
+      <h1>{t('Dein Beruf')}</h1>
+      <div className="job-now">
+        <p>
+          <strong lang="fr">{title.fr}</strong> <span lang="de">{title.de}</span>
+        </p>
+        <button type="button" onClick={() => setChoosing(true)}>
+          {t('Beruf wechseln')}
+        </button>
+        <Meter share={career.done / career.total} />
+        <p className="hint">
+          {career.done === career.total ? t('Alle Situationen gemeistert, du gehörst fest zum Team.') : t('{done} von {total} Situationen gemeistert', career)}
+        </p>
+      </div>
+      <Featured scene={scene} done={timesPlayed(state.log, scene.id) > 0} onSkip={() => setSkip(scene.id)}>
+        {t('Dein nächster Fall')}
+      </Featured>
+      <h2>{t('Alle Situationen im Beruf')}</h2>
+      <Entries scenes={lifeScenes.filter((entry) => entry.strand === chosen.id)} />
     </>
+  )
+}
+
+function Entries({ scenes }: { scenes: LifeScene[] }) {
+  const { log } = useStore()
+  return (
+    <ul className="list">
+      {scenes.map((scene) => {
+        const times = timesPlayed(log, scene.id)
+        return (
+          <li key={scene.id}>
+            <a href={`#/leben/${scene.id}`}>
+              <Tile {...(times ? { ...skillLook[scene.skill], icon: CheckSign } : skillLook[scene.skill])} />
+              <strong lang="fr">{scene.title}</strong>
+              <span>{t(goals[scene.goal].title)}</span>
+              <Pay href={`leben/${scene.id}`} />
+            </a>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
 function Catalogue() {
   const state = useStore()
-  const job = jobOf(state)
   const { ill } = healthOf(state)
   // Krank wird sie von selbst. Die Praxis steht erst in der Liste, wenn es so weit ist oder schon einmal war.
-  const listed = lifeScenes.filter((scene) => !scene.ill || scene.ill === ill || timesPlayed(state.log, scene.id) > 0)
+  const listed = lifeScenes.filter(({ strand, ill: needs, id }) => (strand === 'hund' || strand === 'alltag') && (!needs || needs === ill || timesPlayed(state.log, id) > 0))
   const done = listed.filter((scene) => timesPlayed(state.log, scene.id) > 0).length
-  const chosen = jobs.find(({ id }) => id === job)
   const strands: { id: LifeScene['strand']; title: string; icon: Sign }[] = [
     { id: 'hund', title: t('Mit Cerise'), icon: PawSign },
     { id: 'alltag', title: t('Einkaufen, Wohnen, Unterwegs'), icon: BasketSign },
-    ...(chosen ? [{ id: chosen.id, title: `${t('Im Beruf')}: ${jobTitle(chosen, state.avatar?.body).fr}`, icon: BriefcaseSign }] : []),
   ]
   return (
     <details className="catalogue">
       <summary>{t('Alle Situationen, {n} gespielt', { n: done })}</summary>
-      {strands.map(({ id, title, icon }) => (
-        <Entries key={id} title={title} icon={icon} scenes={listed.filter((scene) => scene.strand === id)} />
+      {strands.map(({ id, title, icon: Icon }) => (
+        <Fragment key={id}>
+          <h3 className="strand">
+            <Icon aria-hidden="true" /> {title}
+          </h3>
+          <Entries scenes={listed.filter((scene) => scene.strand === id)} />
+        </Fragment>
       ))}
     </details>
   )
@@ -199,15 +229,14 @@ export function Life() {
   const { ill } = healthOf(useStore())
   return (
     <>
-      <Back to="heute">{t('Heute')}</Back>
+      <Back to="erleben">{t('Erleben')}</Back>
       <h1>{t('Alltag mit Cerise')}</h1>
       <p className="lead">{t('Jeden Tag passiert etwas, das du auf Französisch lösen musst. Alles davon hilft dir in der Prüfung.')}</p>
       <Today />
-      <OutingHint />
       <div className="board">
         <div>
-          <Job />
           <Catalogue />
+          <Diary />
         </div>
         <div>
           <section className="panel mood">
@@ -227,27 +256,8 @@ export function Life() {
               </a>
             </p>
           </section>
-          <Diary />
         </div>
       </div>
     </>
-  )
-}
-
-/** Einstieg von anderen Seiten aus */
-export function LifeCard() {
-  const state = useStore()
-  const { ill } = healthOf(state)
-  const scene = sceneOfDay(state)
-  const text: Text = ill ? 'Cerise ist krank' : 'Alltag mit Cerise'
-  return (
-    <a className="panel callout" href="#/leben">
-      <Tile icon={ill ? CaseSign : PawSign} tone="speaking" />
-      <span>
-        <strong>{t(text)}</strong>
-        <span lang="fr">{scene.title}</span>
-        <Pay href={`leben/${scene.id}`} />
-      </span>
-    </a>
   )
 }

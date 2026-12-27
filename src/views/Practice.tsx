@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t, tc } from '../i18n'
 import { trainingListening, trainingReading, trainingSpeaking, trainingWriting } from '../content'
@@ -18,7 +17,6 @@ import type { Dictation } from '../lib/types'
 import { DictationReview, DictationRun, type DictationResult } from './DictationRun'
 import { ExerciseRun } from './Exercises'
 import { areas, Empty, Meter, Tile } from './look'
-import { LifeCard } from './Life'
 import { GroupPay, Pay } from './Pay'
 import { Back, Done, Fold, PageHead, useStart } from './ui'
 import { QuickQuestion, TheoryRun } from './Theory'
@@ -90,22 +88,14 @@ export function PracticeHub() {
     { id: 'verben', text: t('{n} Verb in elf Zeiten | {n} Verben in elf Zeiten', { n: verbs.length }) },
     { id: 'wortschatz', text: t('{started} von {total} Wörtern begonnen', { started: started('v:'), total: allVocab.length }) },
     { id: 'rechtschreibung', text: t('Regeln und {total} Diktate', { total: dictations.length }) },
-    {
-      id: 'lektionen',
-      text: t('{done} von {total} Lektionen gelesen', {
-        done: doneCount(
-          log,
-          lessons.map((entry) => entry.id),
-          ['lesson'],
-        ),
-        total: lessons.length,
-      }),
-    },
-    { id: 'karten', text: t('{total} gesammelt', { total: own.filter((word) => !word.hidden).length }) },
-    { id: 'fehler', text: t('{n} Eintrag | {n} Einträge', { n: errors.filter((entry) => !entry.hidden).length }) },
   ] as const
+  const review = [
+    { id: 'erledigt', icon: RotateCcw, title: t('Nochmals lösen'), text: past ? t('{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis', { n: past }) : t('Hier sammelt sich, was du erledigt hast') },
+    { id: 'schwach', icon: HeartPulse, title: t('Wackelkandidaten'), text: t('Karten, die noch nicht sitzen') },
+    { id: 'fehler', icon: areas.fehler.icon, title: t(areas.fehler.title), text: t('{n} Eintrag | {n} Einträge', { n: errors.filter((entry) => !entry.hidden).length }) },
+    { id: 'karten', icon: areas.karten.icon, title: t(areas.karten.title), text: t('{total} gesammelt', { total: own.filter((word) => !word.hidden).length }) },
+  ]
   const games = [
-    { href: 'schwach', icon: HeartPulse, title: t('Wackelkandidaten'), text: t('Karten, die noch nicht sitzen') },
     { href: 'blitz', icon: Zap, title: t('Blitzrunde'), text: t('Wörter erkennen, 60 Sekunden') },
     { href: 'wuerfel', icon: Dices, title: t('Verbwürfel'), text: t('Zehn Würfe: Person, Verb, Zeit') },
     { href: 'jagd', icon: Search, title: t('Fehlerjagd'), text: t('Finde das falsche Wort') },
@@ -129,27 +119,26 @@ export function PracticeHub() {
           )
         })}
       </div>
-      <div className="pair-row">
-        <a className="panel callout" href="#/ueben/programm">
-          <Tile icon={areas.programm.icon} tone="sun" />
-          <span>
-            <strong>{t('Prüfungsstoff')}</strong>
-            <span>{t('Alle Themen der Prüfung zum Nachlesen: Grammatik, Rechtschreibung, Wortschatz')}</span>
-          </span>
-          <ChevronRight aria-hidden="true" />
-        </a>
-        <a className="panel callout" href="#/ueben/erledigt">
-          <Tile icon={RotateCcw} tone="speaking" />
-          <span>
-            <strong>{t('Nochmals lösen')}</strong>
-            <span>
-              {past ? t('{n} erledigte Übung mit deinem letzten Ergebnis | {n} erledigte Übungen mit deinem letzten Ergebnis', { n: past }) : t('Hier sammelt sich, was du erledigt hast')}
-            </span>
-          </span>
-          <ChevronRight aria-hidden="true" />
-        </a>
+      <h2>{t('Grundlagen')}</h2>
+      <div className="tiles">
+        {basics.map(({ id, text }) => (
+          <a key={id} href={`#/ueben/${id}`}>
+            <Tile icon={areas[id].icon} tone="plain" />
+            <strong>{t(areas[id].title)}</strong>
+            <span>{text}</span>
+          </a>
+        ))}
       </div>
-      <LifeCard />
+      <h2>{t('Wiederholen')}</h2>
+      <div className="tiles">
+        {review.map(({ id, icon, title, text }) => (
+          <a key={id} href={`#/ueben/${id}`}>
+            <Tile icon={icon} tone="plain" />
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </a>
+        ))}
+      </div>
       <h2>{t('Zwischendurch spielen')}</h2>
       <div className="games">
         {games.map(({ href, icon: Icon, title, text }) => (
@@ -158,16 +147,6 @@ export function PracticeHub() {
             <strong>{title}</strong>
             <span>{text}</span>
             <Pay href={`ueben/${href}`} />
-          </a>
-        ))}
-      </div>
-      <h2>{t('Grundlagen und Sammlungen')}</h2>
-      <div className="tiles">
-        {basics.map(({ id, text }) => (
-          <a key={id} href={`#/ueben/${id}`}>
-            <Tile icon={areas[id].icon} tone="plain" />
-            <strong>{t(areas[id].title)}</strong>
-            <span>{text}</span>
           </a>
         ))}
       </div>
@@ -245,6 +224,13 @@ export function ReadingList() {
 
 // Grammatik, Wortschatz, Rechtschreibung --------------------------------------
 
+/** Hier wird geübt, nachgelesen wird im Prüfungsstoff. */
+const ReadUp = ({ id }: { id: 'grammatik' | 'rechtschreibung' | 'wortschatz' }) => (
+  <p>
+    <a href={`#/ueben/programm/${id}`}>{id === 'wortschatz' ? t('Alle Wörter nachschlagen') : t('Alle Regeln nachlesen')}</a>
+  </p>
+)
+
 function TopicList({ group }: { group?: 'spelling' }) {
   const { cards } = useStore()
   return (
@@ -274,6 +260,7 @@ export function GrammarList() {
   return (
     <>
       <PageHead area="grammatik" />
+      <ReadUp id="grammatik" />
       <TopicList />
     </>
   )
@@ -284,6 +271,7 @@ export function SpellingList() {
   return (
     <>
       <PageHead area="rechtschreibung" />
+      <ReadUp id="rechtschreibung" />
       <h2>{t('Regeln')}</h2>
       <TopicList group="spelling" />
       <h2>{t('Diktate')}</h2>
@@ -311,6 +299,7 @@ export function VocabList() {
   return (
     <>
       <PageHead area="wortschatz" />
+      <ReadUp id="wortschatz" />
       <ul className="list">
         {vocabThemes.map((theme) => (
           <li key={theme.id}>
@@ -583,7 +572,7 @@ export function LessonPage({ id }: { id: string }) {
   }
   return (
     <>
-      <Back to="ueben/lektionen">{t('Prüfungswissen')}</Back>
+      <Back to="ueben/lektionen">{t('Ablauf und Tipps')}</Back>
       <h1>{tc(lesson.title)}</h1>
       <p className="lead">{tc(lesson.intro)}</p>
       {lesson.sections.map((section, index) => (

@@ -16,6 +16,7 @@ import { Cherries, Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
 import { Heart, Treat } from '../scenes/Treats'
 import { Confetti, Meter } from './look'
+import { Back } from './ui'
 import { PayTable } from './Pay'
 import { dogWords, Wellbeing } from './Wellbeing'
 import { Bone, Footprints, PawPrint, Shirt, Smile, Sparkles, Store as StoreIcon, type Sign } from '../scenes/signs'
@@ -840,6 +841,7 @@ export function Room({ tab, place }: { tab: string; place: string }) {
         {choice && <Offer choice={choice} onBuy={pay} onClose={() => setChoice(null)} />}
       </div>
       <div className="room-tools">
+        <Back to="erleben">{t('Erleben')}</Back>
         <h1>{name ? t('{name} und Cerise', { name }) : t('Du und Cerise')}</h1>
         <div className="chips room-tabs" role="navigation" aria-label={t('Du und Cerise')}>
           {tabs.map(({ id, label, icon: Icon }) => (
@@ -848,10 +850,6 @@ export function Room({ tab, place }: { tab: string; place: string }) {
               {t(label)}
             </a>
           ))}
-          <a className="button" href="#/leben">
-            <PawPrint aria-hidden="true" />
-            {t('Alltag')}
-          </a>
         </div>
         {tab === 'kleider' ? (
           <>

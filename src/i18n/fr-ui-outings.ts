@@ -31,8 +31,6 @@ export const uiOutings = {
   '{done} von {total} gefunden. Jeder Ausflug bringt ein anderes mit.': '{done} sur {total} trouvés. Chaque excursion en rapporte un autre.',
   'Ausflug in {city}, mit Cerise': 'Excursion avec Cerise : {city}',
   'Ausflug in {city}, allein': 'Excursion en solo : {city}',
-  'In jeder Stadt schaust du dir Sehenswürdigkeiten an, mit Cerise oder allein, und bringst ein Andenken mit.':
-    'Dans chaque ville, tu visites des curiosités, avec Cerise ou en solo, et tu rapportes un souvenir.',
 
   // Abzeichen
   'Sechs Andenken von Ausflügen mitgebracht': 'Six souvenirs rapportés d’excursions',

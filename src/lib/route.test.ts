@@ -34,6 +34,17 @@ describe('Herkunft einer Übung', () => {
   })
 })
 
+describe('Bereiche', () => {
+  it('ordnet jede Seite ihrem Menüpunkt zu', async () => {
+    const { areaOf } = await import('./route')
+    for (const page of ['erleben', 'leben', 'beruf', 'reise', 'ausflug', 'zimmer']) expect(areaOf([page])).toBe('erleben')
+    expect(areaOf(['ueben', 'programm', 'grammatik'])).toBe('pruefung')
+    expect(areaOf(['ueben', 'lektion', 'le-1'])).toBe('pruefung')
+    expect(areaOf(['ueben', 'grammatik'])).toBe('ueben')
+    expect(areaOf(['ueben'])).toBe('ueben')
+  })
+})
+
 describe('Rund um die Prüfung', () => {
   it('zählt Kalendertage, auch frühmorgens', () => {
     expect(daysUntil(defaultExam, new Date(2027, 2, 19, 0, 30))).toBe(1)
