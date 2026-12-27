@@ -64,7 +64,7 @@ export function ScaffoldRun({ id }: { id: string }) {
   return (
     <>
       <UnitHead id={`gf-${id}`} title={prompt.title} at={saved.at} of={steps.length}>
-        <p className="meta">{t(typeLabels[prompt.type])}</p>
+        <p className="clue">{t(typeLabels[prompt.type])}</p>
       </UnitHead>
       <details open={saved.at === 0}>
         <summary>{t('Aufgabe')}</summary>

@@ -40,6 +40,7 @@ import { Album, OutingLink } from './Outing'
 import { Pay } from './Pay'
 import { RoomCard } from './Room'
 import { SpeechReview, usePassages } from './Transcript'
+import { Speaker } from './Speaker'
 import { Back, Done, PlayButton, PlayerError, Recorder, useStart } from './ui'
 
 /** Passstempel: Form und Neigung wechseln je Station. */
@@ -367,7 +368,7 @@ export function MissionRun({ id }: { id: string }) {
         <span style={{ inlineSize: `${(index / mission.turns.length) * 100}%` }} />
       </div>
       <section className="turn" key={index}>
-        <p className="meta">{mission.partnerName}</p>
+        <Speaker who={mission.partnerName} />
         <div className="row">
           <PlayButton player={player} id="partner" lines={partner}>
             {t('Nochmals hören')}
@@ -376,7 +377,7 @@ export function MissionRun({ id }: { id: string }) {
             {t('Langsam')}
           </PlayButton>
           {!shown && !hard && (
-            <button className="quiet" type="button" onClick={() => setShown(true)}>
+            <button type="button" onClick={() => setShown(true)}>
               {t('Text zeigen')}
             </button>
           )}
@@ -388,7 +389,9 @@ export function MissionRun({ id }: { id: string }) {
         )}
         <PlayerError player={player} />
         <h2>{t('Du bist dran')}</h2>
-        <p lang="fr">{turn.task}</p>
+        <p className="task" lang="fr">
+          {turn.task}
+        </p>
         {!hard && (
           <details key={index}>
             <summary>{t('Wendungen als Hilfe')}</summary>
@@ -422,6 +425,10 @@ export function MissionRun({ id }: { id: string }) {
             {spoken ? t('Weiter') : t('Überspringen')}
           </button>
         </div>
+        <details className="recall">
+          <summary>{t('Worum es geht, nochmals ansehen')}</summary>
+          <p lang="fr">{mission.situation}</p>
+        </details>
       </section>
     </>
   )

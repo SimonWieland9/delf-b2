@@ -60,7 +60,7 @@ export function ReadingSheet({ exercise, answers, onAnswer }: { exercise: Readin
     <div className="split">
       <ReadingText exercise={exercise} marks={marks} />
       <div>
-        {exercise.format === 'opinions' && <p className="hint">{t('Wer vertritt diese Meinung? Eine Person kann mehrmals vorkommen.')}</p>}
+        {exercise.format === 'opinions' && <p className="clue">{t('Wer vertritt diese Meinung? Eine Person kann mehrmals vorkommen.')}</p>}
         <Questions
           group={exercise.id}
           questions={exercise.questions}

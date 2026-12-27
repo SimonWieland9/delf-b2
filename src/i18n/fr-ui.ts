@@ -225,9 +225,7 @@ export const ui = {
   // Karten
   'Eigene Karte': 'Ma carte',
   'Aus deinem Fehlerheft': 'De ton carnet d’erreurs',
-  'So hast du es geschrieben: «{wrong}». Schreib es richtig.': 'Tu as écrit : « {wrong} ». Corrige.',
   'Beginnt mit «': 'Commence par «',
-  'Beginnt mit «{start}», {count} Buchstaben': 'Commence par « {start} », {count} lettres',
   'Sonderzeichen einfügen': 'Insérer un caractère spécial',
   'Eigener Beispielsatz': 'Ta propre phrase',
   'Hier sammeln sich deine Fehler aus allen Übungen, jeweils mit Regel. Noch ist es leer.':

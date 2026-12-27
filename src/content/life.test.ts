@@ -3,7 +3,8 @@ import { spaced } from '../i18n'
 import { choicesOf, needed } from '../lib/life'
 import { countWords } from '../lib/correction'
 import { cast, places } from '../scenes/places'
-import { encounters, illnessNames, jobIds, jobs, lifeScenes, sceneById, type LifeScene } from './life'
+import { walkers } from '../scenes/walkers'
+import { encounters, guests, illnessNames, jobIds, jobs, lifeScenes, nameAndRole, roles, sceneById, walkerFacts, type LifeScene } from './life'
 
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
 const optionLists = (scene: LifeScene) =>
@@ -68,4 +69,24 @@ it('In französischen Texten bricht vor hohen Satzzeichen keine Zeile um', () =>
   const texts = JSON.stringify([lifeScenes, encounters])
   expect(texts).toBe(spaced(texts))
   expect(plain(texts)).not.toMatch(/ß|undefined/)
+})
+
+describe('Wer spricht', () => {
+  it('steht bei jeder Begegnung im Bild und im Text', () => {
+    const ids = encounters.map(({ id }) => id).sort()
+    expect(Object.keys(walkerFacts).sort()).toEqual(ids)
+    expect(Object.keys(walkers).sort()).toEqual(ids)
+  })
+  it('steht in jeder Situation mit Rolle', () => {
+    for (const { id, who } of lifeScenes) expect(nameAndRole(who, roles[id]).role, id).toBeTruthy()
+    for (const id of Object.keys(roles)) expect(sceneById.has(id), id).toBe(true)
+  })
+  it('stimmt auch, wo jemand anders das Wort hat', () => {
+    for (const [key, { who }] of Object.entries(guests)) {
+      const [, id, index] = key.match(/^(.+)-(\d+)$/)!
+      const scene = sceneById.get(id)!
+      expect('partner' in scene.beats[Number(index)], key).toBe(true)
+      expect(JSON.stringify(scene.beats), key).toContain(who)
+    }
+  })
 })

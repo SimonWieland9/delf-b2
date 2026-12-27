@@ -31,7 +31,7 @@
 /* Absatz und Gerüst */
 .move { margin-block: 1.75rem; }
 .move h2 { margin-block-end: 0.4rem; }
-.move p { color: var(--soft); margin-block-end: 0.5rem; }
+.move p { margin-block-end: 0.5rem; }
 .move textarea { font-family: var(--reading); }
 .submit > .row { margin: 0; }
 .compare { list-style: none; padding: 0; display: grid; gap: 0.9rem; }

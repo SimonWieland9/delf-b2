@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Lock, MapPin, PawPrint, User } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { outingById, outings, outingsAt, type Air, type Outing, type Stop } from '../content/outings'
+import { nameAndRole } from '../content/life'
 import { stations } from '../content/route'
 import { t, tc } from '../i18n'
 import { dogMood, poseOf } from '../lib/cerise'
@@ -14,6 +15,7 @@ import { Scene } from '../scenes/Scene'
 import { Souvenir } from '../scenes/souvenirs'
 import { collect, Fork, Next, PickOne, Progress, Say } from './LifeRun'
 import { Pay } from './Pay'
+import { Person } from './Speaker'
 import { SpeechReview, usePassages } from './Transcript'
 import { Back, Done, Glosses, PlayButton, PlayerError, useStart } from './ui'
 
@@ -41,7 +43,7 @@ function Sight({ stop, outing, className, met, talking, children }: { stop: Stop
       <div className="visitors">
         {state.avatar && <Avatar />}
         {outing.company === 'hund' && <Dog mood={poseOf(dogMood(state))} />}
-        {met && <Avatar look={cast[stop.cast]} mood={talking ? 'winkt' : 'ruhig'} />}
+        {met && <Person look={cast[stop.cast]} mood={talking ? 'winkt' : 'ruhig'} name={nameAndRole(stop.who).name} />}
       </div>
       {stop.air && <InTheAir air={stop.air} />}
       {children}
@@ -91,7 +93,7 @@ function Explore({ stop, outing, player, seen, onSee, onNext }: { stop: Stop; ou
             </PlayButton>
           </>
         ) : (
-          <p className="hint">{t('Sieh dich um: Tippe im Bild auf die Zahlen, jede erzählt dir etwas über diesen Ort.')}</p>
+          <p className="clue">{t('Sieh dich um: Tippe im Bild auf die Zahlen, jede erzählt dir etwas über diesen Ort.')}</p>
         )}
         <PlayerError player={player} />
       </div>
@@ -249,7 +251,7 @@ function OutingRun({ outing }: { outing: Outing }) {
   }
 
   const { stop, beat } = step
-  const props = { scene: { id, who: stop.who, voice: stop.voice }, index: run.index, player, hard, slot: heard.at(String(run.index), beat?.partner ?? ''), onNext: proceed }
+  const props = { scene: { id, who: stop.who, voice: stop.voice, look: cast[stop.cast] }, index: run.index, player, hard, slot: heard.at(String(run.index), beat?.partner ?? ''), onNext: proceed }
   return (
     <>
       <Progress index={run.index} total={steps.length} />

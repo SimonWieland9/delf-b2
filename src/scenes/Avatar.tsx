@@ -199,14 +199,23 @@ export function cropOf(id: string): string {
 
 const full = '0 -16 160 276'
 const face = '32 -6 96 104'
+const childFace = '16 -28 128 138'
+const childHead = 'translate(-24 -28.500) scale(1.300)'
+
+/** Was jemand dabeihat, gezeichnet in denselben Massen wie die Figur */
+export interface Extra {
+  behind?: ReactNode
+  front?: ReactNode
+}
 
 export type AvatarMood = 'ruhig' | 'winkt' | 'jubelt' | 'wirft'
 
 /** Ohne `look` erscheint die eigene Figur, so wie sie gerade angezogen ist. */
-export function Avatar({ look, mood = 'ruhig', className = '', view }: { look?: Look; mood?: AvatarMood; className?: string; view?: string }) {
+export function Avatar({ look, mood = 'ruhig', className = '', view, extra }: { look?: Look; mood?: AvatarMood; className?: string; view?: string; extra?: Extra }) {
   const own = lookOf(useStore())
-  const { skin, hair, hairColor, eyes, figure, freckles, wear, body = 'frau', beard } = look ?? own
+  const { skin, hair, hairColor, eyes, figure, freckles, wear, body = 'frau', beard, child } = look ?? own
   const build = builds[body]
+  const head = child ? childHead : build.head
   const top = garmentById.get(wear.oben ?? '')
   const shown = (slot: Slot): Drawing | undefined => {
     const drawing = slot === 'unten' && top?.whole ? undefined : clothes[wear[slot] ?? '']
@@ -239,11 +248,12 @@ export function Avatar({ look, mood = 'ruhig', className = '', view }: { look?: 
   )
 
   return (
-    <svg className={`avatar ${mood} ${className}`} viewBox={view === 'face' ? face : (view ?? full)} overflow={view ? 'hidden' : 'visible'} aria-hidden="true">
+    <svg className={`avatar ${mood} ${child ? 'child' : ''} ${className}`} viewBox={view === 'face' ? (child ? childFace : face) : (view ?? full)} overflow={view ? 'hidden' : 'visible'} aria-hidden="true">
       <ellipse className="ground" cx="80" cy="249" rx="42" ry="6" />
+      {extra?.behind}
       <g className="figure">
         <g className="hover">
-          <g transform={build.head}>
+          <g transform={head}>
             <g fill={hairColor} className="hair-back">
               {style.back}
             </g>
@@ -285,7 +295,7 @@ export function Avatar({ look, mood = 'ruhig', className = '', view }: { look?: 
             <g transform="matrix(-1 0 0 1 160 0)">{arm(false)}</g>
             {arm(true)}
           </g>
-          <g transform={build.head}>
+          <g transform={head}>
             <g className="face">
               <Both>
                 <circle cx="50" cy="63" r="6" fill={skin} />
@@ -349,6 +359,7 @@ export function Avatar({ look, mood = 'ruhig', className = '', view }: { look?: 
             })}
           </g>
         </g>
+        {extra?.front}
       </g>
     </svg>
   )

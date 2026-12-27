@@ -13,6 +13,7 @@ import { recipes, tenseNames } from '../lib/tenses'
 import type { Skill } from '../lib/types'
 import { readLocal, usePlayer, writeLocal } from '../lib/use'
 import { Cherries, Thumb } from '../scenes/Friends'
+import { Clues } from './Speaker'
 import { PlayButton, PlayerError } from './ui'
 
 export interface Exercise {
@@ -23,6 +24,8 @@ export interface Exercise {
   prompt: string
   /** deutsche Bedeutung */
   hint?: string
+  /** Die Lücke verlangt eine andere Form als das Wort im Wörterbuch. */
+  adapted?: boolean
   /** die falsche Fassung aus dem Fehlerheft */
   written?: string
   answers: string[]
@@ -86,7 +89,14 @@ export function toExercise(cardId: string): Exercise | null {
   }
   const item = allVocab.find((candidate) => candidate.id === id)
   if (!item) return null
-  return { cardId, skill: 'vocab', label: 'Wortschatz', prompt: item.sentence, hint: item.de, answers: [item.gap], explanation: `${item.fr}: ${item.de}` }
+  return { cardId, skill: 'vocab', label: 'Wortschatz', prompt: item.sentence, hint: item.de, adapted: isAdapted(item), answers: [item.gap], explanation: `${item.fr}: ${item.de}` }
+}
+
+/** «licencier» wird im Satz zu «licenciée». Steht die Lücke wörtlich im Eintrag, braucht es keinen Hinweis. */
+export const isAdapted = ({ fr, gap }: { fr: string; gap: string }) => {
+  const words = (text: string) => [...text.toLowerCase().matchAll(/[\p{L}-]+/gu)].map(([word]) => word)
+  const entry = words(fr)
+  return !words(gap).every((word) => entry.includes(word))
 }
 
 const article = /^(?:l’|(?:le|la|les|un|une|des) )/
@@ -264,6 +274,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
   const listening = exercise.ear && !isRepeat
   // Der Artikel gehört bei eigenen Karten zur Antwort, soll hier aber nicht mitzählen.
   const initial = /^[vo]:/.test(exercise.cardId) ? cue(exercise.answers[0].replace(article, '')) : null
+  const withArticle = exercise.cardId.startsWith('o:') && article.test(exercise.answers[0])
   // Bei Grammatik ist der eine Buchstabe oft gerade die Frage, deshalb nur bei Wörtern.
   const typo = result === 'wrong' && !isRepeat && before && /^[vo]:/.test(exercise.cardId) && isTypo(value, exercise.answers[0])
 
@@ -282,13 +293,13 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
         <span style={{ inlineSize: `${(position / queue.length) * 100}%` }} />
       </div>
       <div className="card" key={position}>
-        <p className="meta">{isRepeat ? t('{label}, noch einmal', { label: tc(exercise.label) }) : tc(exercise.label)}</p>
+        <p className="topic">{isRepeat ? t('{label}, noch einmal', { label: tc(exercise.label) }) : tc(exercise.label)}</p>
         {listening && !result && (
           <div className="row ear">
             <PlayButton player={player} id="solution" lines={[{ voice: voiceFor(solution), text: solution }]}>
               {t('Satz hören')}
             </PlayButton>
-            <span className="hint">{t('Hör zu und schreib das fehlende Wort.')}</span>
+            <span className="clue">{t('Hör zu und schreib das fehlende Wort.')}</span>
             <button
               type="button"
               className="quiet"
@@ -303,15 +314,16 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
           </div>
         )}
         <Prompt text={exercise.prompt} filled={value} state={result ?? undefined} />
-        {exercise.hint && (!listening || result) && (
-          <p className="hint" lang="de">
-            {exercise.hint}
-          </p>
-        )}
-        {initial && !result && !listening && (
-          <p className="hint">{t('Beginnt mit «{start}», {count} Buchstaben', { start: initial.start, count: initial.count })}</p>
-        )}
-        {exercise.written && <p className="hint">{t('So hast du es geschrieben: «{wrong}». Schreib es richtig.', { wrong: exercise.written })}</p>}
+        <Clues
+          rows={[
+            exercise.hint && (!listening || result) && [t('Bedeutung'), <span lang="de">{exercise.hint}</span>],
+            exercise.adapted && !result && !listening && [t('Form'), t('an den Satz anpassen, nicht die Grundform')],
+            withArticle && !result && [t('Form'), t('mit Artikel')],
+            initial && !result && !listening && [t('Anfang'), t('{start} …, {count} Buchstaben', { start: initial.start, count: initial.count })],
+            exercise.written && [t('Dein Fehler'), <span lang="fr">{exercise.written}</span>],
+            exercise.written && !result && [t('Aufgabe'), t('Schreib es richtig.')],
+          ]}
+        />
 
         {options ? (
           <div className="options">
@@ -367,7 +379,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
                   </button>
                 )}
                 {helped && (
-                  <span className="hint">
+                  <span className="clue">
                     {t('Beginnt mit «')}
                     <span lang="fr">{tip}</span>»
                   </span>
@@ -400,6 +412,7 @@ export function ExerciseRun({ cardIds, onDone }: Props) {
               {result !== 'correct' && <span lang="fr">{solution.replace(/’ /g, '’')}</span>}
             </p>
             <p>{tc(exercise.explanation)}</p>
+            {exercise.adapted && result === 'wrong' && <p>{t('Im Satz braucht es die angepasste Form: «{form}».', { form: exercise.answers[0] })}</p>}
             <div className="row">
               <button ref={next} className="primary" type="button" onClick={advance}>
                 {t('Weiter')}

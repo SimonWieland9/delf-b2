@@ -6,6 +6,7 @@ import { jobScenesC } from './jobs-c'
 import type { Text } from '../../i18n'
 import type { GoalId, LifeScene } from './types'
 
+export * from './people'
 export * from './types'
 export * from './walks'
 

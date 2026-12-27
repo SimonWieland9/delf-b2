@@ -74,6 +74,7 @@ export function SentenceRun({ id }: { id: string }) {
       )}
       <section className="turn" key={task.id}>
         <p className="meta">{t('Satz {number} von {total}', { number: index + 1, total: unit.tasks.length })}</p>
+        {(index > 0 || given) && <p className="clue">{tc(unit.tip)}</p>}
         <p className="says" lang="fr">
           {task.given}
         </p>
@@ -118,7 +119,6 @@ export function SentenceRun({ id }: { id: string }) {
         {result && (
           <div className={solved ? 'feedback correct' : 'feedback'} role="status">
             <strong>{result.verdict === 'exact' ? t('Genau so') : solved ? t('Die Struktur sitzt') : t('Die gesuchte Struktur fehlt noch')}</strong>
-            {result.verdict === 'missing' && !open && <p>{tc(unit.tip)}</p>}
             {result.verdict === 'used' && <p>{t('Vergleiche die übrigen Wörter mit dem Muster. Kleine Unterschiede sind oft auch richtig.')}</p>}
             {result.verdict !== 'exact' && findings.length > 0 && <FindingList findings={findings} />}
           </div>

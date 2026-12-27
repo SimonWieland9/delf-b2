@@ -236,9 +236,17 @@ a:hover .pay .cherries { rotate: -14deg; }
 .life-stage { overflow: hidden; border-radius: var(--round); }
 .life-stage .actors { position: absolute; inset: auto 0 0.5rem; display: flex; align-items: flex-end; justify-content: center; gap: 0.4rem; }
 .life-stage .avatar { block-size: 12rem; inline-size: auto; }
-.life-stage .actors > .avatar:last-child:not(:first-child) { scale: -1 1; margin-inline-start: 1.2rem; }
+/* Wem man begegnet: schaut zur eigenen Figur, das Schild zeigt auf den Kopf. */
+.person { display: flex; align-items: flex-end; margin-inline-start: 1.2rem; }
+.person > div { position: relative; }
+.person > div > .avatar { display: block; scale: -1 1; }
+.person > .dog { margin-inline-start: -0.8rem; }
+.life-stage .person .avatar.child { block-size: 6.6rem; }
+.life-stage.small .person .avatar.child { block-size: 5.6rem; }
+.nameplate { position: absolute; z-index: 1; inset: auto -1.6rem calc(100% + 0.5rem) auto; min-inline-size: calc(50% + 2.6rem); padding: 0.15rem 0.7rem; text-align: center; border: 2px solid #211c38; border-radius: var(--round); background: #ffffff; color: #211c38; font-weight: 700; font-size: 1.05rem; line-height: 1.4; white-space: nowrap; }
+.named::before { content: ''; position: absolute; z-index: 2; inset: auto auto calc(100% + 0.24rem) calc(50% - 0.35rem); inline-size: 0.7rem; block-size: 0.7rem; border: solid #211c38; border-width: 0 2px 2px 0; background: linear-gradient(135deg, transparent 38%, #ffffff 38%); rotate: 45deg; }
 .life-stage .dog { inline-size: 5.2rem; block-size: auto; }
-.life-stage.small { block-size: 10rem; margin-block: 0.8rem 0; }
+.life-stage.small { block-size: 12rem; margin-block: 0.8rem 1rem; }
 .life-stage.small .avatar { block-size: 8.6rem; }
 .life-stage.small .dog { inline-size: 3.9rem; }
 .life-stage.wide { block-size: 15rem; }

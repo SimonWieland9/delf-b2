@@ -74,7 +74,7 @@ export function ListeningSheet({ exercise, strict, name, onCancel, onSubmit }: S
                   {playing ? t('Stopp') : plays ? t('Nochmals abspielen') : t('Abspielen')}
                 </button>
               )}
-              <span className="hint">{plays === 0 ? t('Lies zuerst die Fragen.') : strict && left > 0 ? t('Prüfe beim zweiten Mal, was offen blieb.') : ''}</span>
+              <span className="clue">{plays === 0 ? t('Lies zuerst die Fragen.') : strict && left > 0 ? t('Prüfe beim zweiten Mal, was offen blieb.') : ''}</span>
             </div>
             <Questions
               group={doc.id}

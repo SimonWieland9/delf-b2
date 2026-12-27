@@ -308,7 +308,7 @@ export function WritingRun({ id }: { id: string }) {
   return (
     <>
       <Back to="ueben/schreiben">{t('Schreiben')}</Back>
-      <p className="meta">{t(typeLabels[prompt.type])}</p>
+      <p className="clue">{t(typeLabels[prompt.type])}</p>
       <h1 lang="fr">{prompt.title}</h1>
       {scaffold && <p className="hint">{t('Dein Gerüst hat dir {n} Kirsche gebracht. | Dein Gerüst hat dir {n} Kirschen gebracht.', { n: cherriesFor(scaffold) })}</p>}
       {since ? (

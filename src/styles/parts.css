@@ -187,7 +187,7 @@ sup { color: var(--wrong); font: 700 0.7em var(--body); }
 .plain { padding-inline-start: 1.3rem; }
 .plain li { margin-block: 0.35rem; }
 .plain li::marker { color: var(--brand); }
-.count { color: var(--soft); font-variant-numeric: tabular-nums; }
+.count { font-variant-numeric: tabular-nums; }
 .count.ok { color: var(--right); font-weight: 600; }
 .words { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block: 1rem 1.5rem; }
 
@@ -238,3 +238,20 @@ kbd { display: none; }
 @media (width >= 48rem) {
   .list a > .pay:not(:has(~ em)) { grid-column: 3; grid-row: 1 / 3; }
 }
+
+/* Was man zum Lösen wissen muss: nie klein, nie grau. Bausteine in Speaker.tsx */
+.lead[lang='fr'] { color: var(--ink); }
+.clue { color: var(--ink); font-size: 1.08rem; font-weight: 600; }
+.player .clue { flex: 1 1 14rem; }
+.topic { margin-block-end: 0.5rem; font-weight: 600; }
+.clues { margin-block: 0.4rem 1.2rem; border-block-start: 2px solid var(--ink); }
+.clues > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.8rem; align-items: baseline; padding-block: 0.45rem; border-block-end: 1px solid var(--line); }
+.clues dt { font-size: 1rem; }
+.clues dd { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.speaker { display: flex; align-items: center; gap: 0.9rem; margin-block-end: 1rem; }
+.speaker p { margin: 0; }
+.speaker strong { display: block; font: 700 1.45rem/1.2 var(--display); }
+.speaker strong + span { display: block; font-size: 1.08rem; line-height: 1.35; }
+.portrait { flex: none; inline-size: 4rem; block-size: 4rem; border-radius: 50%; overflow: hidden; background: light-dark(#dff3fb, #2f4b80); }
+.portrait .avatar { display: block; inline-size: 100%; block-size: 100%; }
+.recall { margin-block-start: 1.5rem; }

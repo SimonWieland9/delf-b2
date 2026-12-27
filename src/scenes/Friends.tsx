@@ -161,9 +161,10 @@ const wear: Partial<Record<OutfitId, ReactNode>> = {
 }
 
 /** Cerise reist mit. Nach einer Behandlung trägt sie einen Trichter (`cone`). Ohne Angabe hat sie Rasse, Fell und Kleider, die im Zimmer gewählt sind. */
-export function Dog({ mood = 'sit', cone, className = '', outfit, look }: { mood?: 'sit' | 'happy' | 'sleep' | 'eat' | 'sad' | 'sick'; cone?: boolean; className?: string; outfit?: OutfitId; look?: DogLook }) {
+export function Dog({ mood = 'sit', cone, className = '', outfit, look, plain }: { mood?: 'sit' | 'happy' | 'sleep' | 'eat' | 'sad' | 'sick'; cone?: boolean; className?: string; outfit?: OutfitId; look?: DogLook; plain?: boolean }) {
   const state = useStore()
-  const wearing = outfit ?? worn(state)
+  // Ein fremder Hund trägt nicht, was Cerise gerade anhat.
+  const wearing = plain ? undefined : (outfit ?? worn(state))
   const { breed: id, coat: index, eyes, scarf } = look ?? dogOf(state)
   const breed = breedOf(id)
   const coat = breed.coats[index]

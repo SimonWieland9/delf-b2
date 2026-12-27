@@ -117,6 +117,9 @@ export function ReflexRun({ id }: { id: string }) {
       {stage === 'loop' && item && (
         <section className="reflex" data-phase={phase}>
           <p className="meta">{t('Satz {number} von {total}', { number: position + 1, total: round.length })}</p>
+          <p className="clue" lang="fr">
+            {unit.pattern}
+          </p>
           <div className="dial" key={`${position}-${phase}`} data-running={running} style={{ '--time': `${phase === 'think' ? seconds : Math.max(3, seconds * 0.7)}s` } as CSSProperties}>
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="45" />

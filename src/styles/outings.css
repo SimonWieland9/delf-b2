@@ -1,11 +1,13 @@
 /* Ausflüge: Ort zum Umsehen, Andenken, Verweise */
 .sight { overflow: hidden; border-radius: var(--round); }
 .sight.wide-view { aspect-ratio: 16 / 10; max-inline-size: 46rem; margin-block: 0.6rem 1rem; }
-.sight.talk-view { block-size: 12rem; margin-block: 0.8rem 0; }
+.sight.talk-view { block-size: 13rem; margin-block: 0.8rem 1rem; }
 .visitors { position: absolute; inset: auto 0 2.5%; block-size: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 0.4rem; pointer-events: none; }
-.visitors .avatar { block-size: 84%; inline-size: auto; }
+.visitors .avatar { block-size: 76%; inline-size: auto; }
 .visitors .dog { inline-size: auto; block-size: 34%; }
-.visitors > .avatar:last-child:not(:first-child) { scale: -1 1; margin-inline-start: 1.2rem; }
+.visitors .person { block-size: 76%; }
+.visitors .person > div { block-size: 100%; aspect-ratio: 160 / 276; }
+.visitors .person .avatar { inline-size: 100%; block-size: 100%; }
 /* Beim Umsehen stehen sie klein am Rand, damit der Ort zu sehen ist. */
 .wide-view .visitors { justify-content: flex-start; padding-inline-start: 2.5%; gap: 0.1rem; }
 .wide-view .visitors .avatar { block-size: 44%; }
