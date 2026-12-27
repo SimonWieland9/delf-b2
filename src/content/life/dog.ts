@@ -82,7 +82,7 @@ export const dogScenes = scenes([
           ['julie', 'Le médicament, c’est un comprimé le matin, au moment du repas, jamais à jeun.'],
           ['julie', 'Si elle vomit encore demain soir, vous me rappelez sans attendre.'],
         ],
-        q('Que peut avoir Cerise aujourd’hui ?', ['De l’eau, mais pas de nourriture.', 'Du riz et du poulet.', 'Rien du tout, pas même de l’eau.'], 'vous ne lui donnez rien à manger, mais laissez-lui toujours de l’eau fraîche', 'Reis und Poulet gibt es erst ab morgen. Wasser darf sie immer haben.'),
+        q('Que peut avoir Cerise aujourd’hui ?', ['De l’eau, mais pas de nourriture.', 'Un peu de riz et de poulet, sans sauce.', 'Rien du tout, pas même de l’eau.'], 'vous ne lui donnez rien à manger, mais laissez-lui toujours de l’eau fraîche', 'Reis und Poulet gibt es erst ab morgen. Wasser darf sie immer haben.'),
         q('Quand faut-il donner le comprimé ?', ['Le matin, avec le repas.', 'Le matin, avant de manger.', 'Le soir, si elle vomit.'], 'un comprimé le matin, au moment du repas, jamais à jeun', '«À jeun» heisst nüchtern. Genau das soll nicht sein.'),
       ),
       pick(
@@ -129,8 +129,8 @@ export const dogScenes = scenes([
       read(
         'Consignes après la consultation',
         'Votre animal souffre d’une entorse légère. Le bandage doit rester sec : pendant les sorties sous la pluie, protégez-le avec un sac en plastique, que vous retirerez dès le retour à la maison. Limitez les promenades à dix minutes, trois fois par jour, et évitez les escaliers pendant une semaine. La collerette est nécessaire uniquement si votre animal essaie d’enlever le bandage. Un contrôle gratuit est prévu dans huit jours ; en cas d’empêchement, merci de prévenir le cabinet au moins vingt-quatre heures à l’avance.',
-        q('Dans quel cas faut-il mettre la collerette ?', ['Si Cerise essaie d’enlever son bandage.', 'Pendant toute la semaine, jour et nuit.', 'Seulement quand il pleut.'], 'uniquement si votre animal essaie d’enlever le bandage', '«Uniquement si» nennt die einzige Bedingung. Für den Regen ist der Plastiksack da.'),
-        q('Que faut-il faire si on ne peut pas venir au contrôle ?', ['Avertir le cabinet au plus tard la veille.', 'Payer la consultation.', 'Venir sans rendez-vous un autre jour.'], 'prévenir le cabinet au moins vingt-quatre heures à l’avance', 'Vierundzwanzig Stunden vorher heisst spätestens am Vortag. Von Kosten steht nichts, die Kontrolle ist gratis.'),
+        q('Dans quel cas faut-il mettre la collerette ?', ['Si Cerise essaie d’enlever son bandage.', 'Pendant toute la semaine, le jour comme la nuit.', 'Seulement quand il pleut.'], 'uniquement si votre animal essaie d’enlever le bandage', '«Uniquement si» nennt die einzige Bedingung. Für den Regen ist der Plastiksack da.'),
+        q('Que faut-il faire si on ne peut pas venir au contrôle ?', ['Avertir le cabinet au plus tard la veille.', 'Payer la consultation, même sans venir.', 'Venir sans rendez-vous un autre jour.'], 'prévenir le cabinet au moins vingt-quatre heures à l’avance', 'Vierundzwanzig Stunden vorher heisst spätestens am Vortag. Von Kosten steht nichts, die Kontrolle ist gratis.'),
       ),
       fork(
         'Alors, une semaine de repos. Elle ne va pas aimer. Vous habitez au troisième étage, je crois ?',
@@ -164,7 +164,7 @@ export const dogScenes = scenes([
       read(
         'Forum « Mon chien et moi »',
         'Gaston72 : Ma chienne avait la même chose l’an dernier. J’ai versé un peu d’huile d’olive dans son oreille, et en deux jours, c’était fini. Les vétérinaires, eux, vous font payer une fortune pour rien.\nNoémie_L : Attention, Gaston ! Chez mon chien, l’huile a caché une infection pendant une semaine. Résultat : un traitement deux fois plus long, et deux fois plus cher. Depuis, au moindre doute, je consulte.\nPatou : Je suis partagé. Pour un simple nettoyage, on peut se débrouiller seul, à condition d’utiliser un produit adapté. Mais si l’oreille sent mauvais ou si elle est rouge, il ne faut pas hésiter une seconde.',
-        q('Pourquoi Noémie n’est-elle pas d’accord avec Gaston ?', ['L’huile a retardé la découverte de la maladie.', 'L’huile coûte plus cher qu’un traitement.', 'L’huile a provoqué une allergie.'], 'l’huile a caché une infection pendant une semaine', 'Das Öl hat die Entzündung verdeckt, deshalb kam die Behandlung zu spät. Teurer war die Behandlung, nicht das Öl.'),
+        q('Pourquoi Noémie n’est-elle pas d’accord avec Gaston ?', ['L’huile a retardé la découverte de la maladie.', 'L’huile coûte plus cher qu’un traitement chez le vétérinaire.', 'L’huile a provoqué une allergie.'], 'l’huile a caché une infection pendant une semaine', 'Das Öl hat die Entzündung verdeckt, deshalb kam die Behandlung zu spät. Teurer war die Behandlung, nicht das Öl.'),
         q('Quelle est la position de Patou ?', ['On peut nettoyer soi-même, sauf si l’oreille est rouge ou sent mauvais.', 'Il faut toujours aller chez le vétérinaire.', 'Les produits de nettoyage ne servent à rien.'], 'si l’oreille sent mauvais ou si elle est rouge, il ne faut pas hésiter une seconde', '«Je suis partagé» zeigt es an: Er sieht beide Seiten und nennt eine klare Grenze.'),
       ),
       say(
@@ -176,7 +176,7 @@ export const dogScenes = scenes([
       pick(
         'Vous avez bien fait de venir : c’est le début d’une infection. Vous n’avez pas mis d’huile, j’espère ?',
         'Tu n’as rien mis dans l’oreille. Quelle réponse est correcte ?',
-        ['Non, heureusement que je ne l’ai pas fait !', 'Si, heureusement que je ne l’ai pas fait !', 'Non, heureusement que je l’ai fait !'],
+        ['Non, heureusement que je ne l’ai pas fait !', 'Si, heureusement que je ne l’ai pas fait !', 'Si, heureusement que je l’ai fait !'],
         'Auf eine verneinte Frage antwortest du mit «non», wenn die Verneinung stimmt. «Si» würde bedeuten, dass du es getan hast.',
       ),
       say(
@@ -310,7 +310,7 @@ export const dogScenes = scenes([
         'Avis à la population',
         'À partir du 1er avril, l’accès au parc des Tilleuls sera interdit aux chiens entre 9 heures et 18 heures. Cette mesure fait suite à une trentaine de plaintes concernant la propreté des pelouses. En revanche, aucun accident n’a été signalé. Le règlement sera appliqué à titre d’essai pendant six mois ; le conseil communal décidera ensuite s’il convient de le maintenir. Les habitants peuvent donner leur avis par écrit jusqu’au 15 mars.',
         q('Quelle est la raison officielle de cette mesure ?', ['La saleté des pelouses.', 'Plusieurs accidents avec des enfants.', 'Le bruit pendant la journée.'], 'une trentaine de plaintes concernant la propreté des pelouses', '«Propreté» ist die Sauberkeit. Unfälle gab es laut Text gerade keine.'),
-        q('Que se passera-t-il après six mois ?', ['Les élus décideront si la règle reste en vigueur.', 'La règle deviendra définitive automatiquement.', 'Les habitants voteront.'], 'le conseil communal décidera ensuite s’il convient de le maintenir', 'Es ist ein Versuch («à titre d’essai»). Danach entscheidet der Gemeinderat, nicht die Bevölkerung.'),
+        q('Que se passera-t-il après six mois ?', ['Les élus décideront si la règle reste en vigueur.', 'La règle deviendra définitive sans nouvelle décision.', 'Les habitants voteront.'], 'le conseil communal décidera ensuite s’il convient de le maintenir', 'Es ist ein Versuch («à titre d’essai»). Danach entscheidet der Gemeinderat, nicht die Bevölkerung.'),
       ),
       say(
         'Bonjour ! Je suis Madame Berset, du conseil communal. Vous avez un chien, je vois. Alors, que pensez-vous de notre projet ?',
@@ -351,7 +351,7 @@ export const dogScenes = scenes([
         'Le prix comprend l’hébergement, deux promenades quotidiennes et la nourriture de la maison. Si le propriétaire souhaite que son chien garde son alimentation habituelle, il l’apporte lui-même, sans réduction de prix. Un acompte de trente pour cent est versé à la réservation. Il est remboursé en cas d’annulation jusqu’à quatorze jours avant l’arrivée ; passé ce délai, il reste acquis à la pension. Le chien doit être vacciné ; à défaut, il ne pourra pas être accueilli. Les frais de vétérinaire sont à la charge du propriétaire, sauf si l’accident est dû à une négligence de notre personnel.',
         q('Tu annules dix jours avant l’arrivée. Que se passe-t-il ?', ['Tu perds l’acompte.', 'On te rend l’acompte.', 'Tu dois payer tout le séjour.'], 'passé ce délai, il reste acquis à la pension', 'Zehn Tage sind weniger als vierzehn, die Frist ist also vorbei. Verloren ist aber nur die Anzahlung.'),
         q('Cerise se blesse parce qu’un employé a laissé un portail ouvert. Qui paie ?', ['La pension.', 'Toi, dans tous les cas.', 'Personne, le contrat ne le dit pas.'], 'sauf si l’accident est dû à une négligence de notre personnel', '«Sauf si» leitet die Ausnahme ein: Bei Nachlässigkeit des Personals zahlst nicht du.'),
-        q('Tu apportes ta propre nourriture. Quelle est la conséquence ?', ['Aucune : le prix reste le même.', 'Le séjour coûte moins cher.', 'C’est interdit.'], 'il l’apporte lui-même, sans réduction de prix', '«Sans réduction» heisst: erlaubt, aber nicht billiger.'),
+        q('Tu apportes ta propre nourriture. Quelle est la conséquence ?', ['Aucune : le prix reste le même.', 'Le séjour coûte un peu moins cher par jour.', 'C’est interdit.'], 'il l’apporte lui-même, sans réduction de prix', '«Sans réduction» heisst: erlaubt, aber nicht billiger.'),
       ),
       say(
         'Alors, vous avez pu lire notre contrat ? Est-ce que tout est clair pour vous ?',
@@ -403,9 +403,9 @@ export const dogScenes = scenes([
           ['marc', 'Je préfère cinq minutes d’exercice par jour à une heure entière le dimanche.'],
           ['marc', 'Et la récompense ? Au départ, oui, une friandise à chaque réussite, puis de moins en moins souvent.'],
         ],
-        q('D’après Bastien, pourquoi les chiens tirent-ils sur la laisse ?', ['Ils avancent plus vite que nous.', 'Ils veulent commander.', 'Ils manquent d’éducation.'], 'il tire simplement parce que nous marchons trop lentement pour lui', 'Das Dominieren nennt er ausdrücklich eine falsche Idee.'),
+        q('D’après Bastien, pourquoi les chiens tirent-ils sur la laisse ?', ['Ils avancent plus vite que nous.', 'Ils veulent commander et passer en premier.', 'Ils manquent d’éducation.'], 'il tire simplement parce que nous marchons trop lentement pour lui', 'Das Dominieren nennt er ausdrücklich eine falsche Idee.'),
         q('Quel rythme d’entraînement conseille-t-il ?', ['Un peu chaque jour.', 'Une longue séance le week-end.', 'Vingt minutes par jour.'], 'Je préfère cinq minutes d’exercice par jour à une heure entière le dimanche', '«Préférer A à B»: Das Bevorzugte steht zuerst. Die zwanzig Minuten gehören zu den hundert Metern.'),
-        q('Que faut-il faire avec les friandises ?', ['En donner de moins en moins avec le temps.', 'Ne jamais en donner.', 'En donner toujours autant.'], 'puis de moins en moins souvent', 'Am Anfang jedes Mal, dann immer seltener.'),
+        q('Que faut-il faire avec les friandises ?', ['En donner de moins en moins avec le temps.', 'Ne jamais en donner.', 'En donner toujours autant, même après des mois.'], 'puis de moins en moins souvent', 'Am Anfang jedes Mal, dann immer seltener.'),
       ),
       say(
         'Voilà pour la théorie. Et vous, avec votre chienne, qu’est-ce que vous avez déjà essayé ?',
@@ -497,7 +497,7 @@ export const dogScenes = scenes([
         'Lettre de l’assurance',
         'Madame,\nVous nous avez déclaré un dommage causé par votre chien le 4 janvier. Après examen de votre dossier, nous ne pouvons malheureusement pas prendre en charge le remboursement du vase. En effet, l’article 7 de votre contrat exclut les objets de valeur, sauf lorsque ceux-ci ont fait l’objet d’une estimation. Or, aucun document de ce type ne figure dans votre dossier. Vous disposez de trente jours pour contester cette décision par écrit.',
         q('Pourquoi l’assurance refuse-t-elle de payer ?', ['Il manque un document sur la valeur du vase.', 'Les dommages causés par les chiens sont exclus.', 'La déclaration est arrivée trop tard.'], 'aucun document de ce type ne figure dans votre dossier', 'Wertgegenstände sind nur mit Schätzung gedeckt, und die fehlt. Von Hunden oder einer verpassten Frist ist nicht die Rede.'),
-        q('Que peux-tu encore faire ?', ['Contester par écrit pendant un mois.', 'Contester par téléphone.', 'Rien, la décision est définitive.'], 'Vous disposez de trente jours pour contester cette décision par écrit', 'Dreissig Tage Zeit, und zwar schriftlich.'),
+        q('Que peux-tu encore faire ?', ['Contester par écrit pendant un mois.', 'Contester par téléphone pendant un mois.', 'Rien, la décision est définitive.'], 'Vous disposez de trente jours pour contester cette décision par écrit', 'Dreissig Tage Zeit, und zwar schriftlich.'),
       ),
       say(
         'Service des sinistres, Perret, bonjour. En quoi puis-je vous aider ?',
@@ -554,7 +554,7 @@ export const dogScenes = scenes([
       pick(
         'D’accord, mais ça va coûter cher, tout ça.',
         'Laquelle de ces réponses est une concession suivie d’un contre-argument ?',
-        ['Certes, il y aura quelques frais, mais un employé heureux est moins souvent malade.', 'Il y aura des frais, donc il vaut mieux abandonner l’idée.', 'Il n’y aura aucun frais, puisque les chiens ne coûtent rien.'],
+        ['Certes, il y aura quelques frais, mais un employé heureux est moins souvent malade.', 'Il y aura des frais, donc il vaut mieux abandonner l’idée.', 'Il n’y aura aucun frais, puisque les chiens ne coûtent rien et qu’ils ne sont jamais malades.'],
         '«Certes … mais …» ist das Muster: zuerst zugeben, dann entkräften. Die anderen geben auf oder streiten nur ab.',
       ),
       fork(

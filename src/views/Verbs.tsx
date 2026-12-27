@@ -6,6 +6,7 @@ import { complete, voiceFor } from '../lib/audio-key'
 import { conjugate, findVerb, hasTense, pastInfinitive, personsOf, presentParticiple, randomTask, subject, verbs, verbTask, type Person, type Tense, type VerbTask } from '../lib/conjugation'
 import { perDice, travelStops } from '../lib/rounds'
 import { Rating } from '../lib/schedule'
+import { shuffle } from '../lib/shuffle'
 import { getState, gradeCard, logResult, useStore } from '../lib/store'
 import { allTenses, recipes, tenseNames } from '../lib/tenses'
 import { readLocal, usePlayer, writeLocal } from '../lib/use'
@@ -249,11 +250,6 @@ export function TimeRun() {
 const seconds = 60
 /** So viele falsche Formen einer Runde werden Karten, sonst verdrängen sie beim Wiederholen alles andere. */
 const mostCards = 5
-const shuffle = <T,>(list: T[]) =>
-  list
-    .map((value) => ({ value, order: Math.random() }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ value }) => value)
 
 /** Eine richtige und drei falsche Formen desselben Verbs. Gleichlautendes ist erlaubt, denn genau das ist die Falle. */
 function quickTask(tenses: Tense[]) {

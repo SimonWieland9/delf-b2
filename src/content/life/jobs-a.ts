@@ -69,7 +69,7 @@ export const jobScenesA = scenes([
           ['paul', 'Et s’il pleut, ne reportez pas : la cabane des scouts est réservée, vous pourrez y manger au sec.'],
         ],
         q('Quelles sont les conditions du directeur ?', ['Un accompagnant de plus et l’accord écrit des parents.', 'Un accompagnant de plus et un car privé.', 'L’accord des parents et du beau temps.'], 'un deuxième adulte pour vous accompagner, et l’autorisation écrite de tous les parents', 'Einen Reisecar kann die Schule gerade nicht bezahlen, und Regen ist kein Hindernis.'),
-        q('Que faut-il faire en cas de pluie ?', ['Y aller quand même et manger dans la cabane.', 'Choisir une autre date.', 'Rester à l’école.'], 's’il pleut, ne reportez pas', '«Reporter» heisst verschieben. Genau das sollst du nicht tun.'),
+        q('Que faut-il faire en cas de pluie ?', ['Y aller quand même et manger dans la cabane.', 'Choisir une autre date et prévenir les parents.', 'Rester à l’école.'], 's’il pleut, ne reportez pas', '«Reporter» heisst verschieben. Genau das sollst du nicht tun.'),
       ),
       write(
         'Écris aux parents pour présenter la sortie et leur demander l’autorisation.',
@@ -177,7 +177,7 @@ export const jobScenesA = scenes([
           ['julie', 'Le soir, je m’occupe de mon petit frère, alors les devoirs, je les fais dans le bus.'],
         ],
         q('Pourquoi Inès n’a-t-elle pas parlé à ses amies ?', ['Elle craint que leur comportement change.', 'Elle s’est disputée avec elles.', 'Sa mère le lui a interdit.'], 'j’ai peur qu’elles me traitent différemment', 'Sie fürchtet, anders behandelt zu werden. Streit oder Verbot erwähnt sie nicht.'),
-        q('Pourquoi rend-elle ses devoirs en retard ?', ['Elle doit garder son frère le soir.', 'Elle rate souvent le bus.', 'Elle ne les comprend pas.'], 'Le soir, je m’occupe de mon petit frère', 'Der Bus ist nur der Ort, an dem sie die Aufgaben macht.'),
+        q('Pourquoi rend-elle ses devoirs en retard ?', ['Elle doit garder son frère le soir.', 'Elle rate souvent le bus en sortant de l’école.', 'Elle ne les comprend pas.'], 'Le soir, je m’occupe de mon petit frère', 'Der Bus ist nur der Ort, an dem sie die Aufgaben macht.'),
       ),
       pick(
         'Vous n’allez le dire à personne, hein ?',
@@ -228,7 +228,7 @@ export const jobScenesA = scenes([
       pick(
         'Une tache ? Vous m’accusez de mentir ?',
         'Désamorce la situation. Quelle réponse est la plus professionnelle ?',
-        ['Pas du tout, Madame. Je décris simplement ce que je vois, et je cherche une solution.', 'Je ne vous accuse pas, mais avouez que vous l’avez portée.', 'Oui, je crois que vous mentez, Madame.'],
+        ['Pas du tout, Madame. Je décris simplement ce que je vois, et je cherche une solution.', 'Je ne vous accuse pas, mais avouez que vous l’avez portée au moins une fois, peut-être même plusieurs.', 'Oui, je crois que vous mentez, Madame.'],
         'Die zweite Antwort nimmt den Vorwurf nur scheinbar zurück, die dritte ist ein offener Angriff.',
       ),
       fork(
@@ -285,7 +285,7 @@ export const jobScenesA = scenes([
       pick(
         'Vous êtes forte ! Et si elle ne l’aime pas, elle peut le changer ?',
         'L’échange est possible pendant trente jours avec le ticket. Quelle réponse est correcte ?',
-        ['Oui, dans les trente jours, à condition qu’elle ait le ticket.', '*Oui, dans les trente jours, à condition qu’elle a le ticket.', 'Oui, après trente jours, à condition qu’elle ait le ticket.'],
+        ['Oui, dans les trente jours, à condition qu’elle ait le ticket.', '*Oui, dans les trente jours, à condition qu’elle a le ticket.', '*Oui, après trente jours, à condition qu’elle a le ticket.'],
         '«À condition que» verlangt den subjonctif («ait»). «Dans les trente jours» heisst innerhalb von dreissig Tagen, «après» erst danach.',
       ),
       say(
@@ -371,7 +371,7 @@ export const jobScenesA = scenes([
       pick(
         'Bon, d’accord. On commence comment, alors ?',
         'Choisis le meilleur début pour une réponse officielle.',
-        ['Monsieur, nous vous remercions de votre message et regrettons ce contretemps.', 'Salut Bertrand, désolées pour la veste !', 'Monsieur, votre message contient plusieurs exagérations.'],
+        ['Monsieur, nous vous remercions de votre message et regrettons ce contretemps.', 'Salut Bertrand, désolées pour la veste !', 'Monsieur, votre message contient plusieurs exagérations que nous tenons à corriger.'],
         'Eine offizielle Antwort dankt und bedauert. Die zweite ist zu vertraulich, die dritte greift an.',
       ),
       write(
@@ -458,7 +458,7 @@ export const jobScenesA = scenes([
           ['marc', 'Et dans la neuf, le petit Milo ne doit rien manger avant son examen. Même s’il te supplie, et il supplie très bien !'],
         ],
         q('Dans quel cas faut-il appeler le médecin pour Madame Rey ?', ['Si sa température monte à plus de 38,5.', 'Si elle n’a plus de fièvre à huit heures.', 'Dans tous les cas, à huit heures.'], 'appeler le médecin si elle dépasse trente-huit cinq', 'Um acht wird gemessen, angerufen wird nur bei mehr als 38,5.'),
-        q('Que manque-t-il à Monsieur Haddad pour partir ?', ['Des ordonnances signées.', 'Le numéro de sa fille.', 'Un dernier examen.'], 'Il n’a pas encore ses ordonnances', 'Der Arzt hat die Rezepte noch nicht unterschrieben. Die Untersuchung betrifft Milo.'),
+        q('Que manque-t-il à Monsieur Haddad pour partir ?', ['Des ordonnances signées.', 'Le numéro de téléphone de sa fille.', 'Un dernier examen.'], 'Il n’a pas encore ses ordonnances', 'Der Arzt hat die Rezepte noch nicht unterschrieben. Die Untersuchung betrifft Milo.'),
         q('Quand la fille de Monsieur Haddad arrivera-t-elle ?', ['À quatorze heures.', 'À dix heures.', 'À huit heures.'], 'finalement ce sera à quatorze heures', '«Devait venir … finalement»: Der erste Termin gilt nicht mehr.'),
       ),
       say(
@@ -516,7 +516,7 @@ export const jobScenesA = scenes([
       pick(
         'Merci ! Et comment va-t-elle ? Est-ce que les résultats sont bons ?',
         'Tu n’as pas le droit de donner les résultats : c’est le rôle du médecin. Quelle réponse convient ?',
-        ['Pour les résultats, il faudrait que vous parliez au médecin.', '*Pour les résultats, il faudrait que vous parlez au médecin.', 'Les résultats sont mauvais, mais je ne vous ai rien dit.'],
+        ['Pour les résultats, il faudrait que vous parliez au médecin.', '*Pour les résultats, il faudrait que vous parlez au médecin.', 'Les résultats sont mauvais, mais surtout, je ne vous ai rien dit.'],
         '«Il faudrait que» verlangt den subjonctif: «parliez». Und Resultate darfst du nicht weitergeben.',
       ),
       fork(
@@ -568,7 +568,7 @@ export const jobScenesA = scenes([
       pick(
         'Dans ce cas, c’est accordé. Et cet examen, c’est difficile ?',
         'Tu expliques depuis quand tu te prépares. Quelle phrase est correcte ?',
-        ['Je m’y prépare depuis trois mois.', '*Je m’y suis préparée depuis trois mois.', '*Je m’en prépare depuis trois mois.'],
+        ['Je m’y prépare depuis trois mois.', '*Je m’en suis préparée depuis trois mois.', '*Je m’en prépare depuis trois mois.'],
         'Es dauert noch an, also présent mit «depuis». Und «se préparer à» wird mit «y» ersetzt.',
       ),
       say(

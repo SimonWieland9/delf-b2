@@ -12,7 +12,7 @@ export const lessonQuiz: Record<string, LessonQuestion[]> = {
     {
       after: 0,
       question: 'Du hast 22, 20, 18 und 4 Punkte. Hast du bestanden?',
-      options: ['Ja, es sind 64 Punkte', 'Nein, ein Teil liegt unter 5'],
+      options: ['Ja, es sind zusammen 64 Punkte', 'Nein, ein Teil liegt unter 5'],
       answer: 'Nein, ein Teil liegt unter 5',
       why: 'Die Summe reicht, aber jeder Teil braucht mindestens 5 Punkte. Lass also nie einen Teil ganz links liegen.',
     },
@@ -35,7 +35,7 @@ export const lessonQuiz: Record<string, LessonQuestion[]> = {
     {
       after: 0,
       question: 'In der Antwort steht «trop cher». Worauf horchst du?',
-      options: ['Nur auf «trop cher»', 'Auch auf «hors de prix»'],
+      options: ['Nur auf genau diese zwei Wörter', 'Auch auf «hors de prix»'],
       answer: 'Auch auf «hors de prix»',
       why: 'Die richtige Antwort sagt meist dasselbe mit anderen Wörtern.',
     },
@@ -81,7 +81,7 @@ export const lessonQuiz: Record<string, LessonQuestion[]> = {
     {
       after: 0,
       question: 'Nach 20 Minuten fehlen dir beim ersten Text zwei Antworten. Was tust du?',
-      options: ['Notieren und zum nächsten Text gehen', 'Bleiben, bis alles gelöst ist'],
+      options: ['Notieren und zum nächsten Text gehen', 'Beim Text bleiben, bis alles gelöst ist'],
       answer: 'Notieren und zum nächsten Text gehen',
       why: 'Im nächsten Text warten leichtere Punkte. Für die offenen Fragen hast du am Schluss noch 5 Minuten.',
     },
@@ -95,7 +95,7 @@ export const lessonQuiz: Record<string, LessonQuestion[]> = {
     {
       after: 3,
       question: 'Was bedeutet «incontournable»?',
-      options: ['unmöglich zu zählen', 'etwas, worum man nicht herumkommt'],
+      options: ['etwas, was man unmöglich zählen kann', 'etwas, worum man nicht herumkommt'],
       answer: 'etwas, worum man nicht herumkommt',
       why: 'In «contourner» steckt «tour»: um etwas herumgehen. «In-» verneint, «-able» heisst, dass man es tun kann.',
     },
@@ -111,7 +111,7 @@ export const lessonQuiz: Record<string, LessonQuestion[]> = {
     {
       after: 1,
       question: '«Cette personne émet des réserves.» Zu wem passt das?',
-      options: ['Zu jemandem, der begeistert ist', 'Zu jemandem, der nicht ganz überzeugt ist'],
+      options: ['Zu jemandem, der von der Sache begeistert ist', 'Zu jemandem, der nicht ganz überzeugt ist'],
       answer: 'Zu jemandem, der nicht ganz überzeugt ist',
       why: '«Émettre des réserves» heisst Vorbehalte äussern. Im Beitrag findest du dann etwa «à condition que» oder «encore faut-il que».',
     },

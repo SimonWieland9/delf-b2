@@ -29,7 +29,7 @@ export const dailyScenes = scenes([
       pick(
         'La garantie, c’est autre chose : on l’envoie en réparation, et ça prend six semaines.',
         'Tu refuses, mais tu restes courtoise. Quelle réponse convient ?',
-        ['Six semaines, c’est très long. N’y aurait-il pas une autre solution ?', 'Six semaines ? Vous vous moquez de moi, ma parole !', 'Six semaines, c’est parfait, je vous remercie.'],
+        ['Six semaines, c’est très long. N’y aurait-il pas une autre solution ?', 'Six semaines ? Vous vous moquez de moi, ma parole !', 'Six semaines, c’est parfait, je vous remercie de votre aide précieuse.'],
         'Gefragt ist: ablehnen und höflich bleiben. Die zweite Antwort ist grob, die dritte stimmt zu.',
       ),
       fork(
@@ -74,7 +74,7 @@ export const dailyScenes = scenes([
           ['julie', 'Ensuite, vous les faites cuire vingt minutes dans du vin rouge avec de la cannelle et très peu de sucre.'],
           ['julie', 'Le secret, c’est de les préparer la veille : elles sont bien meilleures le lendemain.'],
         ],
-        q('Pourquoi ne faut-il pas prendre des poires trop mûres ?', ['Elles ne garderaient pas leur forme.', 'Elles seraient trop sucrées.', 'Elles coûtent plus cher.'], 'sinon elles s’écrasent à la cuisson', '«S’écraser» heisst zerfallen, zerdrückt werden. Zucker und Preis nennt sie in diesem Zusammenhang nicht.'),
+        q('Pourquoi ne faut-il pas prendre des poires trop mûres ?', ['Elles ne garderaient pas leur forme.', 'Elles seraient trop sucrées pour ce dessert.', 'Elles coûtent plus cher.'], 'sinon elles s’écrasent à la cuisson', '«S’écraser» heisst zerfallen, zerdrückt werden. Zucker und Preis nennt sie in diesem Zusammenhang nicht.'),
         q('Quand vaut-il mieux préparer ce dessert ?', ['Un jour à l’avance.', 'Vingt minutes avant le repas.', 'Pendant le repas.'], 'c’est de les préparer la veille', '«La veille» ist der Tag davor. Zwanzig Minuten ist die Kochzeit.'),
       ),
       say(
@@ -167,7 +167,7 @@ export const dailyScenes = scenes([
           ['julie', 'Attention, les réclamations doivent être faites dans les sept jours qui suivent la livraison.'],
         ],
         q('Sur quelle touche dois-tu appuyer ?', ['Deux.', 'Un.', 'Trois.'], 'Si votre colis est indiqué comme livré mais que vous ne l’avez pas reçu, tapez deux', 'Genau dein Fall: als geliefert gemeldet, aber nicht da.'),
-        q('Jusqu’à quand peux-tu réclamer ?', ['Pendant une semaine après la livraison.', 'Pendant une semaine après la commande.', 'Il n’y a pas de limite.'], 'dans les sept jours qui suivent la livraison', 'Die Frist läuft ab der Lieferung, nicht ab der Bestellung.'),
+        q('Jusqu’à quand peux-tu réclamer ?', ['Pendant une semaine après la livraison.', 'Pendant une semaine après la commande.', 'Aussi longtemps qu’on veut, il n’y a pas de limite.'], 'dans les sept jours qui suivent la livraison', 'Die Frist läuft ab der Lieferung, nicht ab der Bestellung.'),
       ),
       say(
         'Vite Livré, bonjour ! Marc à l’appareil. Que puis-je faire pour vous ?',
@@ -218,7 +218,7 @@ export const dailyScenes = scenes([
           ['julie', 'Pour une baisse de loyer, c’est possible, mais vous devez nous adresser une demande écrite.'],
         ],
         q('Quand les travaux seront-ils finis ?', ['Trois semaines après la date prévue.', 'À la fin du mois.', 'Dans deux mois.'], 'il faut compter trois semaines de plus', 'Das Monatsende war der alte Plan, dazu kommen drei Wochen.'),
-        q('Que faut-il faire pour obtenir une baisse de loyer ?', ['Envoyer une demande par écrit.', 'Attendre la fin des travaux.', 'Passer au bureau le samedi.'], 'vous devez nous adresser une demande écrite', 'Es geht nur schriftlich. Der Samstag betrifft den Lärm.'),
+        q('Que faut-il faire pour obtenir une baisse de loyer ?', ['Envoyer une demande par écrit.', 'Attendre la fin des travaux.', 'Passer au bureau un samedi matin.'], 'vous devez nous adresser une demande écrite', 'Es geht nur schriftlich. Der Samstag betrifft den Lärm.'),
       ),
       write(
         'Écris à la gérance pour demander une baisse de loyer. Décris les nuisances et sois précise.',
@@ -320,7 +320,7 @@ export const dailyScenes = scenes([
           ['julie', 'Pour la gorge, ces pastilles suffisent. Évitez de les prendre juste avant de conduire : elles donnent parfois sommeil.'],
           ['julie', 'Si vous avez toujours mal lundi prochain, ne revenez pas me voir, allez directement chez votre médecin.'],
         ],
-        q('Pourquoi faut-il arrêter le spray après cinq jours ?', ['Il aggraverait le problème.', 'Il coûterait trop cher.', 'Il donnerait de la fièvre.'], 'Au-delà, l’effet s’inverse et le nez se bouche encore davantage', '«S’inverser» heisst sich umkehren: Der Spray macht dann das Gegenteil.'),
+        q('Pourquoi faut-il arrêter le spray après cinq jours ?', ['Il aggraverait le problème.', 'Il coûterait trop cher.', 'Il donnerait de la fièvre et mal à la tête.'], 'Au-delà, l’effet s’inverse et le nez se bouche encore davantage', '«S’inverser» heisst sich umkehren: Der Spray macht dann das Gegenteil.'),
         q('Quel est le risque avec les pastilles ?', ['On peut avoir envie de dormir.', 'On peut avoir mal à la gorge.', 'On ne peut plus rien boire.'], 'elles donnent parfois sommeil', '«Donner sommeil» heisst müde machen, darum nicht vor dem Fahren.'),
       ),
       pick(
@@ -372,7 +372,7 @@ export const dailyScenes = scenes([
       pick(
         'Eh bien, techniquement, oui, cela prolonge votre contrat de vingt-quatre mois. Mais avec vingt pour cent de réduction !',
         'Relève la contradiction. Quelle réponse est exacte ?',
-        ['Donc, trois mois de réduction contre deux ans d’engagement ?', 'Donc, deux ans de réduction contre trois mois d’engagement ?', 'Donc, vingt mois de réduction sans engagement ?'],
+        ['Donc, trois mois de réduction contre deux ans d’engagement ?', 'Donc, deux ans de réduction contre trois mois d’engagement ?', 'Donc, vingt mois de réduction contre deux ans d’engagement ?'],
         'Der Rabatt gilt drei Monate, der Vertrag läuft vierundzwanzig Monate, also zwei Jahre.',
       ),
       say(
@@ -453,7 +453,7 @@ export const dailyScenes = scenes([
         'Le projet, affiché dans l’entrée',
         'Et si notre cour devenait un jardin ? Aujourd’hui, huit places de parc occupent tout l’espace, dont trois sont vides presque toute la journée. Le projet prévoit de garder quatre places, réservées en priorité aux personnes à mobilité réduite et aux familles. Le reste accueillerait des bacs à légumes, deux bancs et un arbre. La commune financerait la moitié des travaux, à condition que les deux tiers des locataires soient d’accord. À l’heure actuelle, nous sommes onze sur dix-huit à soutenir l’idée.',
         q('Que deviendraient les places de parc ?', ['Il en resterait quatre.', 'Elles disparaîtraient toutes.', 'Trois seraient supprimées.'], 'Le projet prévoit de garder quatre places', 'Drei stehen leer, aber behalten werden vier von acht.'),
-        q('La commune paierait-elle si on votait aujourd’hui ?', ['Non, il manque encore une voix.', 'Oui, la majorité est pour.', 'Non, la commune a refusé.'], 'à condition que les deux tiers des locataires soient d’accord', 'Zwei Drittel von achtzehn sind zwölf. Dafür sind erst elf.'),
+        q('La commune paierait-elle si on votait aujourd’hui ?', ['Non, il manque encore une voix.', 'Oui, car la majorité des habitants est pour.', 'Non, la commune a refusé.'], 'à condition que les deux tiers des locataires soient d’accord', 'Zwei Drittel von achtzehn sind zwölf. Dafür sind erst elf.'),
       ),
       say(
         'Un jardin, un jardin… Et moi, je mets ma voiture où ? J’ai soixante-quatorze ans !',

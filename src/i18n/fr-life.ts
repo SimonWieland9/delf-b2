@@ -192,8 +192,7 @@ export const lifeContent: Record<string, string> = {
     'On tutoie un enfant. Et si elle mord toujours, « bien sûr » ne convient pas.',
   '«La gare» ist weiblich, «il» passt also nicht. Und nach «non» folgt keine Wegbeschreibung.':
     '« La gare » est féminin, « il » ne convient donc pas. Et après « non », on n’indique pas le chemin.',
-  'Nach «savoir» steht der Infinitiv. «Il faut bien que» würde den subjonctif verlangen und ergäbe hier keinen Sinn.':
-    'Après « savoir », on met l’infinitif. « Il faut bien que » demanderait le subjonctif et n’aurait pas de sens ici.',
+  'Nach «savoir» steht der Infinitiv: «attendre».': 'Après « savoir », on met l’infinitif : « attendre ».',
   'Cerise ist weiblich: «elle». Und zu «demain» passt kein imparfait.':
     'Cerise est une chienne : « elle ». Et l’imparfait ne va pas avec « demain ».',
   'Auf eine verneinte Frage widerspricht man mit «si». «Gerade eben» heisst «venir de».':
