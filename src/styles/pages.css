@@ -272,7 +272,7 @@
   .route { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
   .route.lead-stop { grid-template-columns: 1fr; }
   .route .closed h3 { font-size: 1.3rem; }
-  .route:not(.lead-stop) .button :is(.sign, .lucide) { display: none; }
+  .route:not(.lead-stop) :is(.button :is(.sign, .lucide), .outing-link > .lucide) { display: none; }
   .route .closed small { display: block; margin: 0; }
   .columns-chart { gap: 0.35rem; }
   .columns-chart small { font-size: 0.72rem; }
