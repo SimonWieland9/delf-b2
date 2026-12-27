@@ -48,7 +48,6 @@ export const tour = {
     'Dans l’atelier, tu travailles les phrases, les paragraphes et les plans. Ensuite, tu écris des textes entiers et tu les fais corriger.',
   'Aussprache, Wendungen, Vortrag und Debatte. Sprich immer laut, du kannst dich aufnehmen und anhören.':
     'Prononciation, expressions, exposé et débat. Parle toujours à voix haute : tu peux t’enregistrer et te réécouter.',
-  'Üben: Grundlagen und Spiele': 'S’entraîner : les bases et les jeux',
   'Weiter unten auf derselben Seite findest du alles, was du für die vier Teile brauchst.': 'Plus bas sur la même page, tu trouves tout ce qu’il te faut pour les quatre épreuves.',
   'Alle Themen zum Nachlesen: Grammatik, Rechtschreibung und Wortschatz.': 'Tous les thèmes à consulter : grammaire, orthographe et vocabulaire.',
   'Grammatik und Verben': 'Grammaire et verbes',
@@ -61,20 +60,8 @@ export const tour = {
   'Blitzrunde, Verbwürfel, Fehlerjagd und Sprechrad dauern nur wenige Minuten.': 'La manche éclair, les dés des verbes, la chasse aux erreurs et la roue des histoires ne durent que quelques minutes.',
   'Erledigte Übungen kannst du wiederholen und mit deinem letzten Ergebnis vergleichen.': 'Tu peux refaire les exercices terminés et comparer avec ton dernier résultat.',
 
-  // Reise
-  'Reise: Französisch im Gespräch': 'Voyage : le français en conversation',
-  'Mit jeder Übung reist du mit Cerise ein Stück weiter durch die Länder, in denen man Französisch spricht.':
-    'À chaque exercice, tu avances un peu avec Cerise à travers les pays où l’on parle français.',
-  'Kilometer sammeln': 'Gagner des kilomètres',
-  'Jede richtige Antwort bringt euch weiter, am meisten aber jede Minute, in der du laut sprichst.':
-    'Chaque bonne réponse vous fait avancer, mais surtout chaque minute où tu parles à voix haute.',
-  '{n} Station mit Stempel | {n} Stationen mit Stempel': '{n} étape avec tampon | {n} étapes avec tampon',
-  'An jeder Station wartet eine Szene, in der du auf Französisch antwortest. Dafür gibt es einen Stempel.':
-    'À chaque étape, une scène t’attend et tu réponds en français. Tu reçois alors un tampon.',
-
   // Prüfung
   'Prüfung: der Ernstfall zur Probe': 'Examen : comme le jour J',
-  'Hier übst du unter echten Bedingungen, mit Uhr und Punkten.': 'Ici, tu t’entraînes en conditions réelles, avec un chronomètre et des points.',
   'Sechs Probeprüfungen': 'Six examens blancs',
   'Jede hat alle vier Teile. Mach sie am besten am selben Wochenende und ohne Wörterbuch.': 'Chacun comprend les quatre épreuves. Fais-les de préférence le même week-end et sans dictionnaire.',
   'Nicht zu früh': 'Pas trop tôt',
@@ -87,18 +74,8 @@ export const tour = {
   'Dein Niveau in jedem Bereich und die Punktzahl, mit der du heute rechnen könntest.': 'Ton niveau dans chaque domaine et le nombre de points que tu pourrais obtenir aujourd’hui.',
 
   // Zimmer
-  'Zimmer und Alltag mit Cerise': 'La chambre et le quotidien avec Cerise',
-  'Für jede Übung bekommst du Kirschen. Damit kaufst du ein, und Cerise freut sich über deine Zeit.':
-    'Chaque exercice te rapporte des cerises. Elles te servent à faire des achats, et Cerise est ravie de passer du temps avec toi.',
-  'Kleider und Boutiquen': 'Vêtements et boutiques',
-  'Tippe auf deine Kirschen, dann bist du im Zimmer. Neue Boutiquen öffnen mit jeder Station der Reise.':
-    'Touche tes cerises pour entrer dans ta chambre. À chaque étape du voyage, une nouvelle boutique ouvre.',
-  'Cerise versorgen': 'S’occuper de Cerise',
-  'Füttere sie, spiel mit ihr und streichle sie. Eine Tagesportion Futter ist gratis.': 'Nourris-la, joue avec elle et caresse-la. Une ration par jour est gratuite.',
-  'Alltag auf Französisch': 'Le quotidien en français',
   'Jeden Tag passiert etwas: beim Einkaufen, auf dem Spaziergang oder in der Tierarztpraxis. Du löst es auf Französisch.':
     'Chaque jour, il se passe quelque chose : aux courses, en promenade ou chez le vétérinaire. Tu règles la situation en français.',
-  'Such dir im Alltag einen Beruf aus. Er bringt eigene Situationen mit und lässt sich wechseln.': 'Choisis un métier dans la rubrique du quotidien. Il a ses propres situations, et tu peux en changer.',
 
   // Schluss
   'Jetzt kennst du dich aus': 'Maintenant, tu t’y retrouves',

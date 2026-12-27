@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { lifeScenes } from '../content/life'
 import { dogMood, happiness, healthOf, mostNeeded, needsOf, wouldOvereat } from './cerise'
-import { diary, jobOf, nextWalk, sceneOfDay } from './life'
+import { diary, jobOf, jobScene, nextWalk, sceneOfDay } from './life'
 import { mergeStates } from './merge'
 import { cuddle, feed, type Purchase } from './purse'
 import { emptyState, getState, replaceState, type LogEntry, type State } from './store'
@@ -105,6 +105,13 @@ describe('Situation des Tages', () => {
     expect(sceneOfDay(emptyState(), sick).ill).toBe('patte')
     expect(sceneOfDay(emptyState(), sick, sceneOfDay(emptyState(), sick).id).ill).toBeUndefined()
     expect(sceneOfDay(emptyState(), now).ill).toBeUndefined()
+  })
+  it('schlägt im Beruf zuerst vor, was noch nie gespielt wurde', () => {
+    const first = jobScene(emptyState(), 'manager')
+    const log = [{ at: new Date().toISOString(), skill: 'speaking' as const, correct: 1, total: 1, kind: 'life' as const, ref: first.id }]
+    expect(first.strand).toBe('manager')
+    expect(jobScene({ ...emptyState(), log }, 'manager').id).not.toBe(first.id)
+    expect(jobScene(emptyState(), 'manager', first.id).id).not.toBe(first.id)
   })
   it('übersteht unbekannte Berufe und Situationen', () => {
     const state = with_({ log: [life('gibt-es-nicht')], settings: { at: '', job: 'pirate' } })

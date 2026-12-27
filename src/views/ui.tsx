@@ -42,7 +42,7 @@ export function PageHead({ area, children }: { area: AreaId; children?: ReactNod
   const { title, icon: Icon, tone } = areas[area]
   return (
     <header className={`page-head tone-${tone}`}>
-      <Back to="ueben">{t('Üben')}</Back>
+      {area === 'programm' || area === 'lektionen' ? <Back to="pruefung">{t('Prüfung')}</Back> : <Back to="ueben">{t('Üben')}</Back>}
       <h1>{t(title)}</h1>
       {children && <p>{children}</p>}
       <Icon aria-hidden="true" />

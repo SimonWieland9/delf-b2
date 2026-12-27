@@ -11,7 +11,7 @@ import { cardsWithin, minutesOf, newMinutes, reviewMinutes } from './duration'
 import { forecastPart, nearMinimum, type Part } from './forecast'
 import { ambitionOf, examOf, goalOf } from './goal'
 import { dayKey, missionDone, openStations, talkToRepeat, weekDays } from './journey'
-import { sceneOfDay } from './life'
+import { isWork, sceneOfDay } from './life'
 import { buildProfile, scale, topicsByNeed } from './profile'
 import { recentAccuracy } from './mastery'
 import { daysUntil, defaultExam, dueAt, dueCards } from './schedule'
@@ -58,7 +58,7 @@ export function stepTitle({ kind, ref, topic, cardIds, again }: Step): string {
     case 'mission':
       return t('Reise nach {city}', { city: stations.find((station) => station.mission.id === ref)?.mission.city ?? '' })
     case 'life':
-      return t('Alltag: {title}', { title: sceneById.get(ref ?? '')?.title ?? '' })
+      return t(isWork(ref ?? '') ? 'Im Beruf: {title}' : 'Alltag: {title}', { title: sceneById.get(ref ?? '')?.title ?? '' })
     case 'atelier':
       return t('Schreibwerkstatt: {title}', { title: titleIn(allUnits) })
     case 'oral':

@@ -26,7 +26,7 @@ export const areas = {
   karten: { title: 'Eigene Karten', icon: Bookmark, tone: 'plain' },
   fehler: { title: 'Fehlerheft', icon: NotebookPen, tone: 'plain' },
   programm: { title: 'Prüfungsstoff', icon: ListChecks, tone: 'plain' },
-  lektionen: { title: 'Prüfungswissen', icon: GraduationCap, tone: 'plain' },
+  lektionen: { title: 'Ablauf und Tipps', icon: GraduationCap, tone: 'plain' },
 } satisfies Record<string, Area>
 
 export type AreaId = keyof typeof areas

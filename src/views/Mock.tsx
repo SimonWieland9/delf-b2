@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ChevronRight, ExternalLink } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { locale, t, type Text } from '../i18n'
 import { exercisePoints, mockExams, type MockExam } from '../content'
@@ -14,7 +14,7 @@ import type { SpeakingPrompt } from '../lib/types'
 import { useSaved } from '../lib/use'
 import { Thumb } from '../scenes/Friends'
 import { ListeningReview, ListeningSheet } from './Listening'
-import { skillLook, Tile } from './look'
+import { areas, skillLook, Tile } from './look'
 import { Pay } from './Pay'
 import { countCorrect, type Answers } from './Questions'
 import { ReadingSheet } from './Reading'
@@ -43,7 +43,25 @@ export function MockList() {
   const formatDate = (date: Date) => date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   return (
     <>
-      <h1>{t('Probeprüfungen')}</h1>
+      <h1>{t('Prüfung')}</h1>
+      <div className="pair-row">
+        {(
+          [
+            { id: 'programm', text: t('Was du können musst: alle Themen zum Nachlesen') },
+            { id: 'lektionen', text: t('Wie die Prüfung abläuft und wofür es Punkte gibt') },
+          ] as const
+        ).map(({ id, text }) => (
+          <a key={id} className="panel callout" href={`#/ueben/${id}`}>
+            <Tile icon={areas[id].icon} tone="plain" />
+            <span>
+              <strong>{t(areas[id].title)}</strong>
+              <span>{text}</span>
+            </span>
+            <ChevronRight aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+      <h2>{t('Probeprüfungen')}</h2>
       <p className="lead">{t('Sechs vollständige Prüfungen mit Uhr und Punkten. Mach die vier Teile am selben Wochenende, das Handy lautlos und ohne Wörterbuch.')}</p>
       <ul className="exams">
         {mockExams.map((exam) => {

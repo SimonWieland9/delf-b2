@@ -6,7 +6,7 @@ import { spaced, t, tc } from '../i18n'
 import { happiness, healthOf, poseOf, dogMood } from '../lib/cerise'
 import { countWords } from '../lib/correction'
 import { fit, ownLine } from '../lib/forms'
-import { choicesOf, needed, nextWalk, timesPlayed, type Choice } from '../lib/life'
+import { isWork, choicesOf, needed, nextWalk, timesPlayed, type Choice } from '../lib/life'
 import { addErrors, addOwn, getState, logResult, setDraft, useStore } from '../lib/store'
 import { checkText } from '../lib/textcheck'
 import type { Look } from '../lib/avatar'
@@ -525,10 +525,11 @@ export function LifeRun({ id }: { id: string }) {
     enter(next)
   }
 
+  const home = isWork(id) ? 'beruf' : 'leben'
   if (run.index >= beats.length) {
     if (run.free < enough) {
       return (
-        <Done start={start} title={t('Das zählt noch nicht')} back="leben" cheer={false}>
+        <Done start={start} title={t('Das zählt noch nicht')} back={home} cheer={false}>
           <p className="lead">{t('Die Situation ist geschafft, wenn du mindestens {n} freie Antwort gibst, gesprochen oder geschrieben. | Die Situation ist geschafft, wenn du mindestens {n} freie Antworten gibst, gesprochen oder geschrieben.', { n: enough })}</p>
           <button className="primary" type="button" onClick={() => setRun(fresh)}>
             {t('Noch einmal versuchen')}
@@ -538,7 +539,7 @@ export function LifeRun({ id }: { id: string }) {
     }
     const after = happiness(state)
     return (
-      <Done start={start} title={t('Geschafft')} back="leben">
+      <Done start={start} title={t('Geschafft')} back={home}>
         <p className="postcard" lang="fr">
           {scene.end}
         </p>
@@ -560,7 +561,7 @@ export function LifeRun({ id }: { id: string }) {
     const again = timesPlayed(state.log, id) > 0
     return (
       <>
-        <Back to="leben">{t('Alltag')}</Back>
+        <Back to={home}>{home === 'beruf' ? t('Beruf') : t('Alltag')}</Back>
         <LifeStage scene={scene} className="banner" named />
         <h1 lang="fr">{scene.title}</h1>
         <p className="lead" lang="fr">

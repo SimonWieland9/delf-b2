@@ -396,7 +396,7 @@ export function Album() {
   )
 }
 
-/** Vorschlag im Alltag: der nächste neue Ausflug */
+/** Vorschlag bei den Andenken: der nächste neue Ausflug */
 export function OutingHint() {
   const outing = nextOuting(useStore())
   if (!outing) return null

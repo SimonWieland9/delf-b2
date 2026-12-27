@@ -16,7 +16,6 @@ import { clock } from '../lib/use'
 import { Cherries, Dog, Thumb } from '../scenes/Friends'
 import { Avatar } from '../scenes/Avatar'
 import { Scene } from '../scenes/Scene'
-import { JourneyStrip } from './Journey'
 import { GoalCard } from './Goal'
 import { Meter, stepLook, Tile } from './look'
 import { Pay } from './Pay'
@@ -328,9 +327,8 @@ export function Today() {
             <h2>{t('Tagesziele')}</h2>
             <Goals short={budget === 20} />
           </section>
-          <RoomCard />
           <Week />
-          <JourneyStrip />
+          <RoomCard />
           {sync === 'signed-out' &&
             (learningDays(state.log).size >= 2 ? (
               <a className="panel callout" href="#/profil">

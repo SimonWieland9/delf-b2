@@ -4,7 +4,8 @@ import { locale, setLanguage, t, useLanguage, type Text } from './i18n'
 import { outingById } from './content/outings'
 import { stopAudio } from './lib/audio'
 import { totalKilometres } from './lib/journey'
-import { enter, origin, positionOf, useRoute, useRuns } from './lib/route'
+import { isWork } from './lib/life'
+import { areaOf, enter, origin, positionOf, useRoute, useRuns } from './lib/route'
 import { useDay, useNewVersion } from './lib/version'
 import { openPage } from './lib/stopwatch'
 import { hasSaveFailed, useStore } from './lib/store'
@@ -12,8 +13,9 @@ import { balance } from './lib/purse'
 import { Cherries } from './scenes/Friends'
 import { AgainList, AgainTopic } from './views/Again'
 import { BlitzRun, HuntRun, OrderRun } from './views/Games'
-import { Journey, MissionRun } from './views/Journey'
-import { Life } from './views/Life'
+import { Experience } from './views/Experience'
+import { Journey, journeyTabs, MissionRun } from './views/Journey'
+import { JobPage, Life } from './views/Life'
 import { LifeRun, WalkRun } from './views/LifeRun'
 import { OutingPage } from './views/Outing'
 import { ListeningRun } from './views/Listening'
@@ -56,8 +58,8 @@ import { ChartNoAxesColumn, Compass, Dumbbell, GraduationCap, House, type Sign }
 const pages: { id: string; label: Text; icon: Sign }[] = [
   { id: 'heute', label: 'Heute', icon: House },
   { id: 'ueben', label: 'Üben', icon: Dumbbell },
-  { id: 'reise', label: 'Reise', icon: Compass },
   { id: 'pruefung', label: 'Prüfung', icon: GraduationCap },
+  { id: 'erleben', label: 'Erleben', icon: Compass },
   { id: 'stand', label: 'Stand', icon: ChartNoAxesColumn },
 ]
 
@@ -96,14 +98,20 @@ const practice: Record<string, (id: string) => ReactNode> = {
   lektion: (id) => <LessonPage id={id} />,
 }
 
+const isJourney = (tab: string) => journeyTabs.some(({ id }) => id === tab)
+
 function view([page, first = '', second = '']: string[]): ReactNode {
   switch (page) {
     case 'ueben':
       return practice[first]?.(second) ?? <PracticeHub />
     case 'reise':
-      return first ? <MissionRun id={first} /> : <Journey />
+      return isJourney(first) ? <Journey tab={first} /> : <MissionRun id={first} />
     case 'ausflug':
-      return first ? <OutingPage id={first} /> : <Journey />
+      return first ? <OutingPage id={first} /> : <Journey tab="" />
+    case 'erleben':
+      return <Experience />
+    case 'beruf':
+      return <JobPage />
     case 'leben':
       return first === 'balade' ? <WalkRun /> : first ? <LifeRun id={first} /> : <Life />
     case 'pruefung':
@@ -146,9 +154,11 @@ const parents: Record<string, string> = {
 }
 
 /** Während einer Übung tritt die Navigation zurück. Liefert, wohin das Schliessen führt, sonst null. */
-function exitOf([page, first, second]: string[]): string | null {
+function exitOf([page, first = '', second]: string[]): string | null {
   if (page === 'einstufung' || page === 'rundgang') return 'heute'
-  if (page === 'heute' || page === 'reise' || page === 'leben') return first ? page : null
+  if (page === 'reise') return isJourney(first) ? null : 'reise'
+  if (page === 'leben') return first ? (isWork(first) ? 'beruf' : 'leben') : null
+  if (page === 'heute') return first ? page : null
   // Die Auswahl einer Stadt ist noch keine Übung.
   if (page === 'ausflug') return outingById.has(first) ? `ausflug/${outingById.get(first)!.station}` : null
   if (page === 'pruefung') return second ? `pruefung/${first}` : null
@@ -171,7 +181,8 @@ export function App() {
   const usual = exitOf(route)
   enter(path, usual !== null)
   const exit = usual && (origin() ?? usual)
-  const overview = !route[1] && pages.some(({ id }) => id === route[0])
+  const area = areaOf(route)
+  const overview = !exit && (['reise', 'beruf'].includes(route[0]) || (!route[1] && pages.some(({ id }) => id === route[0])))
   const room = route[0] === 'zimmer'
   const standing = route[0] === 'stand'
   const days = daysToExam(state)
@@ -224,7 +235,7 @@ export function App() {
         )}
         <nav aria-label={t('Bereiche')}>
           {pages.map(({ id, label, icon: Icon }) => (
-            <a key={id} href={`#/${id}`} aria-current={route[0] === id || (id === 'reise' && route[0] === 'ausflug') ? 'page' : undefined}>
+            <a key={id} href={`#/${id}`} aria-current={area === id ? 'page' : undefined}>
               <span className="pill">
                 <Icon aria-hidden="true" />
               </span>

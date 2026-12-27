@@ -58,3 +58,15 @@ export const origin = () => from
 
 /** Der Tagesplan steht oben, dort beginnt die Seite immer am Anfang. */
 export const positionOf = (path: string) => (path === 'heute' ? 0 : (positions.get(path) ?? 0))
+
+// Bereiche ------------------------------------------------------------------
+
+const experience = ['erleben', 'leben', 'beruf', 'reise', 'ausflug', 'zimmer']
+const examTopics = ['programm', 'stoff', 'woerter', 'lektionen', 'lektion']
+
+/** Menüpunkt, zu dem eine Seite gehört. Profil, Einstufung und Rundgang gehören zu keinem. */
+export function areaOf([page, first = '']: string[]): string {
+  if (experience.includes(page)) return 'erleben'
+  if (page === 'ueben' && examTopics.includes(first)) return 'pruefung'
+  return page
+}
