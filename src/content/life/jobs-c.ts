@@ -71,7 +71,7 @@ export const jobScenesC = scenes([
           ['julie', 'Ce n’est pourtant pas la qualité qui est en cause. Les clients ne nous ont jamais renvoyé aussi peu de sacs.'],
           ['julie', 'Non, le vrai souci, ce sont les délais. Plusieurs magasins en ont eu assez d’attendre et commandent désormais ailleurs.'],
         ],
-        q('D’où vient la baisse, selon Madame Rochat ?', ['Les livraisons prennent trop de temps.', 'Les sacs sont de moins bonne qualité.', 'Les clients renvoient trop de sacs.'], 'le vrai souci, ce sont les délais', 'Die Qualität schliesst sie ausdrücklich aus, und zurückgeschickt wird so wenig wie nie.'),
+        q('D’où vient la baisse, selon Madame Rochat ?', ['Les livraisons prennent trop de temps.', 'Les sacs sont de moins bonne qualité qu’avant.', 'Les clients renvoient trop de sacs.'], 'le vrai souci, ce sont les délais', 'Die Qualität schliesst sie ausdrücklich aus, und zurückgeschickt wird so wenig wie nie.'),
       ),
       hear(
         'Monsieur Favre, le chef de l’atelier, réagit.',

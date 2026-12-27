@@ -46,7 +46,7 @@ export const southern: Outing[] = [
           ask(
             'Vous avez de la chance ! Hier, il y avait tellement de brouillard qu’on ne voyait même pas le bout de ses chaussures.',
             'Quel temps faisait-il hier ?',
-            ['On ne voyait presque rien.', 'La vue était magnifique.', 'Il neigeait beaucoup.'],
+            ['On ne voyait presque rien.', 'La vue était magnifique.', 'Il neigeait trop pour sortir.'],
             '«Tellement de brouillard que» leitet die Folge ein: Vor lauter Nebel sah man nichts.',
           ),
           talk(
@@ -141,7 +141,7 @@ export const southern: Outing[] = [
           ask(
             'Attention, reculez ! Si le vent continue à tourner, vous allez prendre une bonne douche, et votre chien aussi !',
             'De quoi t’avertit-elle ?',
-            ['Le vent va pousser l’eau vers vous.', 'Vous allez tomber dans le lac.', 'Vous allez rater le bateau.'],
+            ['Le vent va pousser l’eau vers vous.', 'Vous allez glisser et tomber dans le lac.', 'Vous allez rater le bateau.'],
             '«Prendre une douche» ist hier wörtlich gemeint: Dreht der Wind, kommt die Fontäne auf euch herunter. «Reculer» heisst zurückgehen.',
           ),
           choose(
@@ -202,7 +202,7 @@ export const southern: Outing[] = [
           ask(
             'Vous savez que le Web est né ici ? Un collègue cherchait simplement un moyen pratique de partager des documents entre chercheurs.',
             'Pourquoi le Web a-t-il été inventé ?',
-            ['Pour échanger des documents.', 'Pour vendre des produits.', 'Pour jouer entre collègues.'],
+            ['Pour échanger des documents.', 'Pour vendre des produits.', 'Pour jouer entre collègues après le travail.'],
             '«Partager des documents entre chercheurs»: Es ging darum, dass Forschende Unterlagen austauschen konnten.',
           ),
           choose(
@@ -443,7 +443,7 @@ export const southern: Outing[] = [
           ask(
             'On me demande chaque jour où est la tombe de Monte-Cristo. Je n’ai pas le cœur de leur dire qu’il n’a jamais existé.',
             'Que pense le guide ?',
-            ['Il n’ose pas décevoir les visiteurs.', 'Il ne connaît pas la réponse.', 'Il croit que Monte-Cristo a existé.'],
+            ['Il n’ose pas décevoir les visiteurs.', 'Il ne connaît pas la réponse.', 'Il croit que Monte-Cristo a vraiment existé.'],
             '«Ne pas avoir le cœur de» heisst es nicht übers Herz bringen.',
           ),
           choose(
@@ -562,7 +562,7 @@ export const southern: Outing[] = [
           ask(
             'On est plusieurs à le conduire. Si l’un de nous rate son geste, Astérion a l’air ivre. Il faut donc respirer tous ensemble.',
             'Qu’est-ce qui est essentiel pour conduire la machine ?',
-            ['Se coordonner avec les autres.', 'Être très fort physiquement.', 'Conduire tout seul.'],
+            ['Se coordonner avec les autres.', 'Être très fort et ne jamais se fatiguer.', 'Conduire tout seul.'],
             '«Respirer tous ensemble» ist ein Bild: Alle müssen genau aufeinander abgestimmt sein.',
           ),
           choose(
@@ -648,7 +648,7 @@ export const southern: Outing[] = [
           ask(
             'Ne montez pas tout droit, vous allez vous épuiser. Suivez plutôt la crête, le sable y est plus dur.',
             'Que te conseille-t-il ?',
-            ['De passer par la crête.', 'De monter tout droit.', 'De redescendre.'],
+            ['De passer par la crête.', 'De monter tout droit.', 'De redescendre avant la nuit.'],
             '«La crête» ist der Kamm der Düne. «Plutôt» leitet die bessere Möglichkeit ein.',
           ),
           talk(
@@ -682,7 +682,7 @@ export const southern: Outing[] = [
           ask(
             'Fermez les yeux et sentez. Surtout, ne me dites pas « ça sent le vin ». Ça, je le savais déjà.',
             'Qu’attend-il de toi ?',
-            ['Une description plus précise.', 'Le prix de la bouteille.', 'Le silence complet.'],
+            ['Une description plus précise.', 'Le prix exact de cette bouteille.', 'Le silence complet.'],
             'Er scherzt: «Es riecht nach Wein» genügt ihm nicht. Er will wissen, wonach genau.',
           ),
           choose(

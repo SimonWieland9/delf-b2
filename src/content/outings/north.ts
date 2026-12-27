@@ -21,7 +21,7 @@ export const northern: Outing[] = [
           ask(
             'N’ayez pas peur, il est très doux. Par contre, ne restez pas devant la trompe, à moins que vous n’ayez pas encore pris votre douche.',
             'Que risque-t-on devant la trompe ?',
-            ['De se faire arroser.', 'De se faire écraser.', 'De se faire mordre.'],
+            ['De se faire arroser.', 'De se faire écraser par l’éléphant.', 'De se faire mordre.'],
             '«À moins que» heisst ausser wenn. Mit der Dusche spielt er darauf an, dass der Rüssel Wasser spritzt.',
           ),
           choose(
@@ -106,7 +106,7 @@ export const northern: Outing[] = [
           ask(
             'Ma mère disait toujours : on mange d’abord les quatre coins, et le milieu ensuite. Celui qui commence par le milieu, on ne peut pas lui faire confiance.',
             'Comment mange-t-on le biscuit, d’après sa mère ?',
-            ['On commence par les coins.', 'On commence par le milieu.', 'On le trempe dans du café.'],
+            ['On commence par les coins.', 'On commence par le milieu.', 'On le trempe d’abord dans du café.'],
             '«D’abord … ensuite» gibt die Reihenfolge an: zuerst die vier Ecken.',
           ),
           talk(
@@ -224,7 +224,7 @@ export const northern: Outing[] = [
           ask(
             'Un vrai Bruxellois la mange avec un peu de sucre glace, un point c’est tout. Mais bon, les touristes, il faut bien qu’ils s’amusent…',
             'Que pense-t-il de la chantilly et du chocolat ?',
-            ['C’est surtout pour les touristes.', 'C’est la seule bonne recette.', 'C’est interdit sur la place.'],
+            ['C’est surtout pour les touristes.', 'C’est la seule recette vraiment bruxelloise.', 'C’est interdit sur la place.'],
             '«Un point c’est tout» heisst: und damit basta. Alles andere überlässt er mit einem Seufzer den Touristen.',
           ),
           talk(
@@ -319,7 +319,7 @@ export const northern: Outing[] = [
           ask(
             'Tu cherches la sortie, toi aussi ? T’inquiète, tout le monde se perd ici. Moi, ça fait deux ans que je joue à ce coin, et je sors encore du mauvais bord.',
             'Que raconte-t-elle ?',
-            ['Elle se trompe encore de sortie.', 'Elle joue ici depuis hier.', 'Elle ne sort jamais.'],
+            ['Elle se trompe encore de sortie.', 'Elle joue à cet endroit depuis hier.', 'Elle ne sort jamais.'],
             '«Du mauvais bord» sagt man in Québec für auf der falschen Seite. «Ça fait deux ans que» steht mit dem présent.',
           ),
           choose(
@@ -587,7 +587,7 @@ export const northern: Outing[] = [
           ask(
             'Goûtez celui-ci, il est à l’anis. Celui à la cannelle, je vous le déconseille : c’est la recette de ma belle-sœur.',
             'Pourquoi te déconseille-t-elle le biscuit à la cannelle ?',
-            ['Parce que ce n’est pas sa propre recette.', 'Parce qu’il est trop cher.', 'Parce que tu es allergique.'],
+            ['Parce que ce n’est pas sa propre recette.', 'Parce qu’il est beaucoup plus cher que les autres.', 'Parce que tu es allergique.'],
             'Sie sagt es mit einem Augenzwinkern: Das Rezept stammt von der Schwägerin. «Déconseiller» heisst abraten.',
           ),
           talk(
@@ -622,7 +622,7 @@ export const northern: Outing[] = [
           ask(
             'Excusez-moi, vous pourriez nous prendre en photo ? Il faudrait qu’on voie la tour en entier, et ma femme aussi, si possible.',
             'Que souhaite-t-il ?',
-            ['Une photo avec sa femme et toute la tour.', 'Une photo de toi avec ton chien.', 'Une photo de la tour sans personne.'],
+            ['Une photo avec sa femme et toute la tour.', 'Une photo de toi avec ton chien.', 'Une photo de la tour, sans personne sur l’image.'],
             '«En entier» heisst ganz. Nach «il faudrait que» steht der subjonctif: «qu’on voie».',
           ),
           choose(
