@@ -18,7 +18,8 @@ export interface Avatar {
   wear: Partial<Record<Slot, string>>
 }
 
-export type Look = Omit<Avatar, 'at' | 'name'>
+/** `child` zeichnet ein Kind: kleiner, mit grösserem Kopf. Nur für Leute, denen man begegnet. */
+export type Look = Omit<Avatar, 'at' | 'name'> & { child?: boolean }
 
 export const hairStyles = ['lang', 'wellen', 'pony', 'bob', 'kurz', 'raspel', 'locken', 'afro', 'dutt', 'zopf', 'zoepfe', 'scheitel', 'strubbel', 'tolle', 'undercut', 'kurzlocken', 'glatze'] as const
 export type HairId = (typeof hairStyles)[number]

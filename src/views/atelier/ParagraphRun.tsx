@@ -71,7 +71,7 @@ export function ParagraphRun({ id }: { id: string }) {
   return (
     <>
       <UnitHead id={task.id} title={task.title} />
-      <p className="meta">{tc(task.kind)}</p>
+      <p className="clue">{tc(task.kind)}</p>
       <p className="task" lang="fr">
         {task.situation}
       </p>

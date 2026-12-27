@@ -88,7 +88,7 @@ export function Debate({
           {t('Frage hören')}
         </PlayButton>
         {!shown && (
-          <button className="quiet" type="button" onClick={() => setShown(true)}>
+          <button type="button" onClick={() => setShown(true)}>
             {t('Text zeigen')}
           </button>
         )}

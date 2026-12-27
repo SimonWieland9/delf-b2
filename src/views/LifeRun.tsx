@@ -1,6 +1,6 @@
 import { ArrowRight, Check, Keyboard, Mic, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import { goals, sceneById, type Beat, type LifeQuestion, type LifeScene } from '../content/life'
+import { goals, guests, nameAndRole, roles, sceneById, walkerFacts, type Beat, type LifeQuestion, type LifeScene } from '../content/life'
 import { allVocab } from '../content/vocab'
 import { spaced, t, tc } from '../i18n'
 import { happiness, healthOf, poseOf, dogMood } from '../lib/cerise'
@@ -9,32 +9,42 @@ import { fit, ownLine } from '../lib/forms'
 import { choicesOf, needed, nextWalk, timesPlayed, type Choice } from '../lib/life'
 import { addErrors, addOwn, getState, logResult, setDraft, useStore } from '../lib/store'
 import { checkText } from '../lib/textcheck'
+import type { Look } from '../lib/avatar'
 import type { Gloss, Line, Question } from '../lib/types'
 import { usePlayer, useSaved } from '../lib/use'
 import { cast } from '../scenes/places'
 import { Avatar } from '../scenes/Avatar'
 import { Dog } from '../scenes/Friends'
 import { Scene } from '../scenes/Scene'
+import { guestLook, walkers } from '../scenes/walkers'
 import { AccentKeys, insertAt } from './Exercises'
 import { answerKey, countCorrect, Questions, type Answers } from './Questions'
 import { SpeechReview, usePassages, type SpeechSlot } from './Transcript'
+import { Person, Speaker } from './Speaker'
 import { Wellbeing } from './Wellbeing'
 import { Back, Done, Glosses, PlayButton, PlayerError, Recorder, useStart } from './ui'
 
 type Player = ReturnType<typeof usePlayer>
 type Heard = ReturnType<typeof usePassages>
 
-/** Ort mit allen, die dabei sind */
-export function LifeStage({ scene, className = '', talking, found }: { scene: LifeScene; className?: string; talking?: boolean; found?: boolean }) {
+/** Wer in diesem Schritt spricht */
+export const partnerOf = (scene: LifeScene, index = 0) => {
+  const guest = guests[`${scene.id}-${index}`]
+  return guest ? { ...guest, look: guestLook } : { who: scene.who, role: roles[scene.id], look: cast[scene.cast] }
+}
+
+/** Ort mit allen, die dabei sind. `index` ist der laufende Schritt, `named` zeigt das Namensschild. */
+export function LifeStage({ scene, className = '', talking, found, index, named }: { scene: LifeScene; className?: string; talking?: boolean; found?: boolean; index?: number; named?: boolean }) {
   const state = useStore()
   const { ill, recovering } = healthOf(state)
   const sick = scene.ill && scene.ill === ill
+  const { who, look } = partnerOf(scene, index)
   return (
     <Scene id={scene.place} className={`life-stage ${className}`}>
       <div className="actors">
         {state.avatar && <Avatar />}
         {scene.strand === 'hund' && (!scene.lost || found) && <Dog mood={sick ? 'sick' : poseOf(dogMood(state))} cone={!!recovering && recovering !== 'ventre'} />}
-        <Avatar look={cast[scene.cast]} mood={talking ? 'winkt' : 'ruhig'} />
+        <Person look={look} mood={talking ? 'winkt' : 'ruhig'} name={named ? nameAndRole(who).name : undefined} />
       </div>
     </Scene>
   )
@@ -47,13 +57,11 @@ export const Progress = ({ index, total }: { index: number; total: number }) => 
 )
 
 /** Was der andere sagt: zuerst hören, der Text kommt auf Wunsch oder nach der Antwort. */
-function Partner({ who, line, player, open, hard }: { who: string; line: Line; player: Player; open: boolean; hard: boolean }) {
+function Partner({ who, role, look, line, player, open, hard }: { who: string; role?: string; look?: Look; line: Line; player: Player; open: boolean; hard: boolean }) {
   const [shown, setShown] = useState(false)
   return (
     <>
-      <p className="meta" lang="fr">
-        {who}
-      </p>
+      <Speaker who={who} role={role} look={look} />
       <div className="row">
         <PlayButton player={player} id="partner" lines={[line]}>
           {t('Nochmals hören')}
@@ -62,7 +70,7 @@ function Partner({ who, line, player, open, hard }: { who: string; line: Line; p
           {t('Langsam')}
         </PlayButton>
         {!shown && !open && !hard && (
-          <button className="quiet" type="button" onClick={() => setShown(true)}>
+          <button type="button" onClick={() => setShown(true)}>
             {t('Text zeigen')}
           </button>
         )}
@@ -153,7 +161,7 @@ function Model({ player, text, audio }: { player: Player; text: string; audio?: 
 interface BeatProps<Kind extends Beat['kind']> {
   beat: Extract<Beat, { kind: Kind }>
   /** Wer spricht. Bei einem Ausflug ist das der gerade besuchte Ort. */
-  scene: Pick<LifeScene, 'id' | 'who' | 'voice'>
+  scene: Pick<LifeScene, 'id' | 'who' | 'voice'> & { role?: string; look?: Look }
   index: number
   player: Player
   hard: boolean
@@ -177,7 +185,7 @@ export function Say({ beat, scene, index, player, hard, slot, onNext }: BeatProp
   const [answered, setAnswered] = useState(false)
   return (
     <>
-      <Partner who={scene.who} line={{ voice: scene.voice, text: beat.partner }} player={player} open={answered} hard={hard} />
+      <Partner who={scene.who} role={scene.role} look={scene.look} line={{ voice: scene.voice, text: beat.partner }} player={player} open={answered} hard={hard} />
       <h2>{t('Du bist dran')}</h2>
       <p className="task" lang="fr">
         {beat.task}
@@ -229,7 +237,7 @@ export function PickOne({ beat, scene, index, player, hard, onNext }: BeatProps<
   const choices = choicesOf(beat.options, `${scene.id}-${index}`)
   return (
     <>
-      <Partner who={scene.who} line={{ voice: scene.voice, text: beat.partner }} player={player} open={given !== undefined} hard={hard} />
+      <Partner who={scene.who} role={scene.role} look={scene.look} line={{ voice: scene.voice, text: beat.partner }} player={player} open={given !== undefined} hard={hard} />
       <h2 lang="fr">{beat.ask}</h2>
       <Options
         choices={choices}
@@ -250,9 +258,9 @@ export function Fork({ beat, scene, player, hard, onNext }: BeatProps<'fork'>) {
   const [way, setWay] = useState<number>()
   return (
     <>
-      <Partner who={scene.who} line={{ voice: scene.voice, text: beat.partner }} player={player} open={way !== undefined} hard={hard} />
+      <Partner who={scene.who} role={scene.role} look={scene.look} line={{ voice: scene.voice, text: beat.partner }} player={player} open={way !== undefined} hard={hard} />
       <h2 lang="fr">{beat.ask}</h2>
-      <p className="hint">{t('Hier entscheidest du, beides geht.')}</p>
+      <p className="clue">{t('Hier entscheidest du, beides geht.')}</p>
       <div className="options wide">
         {beat.ways.map(({ label, reply }, index) => (
           <button
@@ -314,7 +322,7 @@ function Hear({ beat, scene, index, player, onNext }: BeatProps<'hear'>) {
   return (
     <>
       <h2 lang="fr">{beat.intro}</h2>
-      <p className="hint">{t('In der Prüfung hörst du Kurzes nur einmal. Lies zuerst die Fragen.')}</p>
+      <p className="clue">{t('In der Prüfung hörst du Kurzes nur einmal. Lies zuerst die Fragen.')}</p>
       <div className="row">
         <PlayButton player={player} id="partner" lines={beat.lines}>
           {t('Anhören')}
@@ -437,6 +445,33 @@ export function collect(words: Gloss[]) {
   addOwn(words.filter(({ fr }) => !known.has(fr)))
 }
 
+/** Spätere Schritte beziehen sich oft auf das, was am Anfang stand oder zu hören war. */
+function Recall({ scene, before, player }: { scene: LifeScene; before: Beat[]; player: Player }) {
+  const heard = before.flatMap((beat) => (beat.kind === 'hear' ? beat.lines : []))
+  return (
+    <details className="recall">
+      <summary>{t('Worum es geht, nochmals ansehen')}</summary>
+      <p lang="fr">{scene.situation}</p>
+      {before.map(
+        (beat) =>
+          beat.kind === 'read' && (
+            <article key={beat.title} className="reading" lang="fr">
+              <h3>{beat.title}</h3>
+              {beat.text.split('\n').map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </article>
+          ),
+      )}
+      {heard.length > 0 && (
+        <PlayButton player={player} id="recall" lines={heard}>
+          {t('Früheren Hörtext nochmals hören')}
+        </PlayButton>
+      )}
+    </details>
+  )
+}
+
 const firstLines = (scene: LifeScene, beat: Beat): Line[] => ('partner' in beat ? [{ voice: scene.voice, text: beat.partner }] : [])
 
 const fresh = { index: -1, points: 0, total: 0, free: 0 }
@@ -526,7 +561,7 @@ export function LifeRun({ id }: { id: string }) {
     return (
       <>
         <Back to="leben">{t('Alltag')}</Back>
-        <LifeStage scene={scene} className="banner" />
+        <LifeStage scene={scene} className="banner" named />
         <h1 lang="fr">{scene.title}</h1>
         <p className="lead" lang="fr">
           {scene.situation}
@@ -548,11 +583,11 @@ export function LifeRun({ id }: { id: string }) {
   }
 
   const question = 'partner' in beat ? beat.partner : 'task' in beat ? beat.task : ''
-  const props = { scene, index: run.index, player, hard, slot: heard.at(String(run.index), question), onNext: proceed }
+  const props = { scene: { ...scene, ...partnerOf(scene, run.index) }, index: run.index, player, hard, slot: heard.at(String(run.index), question), onNext: proceed }
   return (
     <>
       <Progress index={run.index} total={beats.length} />
-      {beat.kind !== 'read' && beat.kind !== 'write' && <LifeStage scene={scene} className="small" talking={player.active !== null} found={run.index === beats.length - 1} />}
+      {beat.kind !== 'read' && beat.kind !== 'write' && <LifeStage scene={scene} className="small" talking={player.active !== null} found={run.index === beats.length - 1} index={run.index} named={beat.kind !== 'hear'} />}
       <section className="turn" key={run.index}>
         {beat.kind === 'say' && <Say beat={beat} {...props} />}
         {beat.kind === 'pick' && <PickOne beat={beat} {...props} />}
@@ -561,6 +596,7 @@ export function LifeRun({ id }: { id: string }) {
         {beat.kind === 'read' && <Read beat={beat} {...props} />}
         {beat.kind === 'write' && <Write beat={beat} {...props} />}
       </section>
+      {run.index > 0 && <Recall scene={scene} before={beats.slice(0, run.index)} player={player} />}
     </>
   )
 }
@@ -576,6 +612,7 @@ export function WalkRun() {
   const [points, setPoints] = useState(0)
   const met = people[index]
   const choices = met ? choicesOf(met.options, met.id) : []
+  const walker = met && walkers[met.id]
 
   function go(next: number, total = points) {
     scrollTo(0, 0)
@@ -591,6 +628,11 @@ export function WalkRun() {
       <div className="actors">
         {state.avatar && <Avatar />}
         <Dog mood={poseOf(dogMood(state))} />
+        {met && (
+          <Person key={met.id} look={walker?.look ?? cast.homme} extra={walker?.extra} mood={player.active === 'partner' ? 'winkt' : 'ruhig'} name={met.who}>
+            {walker?.dog && <Dog look={walker.dog} plain />}
+          </Person>
+        )}
       </div>
     </Scene>
   )
@@ -634,7 +676,7 @@ export function WalkRun() {
       <Progress index={index} total={people.length} />
       {stage('small')}
       <section className="turn" key={index}>
-        <Partner who={met.who} line={{ voice: met.voice, text: met.line }} player={player} open={given !== undefined} hard={false} />
+        <Partner who={met.who} role={walkerFacts[met.id]} look={walker?.look} line={{ voice: met.voice, text: met.line }} player={player} open={given !== undefined} hard={false} />
         <h2>{t('Was antwortest du?')}</h2>
         <Options
           choices={choices}

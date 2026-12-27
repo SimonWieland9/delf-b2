@@ -175,7 +175,7 @@ function ListeningPart({ exam }: { exam: MockExam }) {
   return (
     <>
       <h1>{t('Hören, Übung {number} von {total}', { number: saved.index + 1, total: exam.listening.length })}</h1>
-      <p className="hint">{exercise.format === 'long' ? t('Du hörst das Dokument zweimal.') : t('Du hörst jedes Dokument nur einmal.')}</p>
+      <p className="clue">{exercise.format === 'long' ? t('Du hörst das Dokument zweimal.') : t('Du hörst jedes Dokument nur einmal.')}</p>
       <ListeningSheet
         key={exercise.id}
         exercise={exercise}

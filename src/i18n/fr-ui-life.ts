@@ -126,4 +126,19 @@ export const uiLife = {
   // Abzeichen
   'Zwölf Situationen aus dem Alltag gemeistert': 'Douze situations du quotidien réussies',
   'Zwanzigmal mit Cerise spazieren': 'Vingt promenades avec Cerise',
+
+  // Angaben, die man zum Lösen braucht
+  'Worum es geht, nochmals ansehen': 'Revoir de quoi il s’agit',
+  'Früheren Hörtext nochmals hören': 'Réécouter le document précédent',
+  Bedeutung: 'Sens',
+  Form: 'Forme',
+  'an den Satz anpassen, nicht die Grundform': 'à accorder ou à conjuguer selon la phrase',
+  'mit Artikel': 'avec l’article',
+  Anfang: 'Début',
+  '{start} …, {count} Buchstaben': '{start} …, {count} lettres',
+  'Dein Fehler': 'Ton erreur',
+  'Schreib es richtig.': 'Écris-le correctement.',
+  'Im Satz braucht es die angepasste Form: «{form}».': 'La phrase demande la forme adaptée : « {form} ».',
+  Verb: 'Verbe',
+  'Dein Standpunkt': 'Ta position',
 }

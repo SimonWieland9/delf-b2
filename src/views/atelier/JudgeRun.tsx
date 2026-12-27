@@ -39,7 +39,7 @@ export function JudgeRun({ id }: { id: string }) {
   return (
     <>
       <UnitHead id={set.id} title={set.title} at={index} of={set.versions.length}>
-        <p className="meta">{t(typeLabels[set.type])}</p>
+        <p className="clue">{t(typeLabels[set.type])}</p>
       </UnitHead>
       <details open={index === 0}>
         <summary>{t('Aufgabe')}</summary>

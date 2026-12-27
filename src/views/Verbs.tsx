@@ -12,6 +12,7 @@ import { readLocal, usePlayer, writeLocal } from '../lib/use'
 import { Dog, Thumb } from '../scenes/Friends'
 import { AccentKeys, insertAt, Prompt } from './Exercises'
 import { Pay } from './Pay'
+import { Clues } from './Speaker'
 import { Back, Done, PageHead, PlayButton, PlayerError, useStart } from './ui'
 import { Dices, Route, Table2, Zap } from '../scenes/signs'
 
@@ -79,9 +80,13 @@ function TypeForm({ task, top, onDone }: { task: VerbTask; top?: ReactNode; onDo
       <div className="card">
         {top}
         <Prompt text={task.prompt} filled={value} state={result ?? undefined} />
-        <p className="hint" lang="de">
-          {task.verb.de}
-        </p>
+        <Clues
+          rows={[
+            [t('Verb'), <span lang="fr">{task.verb.infinitive}</span>],
+            [t('Zeit'), <span lang="fr">{tenseNames[task.tense]}{task.tense === 'imperatif' && `, ${personLabel(task)}`}</span>],
+            [t('Bedeutung'), <span lang="de">{task.verb.de}</span>],
+          ]}
+        />
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -228,11 +233,6 @@ export function TimeRun() {
       <TypeForm
         key={task.id}
         task={task}
-        top={
-          <p className="meta" lang="fr">
-            {tenseNames[task.tense]}
-          </p>
-        }
         onDone={(right) => {
           const total = points + (right ? 1 : 0)
           setPoints(total)
@@ -328,11 +328,13 @@ export function FormsRun() {
       <p className="meta" role="timer">
         {t('{left} Sekunden, {correct} richtig', { left, correct: score.correct })}
       </p>
-      <p className="meta" lang="fr">
-        {task.verb.infinitive}, {tenseNames[task.tense]}
-        {task.tense === 'imperatif' && ` (${personLabel(task)})`}
-      </p>
       <Prompt key={round} text={task.prompt} filled={chosen === null ? undefined : task.answers[0]} state={chosen === null ? undefined : 'correct'} />
+      <Clues
+        rows={[
+          [t('Verb'), <span lang="fr">{task.verb.infinitive}</span>],
+          [t('Zeit'), <span lang="fr">{tenseNames[task.tense]}{task.tense === 'imperatif' && `, ${personLabel(task)}`}</span>],
+        ]}
+      />
       <div className="options">
         {options.map((option) => (
           <button

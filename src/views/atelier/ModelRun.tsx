@@ -6,6 +6,7 @@ import { fit, ownLine } from '../../lib/forms'
 import { logResult } from '../../lib/store'
 import type { Line } from '../../lib/types'
 import { usePlayer } from '../../lib/use'
+import { Clues } from '../Speaker'
 import { Done, PlayButton, PlayerError, Recorder, useStart } from '../ui'
 import { listOf, UnitHead, Unknown } from './parts'
 
@@ -126,9 +127,7 @@ function DebateModel({ debate, onDone }: { debate: ModelDebate; onDone: (correct
     return (
       <section className="turn" key={at}>
         <p className="meta">{t('Frage {number} von {total}', { number: at + 1, total: rounds.length })}</p>
-        <p className="hint" lang="fr">
-          {debate.position}
-        </p>
+        <Clues rows={[[t('Dein Standpunkt'), <span lang="fr">{debate.position}</span>]]} />
         <p className="says" lang="fr">
           {question.text}
         </p>

@@ -155,7 +155,7 @@ export function TheoryRun({ id, onStart }: { id: string; onStart: () => void }) 
           ))}
         </div>
         <div className="panel">
-          <p className="hint">{t('Was passt hier? Rate ruhig, danach kommt die Regel.')}</p>
+          <p className="clue">{t('Was passt hier? Rate ruhig, danach kommt die Regel.')}</p>
           <Prompt text={step.prompt} filled={chosen ?? undefined} state={chosen === null ? undefined : chosen === step.answer ? 'correct' : 'wrong'} />
           <Choice
             options={step.options}
